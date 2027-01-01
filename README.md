@@ -1,15 +1,15 @@
 # Iris-plus
 
-**VHF/UHF FM data for handhelds, base stations, phones and the Raspberry Pi.** Iris-plus is a fork of [Data2G](https://github.com/arodland/Data2G) by Andrew Rodland, which does all the heavy lifting. Data2G's releases are for HF; this fork builds its FM profile and adds what handhelds need. It is experimental: the figures below come from a simulator, not from the air.
+**Fast data over VHF/UHF FM, for any station.** Base, mobile or handheld, run from a PC, a Raspberry Pi or an Android phone. Iris-plus is a fork of [Data2G](https://github.com/arodland/Data2G) by Andrew Rodland, which does all the heavy lifting. Data2G's releases are for HF; this fork builds its FM profile, makes different kinds of stations work together, and is the base for features of its own. It is experimental: the figures below come from a simulator, not from the air.
 
-Το Iris-plus στέλνει δεδομένα πάνω από αναλογικό FM στα VHF/UHF, με φορητούς, σταθμούς βάσης, κινητό Android ή Raspberry Pi. Είναι fork του [Data2G](https://github.com/arodland/Data2G) και θα αποκτήσει και δικές του λειτουργίες.
+Το Iris-plus στέλνει δεδομένα πάνω από αναλογικό FM στα VHF/UHF, για κάθε είδους σταθμό: βάση, αυτοκίνητο ή φορητό, με PC, Raspberry Pi ή κινητό Android. Είναι fork του [Data2G](https://github.com/arodland/Data2G) και η βάση για δικές του λειτουργίες, που θα προστεθούν στη συνέχεια.
 
 ## Τι αλλάζει σε σχέση με το Data2G
 
-- **Φορητός και βάση συνεννοούνται σωστά.** Σταθμός που εκπέμπει από είσοδο μικροφώνου μένει αυτόματα σε NARROW. Στον προσομοιωτή, κλήση WIDE από φορητό δεν περνούσε καθόλου δεδομένα.
+- **Διαφορετικοί σταθμοί συνεργάζονται.** Σταθμοί με θύρα 9600 δουλεύουν μεταξύ τους σε WIDE, με την πλήρη ταχύτητα. Όποιος εκπέμπει από είσοδο μικροφώνου μένει αυτόματα σε NARROW, που είναι το εύρος που περνάει από εκεί.
 - **Έτοιμα προγράμματα FM.** Το GitHub φτιάχνει το FM για Windows και Android, δίπλα στα πακέτα που φτιάχνει ήδη το Data2G για Linux, Raspberry Pi και macOS.
 - **Android FM.** Ξεχωριστή εφαρμογή, που εγκαθίσταται δίπλα στην εφαρμογή HF.
-- **Έτοιμα προφίλ** για φορητό, βάση από μικρόφωνο και βάση από θύρα 9600, στον φάκελο [profiles](profiles).
+- **Έτοιμα προφίλ** για σταθμό σε θύρα 9600, σταθμό σε είσοδο μικροφώνου και φορητό, στον φάκελο [profiles](profiles).
 
 ## Ταχύτητες
 
@@ -17,9 +17,9 @@
 
 | Σύνδεση | Εύρος | Ταχύτητα |
 |---|---|---|
+| Βάση με βάση, και οι δύο σε θύρα 9600 | WIDE | περίπου 18 kbps |
 | Φορητός με βάση σε θύρα 9600 | NARROW | περίπου 9,5 kbps |
 | Φορητός με φορητό | NARROW | περίπου 9 kbps |
-| Βάση με βάση, και οι δύο σε θύρα 9600 | WIDE | περίπου 18 kbps |
 
 Με αδύναμο σήμα ή σε κίνηση η ταχύτητα πέφτει. Δεν υπάρχουν ακόμα μετρήσεις στον αέρα.
 
