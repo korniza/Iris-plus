@@ -55,6 +55,7 @@
 #include <random>
 
 #include "arq/engine.hpp"
+#include "config/brand.hpp"
 #include "arq/modes.hpp"
 #include "check.hpp"
 #include "generated/config.hpp"
@@ -751,9 +752,9 @@ void test_settings(const QTemporaryDir& dir) {
     check::is_true(!legacy.contains("rigctld_port") && !legacy.contains("host"), "...and saving drops the old keys");
 }
 
-// The profile's settings file name (app/settings.cpp): data2g.conf, FM's data2g-fm.conf.
+// The profile's settings file name (app/settings.cpp): data2g.conf, FM's iris-plus.conf.
 QString conf_name() {
-    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf") : QStringLiteral("data2g-fm.conf");
+    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf") : QStringLiteral("iris-plus.conf");
 }
 
 // open_config: a data2g.conf beside the program before the config dir's, and
@@ -795,7 +796,7 @@ void test_config_file(const QTemporaryDir& dir) {
         old.setValue("mycall", QStringLiteral("OLD1"));
         old_file = old.fileName();
     }
-    const QString conf = dir.filePath(QStringLiteral("new/Data2G/") + conf_name());
+    const QString conf = dir.filePath(QString::fromStdString(config::brand("new/Data2G/")) + conf_name());
     char prog[] = "data2g-gui";
     char* bare[] = {prog};
     const QString other = dir.filePath(QStringLiteral("other.conf"));
@@ -877,7 +878,7 @@ void test_window(const QTemporaryDir& dir) {
         const std::string exit = "&Quit";
 #endif
         check::equal(seen.join(QLatin1Char(' ')).toStdString(),
-                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "") + "&File>" + exit + " &Help>Open &log folder &Help>&About Data2G", "File and Help menus");
+                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About Data2G"), "File and Help menus");
         QString menus;
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
         check_mnemonics(&w, menus, "main window");
@@ -1087,7 +1088,7 @@ void test_window(const QTemporaryDir& dir) {
     live.record = false;
     live.log_dir = dir.filePath(QStringLiteral("live-log")).toStdString();
     w.apply_settings(live);
-    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("data2g*.log")}).size(); };
+    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("data2g*.log"), QStringLiteral("iris-plus*.log")}).size(); };
     check::equal(static_cast<int>(log_files()), 1, "a log folder set live: a file in it");
     check::is_true(again.state() == QAbstractSocket::ConnectedState, "the command client kept through that too");
     {

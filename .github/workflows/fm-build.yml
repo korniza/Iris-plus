@@ -1,4 +1,4 @@
-# Data2G FM (VHF/UHF) for Windows and Android, as artifacts. Upstream's releases
+# Iris-plus, the FM profile (VHF/UHF), for Windows and Android, as artifacts. Upstream's releases
 # leave FM out (release.yml: fm: false) and its Android app is HF only.
 name: FM build
 
@@ -50,15 +50,69 @@ jobs:
         shell: bash
         run: |
           tools/package_app.sh native/build dist native/build-fm
-          mkdir dist/data2g/profiles
-          cp profiles/*.conf dist/data2g/profiles/
-          cp profiles/*.bat docs/fm-quickstart-el.md dist/data2g/
-          dist/data2g/data2g-host-fm.exe --help > /dev/null
-          for c in profiles/*.conf; do dist/data2g/data2g-host-fm.exe --config "$c" --list-modes > /dev/null; done
+          tools/iris_stage.sh dist
+          dist/Iris-plus/iris-plus-host.exe --help > /dev/null
+          dist/Iris-plus/iris-plus-web.exe --help > /dev/null
+          for c in profiles/*.conf; do dist/Iris-plus/iris-plus-host.exe --config "$c" --list-modes > /dev/null; done
       - uses: actions/upload-artifact@v7
         with:
-          name: data2g-fm-windows-x64
+          name: iris-plus-windows-x64
           path: dist
+          if-no-files-found: error
+
+  # A tarball each: unpack it and run ./iris-plus (or iris-plus-host, iris-plus-web).
+  linux:
+    name: Linux (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:  # 24.04's glibc is the floor for the machines it runs on, as native-build.yml
+          - { os: ubuntu-24.04,     label: linux-x86_64,         arch: linux_gcc_64 }
+          - { os: ubuntu-24.04-arm, label: raspberry-pi-aarch64, arch: linux_gcc_arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/get-cmake@v4.4.0
+      - name: System packages  # as native-build.yml
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libpulse0
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.11.1"
+          modules: qtwebsockets
+          arch: ${{ matrix.arch }}
+          cache: true
+          aqtsource: "git+https://github.com/miurahr/aqtinstall@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b"
+      - uses: actions/cache@v6
+        with:
+          path: native/.deps
+          key: deps-${{ matrix.label }}-${{ hashFiles('native/cmake/*.cmake', 'tools/make_installer.sh') }}
+      - name: Build
+        run: |
+          for p in hf fm; do
+            dir=native/build; [ "$p" = hf ] || dir=native/build-$p
+            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_PROFILE=$p \
+              -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON \
+              -DDATA2G_BUILD_RIG=ON -DDATA2G_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+            cmake --build "$dir" --parallel
+          done
+      - name: C++ tests (FM)
+        run: ctest --test-dir native/build-fm --output-on-failure --parallel --timeout 600
+      - name: Package
+        run: |
+          tools/package_app.sh native/build dist native/build-fm
+          tools/iris_stage.sh dist
+          for c in profiles/*.conf; do dist/Iris-plus/iris-plus-host --config "$c" --list-modes > /dev/null; done
+          dist/Iris-plus/iris-plus-web --help > /dev/null
+          QT_QPA_PLATFORM=offscreen timeout 8 dist/Iris-plus/iris-plus --no-log || [ $? -eq 124 ]
+          tar czf "iris-plus-${{ matrix.label }}.tar.gz" -C dist Iris-plus
+      - uses: actions/upload-artifact@v7
+        with:
+          path: iris-plus-${{ matrix.label }}.tar.gz
+          archive: false
           if-no-files-found: error
 
   android:
@@ -107,9 +161,9 @@ jobs:
           BUILD_DIR="$PWD/native/build-android-fm" JOBS="$(nproc)" \
           ANDROID_DEBUG_KEYSTORE=native/android-app/ci-debug.keystore \
             tools/build_android.sh --abi arm64-v8a -- -DDATA2G_PROFILE=fm -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
-          mv native/build-android-fm/data2g-tnc.apk data2g-fm-android-arm64.apk
+          mv native/build-android-fm/data2g-tnc.apk iris-plus-android-arm64.apk
       - uses: actions/upload-artifact@v7
         with:
-          path: data2g-fm-android-arm64.apk
+          path: iris-plus-android-arm64.apk
           archive: false
           if-no-files-found: error

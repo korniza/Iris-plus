@@ -14,14 +14,15 @@ public final class Share {
     /** False when Android wouldn't open the share sheet. */
     public static boolean textFile(Context context, String path) {
         try {
+            String label = context.getApplicationInfo().loadLabel(context.getPackageManager()) + " log";
             Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".shared", new File(path));
             Intent send = new Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_STREAM, uri)
-                    .putExtra(Intent.EXTRA_SUBJECT, "Data2G log")
+                    .putExtra(Intent.EXTRA_SUBJECT, label)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             // The grant follows the ClipData: the chooser passes it on to the app picked.
-            send.setClipData(ClipData.newRawUri("Data2G log", uri));
+            send.setClipData(ClipData.newRawUri(label, uri));
             context.startActivity(Intent.createChooser(send, null));
             return true;
         } catch (RuntimeException e) {

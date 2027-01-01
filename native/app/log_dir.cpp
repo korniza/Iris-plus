@@ -8,6 +8,7 @@
 #include <QStandardPaths>
 #include <QTemporaryFile>
 
+#include "config/brand.hpp"
 #include "app/log.hpp"
 #include "app/settings.hpp"
 
@@ -28,27 +29,28 @@ QString own_folder() {
     if (QDir(QFileInfo(settings_store()->fileName()).absolutePath()) == QDir(app)) return app;
     // tools/package_app.sh puts the marker at the package's top: beside the program on Windows, above bin/ on Linux
     for (const QString& d : {app, QDir::cleanPath(app + QStringLiteral("/.."))})
-        if (QFile::exists(d + QStringLiteral("/data2g-portable"))) return d;
+        if (QFile::exists(d + QStringLiteral("/data2g-portable")) || QFile::exists(d + QStringLiteral("/iris-plus-portable"))) return d;
     return {};
 }
 #endif
 
 QString system_log_dir() {
 #if defined(Q_OS_MACOS)
-    return QDir::homePath() + QStringLiteral("/Library/Logs/Data2G");
+    return QDir::homePath() + QString::fromStdString(config::brand("/Library/Logs/Data2G"));
 #elif defined(Q_OS_WIN)
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/Data2G/logs");  // beside data2g.conf
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand("/Data2G/logs"));  // beside data2g.conf
 #else
     QString state = qEnvironmentVariable("XDG_STATE_HOME");  // QStandardPaths has it from Qt 6.7
     if (!QDir::isAbsolutePath(state)) state = QDir::homePath() + QStringLiteral("/.local/state");
-    return state + QStringLiteral("/Data2G");
+    return state + QString::fromStdString(config::brand("/Data2G"));
 #endif
 }
 
 // The settings file's name, so two radios' logs (--config) can be told apart in one directory.
 std::string log_stem() {
     const QString name = QFileInfo(settings_store()->fileName()).completeBaseName();
-    return (name.startsWith(QStringLiteral("data2g")) ? name : QStringLiteral("data2g-") + name).toStdString();
+    const QString ours = config::PROFILE == "fm" ? QStringLiteral("iris-plus") : QStringLiteral("data2g");
+    return (name.startsWith(ours) ? name : ours + QStringLiteral("-") + name).toStdString();
 }
 
 void log_qt(QtMsgType type, const QMessageLogContext&, const QString& msg) {

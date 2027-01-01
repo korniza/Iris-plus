@@ -9,6 +9,7 @@
 #include <memory>
 #include <mutex>
 
+#include "config/brand.hpp"
 #include "arq/link.hpp"  // set_log_sink
 #include "log_file.hpp"
 
@@ -110,7 +111,7 @@ void set_log_file(const std::filesystem::path& dir, const std::string& stem, std
         }
         g_file = std::move(file);  // on an error too: it tries again the next day
     }
-    if (error.empty()) log_line(INFO, "Data2G " DATA2G_VERSION ", logging to " + where);
+    if (error.empty()) log_line(INFO, config::brand("Data2G " DATA2G_VERSION ", logging to ") + where);
     else log_line(WARNING, error);
 }
 

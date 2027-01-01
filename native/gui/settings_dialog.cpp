@@ -38,6 +38,7 @@
 #include <memory>
 #include <utility>
 
+#include "config/brand.hpp"
 #include "app/log_dir.hpp"
 #include "app/station.hpp"
 #include "app/web_password.hpp"
@@ -164,7 +165,7 @@ constexpr int EFFORT_MIN = 15, EFFORT_MAX = 40, EFFORT_DEFAULT = 25;  // decoder
 
 SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, const QStringList& outputs, bool running, QWidget* parent)
     : QDialog(parent), base_(a) {
-    setWindowTitle(tr("Data2G settings"));
+    setWindowTitle(QString::fromStdString(config::brand("Data2G settings")));
     auto* outer = new QVBoxLayout(this);
     auto* tabs = new QTabWidget;
     outer->addWidget(tabs);
@@ -208,8 +209,8 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     busy_sense_ = new QCheckBox(tr("Mid-burst &BUSY"));
     busy_sense_->setObjectName(QStringLiteral("busy_sense"));
     busy_sense_->setChecked(a.busy_sense);
-    busy_sense_->setToolTip(tr("Detect ongoing Data2G transmissions whose start was missed: light BUSY and hold KISS broadcasts. "
-                               "Turn off if interference keeps BUSY stuck on."));
+    busy_sense_->setToolTip(QString::fromStdString(config::brand("Detect ongoing Data2G transmissions whose start was missed: light BUSY and hold KISS broadcasts. "
+                               "Turn off if interference keeps BUSY stuck on.")));
     station->addRow(busy_sense_);
     // Decoder effort, the LDPC iteration cap: 15-40 in steps of 5 (the slider counts steps).
     effort_ = new QSlider(Qt::Horizontal);
@@ -427,12 +428,12 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
 
     // data2g-web's password, in its store (app/web_password.hpp): not an Arg,
     // so saved here on OK, and only when typed. Nothing shows the old one.
-    auto* web = group(machine_top, tr("Web UI password (data2g-web)"));
+    auto* web = group(machine_top, QString::fromStdString(config::brand("Web UI password (data2g-web)")));
     web_pw_ = new QLineEdit;
     web_pw_->setObjectName(QStringLiteral("web_password"));
     web_pw_->setEchoMode(QLineEdit::Password);
     web_pw_->setPlaceholderText(app::has_web_password(*app::settings_store()) ? tr("(set; type to change)") : tr("(not set)"));
-    web_pw_->setToolTip(tr("The password data2g-web's page asks for. Setting a new one logs every browser out."));
+    web_pw_->setToolTip(QString::fromStdString(config::brand("The password data2g-web's page asks for. Setting a new one logs every browser out.")));
     web_pw_->setAccessibleName(tr("New password"));
     web_pw2_ = new QLineEdit;
     web_pw2_->setObjectName(QStringLiteral("web_password_again"));
@@ -627,10 +628,10 @@ QWidget* SettingsDialog::rig_tab(const app::Args& a, const QStringList& inputs, 
     auto* pf = ptt_form_ = new QFormLayout(ptt_box_);
     ptt_method_ = choice("ptt_method", a.rig ? a.ptt_method : "vox", {tr("None (VOX or the application)"), tr("CAT"), tr("DTR"), tr("RTS"), tr("CM108")});
     ptt_method_->setObjectName(QStringLiteral("ptt_method"));
-    ptt_method_->setToolTip(tr("None: Data2G never keys. The radio keys itself on the audio (VOX), or the application keys it on "
+    ptt_method_->setToolTip(QString::fromStdString(config::brand("None: Data2G never keys. The radio keys itself on the audio (VOX), or the application keys it on "
                                "PTT ON and PTT OFF. CAT: a command to the radio above. "
                                "DTR, RTS: a serial port's control line. CM108: a GPIO pin of a CM108 USB sound "
-                               "interface (DRA, AIOC, TOADs DI...)"));
+                               "interface (DRA, AIOC, TOADs DI...)")));
     pf->addRow(tr("Keyed by"), ptt_method_);
     ptt_device_ = new QLineEdit(qs(a.ptt_device));
     ptt_device_->setObjectName(QStringLiteral("ptt_device"));

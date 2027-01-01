@@ -22,9 +22,9 @@ import native_subs
 from data2g import host, kisslink, tnc
 from data2g.arq.modes import BW_NAME
 
-# this profile's build; another profile's programs carry its name (data2g-host-fm)
-SUFFIX = "" if config.PROFILE == "hf" else f"-{config.PROFILE}"
-BINARY = native_subs.MODULE_DIR.parent / (f"data2g-host{SUFFIX}" + (".exe" if os.name == "nt" else ""))
+# this profile's build; FM's programs are Iris-plus's
+NAMES = {a: a for a in ("data2g-host", "data2g-gui")} if config.PROFILE == "hf" else {"data2g-host": "iris-plus-host", "data2g-gui": "iris-plus"}
+BINARY = native_subs.MODULE_DIR.parent / (NAMES["data2g-host"] + (".exe" if os.name == "nt" else ""))
 BAD = re.compile(r"overflow|underrun|behind the card|dropped|CRITICAL|Traceback")
 
 
@@ -191,7 +191,8 @@ def test_two_hosts_over_named_pipes(tmp_path, request, worker):
             [str(BINARY), "--config", str(tmp_path / "data2g.conf"), "--mycall", name,
              "--command-port", str(base), "--kiss-port", str(base + 2),
              "--audio-io", f"pipe:{inp},{out}", "--no-rig", "--record-dir", str(tmp_path / f"rec{name}"),
-             "--stats-interval", "0", "--log-dir", str(tmp_path / f"logs{name}"), worker],
+             "--stats-interval", "0", "--log-dir", str(tmp_path / f"logs{name}"), worker,
+             *(["--tx-path", "flat"] if config.PROFILE == "fm" else [])],  # a mic path would hold the call to NARROW
             stdout=subprocess.DEVNULL, stderr=open(logs[name], "w"), env=env)
     clients = {}
     try:
@@ -394,7 +395,7 @@ def test_cli_rig_flags(request, tmp_path):
         r = run(*args)
         assert r.returncode == 2 and says in r.stderr, (args, r.returncode, r.stderr[-300:])
     # found once the log is open, it is in the file too; --no-log makes none
-    logged = "".join(p.read_text() for p in (tmp_path / "logs").glob("data2g-*.log"))
+    logged = "".join(p.read_text() for p in (tmp_path / "logs").glob("*.log"))
     assert "ERROR --ptt-method cat needs a CAT rig" in logged, logged
     run("--rig-model", "0", "--log-dir", str(tmp_path / "none"), "--no-log")
     assert not (tmp_path / "none").exists()
@@ -404,7 +405,7 @@ def test_cli_rig_flags(request, tmp_path):
 @pytest.mark.parametrize("app,sig", [("data2g-host", "SIGINT"), ("data2g-host", "SIGHUP"), ("data2g-gui", "SIGINT")])
 def test_signal_while_keyed_unkeys(tmp_path, request, app, sig):
     """A signal mid-burst (^C, a closed terminal) still ends with PTT off: Hamlib's dummy rig, keyed by a CONNECT."""
-    binary = BINARY.with_name(app + SUFFIX)
+    binary = BINARY.with_name(NAMES[app])
     if not binary.exists():
         if app == "data2g-host" and request.config.getoption("--native"):  # the GUI is optional (no Qt Widgets)
             pytest.fail(f"--native: {binary} not built (tools/build_native.sh)")
@@ -427,7 +428,7 @@ def test_signal_while_keyed_unkeys(tmp_path, request, app, sig):
         if p.poll() is None:
             p.kill()
     text = log.read_text()
-    files = list((tmp_path / "logs").glob("data2g-*.log"))  # the same log, on disk
+    files = list((tmp_path / "logs").glob("*.log"))  # the same log, on disk
     assert len(files) == 1 and files[0].read_text() == text
     ptt = re.findall(r"PTT (on|off)$", text, re.M)
     assert code == 0 and ptt and ptt[0] == "on" and ptt[-1] == "off", (code, ptt, text[-2000:])

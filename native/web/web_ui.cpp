@@ -16,6 +16,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "config/brand.hpp"
 #include "app/log_dir.hpp"
 #include "app/settings.hpp"
 #include "app/web_password.hpp"
@@ -65,7 +66,7 @@ constexpr std::size_t MAX_SESSIONS = 64;  // ponytail: past this, all are droppe
 WebUi::Reply page(int code, const char* name) {
     QFile f(QStringLiteral(":/web/") + QLatin1String(name));
     if (!f.open(QIODevice::ReadOnly)) return error(500, QStringLiteral("the page is missing from the build"));
-    return {code, "text/html; charset=utf-8", f.readAll()};
+    return {code, "text/html; charset=utf-8", QByteArray::fromStdString(config::brand(f.readAll().toStdString()))};
 }
 
 QJsonArray points(const std::vector<std::complex<float>>& zs) {
@@ -407,7 +408,7 @@ WebUi::Reply WebUi::handle(const QByteArray& method, const QByteArray& target, c
     const QByteArray path = qmark < 0 ? target : target.left(qmark);
     const bool api = path.startsWith("/api/");
     if (!refresh_password())
-        return api ? error(503, QStringLiteral("no web password set: data2g-web --set-password")) : page(503, "setup.html");
+        return api ? error(503, QString::fromStdString(config::brand("no web password set: data2g-web --set-password"))) : page(503, "setup.html");
     const bool authed = logged_in(cookie);
     if (method == "GET") {
         if (path == "/" || path == "/index.html") return authed ? page(200, "index.html") : page(200, "login.html");

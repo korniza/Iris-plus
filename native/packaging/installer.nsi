@@ -36,8 +36,8 @@ Unicode true
   !define MAINEXE "data2g-host.exe"
 !endif
 ; The FM profile's GUI, when the package holds it (tools/package_app.sh): its own shortcut.
-!if /FileExists "${SRCDIR}\data2g-gui-fm.exe"
-  !define FMEXE "data2g-gui-fm.exe"
+!if /FileExists "${SRCDIR}\iris-plus.exe"
+  !define FMEXE "iris-plus.exe"
 !endif
 
 Name "Data2G ${VERSION}"
@@ -98,7 +98,7 @@ Section "Data2G (required)" SecMain
   CreateShortcut "$SMPROGRAMS\Data2G\Data2G.lnk" "$INSTDIR\${MAINEXE}"
   CreateShortcut "$SMPROGRAMS\Data2G\Uninstall Data2G.lnk" "$INSTDIR\uninstall.exe"
 !ifdef FMEXE
-  CreateShortcut "$SMPROGRAMS\Data2G\Data2G FM.lnk" "$INSTDIR\${FMEXE}"
+  CreateShortcut "$SMPROGRAMS\Data2G\Iris-plus.lnk" "$INSTDIR\${FMEXE}"
 !endif
 
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "Data2G"
@@ -120,7 +120,7 @@ SectionEnd
 Section /o "Desktop shortcut" SecDesktop
   CreateShortcut "$DESKTOP\Data2G.lnk" "$INSTDIR\${MAINEXE}"
 !ifdef FMEXE
-  CreateShortcut "$DESKTOP\Data2G FM.lnk" "$INSTDIR\${FMEXE}"
+  CreateShortcut "$DESKTOP\Iris-plus.lnk" "$INSTDIR\${FMEXE}"
 !endif
 SectionEnd
 
@@ -145,9 +145,9 @@ FunctionEnd
 Section "Uninstall"
   SetRegView 64
   Delete "$DESKTOP\Data2G.lnk"
-  Delete "$DESKTOP\Data2G FM.lnk"
+  Delete "$DESKTOP\Iris-plus.lnk"
   Delete "$SMPROGRAMS\Data2G\Data2G.lnk"
-  Delete "$SMPROGRAMS\Data2G\Data2G FM.lnk"
+  Delete "$SMPROGRAMS\Data2G\Iris-plus.lnk"
   Delete "$SMPROGRAMS\Data2G\Uninstall Data2G.lnk"
   RMDir "$SMPROGRAMS\Data2G"
   ; Guarded: an empty $INSTDIR would make this delete the drive root.

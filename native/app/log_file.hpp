@@ -18,7 +18,7 @@ namespace data2g::app {
 
 class LogFile {
 public:
-    // `stem` starts with "data2g": only such files are counted and deleted. `limit` is in bytes.
+    // `stem` starts with "data2g" or "iris-plus": only such files are counted and deleted. `limit` is in bytes.
     LogFile(std::filesystem::path dir, std::string stem, std::uintmax_t limit);
 
     // Appends `line` and a newline, and flushes. The date is `now`'s. Throws

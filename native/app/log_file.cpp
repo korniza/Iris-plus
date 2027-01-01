@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view PREFIX = "data2g", SUFFIX = ".log";
+constexpr std::string_view PREFIX = "data2g", FM_PREFIX = "iris-plus", SUFFIX = ".log";
 constexpr std::size_t DATE_DIGITS = 8, MAX_NUMBER_DIGITS = 9;  // 9: fits an int
 constexpr int MAX_BUSY = 100;  // files in use by other programs passed over before giving up
 
@@ -40,7 +40,7 @@ struct Entry {
 std::optional<Entry> parse_name(const fs::path& path) {
     const std::u8string u = path.filename().u8string();
     std::string_view s(reinterpret_cast<const char*>(u.data()), u.size());
-    if (!s.starts_with(PREFIX) || !s.ends_with(SUFFIX)) return std::nullopt;
+    if (!(s.starts_with(PREFIX) || s.starts_with(FM_PREFIX)) || !s.ends_with(SUFFIX)) return std::nullopt;
     s.remove_suffix(SUFFIX.size());
     const auto digits = [&s]() -> std::string_view {  // takes "-DIGITS" off the end; empty: none there
         const auto dash = s.rfind('-');

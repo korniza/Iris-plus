@@ -137,8 +137,8 @@ jobs:
             QT_QPA_PLATFORM=offscreen timeout 8 dist/data2g/data2g --no-log || [ $? -eq 124 ]
             if [ -n "${FM_DIR:-}" ]; then
               dist/data2g/data2g fm host --help > /dev/null
-              dist/data2g/data2g-fm web --help > /dev/null
-              QT_QPA_PLATFORM=offscreen timeout 8 dist/data2g/data2g-fm --no-log || [ $? -eq 124 ]
+              dist/data2g/iris-plus web --help > /dev/null
+              QT_QPA_PLATFORM=offscreen timeout 8 dist/data2g/iris-plus --no-log || [ $? -eq 124 ]
             fi
             tar czf "$pkg.tar.gz" -C dist .
             tools/make_installer.sh dist "$pkg"
@@ -406,7 +406,7 @@ jobs:
       - name: The FM host starts
         shell: bash
         run: |
-          exe=native/build-fm/data2g-host-fm; [ -f "$exe.exe" ] && exe="$exe.exe"
+          exe=native/build-fm/iris-plus-host; [ -f "$exe.exe" ] && exe="$exe.exe"
           "$exe" --help > /dev/null && echo "FM data2g-host starts"
       - name: C++ tests (FM)
         run: ctest --test-dir native/build-fm --output-on-failure --parallel --timeout 600
@@ -486,19 +486,19 @@ jobs:
           # The FM profile, packaged beside HF's: its host, web station and GUI start too.
           if [ -n "$FM" ]; then
             case "$(uname -s)" in
-              Darwin) fdir="dist/Data2G FM.app/Contents/MacOS"; fhost=("$fdir/data2g-host-fm"); fweb=("$fdir/data2g-web-fm"); fgui=("$fdir/data2g-gui-fm") ;;
-              MINGW*|MSYS*) fhost=("$dir/data2g-host-fm.exe"); fweb=("$dir/data2g-web-fm.exe"); fgui=("$dir/data2g-gui-fm.exe") ;;
-              *) fhost=("$dir/data2g" fm host); fweb=("$dir/data2g" fm web); fgui=("$dir/data2g-fm") ;;
+              Darwin) fdir="dist/Iris-plus.app/Contents/MacOS"; fhost=("$fdir/iris-plus-host"); fweb=("$fdir/iris-plus-web"); fgui=("$fdir/iris-plus") ;;
+              MINGW*|MSYS*) fhost=("$dir/iris-plus-host.exe"); fweb=("$dir/iris-plus-web.exe"); fgui=("$dir/iris-plus.exe") ;;
+              *) fhost=("$dir/data2g" fm host); fweb=("$dir/data2g" fm web); fgui=("$dir/iris-plus") ;;
             esac
-            "${fhost[@]}" --help > /dev/null && echo "data2g-host-fm starts"
-            "${fweb[@]}" --help > /dev/null && echo "data2g-web-fm starts"
+            "${fhost[@]}" --help > /dev/null && echo "iris-plus-host starts"
+            "${fweb[@]}" --help > /dev/null && echo "iris-plus-web starts"
             if [ "$(uname -s)" = Darwin ]; then
-              exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "dist/Data2G FM.app/Contents/Info.plist")"
-              [ "$exe" = data2g-gui-fm ] || { echo "Data2G FM.app launches $exe, not data2g-gui-fm" >&2; exit 1; }
+              exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "dist/Iris-plus.app/Contents/Info.plist")"
+              [ "$exe" = iris-plus ] || { echo "Iris-plus.app launches $exe, not iris-plus" >&2; exit 1; }
             fi
             QT_QPA_PLATFORM=offscreen "${fgui[@]}" --no-log & pid=$!
             sleep 8
-            if kill -0 "$pid" 2>/dev/null; then kill "$pid" || true; echo "data2g-gui-fm started and stayed up"
+            if kill -0 "$pid" 2>/dev/null; then kill "$pid" || true; echo "iris-plus started and stayed up"
             else wait "$pid"; echo "the packaged FM GUI exited on its own" >&2; exit 1; fi
           fi
       # Named after what they run on, not the runner image; versioned only

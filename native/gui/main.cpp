@@ -11,6 +11,7 @@
 #include <cstdio>
 
 #include "app/log_dir.hpp"
+#include "config/brand.hpp"
 #include "app/station.hpp"
 #include "main_window.hpp"
 #include "settings_dialog.hpp"
@@ -20,22 +21,23 @@ using namespace data2g;
 int main(int argc, char** argv) {
     QApplication qapp(argc, argv);  // takes Qt's own flags out of argv first
     std::setlocale(LC_NUMERIC, "C");  // Qt set it from the environment; the protocol's numbers use "." (#164)
-    QCoreApplication::setOrganizationName(QStringLiteral("Data2G"));
-    QCoreApplication::setApplicationName(QStringLiteral("data2g-gui"));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("Data2G")));
+    QCoreApplication::setApplicationName(QString::fromStdString(config::brand("data2g-gui")));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));  // read back by the About box
     // Wayland's app_id: the compositor finds the icon through the .desktop file
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.cleverdomain.data2g"));
+    QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.irisplus") : QStringLiteral("org.cleverdomain.data2g"));
     QIcon icon;  // packaging/icons.qrc
     icon.addFile(QStringLiteral(":/data2g-48.png"));
     icon.addFile(QStringLiteral(":/data2g-256.png"));
     QApplication::setWindowIcon(icon);
     const auto store = app::open_config(argc, argv);  // shared with data2g-web and data2g-host
-    const app::Args a = app::parse(argc, argv, gui::load_settings(*store), "data2g-gui");
+    const std::string prog = config::brand("data2g-gui");
+    const app::Args a = app::parse(argc, argv, gui::load_settings(*store), prog.c_str());
     if (a.list_modes || a.list_audio_devices || a.list_rigs)
-        app::usage_error("--list-modes, --list-audio-devices and --list-rigs are data2g-host's", "data2g-gui");
+        app::usage_error(config::brand("--list-modes, --list-audio-devices and --list-rigs are data2g-host's"), prog.c_str());
     const auto level = app::parse_level(a.log_level);
     if (!level) {
-        std::fprintf(stderr, "data2g-gui: Unknown level: '%s'\n", a.log_level.c_str());
+        std::fprintf(stderr, "%s: Unknown level: '%s'\n", prog.c_str(), a.log_level.c_str());
         return 1;
     }
     app::g_level = *level;

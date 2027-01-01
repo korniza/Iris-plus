@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "config/brand.hpp"
 #include "app/log.hpp"
 #include "app/log_file.hpp"
 #include "app/options.hpp"
@@ -201,7 +202,7 @@ void Tnc::clearLog() {
 void Tnc::shareLog() {
     // One copy, replaced each time: res/xml/shared_paths.xml lends out this directory.
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/shared");
-    const QString file = dir + QStringLiteral("/data2g-log.txt");
+    const QString file = dir + QString::fromStdString(data2g::config::brand("/data2g-log.txt"));
     QDir().mkpath(dir);  // if it can't be, join_logs says so
     try {
         data2g::app::join_logs(data2g::androidapp::log_dir(), file.toStdString());

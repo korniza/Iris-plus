@@ -16,6 +16,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "config/brand.hpp"
 #include "app/log.hpp"
 #ifdef DATA2G_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"  // list_models, model_info
@@ -253,7 +254,7 @@ int first_argument([[maybe_unused]] int argc, [[maybe_unused]] char** argv) {
 }  // namespace
 
 void usage_error(const std::string& msg, const char* prog) {
-    std::fprintf(stderr, "usage: %-11s %s%s: error: %s\n", prog, usage().c_str(), prog, msg.c_str());
+    std::fprintf(stderr, "usage: %-11s %s%s: error: %s\n", prog, usage().c_str(), prog, config::brand(msg).c_str());
     log_to_file(ERROR, msg);  // once the log is open: a client that started us may show no console
     std::exit(2);
 }
@@ -366,7 +367,7 @@ Args parse(int argc, char** argv, Args a, const char* prog, const char* extra_he
     for (int i = first_argument(argc, argv); i < argc; ++i) {
         std::string arg = argv[i];
         if (arg == "-h" || arg == "--help") {
-            std::printf("usage: %-11s %s%s%s%s%s", prog, usage().c_str(), HELP, FM ? HELP_FM : "", HELP_TAIL, extra_help);
+            std::printf("usage: %-11s %s%s%s%s%s", prog, usage().c_str(), config::brand(HELP).c_str(), FM ? HELP_FM : "", config::brand(HELP_TAIL).c_str(), config::brand(extra_help).c_str());
             std::exit(0);
         }
         std::optional<std::string> inline_value;

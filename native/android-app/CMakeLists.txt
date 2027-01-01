@@ -74,8 +74,8 @@ endforeach()
 set(_app_id "org.cleverdomain.data2g")
 set(_app_name "Data2G TNC")
 if(DATA2G_PROFILE STREQUAL "fm")
-  string(APPEND _app_id ".fm")
-  set(_app_name "Data2G FM")
+  set(_app_id "io.github.korniza.irisplus")
+  set(_app_name "Iris-plus")
 endif()
 set_target_properties(data2g_android PROPERTIES
   QT_ANDROID_PACKAGE_SOURCE_DIR "${_pkg_dir}"

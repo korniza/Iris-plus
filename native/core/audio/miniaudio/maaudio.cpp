@@ -1,5 +1,6 @@
 #include "audio/miniaudio/maaudio.hpp"
 
+#include "config/brand.hpp"
 #include "audio/thread.hpp"
 
 #include <algorithm>
@@ -48,8 +49,9 @@ struct Context {
         check(ma_get_enabled_backends(enabled, ma_backend_null + 1, &n), "audio backends");
         // What the sound server shows (pavucontrol, qpwgraph), not "miniaudio".
         ma_context_config c = ma_context_config_init();
-        c.pulse.pApplicationName = "Data2G";
-        c.jack.pClientName = "Data2G";
+        static const std::string name = config::brand("Data2G");
+        c.pulse.pApplicationName = name.c_str();
+        c.jack.pClientName = name.c_str();
         const char* want = std::getenv("DATA2G_AUDIO_BACKEND");
         if (want == nullptr || *want == '\0') {
             if (const int b = g_backend; b >= 0) {
