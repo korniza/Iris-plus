@@ -1,8 +1,10 @@
 # Iris-plus στα V/U: γρήγορο ξεκίνημα
 
-Και οι δύο σταθμοί χρειάζονται το Iris-plus ή το Data2G **FM**. Δεν συνεργάζεται με την έκδοση HF του Data2G.
+Και οι δύο σταθμοί χρειάζονται το Iris-plus. Δεν συνεργάζεται με modem HF.
 
-Τα αρχεία των προγραμμάτων λέγονται ακόμα `data2g-…-fm`, όπως στο Data2G.
+## Linux και Raspberry Pi
+
+Αποσυμπίεσε το πακέτο και τρέξε `./iris-plus --config profiles/vasi-9600.conf`, με το προφίλ του σταθμού σου. Χωρίς οθόνη: `./iris-plus-web --config profiles/vasi-9600.conf --set-password` μία φορά και μετά `./iris-plus-web --config profiles/vasi-9600.conf --web-listen 0.0.0.0`. Το ανοίγεις από browser στη θύρα 8400.
 
 ## Ποιο προφίλ
 
