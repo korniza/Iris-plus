@@ -22,7 +22,7 @@ BEGIN
     BEGIN
       // Must match the signing certificate's subject once there is one
       // (and installer.nsi's Publisher). Placeholder until then.
-      VALUE "CompanyName",      "Data2G"
+      VALUE "CompanyName",      "@DATA2G_PRODUCT@"
       VALUE "FileDescription",  "@DATA2G_DESCRIPTION@"
       VALUE "FileVersion",      "@PROJECT_VERSION@.0"
       VALUE "InternalName",     "@DATA2G_RC_NAME@"

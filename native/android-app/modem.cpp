@@ -106,7 +106,7 @@ Modem::Modem() {
     });
     // Not app::open_log(), which sends Qt's messages to the log too: the sink above would log its own
     // qInfo() again and deadlock, and Qt warns dozens of times whenever a screen reader reads the page.
-    app::set_log_file(log_dir(), "data2g", static_cast<std::uintmax_t>(app::Args{}.log_max_kb) * 1024);
+    app::set_log_file(log_dir(), config::PROFILE == "fm" ? "iris-plus" : "data2g", static_cast<std::uintmax_t>(app::Args{}.log_max_kb) * 1024);
     const auto build = [](const char* cls, const char* field) {
         return QJniObject::getStaticObjectField<jstring>(cls, field).toString().toStdString();
     };
