@@ -1,43 +1,67 @@
 # Iris-plus
 
-**Fast data over VHF/UHF FM, for any station.** Base, mobile or handheld, run from a PC, a Raspberry Pi or an Android phone. Iris-plus is a fork of [Data2G](https://github.com/arodland/Data2G) by Andrew Rodland, which does all the heavy lifting. Data2G's releases are for HF; this fork builds its FM profile, makes different kinds of stations work together, and is the base for features of its own. It is experimental: the figures below come from a simulator, not from the air.
+Iris-plus is a data modem for VHF/UHF FM: connected sessions, file transfer, chat and broadcast over an ordinary analog FM channel, for any station. Base, mobile or handheld, run from a PC, a Raspberry Pi or an Android phone.
 
-Το Iris-plus στέλνει δεδομένα πάνω από αναλογικό FM στα VHF/UHF, για κάθε είδους σταθμό: βάση, αυτοκίνητο ή φορητό, με PC, Raspberry Pi ή κινητό Android. Είναι fork του [Data2G](https://github.com/arodland/Data2G) και η βάση για δικές του λειτουργίες, που θα προστεθούν στη συνέχεια.
+It is a fork of [Data2G](https://github.com/arodland/Data2G), the open-source HF data modem by Andrew Rodland, KC2G. The modem, its error correction and its protocol are Data2G's work. Data2G's releases are for HF; Iris-plus builds its FM profile into programs you can install, makes different kinds of FM stations work together, and is where features of its own will be added.
 
-## Τι αλλάζει σε σχέση με το Data2G
+## What Iris-plus adds
 
-- **Διαφορετικοί σταθμοί συνεργάζονται.** Σταθμοί με θύρα 9600 δουλεύουν μεταξύ τους σε WIDE, με την πλήρη ταχύτητα. Όποιος εκπέμπει από είσοδο μικροφώνου μένει αυτόματα σε NARROW, που είναι το εύρος που περνάει από εκεί.
-- **Έτοιμα προγράμματα FM.** Το GitHub φτιάχνει το FM για Windows και Android, δίπλα στα πακέτα που φτιάχνει ήδη το Data2G για Linux, Raspberry Pi και macOS.
-- **Android FM.** Ξεχωριστή εφαρμογή, που εγκαθίσταται δίπλα στην εφαρμογή HF.
-- **Έτοιμα προφίλ** για σταθμό σε θύρα 9600, σταθμό σε είσοδο μικροφώνου και φορητό, στον φάκελο [profiles](profiles).
+- **Mixed stations work together.** Stations on a 9600/data port use the full WIDE bandwidth between them. A station that transmits through a microphone input stays NARROW by itself, whatever the application asks for, because that is what a microphone input carries.
+- **FM programs, ready to download**, for Windows, Linux, Raspberry Pi and Android.
+- **Station profiles** for a 9600 port, a microphone input and a handheld, in [profiles](profiles).
 
-## Ταχύτητες
+## Speeds
 
-Καθαρή ταχύτητα σε προσομοίωση, με δυνατό σήμα, σταθερούς σταθμούς και κανάλι 25 kHz:
+Net throughput in simulation, with a strong signal, fixed stations and a 25 kHz channel:
 
-| Σύνδεση | Εύρος | Ταχύτητα |
+| Link | Bandwidth | Speed |
 |---|---|---|
-| Βάση με βάση, και οι δύο σε θύρα 9600 | WIDE | περίπου 18 kbps |
-| Φορητός με βάση σε θύρα 9600 | NARROW | περίπου 9,5 kbps |
-| Φορητός με φορητό | NARROW | περίπου 9 kbps |
+| Base to base, both on a 9600 port | WIDE | about 18 kbps |
+| Handheld to a base on a 9600 port | NARROW | about 9.5 kbps |
+| Handheld to handheld | NARROW | about 9 kbps |
 
-Με αδύναμο σήμα ή σε κίνηση η ταχύτητα πέφτει. Δεν υπάρχουν ακόμα μετρήσεις στον αέρα.
+Weak signals and moving stations are slower.
 
-## Ξεκίνημα
+## Status
 
-Οι ρυθμίσεις του ασύρματου, του interface και η πρώτη δοκιμή είναι στο [γρήγορο ξεκίνημα](docs/fm-quickstart-el.md).
+Iris-plus is experimental. The FM profile has run in simulation and over cross-connected audio, but these figures have not been measured on the air yet. Data2G's own FM format is unreleased and may still change, so keep both stations on the same build.
 
-- **Και οι δύο σταθμοί χρειάζονται την έκδοση FM.** Δεν συνεργάζεται με την έκδοση HF.
-- **Χρειάζεται interface ήχου με PTT**, όπως Digirig. Το Data2G δεν περνάει από το TNC Mode του ασύρματου.
-- **Windows και Android:** τα αρχεία είναι στα [FM build](../../actions/workflows/fm-build.yml), στο κάτω μέρος κάθε εκτέλεσης. Χρειάζεται σύνδεση στο GitHub.
-- **Linux και Raspberry Pi:** τα αρχεία είναι στα [CI build](../../actions/workflows/ci.yml). Θέλουν Debian 13, Ubuntu 24.04 ή νεότερο.
+It is free software provided without warranty. Use your judgment before making it a part of any critical or life-safety application.
 
-Για build από τον κώδικα: `DATA2G_PROFILE=fm tools/build_native.sh`
+## Getting started
 
-## Data2G
+You need an analog FM radio and an audio interface with PTT, such as a Digirig. A radio's built-in packet TNC mode is a different, slower modem and is not used.
 
-Το modem, το πρωτόκολλο και η τεκμηρίωση είναι του Data2G. Το αρχικό README είναι στο [README.data2g.md](README.data2g.md) και ο οδηγός χρήσης στο [docs/user-guide.md](docs/user-guide.md). Προβλήματα του Iris-plus αναφέρονται εδώ και όχι στο Data2G.
+- **Windows, Linux, Raspberry Pi and Android:** open the latest [FM build](../../actions/workflows/fm-build.yml) and download from the bottom of its page. You need to be signed in to GitHub. Linux needs Ubuntu 24.04, Debian 13 or later; a Raspberry Pi 4 or 5 needs 64-bit Raspberry Pi OS based on Debian 13 or later.
+- **Both stations need an FM build.** It does not talk to Data2G's HF version.
+- **Radio settings and the first test** are in the [quick start (in Greek)](docs/fm-quickstart-el.md).
+
+Data2G's [User's Guide](docs/user-guide.md) covers the windows, settings and applications. It is written for HF, and most of it applies here too.
+
+## Versatile
+
+Iris-plus keeps all of Data2G's interfaces. It has a VARA-compatible TNC for connected mode (Winlink, BBS), and a KISS TNC for applications like APRS. But there is also an extended non-connected mode where apps can send frames to designated "broadcast groups", with full control over the mode they're using, and subscribe to those groups on KISS ports. This lets you build chat or other sorts of interesting apps on top of Data2G without having to stick to the in-order guaranteed-delivery ARQ model.
+
+There is also an experimental option to detect connected-mode AX.25 over KISS and enable automatic rate shifting using metadata injected into the burst headers, so that you can go much faster than the default robust KISS mode, under good conditions.
+
+## Monitorable
+
+The spec is open, and Iris-plus comes with a built-in monitor mode that shows all decoded packets, with session reconstruction, and sender and receiver callsigns if you've heard the CONNECT or ID bursts. In the GUI, monitoring is a switch that runs whether or not the monitor window is open, and it includes your own transmissions (in their own color), so both sides of your sessions are followed.
+
+## Under the hood
+
+These come from Data2G: OFDM with crest-factor control, optimized constellations, long-block LDPC and polar codes, hybrid ARQ with soft combining, decision-directed channel re-estimation, transparent compression and receiver-driven rate shifting. [Data2G's README](README.data2g.md) explains each one, and lists the applications tested with it.
+
+## Developing
+
+```
+uv sync --extra dev
+DATA2G_PROFILE=fm uv run pytest tests -q       # the Python reference
+DATA2G_PROFILE=fm tools/build_native.sh --test # build native/, then ctest and pytest --native
+```
+
+Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The source keeps Data2G's names (`data2g/`, `DATA2G_*`), so that its improvements can be merged. Report Iris-plus problems here, not to Data2G.
 
 ## License
 
-Same as Data2G: [Artistic License 2.0](LICENSE) with an [additional permission](LICENSE_exception). Data2G incorporates features from [Ion](https://github.com/jesseforkum/ion-hf) by N0JLF, under the [Apache License 2.0](LICENSE_ion).
+Same as Data2G: [Artistic License 2.0](LICENSE), with an [additional permission](LICENSE_exception). Data2G incorporates features from [Ion](https://github.com/jesseforkum/ion-hf) by N0JLF, distributed under the [Apache License, v2.0](LICENSE_ion).
