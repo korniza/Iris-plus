@@ -262,7 +262,8 @@ class Engine:
         self.nofront = True  # set_nofront: Session.nofront (CAP_NOFRONT) for the next session
         self.single = singlecarrier.DEFAULT_ON  # set_single: Session.single (CAP_SINGLE) for the next session
         self.tx_const_env = False  # set_tx_const_env: Session.tx_const_env (REQ_TX_CONST_ENV) for the next session
-        self.cap = 2  # set_cap
+        self.cap = 2  # set_cap, at most max_cap
+        self.asked_cap = self.max_cap = 2  # set_cap's last argument; set_max_cap
         self.rate_margin = RATE_MARGIN_DEFAULT  # set_rate_margin: GearShifter.rate_margin (issue #668)
         self._extra: list = []  # bursts outside any session (CQ frames), sent when the channel is free
         self._ping_replied: dict = {}  # caller -> time of our last ping reply (PG.REPLY_HOLDOFF_S)
@@ -458,15 +459,24 @@ class Engine:
         F.pack_call(peer)  # ValueError before any state changes
         self._new_session()
         self.session.connect_tries = tries
-        self.session.connect(peer, cap, self.now)
+        self.session.connect(peer, min(cap, self.max_cap), self.now)
 
     def set_cap(self, cap: int):
         """This station's bandwidth cap code (the host's BW500...: modes.CAP_HZ)
         for the calls it answers: a session gets the lower of it and the
         caller's. Not for the session under way; connect() takes its own."""
+        self.asked_cap = cap
+        cap = min(cap, self.max_cap)
         self.cap = self.session.own_cap = cap
         if self.session.state in (S.IDLE, S.LISTEN, S.CLOSED):
             self.session.cap = cap
+
+    def set_max_cap(self, cap: int):
+        """The widest cap this station's radio path carries (modes.path_cap: an FM
+        mic input is NARROW), over whatever the host asks for: its own calls and
+        the ones it answers. Not for the session under way."""
+        self.max_cap = cap
+        self.set_cap(self.asked_cap)
 
     def set_chat(self, on: bool):
         self.chat = on

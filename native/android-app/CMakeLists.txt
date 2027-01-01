@@ -70,10 +70,17 @@ foreach(_java IN ITEMS "${DATA2G_ANDROID_AUDIO_JAVA_DIR}" "${DATA2G_ANDROID_RIG_
   data2g_stage_package_dir("${_java}" "${_pkg_dir}/src")
 endforeach()
 
+# The FM profile (-DDATA2G_PROFILE=fm) is an app of its own, beside HF's.
+set(_app_id "org.cleverdomain.data2g")
+set(_app_name "Data2G TNC")
+if(DATA2G_PROFILE STREQUAL "fm")
+  string(APPEND _app_id ".fm")
+  set(_app_name "Data2G FM")
+endif()
 set_target_properties(data2g_android PROPERTIES
   QT_ANDROID_PACKAGE_SOURCE_DIR "${_pkg_dir}"
-  QT_ANDROID_PACKAGE_NAME "org.cleverdomain.data2g"
-  QT_ANDROID_APP_NAME "Data2G TNC"
+  QT_ANDROID_PACKAGE_NAME "${_app_id}"
+  QT_ANDROID_APP_NAME "${_app_name}"
   QT_ANDROID_TARGET_SDK_VERSION 36
   QT_ANDROID_MIN_SDK_VERSION 29
   QT_ANDROID_VERSION_NAME "${DATA2G_VERSION}"

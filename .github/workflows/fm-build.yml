@@ -1,0 +1,115 @@
+# Data2G FM (VHF/UHF) for Windows and Android, as artifacts. Upstream's releases
+# leave FM out (release.yml: fm: false) and its Android app is HF only.
+name: FM build
+
+on:
+  push:
+    branches: ['fm-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: lukka/get-cmake@v4.4.0
+      - name: Install Qt  # as native-build.yml
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.11.1"
+          modules: qtwebsockets
+          cache: true
+          aqtsource: "git+https://github.com/miurahr/aqtinstall@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b"
+      - uses: actions/cache@v6
+        with:
+          path: native/.deps
+          key: deps-windows-x64-${{ hashFiles('native/cmake/*.cmake', 'tools/make_installer.sh', 'tools/sign.sh') }}
+      - uses: ilammy/msvc-dev-cmd@v1
+      # HF too: tools/package_app.sh stages FM beside it.
+      - name: Build
+        shell: bash
+        run: |
+          for p in hf fm; do
+            dir=native/build; [ "$p" = hf ] || dir=native/build-$p
+            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_PROFILE=$p \
+              -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON \
+              -DDATA2G_BUILD_RIG=ON -DDATA2G_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+            cmake --build "$dir" --parallel
+          done
+      - name: C++ tests (FM)
+        run: ctest --test-dir native/build-fm --output-on-failure --parallel --timeout 600
+      - name: Package
+        shell: bash
+        run: |
+          tools/package_app.sh native/build dist native/build-fm
+          mkdir dist/data2g/profiles
+          cp profiles/*.conf dist/data2g/profiles/
+          cp profiles/*.bat docs/fm-quickstart-el.md dist/data2g/
+          dist/data2g/data2g-host-fm.exe --help > /dev/null
+          for c in profiles/*.conf; do dist/data2g/data2g-host-fm.exe --config "$c" --list-modes > /dev/null; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: data2g-fm-windows-x64
+          path: dist
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    env:
+      QT_VERSION: "6.11.1"
+      NDK_VERSION: "28.2.13676358"
+    steps:  # as android-build.yml, arm64 only
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: lukka/get-cmake@v4.4.0
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;$NDK_VERSION" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Install Qt (host)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          dir: ${{ runner.temp }}
+          cache: true
+          aqtsource: "git+https://github.com/miurahr/aqtinstall@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b"
+      - name: Install Qt (Android arm64-v8a)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          dir: ${{ runner.temp }}
+          target: android
+          arch: android_arm64_v8a
+          cache: true
+          aqtsource: "git+https://github.com/miurahr/aqtinstall@8c3695d4a4e1ceabf6a74dc6c79681656dc6b74b"
+      - uses: actions/cache@v6
+        with:
+          path: native/.deps
+          key: deps-android-${{ hashFiles('native/cmake/*.cmake') }}
+      - name: Build
+        run: |
+          QT_ANDROID="$RUNNER_TEMP/Qt/$QT_VERSION/android_arm64_v8a" \
+          QT_HOST="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
+          BUILD_DIR="$PWD/native/build-android-fm" JOBS="$(nproc)" \
+          ANDROID_DEBUG_KEYSTORE=native/android-app/ci-debug.keystore \
+            tools/build_android.sh --abi arm64-v8a -- -DDATA2G_PROFILE=fm -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+          mv native/build-android-fm/data2g-tnc.apk data2g-fm-android-arm64.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          path: data2g-fm-android-arm64.apk
+          archive: false
+          if-no-files-found: error

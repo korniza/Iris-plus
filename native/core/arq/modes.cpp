@@ -209,6 +209,8 @@ bool selectable(const Mode& m) {
     return std::any_of(codes.begin(), codes.end(), [&](const auto& b) { return b.first == m.ofdm->sync_band; });
 }
 
+int path_cap(std::string_view tx_path) { return FM && tx_path == "mic" ? 1 : 2; }
+
 std::string_view single_band(int cap) { return cap == 2 ? "s24" : "s5"; }
 
 std::vector<const Mode*> allowed(int cap) {
