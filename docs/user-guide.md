@@ -909,7 +909,7 @@ Check that it is executable (`chmod +x`). Run it from a terminal to see any erro
 
 ## 12. Getting help
 
-- Report problems to SY1EKQ on [GitHub](https://github.com/korniza/Iris-plus).
+- Report problems to SY1EKQ on [GitHub](https://github.com/korniza/QRQ-Delta).
 
 A good report includes:
 

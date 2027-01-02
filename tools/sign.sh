@@ -392,7 +392,7 @@ sign_files() {  # $@ = Windows-relative paths under $dir, dir in $1
         --trusted-signing-account "$AZURE_CODE_SIGNING_NAME" \
         --trusted-signing-certificate-profile "$AZURE_CERT_PROFILE_NAME" \
         --description "QRQ-Delta" \
-        --description-url "https://github.com/korniza/Iris-plus" \
+        --description-url "https://github.com/korniza/QRQ-Delta" \
         --base-directory "$(cygpath -w "$dir")" \
         --verbosity Information \
         "$@"

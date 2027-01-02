@@ -32,8 +32,8 @@
     <name>Andrew Rodland</name>
   </developer>
 
-  <url type="homepage">https://github.com/korniza/Iris-plus</url>
-  <url type="bugtracker">https://github.com/korniza/Iris-plus/issues</url>
+  <url type="homepage">https://github.com/korniza/QRQ-Delta</url>
+  <url type="bugtracker">https://github.com/korniza/QRQ-Delta/issues</url>
 
   <provides>
     <binary>qrq-delta-hf</binary>

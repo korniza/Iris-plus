@@ -712,7 +712,7 @@ void MainWindow::show_about() {
                       "%3<br>"
                       "Created and maintained by %4<br><br>"
                       "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
-                      "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
+                      "<a href=\"https://github.com/korniza/QRQ-Delta\">GitHub</a><br><br>")
                        .arg(QString::fromStdString(std::string(config::NAME)), QCoreApplication::applicationVersion(),
                             config::PROFILE == "fm" ? tr("A data modem for VHF/UHF FM.") : tr("An HF data modem."), QString::fromStdString(std::string(config::MAINTAINER)));
 #ifdef QRQDELTA_HAVE_RIG
