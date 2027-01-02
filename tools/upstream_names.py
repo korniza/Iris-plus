@@ -175,8 +175,9 @@ def merge(rev: str) -> int:
         raise SystemExit(f"git merge-tree failed: {done.stdout}")
     tree = done.stdout.split("\n", 1)[0]
     git("read-tree", "-m", "-u", "HEAD", tree)
-    git("update-ref", "MERGE_HEAD", theirs)
-    (Path(git("rev-parse", "--absolute-git-dir")) / "MERGE_MSG").write_text(f"Merge {rev} of the original project, under our names\n")
+    state = Path(git("rev-parse", "--absolute-git-dir"))  # a merge in progress, as `git merge` leaves it
+    (state / "MERGE_HEAD").write_text(f"{theirs}\n")  # newer gits refuse `update-ref MERGE_HEAD`
+    (state / "MERGE_MSG").write_text(f"Merge {rev} of the original project, under our names\n")
     if done.returncode:
         print(done.stdout.split("\n", 1)[1])
         print("Conflicts: fix the marked files, `git add` them and `git commit`.")
