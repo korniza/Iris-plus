@@ -1,5 +1,6 @@
 #include "app/radio_setup.hpp"
 
+#include <QSettings>
 #include <QString>
 
 #include <algorithm>
@@ -10,6 +11,7 @@
 #include "app/language.hpp"
 #include "app/log.hpp"
 #include "app/station.hpp"
+#include "generated/config.hpp"
 #include "rig/config.hpp"
 
 namespace data2g::app {
@@ -133,6 +135,10 @@ QJsonObject sound_view(double peak) {
     if (db > QUIET_DB) return {{"ok", true}, {"text", text("Level good")}, {"note", QString()}};
     if (db > SILENT_DB) return {{"ok", false}, {"text", text("Quiet")}, {"note", text("Open the squelch, or turn the radio's volume up.")}};
     return {{"ok", false}, {"text", text("No sound")}, {"note", text("Switch the radio on, open the squelch and turn its volume up.")}};
+}
+
+bool first_start(const Args& a, const QSettings& store) {
+    return config::PROFILE == "fm" && !a.mycall && !store.value(QLatin1String(SETUP_KEY), false).toBool();
 }
 
 }  // namespace data2g::app

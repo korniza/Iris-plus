@@ -16,6 +16,8 @@
 #include "rig/cm108.hpp"
 #include "rig/serial_ports.hpp"
 
+class QSettings;
+
 namespace data2g::app {
 
 inline constexpr const char* RADIO_KEY = "setup/radio";  // in the settings: the id picked
@@ -52,5 +54,8 @@ QJsonArray radios_view();                                   // [{id, name, note,
 QJsonObject cable_view(const std::optional<Cable>& cable);  // {found, text, note, name}
 // The sound from the radio, by its peak (1.0 is full scale): {ok, text, note}
 QJsonObject sound_view(double peak);
+
+// Nobody has told this station its callsign or been through the wizard: start with it. FM only.
+bool first_start(const Args& a, const QSettings& store);
 
 }  // namespace data2g::app

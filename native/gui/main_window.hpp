@@ -82,8 +82,6 @@ public:
 
     // The setup wizard, over every page until it is done.
     void start_setup(SetupWizard::Step step = SetupWizard::LANGUAGE);
-    // Whether a start with these settings is a first one: no callsign, and the wizard never finished.
-    static bool first_start(const app::Args& a, const QSettings& store);
     // The language changed: this window has the old one's words, and its owner makes another (at `step` of the wizard, if any).
     std::function<void(std::optional<SetupWizard::Step> step)> reopen;
     FilesPage* files_page() const { return files_page_; }  // null: turned off

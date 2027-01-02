@@ -25,6 +25,7 @@
 
 #include "app/language.hpp"
 #include "app/photo.hpp"
+#include "app/radio_setup.hpp"
 #include "check.hpp"
 #include "files_page.hpp"
 #include "main_window.hpp"
@@ -221,7 +222,7 @@ void test_wizard(const QTemporaryDir& dir) {
     a.kiss_port = a.command_port + 2;
     QSettings store(dir.filePath(QStringLiteral("first.ini")), QSettings::IniFormat);
     store.setValue(QLatin1String(app::RECEIVED_DIR_KEY), dir.filePath(QStringLiteral("rx")));
-    check::is_true(gui::MainWindow::first_start(a, store) == (config::PROFILE == "fm"), "no callsign: a first start");
+    check::is_true(app::first_start(a, store) == (config::PROFILE == "fm"), "no callsign: a first start");
     if constexpr (config::PROFILE != "fm") return;
     auto w = std::make_unique<gui::MainWindow>(a, store);
     std::optional<gui::SetupWizard::Step> again;
@@ -265,7 +266,7 @@ void test_wizard(const QTemporaryDir& dir) {
     picture(*w, QStringLiteral("wizard-4"));
     press(*w, QStringLiteral("test_again"));
     check::is_true(!label(*w, "test_light_note").isEmpty() && !shown(*w, "light_yes"), "no such port here: said, and nothing asked");
-    check::is_true(!gui::MainWindow::first_start(w->station().args(), store), "not a first start any more");
+    check::is_true(!app::first_start(w->station().args(), store), "not a first start any more");
     press(*w, QStringLiteral("setup_next"));
     check::is_true(!w->findChild<gui::SetupWizard*>() && w->files_page()->isVisible() && shown(*w, "menu"), "the Files page");
     check::is_true(!shown(*w, "page_modem"), "on its own");

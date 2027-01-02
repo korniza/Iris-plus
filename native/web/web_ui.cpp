@@ -8,6 +8,7 @@
 #include <QTcpSocket>
 #include <QTimer>
 #include <QUrl>
+#include <QUrlQuery>
 #include <QWebSocket>
 
 #include <algorithm>
@@ -17,7 +18,10 @@
 #include <utility>
 
 #include "config/brand.hpp"
+#include "app/files_view.hpp"
+#include "app/language.hpp"
 #include "app/log_dir.hpp"
+#include "app/radio_setup.hpp"
 #include "app/settings.hpp"
 #include "app/spectrum.hpp"
 #include "app/web_password.hpp"
@@ -35,6 +39,10 @@ namespace data2g::web {
 namespace {
 
 constexpr qsizetype MAX_REQUEST = 1 << 20;
+constexpr qsizetype MAX_HEADERS = 64 << 10;
+constexpr const char* SEND_FILE = "/api/files/send";  // the one request that may be as big as a file
+constexpr double TEST_KEY_S = 2.0;                    // gui/setup_wizard.cpp's: long enough to look at the radio
+constexpr auto TEST_LISTEN = std::chrono::seconds(3);
 // The waterfall's dB ranges (gui/waterfall.cpp's): TX audio is full scale, so its own.
 constexpr double DB_FLOOR = -95.0, DB_CEIL = -20.0, TX_DB_FLOOR = -80.0, TX_DB_CEIL = -15.0;
 
@@ -51,6 +59,7 @@ const char* reason(int code) {
         case 401: return "Unauthorized";
         case 404: return "Not Found";
         case 403: return "Forbidden";
+        case 409: return "Conflict";
         case 405: return "Method Not Allowed";
         case 413: return "Payload Too Large";
         case 415: return "Unsupported Media Type";
@@ -72,6 +81,11 @@ WebUi::Reply page(int code, const char* name) {
     html.replace("<title>Data2G", "<title>" + product);
     html.replace("<h1>Data2G<", "<h1>" + product + "<");
     html.replace("<!-- credit -->", product + " " DATA2G_VERSION ". Created and maintained by " + QByteArray::fromStdString(std::string(config::MAINTAINER)) + ".");
+    // the words in the station's language, for the page's T(): escaped, so that no text ends the script
+    QByteArray words = json(app::texts());
+    words.replace('<', "\\u003c");
+    html.replace("<html lang=\"en\">", "<html lang=\"" + app::language().toUtf8() + "\">");
+    html.replace("/* texts */", "const TEXTS = " + words + ";");
     html = QByteArray::fromStdString(config::brand(html.toStdString()));
     QFile icon(QStringLiteral(":/web/qrq-delta.svg"));  // inlined, so the login page needs no open route
     if (icon.open(QIODevice::ReadOnly)) {
@@ -117,10 +131,13 @@ WebUi::WebUi(app::Args args, QSettings& store) : store_(store) {
     connect(timer, &QTimer::timeout, this, &WebUi::poll);
     timer->start(100);
     refresh_password();
+    app::set_language(store_);
+    set_files(config::PROFILE == "fm" && store_.value(QLatin1String(app::FILES_KEY), true).toBool());
     restart(args);
 }
 
 WebUi::~WebUi() {
+    if (files_) files_->detach();
     // before clients_ goes: a socket deleted later would report its disconnect into it
     for (Client& c : std::exchange(clients_, {})) {
         QObject::disconnect(c.socket, nullptr, this, nullptr);
@@ -136,10 +153,14 @@ quint16 WebUi::listen(const QHostAddress& address, quint16 port) {
 }
 
 void WebUi::restart(const app::Args& args) {
+    if (files_) files_->detach();
+    keyed_ = {};
+    peaks_.clear();
     station_.reset();  // stops it: PTT down, ports closed
     samples_.clear();
     error_.clear();
     station_ = std::make_unique<app::Station>(args);
+    if (files_) files_->attach(*station_);
     if (const auto bad = app::check(args)) {
         error_ = qs(*bad);
     } else {
@@ -178,7 +199,7 @@ void WebUi::poll() {
     auto& s = *station_;
     if (s.failed() && s.running()) {
         s.stop();
-        error_ = QStringLiteral("the engine stopped (see the log)");
+        error_ = app::text("the engine stopped (see the log)");
     }
     s.set_monitor(monitoring_, follow_);
     for (auto& d : s.take_dumps()) dumps_.push(std::move(d));
@@ -221,7 +242,9 @@ void WebUi::poll() {
             bins[qsizetype(i)] = char(std::lround(std::clamp((db[i] - floor) / (ceil - floor), 0.0, 1.0) * 255.0));
         QJsonObject row{{"tx", tx}, {"bins", QString::fromLatin1(bins.toBase64())}};
         if (!tx) {
-            row["peak"] = app::spectrum::peak(block, config::FS / 10);  // no further back than the block: FM's is shorter than 0.1 s
+            const double peak = app::spectrum::peak(block, config::FS / 10);
+            row["peak"] = peak;  // no further back than the block: FM's is shorter than 0.1 s
+            peaks_.push_back({std::chrono::steady_clock::now(), peak});
         }
         rows_.push(row);
     }
@@ -231,8 +254,10 @@ void WebUi::poll() {
     if (!samples_.empty() && (l.rx_bytes < samples_.back().rx || l.tx_bytes < samples_.back().tx)) samples_.clear();  // a new connection
     samples_.push_back({now, l.rx_bytes, l.tx_bytes});
     const double window = s.args().stats_interval > 0 ? s.args().stats_interval : 60.0;
+    while (!peaks_.empty() && now - peaks_.front().first > TEST_LISTEN) peaks_.pop_front();
     while (samples_.size() > 2 && std::chrono::duration<double>(now - samples_[1].t).count() >= window) samples_.pop_front();
 
+    const QJsonObject shown = files_ && !clients_.empty() ? app::files_view(*files_, error_) : QJsonObject();
     // ponytail: every client every tick, however slow its link; drop one
     // whose bytesToWrite() keeps growing if that ever backs up
     for (Client& c : clients_) {
@@ -245,7 +270,9 @@ void WebUi::poll() {
                 c.next_row = now + std::chrono::milliseconds(1000 / c.fps);
             }
         }
-        c.socket->sendTextMessage(QString::fromUtf8(json(status(c.seq, c.hex))));
+        QJsonObject o = status(c.seq, c.hex);
+        if (files_ && c.files != shown) o["files"] = c.files = shown;
+        c.socket->sendTextMessage(QString::fromUtf8(json(o)));
     }
 }
 
@@ -263,6 +290,7 @@ void WebUi::command(Client& c, const QString& message) {
         c.seq = {seq("b"), seq("d"), seq("c"), seq("w")};
         c.hex = hex;
         c.fps = fps();
+        c.files = {};
         c.hello = true;
     } else if (cmd == QLatin1String("fps")) {
         c.fps = fps();
@@ -303,16 +331,17 @@ QJsonObject WebUi::status(Seqs& seq, bool hex) const {
 
     const QString call = qs(a.mycall.value_or("NOCALL"));
     if (!s.running()) {
-        o["station"] = QStringLiteral("%1: stopped: %2").arg(call, error_);
+        o["station"] = app::text("%1: stopped: %2").arg(call, error_);
     } else {
         QStringList on;
         on << QStringLiteral("VARA %1:%2").arg(qs(a.listen)).arg(a.command_port);
         on << QStringLiteral("KISS %1:%2").arg(qs(a.listen)).arg(a.kiss_port);
         on << qs(app::audio_text(a));
         const std::string trouble = s.audio_trouble();
-        o["station"] = trouble.empty() ? QStringLiteral("%1 on %2").arg(call, on.join(QStringLiteral(", "))) : QStringLiteral("%1: %2").arg(call, qs(trouble));
+        o["station"] = trouble.empty() ? app::text("%1 on %2").arg(call, on.join(QStringLiteral(", "))) : QStringLiteral("%1: %2").arg(call, qs(trouble));
     }
     o["running"] = s.running();
+    if constexpr (config::PROFILE == "fm") o["first_start"] = app::first_start(a, store_);  // the page opens its setup wizard
     o["call"] = call;
     o["display_hz"] = app::spectrum::DISPLAY_HZ;  // the waterfall's width: the profile's
 
@@ -389,7 +418,12 @@ QJsonObject WebUi::settings() const {
                   {"audio_io", qs(station_->args().audio_io)},
                   {"profile", QString::fromUtf8(config::PROFILE.data(), config::PROFILE.size())},
                   {"live", QJsonArray::fromStringList(app::LIVE_SETTINGS)},  // taken without a restart (Station::update)
-                  {"running", station_->running()}};
+                  {"running", station_->running()},
+                  {"language", app::language()},
+                  {"files", files_ != nullptr}};
+    QJsonArray languages;
+    for (const app::Language& l : app::languages()) languages.append(QJsonArray{l.code, l.name, l.english});
+    o["languages"] = languages;
     QJsonObject choices;
     for (const char* f : {"rig_data_bits", "rig_stop_bits", "rig_parity", "rig_handshake", "rig_dtr", "rig_rts", "ptt_method",
                           "ptt_audio", "rig_mode"}) {
@@ -443,10 +477,20 @@ WebUi::Reply WebUi::handle(const QByteArray& method, const QByteArray& target, c
             }
             return {200, "application/json", json(o)};
         }
+        if (config::PROFILE == "fm") {
+            if (path == "/api/setup") return setup();
+            if (path == "/api/setup/test") return test();
+            if (path == "/api/files/received" && files_) return received(target);
+        }
         if (path == "/api/cm108") return {200, "application/json", json({{"cm108", cm108_list()}})};  // the Refresh button
         return error(404, QStringLiteral("no such page"));
     }
     if (method != "POST") return error(405, QStringLiteral("GET or POST"));
+    if (path == SEND_FILE && files_) {
+        if (!authed) return error(401, QStringLiteral("log in"));
+        if (content_type.trimmed() != "application/octet-stream") return error(415, QStringLiteral("POST application/octet-stream"));
+        return send_file(target, body);
+    }
     if (!content_type.trimmed().startsWith("application/json")) return error(415, QStringLiteral("POST application/json"));
     QJsonParseError bad;
     const QJsonDocument doc = QJsonDocument::fromJson(body, &bad);
@@ -454,11 +498,11 @@ WebUi::Reply WebUi::handle(const QByteArray& method, const QByteArray& target, c
     const QJsonObject in = doc.object();
     if (path == "/api/login") {
         const auto now = std::chrono::steady_clock::now();
-        if (now < next_login_) return error(429, QStringLiteral("wait a second"));
+        if (now < next_login_) return error(429, app::text("wait a second"));
         if (!app::check_web_password(store_, in.value(QStringLiteral("password")).toString())) {
             next_login_ = now + std::chrono::seconds(1);
             app::log_line(app::WARNING, "web UI: a wrong password");
-            return error(401, QStringLiteral("wrong password"));
+            return error(401, app::text("wrong password"));
         }
         QByteArray token(32, '\0');
         QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(token.data()), token.size() / 4);
@@ -492,7 +536,147 @@ WebUi::Reply WebUi::handle(const QByteArray& method, const QByteArray& target, c
         if (!station_->update(a)) restart(a);  // live where it can be: sessions and clients kept
         return {200, "application/json", json({{"ok", true}, {"running", station_->running()}, {"error", error_}})};
     }
+    if (path == "/api/options") {
+        if (const QJsonValue l = in.value(QStringLiteral("language")); l.isString()) {
+            app::set_language(l.toString());  // one nobody has is English
+            store_.setValue(QLatin1String(app::LANGUAGE_KEY), app::language());
+        }
+        if (const QJsonValue f = in.value(QStringLiteral("files")); f.isBool() && config::PROFILE == "fm") {
+            store_.setValue(QLatin1String(app::FILES_KEY), f.toBool());
+            set_files(f.toBool());
+        }
+        return {200, "application/json", json({{"ok", true}})};
+    }
+    if (config::PROFILE == "fm") {
+        if (path == "/api/setup") return set_up(in);
+        if (path == "/api/setup/test") return start_test();
+        if (path == "/api/files" && files_) return files(in);
+    }
     return error(404, QStringLiteral("no such endpoint"));
+}
+
+// -- files
+
+void WebUi::set_files(bool on) {
+    if (on == (files_ != nullptr)) return;
+    if (!on) {
+        files_->detach();
+        files_.reset();
+        return;
+    }
+    files_ = std::make_unique<app::Files>(app::default_files_dir(store_), app::default_received_dir(store_));
+    files_->my_name = [this] { return store_.value(QLatin1String(app::NAME_KEY)).toString(); };
+    if (station_) {  // it takes the client only before its start()
+        const app::Args a = station_->args();
+        restart(a);
+    }
+}
+
+WebUi::Reply WebUi::files(const QJsonObject& in) {
+    const auto str = [&](const char* k) { return in.value(QLatin1String(k)).toString(); };
+    const auto number = [&](const char* k) { return static_cast<std::int64_t>(std::clamp(in.value(QLatin1String(k)).toDouble(), 0.0, 1e12)); };
+    const QString what = str("do");
+    const auto is = [&](const char* w) { return what == QLatin1String(w); };
+    const Reply ok{200, "application/json", json({{"ok", true}})};
+    if (is("confirm")) return {200, "application/json", json(app::confirm_view(*files_, str("call"), str("name"), number("size"), number("small")))};
+    if (is("answer")) files_->answer(in.value(QStringLiteral("accept")).toBool(), in.value(QStringLiteral("add")).toBool());
+    else if (is("stop")) files_->stop();
+    else if (is("again")) files_->again();
+    else if (is("dismiss")) files_->dismiss();
+    else if (is("forget")) files_->remove_contact(str("call"));
+    else if (is("contact")) {
+        const QString call = str("call").trimmed().toUpper();
+        if (!files_->set_contact(call, str("name").trimmed())) return error(400, app::text("%1 isn't a callsign.").arg(call));
+    } else return error(400, QStringLiteral("no such action"));
+    return ok;
+}
+
+WebUi::Reply WebUi::send_file(const QByteArray& target, const QByteArray& content) {
+    const QUrlQuery q(QUrl::fromEncoded(target));
+    const QString to = q.queryItemValue(QStringLiteral("to"), QUrl::FullyDecoded).trimmed().toUpper();
+    const QString name = q.queryItemValue(QStringLiteral("name"), QUrl::FullyDecoded);
+    if (!app::Files::is_call(to)) return error(400, app::text("%1 isn't a callsign.").arg(to));
+    if (name.isEmpty() || content.isEmpty()) return error(400, app::text("The file is empty."));
+    if (!files_->send(to, name, content)) return error(409, app::text("The radio is busy, or another program is using it. Try again in a minute."));
+    return {200, "application/json", json({{"ok", true}})};
+}
+
+WebUi::Reply WebUi::received(const QByteArray& target) {
+    const QUrlQuery q(QUrl::fromEncoded(target));
+    const std::int64_t id = q.queryItemValue(QStringLiteral("id")).toLongLong();
+    for (const app::ReceivedFile& r : files_->received()) {
+        if (r.when_ms != id) continue;
+        QFile f(r.path);
+        if (!f.open(QIODevice::ReadOnly)) break;
+        const QByteArray content = f.readAll(), name = QUrl::toPercentEncoding(r.name);
+        files_->mark_seen(r.path);
+        // for the disk, never to be shown as a page of ours: it is from another station
+        return {200, "application/octet-stream", content,
+                "Content-Disposition: attachment; filename*=UTF-8''" + name + "\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: sandbox\r\n"};
+    }
+    return error(404, QStringLiteral("no such file"));
+}
+
+// -- the setup wizard (gui/setup_wizard.cpp's steps)
+
+WebUi::Reply WebUi::setup() const {
+    const auto saved = [&](const char* k) { return store_.value(QLatin1String(k)).toString(); };
+    const app::Args& a = station_->args();
+    return {200, "application/json", json({{"call", qs(a.mycall.value_or(""))}, {"name", saved(app::NAME_KEY)}, {"radio", saved(app::RADIO_KEY)}, {"flat", a.tx_path == "flat"},
+                                           {"radios", app::radios_view()}, {"cable", app::cable_view(app::find_cable())}})};
+}
+
+WebUi::Reply WebUi::set_up(const QJsonObject& in) {
+    const auto str = [&](const char* k) { return in.value(QLatin1String(k)).toString(); };
+    if (in.contains(QLatin1String("call"))) {
+        const QString call = str("call").trimmed().toUpper();
+        if (!app::Files::is_call(call)) return error(400, call.isEmpty() ? app::text("Type your callsign.") : app::text("%1 isn't a callsign.").arg(call));
+        store_.setValue(QLatin1String(app::NAME_KEY), str("name").trimmed());
+        app::Args a = station_->args();
+        a.mycall = call.toStdString();
+        app::save_settings(store_, a);
+        if (!station_->update(a)) restart(a);
+    } else if (in.contains(QLatin1String("radio"))) {
+        const app::Args a = app::set_radio(station_->args(), str("radio").toStdString(), in.value(QStringLiteral("flat")).toBool(), app::find_cable());
+        app::save_settings(store_, a);
+        store_.setValue(QLatin1String(app::RADIO_KEY), str("radio"));
+        restart(a);
+    } else if (in.value(QStringLiteral("done")).toBool()) {
+        store_.setValue(QLatin1String(app::SETUP_KEY), true);
+    }
+    return {200, "application/json", json({{"ok", true}, {"error", error_}})};
+}
+
+WebUi::Reply WebUi::test() const {
+    QJsonObject o{{"running", station_->running()}, {"tx", ""}};
+    double loudest = 0;
+    for (const auto& p : peaks_) loudest = std::max(loudest, p.second);
+    if (!peaks_.empty()) o["sound"] = app::sound_view(loudest);
+    if (keyed_.valid()) {
+        if (keyed_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+            o["tx"] = "keyed";
+        } else {
+            try {
+                keyed_.get();
+                o["tx"] = "done";
+            } catch (const std::exception& e) {
+                o["tx"] = "failed";
+                o["why"] = QString::fromUtf8(e.what());
+            }
+        }
+    }
+    return {200, "application/json", json(o)};
+}
+
+WebUi::Reply WebUi::start_test() {
+    if (!station_->running()) return error(409, app::text("the modem isn't running"));
+    if (!station_->rig_open()) return error(409, app::text("the PTT port can't be opened"));
+    try {
+        keyed_ = station_->test_ptt(TEST_KEY_S).share();
+    } catch (const std::exception& e) {
+        return error(409, QString::fromUtf8(e.what()));
+    }
+    return {200, "application/json", json({{"ok", true}})};
 }
 
 // ponytail: one request per connection (Connection: close), no keep-alive:
@@ -508,14 +692,14 @@ void WebUi::read(QTcpSocket* s) {
         s->disconnectFromHost();
     };
     if (s->property("answered").toBool()) return;  // anything after a request: ignored until the close
+    if (s->bytesAvailable() < s->property("whole").toLongLong()) return;  // a big one: looked at again once it is all here
     const QByteArray buf = s->peek(s->bytesAvailable());
     const auto answer = [&](const Reply& r) {
         s->setProperty("answered", true);
         respond(r);
     };
-    if (buf.size() > MAX_REQUEST) return answer(error(413, QStringLiteral("too large")));
-    const qsizetype end = buf.indexOf("\r\n\r\n");
-    if (end < 0) return;
+    const qsizetype end = buf.left(MAX_HEADERS).indexOf("\r\n\r\n");
+    if (end < 0) return buf.size() > MAX_HEADERS ? answer(error(413, QStringLiteral("too large"))) : void();
     const QList<QByteArray> lines = buf.left(end).split('\n');
     const QList<QByteArray> request = lines.first().trimmed().split(' ');
     if (request.size() != 3) return answer(error(400, QStringLiteral("bad request line")));
@@ -544,8 +728,12 @@ void WebUi::read(QTcpSocket* s) {
         ws_.handleConnection(s);  // the QWebSocket it makes owns s from here
         return;
     }
-    if (length < 0 || length > MAX_REQUEST) return answer(error(413, QStringLiteral("too large")));
-    if (buf.size() < end + 4 + length) return;
+    const bool file = files_ && request[1].startsWith(SEND_FILE) && logged_in(cookie);
+    if (length < 0 || length > (file ? qsizetype(app::FileTransfer::MAX_SIZE) : MAX_REQUEST)) return answer(error(413, QStringLiteral("too large")));
+    if (buf.size() < end + 4 + length) {
+        s->setProperty("whole", qlonglong(end + 4 + length));
+        return;
+    }
     s->read(end + 4 + length);
     answer(handle(request[0], request[1], type, cookie, buf.mid(end + 4, length)));
 }

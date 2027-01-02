@@ -11,6 +11,15 @@
 //   GET  /api/settings  the saved settings, their choices, devices, rig models
 //   POST /api/settings  {key: value, ...} over the running settings; saved, applied live (app::LIVE_SETTINGS) or by a restart
 //   GET  /api/sounding  HF: how long each sounding is on the air, {"narrow": [seconds, for 1, 2, ... repeats], "wide", "all"}
+//   POST /api/options   {"language": code, "files": bool}: kept in the settings, used at once (the page reloads for a language)
+//   GET  /api/setup     FM: the setup wizard's choices (app/radio_setup.hpp), with the interface plugged in now
+//   POST /api/setup     FM: what a step chose: {"call", "name"}, {"radio", "flat"} (restarts the modem), {"done": true}
+//   GET  /api/setup/test   FM: {"running", "sound": app::sound_view(), "tx": ""|"keyed"|"done"|"failed", "why"}
+//   POST /api/setup/test   FM: keys the radio for two seconds
+//   POST /api/files     FM: {"do": "answer", "accept", "add"}, "stop", "again", "dismiss", {"do": "contact", "call", "name"},
+//                       {"do": "forget", "call"}, {"do": "confirm", "call", "name", "size", "small"}: app::confirm_view()
+//   POST /api/files/send?to=CALL&name=NAME   FM: the file, as application/octet-stream
+//   GET  /api/files/received?id=N            FM: a received file (app/files_view.hpp's id), to be saved by the browser
 //   GET  /ws            WebSocket. Every 100 ms the server sends the state, and the
 //                       bursts, dumps, constellation and waterfall rows that client
 //                       has not had yet (each kept here with a sequence number, so
@@ -30,7 +39,7 @@
 // says whether it still holds). Setting a new password, from anywhere, ends
 // every session and closes every WebSocket.
 //
-// POSTs must be application/json: a page on another site can't send that
+// POSTs must be application/json, a file application/octet-stream: a page on another site can't send that
 // without a CORS preflight, which is never answered. WebSockets have no CORS,
 // so the upgrade must come from our own page: an Origin, if sent, naming the
 // Host it was sent to.
@@ -45,10 +54,13 @@
 #include <chrono>
 #include <cstdint>
 #include <deque>
+#include <future>
 #include <list>
 #include <memory>
 #include <set>
+#include <utility>
 
+#include "app/files.hpp"
 #include "app/mode_ladder.hpp"
 #include "app/station.hpp"
 #include "monitor/monitor.hpp"
@@ -92,6 +104,7 @@ private:
         bool hello = false;  // nothing is sent before its hello
         int fps = 10;        // waterfall rows a second, at most (10: every row; the engine reads 0.1 s blocks)
         std::chrono::steady_clock::time_point next_row{};
+        QJsonObject files = {};  // app::files_view() as it has it; sent when it is another
     };
     void read(QTcpSocket* s);
     // The stored password, re-read (another process may have set it); a new
@@ -102,6 +115,14 @@ private:
     // The state, and what came after `seq` (advanced to the newest).
     QJsonObject status(Seqs& seq, bool hex) const;
     QJsonObject settings() const;
+    void set_files(bool on);  // the Files tab, and what is behind it
+    Reply files(const QJsonObject& in);
+    Reply send_file(const QByteArray& target, const QByteArray& content);
+    Reply received(const QByteArray& target);
+    Reply setup() const;
+    Reply set_up(const QJsonObject& in);
+    Reply test() const;
+    Reply start_test();
 
     template <typename T>
     struct Log {  // the newest `cap` items, numbered from 1
@@ -122,7 +143,10 @@ private:
     std::set<QByteArray> sessions_;  // session cookies' tokens
     std::chrono::steady_clock::time_point next_login_{};  // a failed login holds off the next for a second
     int ticks_ = 0;
+    std::unique_ptr<app::Files> files_;  // FM, unless turned off; before the station, which it is attached to
     std::unique_ptr<app::Station> station_;
+    std::deque<std::pair<std::chrono::steady_clock::time_point, double>> peaks_;  // the input's, over the last seconds: the wizard's sound test
+    std::shared_future<void> keyed_;  // its transmission
     QString error_;
     bool monitoring_, follow_;
     Log<QJsonObject> bursts_{{}, 0, 500};

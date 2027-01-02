@@ -508,10 +508,6 @@ MainWindow::~MainWindow() {
     if (files_) files_->detach();  // the station goes first
 }
 
-bool MainWindow::first_start(const app::Args& a, const QSettings& store) {
-    return config::PROFILE == "fm" && !a.mycall && !store.value(QLatin1String(app::SETUP_KEY), false).toBool();
-}
-
 // The Files page, with what is behind it, made or taken away. A station made later is attached by restart().
 void MainWindow::set_files(bool on) {
     if (on == (files_page_ != nullptr)) return;

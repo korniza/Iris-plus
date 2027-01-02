@@ -35,6 +35,56 @@ showAppearance();
 :root[data-theme="light"] { --bg: #f3f1fa; --panel: #ffffff; --raised: #e9e4fa; --line: #d9d3ec; --edge: #7a729c; --text: #1d1838; --dim: #5f5884;
   --accent: #6544d0; --primary: #6544d0; --rung: #e9e4fa; --rung-edge: #8c82b4; --now-edge: #8f5f00;
   --busy-text: #8f5f00; --bad: #c03030; --on-bad: #fff; --ok: #2e7d32; color-scheme: light; }
+/* The Files tab and the setup wizard: bigger text, one thing at a time (docs/files.md) */
+.simple { font-size: 1.125rem; max-width: 62rem; margin: 0 auto; }
+.simple h2 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 16px; overflow-wrap: anywhere; }
+.simple p { margin: 12px 0; }
+.simple b { font-weight: 650; overflow-wrap: anywhere; }
+.about { color: var(--dim); }
+b + .about { display: block; }
+.step { font-size: 1rem; margin-bottom: 4px !important; }
+.about.on::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .4em; border-radius: 50%; background: var(--ok); }
+.act.big { padding: 12px 22px; font-size: 1.0625rem; min-height: 48px; }
+a.act { text-decoration: none; display: inline-block; text-align: center; }
+a.act.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.drop { border: 2px dashed var(--edge); border-radius: 12px; padding: 14px 16px 4px; text-align: center; }
+.drop .act { width: 100%; font-size: 1.375rem; padding: 16px; }
+.card, .rows { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.card { padding: 14px 18px; margin: 12px 0; }
+.with-button { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.with-button > :first-child { flex: 1 1 16rem; }
+.rows { list-style: none; margin: 16px 0; padding: 0; }
+.rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.rows li:last-child { border-bottom: 0; }
+.rows li > div { flex: 1 1 12rem; min-width: 0; }
+.rows .act { min-height: 44px; }
+ol.rows { counter-reset: n; }
+ol.rows li::before { counter-increment: n; content: counter(n) "."; }
+.feet { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.options { display: grid; gap: 12px; margin: 12px 0; }
+.options.two { grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); }
+.option { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 10px; padding: 12px 16px; font: inherit; cursor: pointer; }
+.option:has(input:checked) { background: var(--raised); outline: 2px solid var(--accent); outline-offset: -1px; }
+.option:has(input:focus-visible) { outline: 3px solid var(--text); outline-offset: 1px; }
+.option input { width: 1.25rem; height: 1.25rem; margin: 0; flex: none; }
+.mark { font-weight: 700; }
+.mark.ok { color: var(--ok); }
+.mark.bad { color: var(--bad); }
+.mark.ask { color: var(--busy-text); }
+h2 .mark { margin-right: .5ch; }
+.rows .mark { width: 1.5ch; }
+.percent { font-size: 3.25rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.left { font-size: 1.3125rem; }
+progress { width: 100%; height: 1.5rem; accent-color: var(--primary); }
+.above { display: block; margin: 14px 0 6px; }
+.simple input[type=text], dialog input[type=text] { width: 100%; font-size: 1.25rem; padding: 10px 14px; }
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 12px; padding: 22px 24px; width: min(30rem, calc(100vw - 32px)); font-size: 1.125rem; }
+dialog h2 { margin: 0; font-size: 1.375rem; }
+dialog::backdrop { background: rgba(0, 0, 0, .5); }
+/* on the Files tab the other tabs are behind Menu; in the wizard there is nothing else to press */
+body.files nav, body.files #logout, body.files footer, body.setting-up nav, body.setting-up #logout, body.setting-up footer,
+body.setting-up #menu-btn, body.setting-up .lamp, body.setting-up #call { display: none; }
+body:not(.files) #menu-btn { display: none; }
 /* Nothing animates but the waterfall, which is the content; keep it that way. */
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 * { box-sizing: border-box; }
@@ -144,6 +194,7 @@ input[type=range] { flex: 1; min-width: 120px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .menu { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 0; min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 .menu .title { color: var(--dim); font-size: 0.75rem; padding: 4px 14px; }
+#menu button { padding: 10px 20px; font-size: 1rem; }
 .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 6px 14px 6px 32px; cursor: pointer; position: relative; }
 .menu button:hover, .menu button:focus { background: var(--raised); }
 .menu button[aria-disabled=true] { color: var(--dim); cursor: default; }
@@ -178,6 +229,7 @@ input[type=range] { flex: 1; min-width: 120px; }
 <header>
   <div class="brand"><!-- logo --><h1>Data2G</h1></div>
   <nav role="tablist" aria-label="Pages">
+    <button role="tab" id="tab-btn-files" aria-controls="tab-files" aria-selected="false" tabindex="-1" data-tab="files" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7zM14 3v4h4M12 17v-6M9 13l3-3 3 3"/></svg>Files</button>
     <button role="tab" id="tab-btn-monitor" aria-controls="tab-monitor" aria-selected="true" data-tab="monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.5-7 4 14 3-10 1.5 3h4"/></svg>Modem</button>
     <button role="tab" id="tab-btn-packets" aria-controls="tab-packets" aria-selected="false" tabindex="-1" data-tab="packets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Monitor</button>
     <button role="tab" id="tab-btn-sounding" aria-controls="tab-sounding" aria-selected="false" tabindex="-1" data-tab="sounding" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5M10 20V10M15 20V6M20 20V3"/></svg>Sounding</button>
@@ -190,11 +242,27 @@ input[type=range] { flex: 1; min-width: 120px; }
   <span class="lamp busy" id="busy">BUSY<span class="sr-only">: off</span></span>
   <span class="lamp ptt" id="ptt">TX<span class="sr-only">: off</span></span>
   <button class="act" id="logout">Log out</button>
+  <button class="act" id="menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
 <!-- what screen readers are told unprompted, as the operator chose (Screen reader announcements) -->
 <div id="announcer" class="sr-only" aria-live="polite"></div>
+<div class="menu" id="menu" role="menu" aria-label="Menu" hidden>
+  <button role="menuitem" tabindex="-1" data-to="monitor">Modem</button>
+  <button role="menuitem" tabindex="-1" data-to="packets">Monitor</button>
+  <button role="menuitem" tabindex="-1" data-to="settings">Settings</button>
+  <div class="sep" role="separator"></div>
+  <button role="menuitem" tabindex="-1" id="menu-setup">Set up the radio…</button>
+  <button role="menuitem" tabindex="-1" id="menu-logout">Log out</button>
+</div>
+<dialog id="contact" aria-labelledby="contact-title"></dialog>
 <main>
+<section id="setup" class="simple" hidden></section>
+<section id="tab-files" role="tabpanel" aria-labelledby="tab-btn-files" hidden>
+  <div id="files" class="simple" tabindex="-1"></div>
+  <input type="file" id="pick" hidden>
+</section>
+
 <section id="tab-monitor" role="tabpanel" aria-labelledby="tab-btn-monitor">
   <div class="session">
     <div><h2 id="link">-</h2><p id="link-more"></p></div>
@@ -271,6 +339,8 @@ input[type=range] { flex: 1; min-width: 120px; }
   <div class="groups">
     <fieldset><legend>Station</legend>
       <div class="row"><label for="mycall">Callsign</label><input id="mycall" data-kind="str" placeholder="NOCALL"></div>
+      <div class="check" id="files-on-row" hidden><input type="checkbox" id="files-on" aria-describedby="files-on-hint"><label for="files-on">Send and receive files</label></div>
+      <div class="hint under-check" id="files-on-hint" hidden>The Files page. While no other program is connected, calls from stations that send a file are answered.</div>
       <div class="check"><input type="checkbox" id="busy_sense" data-kind="bool"><label for="busy_sense" title="Detect ongoing Data2G transmissions whose start was missed and light BUSY. Turn off if interference keeps BUSY stuck on.">Mid-burst BUSY</label></div>
       <div class="row"><label for="cw_id">CW ID</label><span class="inline">
         <select id="cw_id" data-kind="str" title="A CW (Morse) ID on 1500 Hz: ahead of the station's turn every 10 minutes in a session and once after it, and after KISS or CQ transmissions. Peers need session version 5 to wait it out.">
@@ -359,6 +429,7 @@ input[type=range] { flex: 1; min-width: 120px; }
   <section class="part" aria-labelledby="part-computer"><h2 class="part-title" id="part-computer">Computer</h2>
   <div class="groups">
     <fieldset><legend>Main window</legend>
+      <div class="row"><label for="language">Language</label><select id="language"></select></div>
       <div class="row"><label for="appearance">Appearance</label>
         <select id="appearance" aria-describedby="appearance-hint"><option value="system">Same as the system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
       <div class="hint" id="appearance-hint">Kept in this browser, and used at once.</div>
@@ -401,6 +472,21 @@ input[type=range] { flex: 1; min-width: 120px; }
 "use strict";
 const $ = id => document.getElementById(id);
 
+// ---- the station's language (app/language.hpp): the page is written in English, and its words are replaced here
+/* texts */
+const T = (english, ...args) => (TEXTS[english] ?? english).replace(/%(\d)/g, (all, n) => args[n - 1] ?? all);
+(function translate() {
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), all = [];
+  while (words.nextNode()) if (words.currentNode.parentNode.localName !== "script") all.push(words.currentNode);
+  const other = s => TEXTS[s.trim().replace(/\s+/g, " ")];
+  for (const n of all) {
+    const t = other(n.data);
+    if (t) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0];
+  }
+  for (const a of ["title", "placeholder", "aria-label"])
+    for (const e of document.querySelectorAll(`[${a}]`)) e.setAttribute(a, other(e.getAttribute(a)) || e.getAttribute(a));
+})();
+
 // ---- tabs: the WAI-ARIA tabs pattern (arrow keys, Home and End move and
 // select; only the selected tab is in the Tab order)
 const tabButtons = [...document.querySelectorAll("nav [role=tab]")];
@@ -411,6 +497,7 @@ function selectTab(b) {
     o.tabIndex = on ? 0 : -1;
     $("tab-" + o.dataset.tab).hidden = !on;
   }
+  document.body.classList.toggle("files", b.dataset.tab === "files");
   if (b.dataset.tab === "settings" && !dirty.size) loadSettings();
   if (b.dataset.tab === "monitor") resizeScope();
   if (b.dataset.tab === "packets") $("dumps").scrollTop = $("dumps").scrollHeight;
@@ -438,11 +525,11 @@ async function post(path, body) {
 // ---- monitor: formatting as gui/main_window.cpp
 function linkText(l) {
   switch (l.state) {
-    case "LISTEN": case "listen": return "Listening";
-    case "CONNECTING": case "connecting": return "Connecting to " + l.peer;
-    case "CONNECTED": case "connected": return "Connected to " + l.peer;
-    case "DISCONNECTING": case "disconnecting": return "Disconnecting from " + l.peer;
-    default: return "Not listening";  // idle, closed
+    case "LISTEN": case "listen": return T("Listening");
+    case "CONNECTING": case "connecting": return T("Connecting to %1", l.peer);
+    case "CONNECTED": case "connected": return T("Connected to %1", l.peer);
+    case "DISCONNECTING": case "disconnecting": return T("Disconnecting from %1", l.peer);
+    default: return T("Not listening");  // idle, closed
   }
 }
 const rate = bps => bps < 1000 ? [String(bps), "bps"] : [(bps / 1000).toFixed(1), "kbps"];
@@ -545,10 +632,10 @@ function clearClip() { clipLatched = false; drawOverlay(); describeWaterfall(); 
 // For screen readers, the waterfall's description carries what an operator
 // acts on from it: the receive level (to 3 dB) and CLIP.
 function describeWaterfall() {
-  let d = `The receive spectrum, 0 to ${displayHz / 1000} kHz, newest at the top.`;
-  if (peak > 0) d += ` Receive level ${Math.round(Math.max(-60, 20 * Math.log10(peak)) / 3) * 3 + 0} dBFS.`;
-  else d += " No receive audio.";
-  if (clipLatched) d += " CLIP: the receive audio reached full scale.";
+  let d = T("The receive spectrum, 0 to %1 kHz, newest at the top.", displayHz / 1000);
+  if (peak > 0) d += " " + T("Receive level %1 dBFS.", Math.round(Math.max(-60, 20 * Math.log10(peak)) / 3) * 3 + 0);
+  else d += " " + T("No receive audio.");
+  if (clipLatched) d += " " + T("CLIP: the receive audio reached full scale.");
   if ($("wf-desc").textContent !== d) $("wf-desc").textContent = d;
 }
 describeWaterfall();
@@ -622,12 +709,12 @@ function drawCons() {
   }
   cx.stroke();
   const decoded = `${plot.n_cw - plot.n_failed}`;
-  $("cons-desc").textContent = plot.live ? `The received symbols of a ${plot.mode} burst, still arriving.`
-                             : plot.lost ? `The received symbols of a ${plot.mode} burst that was lost.`
-                             : plot.n_failed ? `The received symbols of the last burst, ${plot.mode}. ${decoded} of ${plot.n_cw} codewords decoded.`
-                                         : `The received symbols of the last burst, ${plot.mode}.`;
+  $("cons-desc").textContent = plot.live ? T("The received symbols of a %1 burst, still arriving.", plot.mode)
+                             : plot.lost ? T("The received symbols of a %1 burst that was lost.", plot.mode)
+                             : plot.n_failed ? T("The received symbols of the last burst, %1. %2 of %3 codewords decoded.", plot.mode, decoded, plot.n_cw)
+                                         : T("The received symbols of the last burst, %1.", plot.mode);
   cx.fillStyle = "#aba4d0"; cx.font = "11px system-ui, sans-serif";
-  cx.fillText(plot.mode + (plot.live ? " (live)" : plot.lost ? " (lost)" : plot.n_failed ? ` (${decoded}/${plot.n_cw} decoded)` : ""), 10, 18);
+  cx.fillText(plot.mode + (plot.live ? T(" (live)") : plot.lost ? T(" (lost)") : plot.n_failed ? T(" (%1/%2 decoded)", decoded, plot.n_cw) : ""), 10, 18);
 }
 function resizeScope() { drawOverlay(); drawCons(); }
 addEventListener("resize", resizeScope);
@@ -648,7 +735,7 @@ let soundingSeconds = {}, soundingOn = false;
 const clock = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 function showDuration() {
   const s = soundingSeconds[$("sounding-bands").value]?.[Number($("sounding-repeats").value) - 1];
-  $("sounding-duration").textContent = s === undefined ? "-" : `${Math.floor(Math.round(s) / 60)} min ${Math.round(s) % 60} s`;
+  $("sounding-duration").textContent = s === undefined ? "-" : T("%1 min %2 s", Math.floor(Math.round(s) / 60), Math.round(s) % 60);
 }
 async function loadSounding() {  // on each visit: the CW ID's length follows the callsign
   try {
@@ -664,22 +751,26 @@ function showSounding(s) {
   $("tab-btn-sounding").hidden = !s;
   if (!s) return;
   soundingOn = s.sending;
-  $("sounding-send").textContent = s.sending ? "Cancel" : "Send";
+  $("sounding-send").textContent = s.sending ? T("Cancel") : T("Send");
   for (const id of ["sounding-bands", "sounding-repeats", "sounding-unkey"]) $(id).disabled = s.sending;
-  $("sounding-state").textContent = s.sending ? `Sending: ${clock(s.elapsed_s)} of ${clock(s.total_s)}` : s.refused ? "" : "Not sending";
-  const refused = s.refused && !s.sending ? `Not sent: ${s.refused}.` : "";
+  $("sounding-state").textContent = s.sending ? T("Sending: %1 of %2", clock(s.elapsed_s), clock(s.total_s)) : s.refused ? "" : T("Not sending");
+  const refused = s.refused && !s.sending ? T("Not sent: %1.", s.refused) : "";
   if ($("sounding-refused").textContent !== refused) $("sounding-refused").textContent = refused;  // a live region: only on a change
 }
 
+function resultText(r) {  // the server's words are English: the class below is made of them
+  const m = r.match(/^Incomplete data \((\d+)\/(\d+)\)$/);
+  return m ? T("Incomplete data (%1/%2)", m[1], m[2]) : T(r);
+}
 function addBursts(list) {
   const body = $("bursts");
   for (const b of list) {
     const tr = body.insertRow(0);  // newest first
     const time = new Date(b.t).toTimeString().slice(0, 8);
-    for (const v of [time, b.from || "-", b.mode, b.snr === null ? "-" : b.snr.toFixed(1), b.result]) tr.insertCell().textContent = v;
+    for (const v of [time, b.from || "-", b.mode, b.snr === null ? "-" : b.snr.toFixed(1), resultText(b.result)]) tr.insertCell().textContent = v;
     if (b.snr !== null && (b.result === "OK" || b.result.startsWith("Incomplete"))) {
       setNumber($("snr"), b.snr.toFixed(1), "dB");
-      $("snr-from").textContent = b.from ? "from " + b.from : "last burst";
+      $("snr-from").textContent = b.from ? T("from %1", b.from) : T("last burst");
     }
     tr.cells[1].className = "from";
     tr.cells[1].title = b.from;  // cut short in the column: a callsign fits, "W1AW's session" may not
@@ -710,12 +801,12 @@ function show(s) {
   $("call").textContent = s.call;
   $("station").textContent = s.station;
   displayHz = s.display_hz;
-  const l = s.link, state = linkText(l);
-  if ($("link").textContent !== (s.running ? state : "Stopped")) $("link").textContent = s.running ? state : "Stopped";
+  const l = s.link, state = linkText(l), stopped = T("Stopped");
+  if ($("link").textContent !== (s.running ? state : stopped)) $("link").textContent = s.running ? state : stopped;
   const more = [];  // under it: the session's bandwidth, the dial; stopped, why
-  if (state.startsWith("Connected")) more.push(l.bw);
-  if (s.dial) more.push((s.dial / 1e6).toFixed(4) + " MHz");
-  else if ("dial" in s) more.push("Dial -");
+  if (l.state.toLowerCase() === "connected") more.push(l.bw);
+  if (s.dial) more.push(T("%1 MHz", (s.dial / 1e6).toFixed(4)));
+  else if ("dial" in s) more.push(T("Dial -"));
   $("link-more").textContent = s.running ? more.join(", ") : s.station;
   $("link-more").classList.toggle("bad", !s.running);
   $("mode").textContent = !l.mode ? "-" : l.mode_hz !== undefined ? `${l.mode}, ${l.mode_hz} Hz` : l.mode;
@@ -724,9 +815,9 @@ function show(s) {
   $("rx-bytes").textContent = bytes(l.rx_bytes);
   $("tx-bytes").textContent = bytes(l.tx_bytes);
   showLadder(s.ladder);
-  const c = s.counters, trouble = [["overflows", c.overflows], ["dropped", c.dropped], ["late", c.late],
-                                   ["underruns", c.underruns], ["decode dropped", c.decode_dropped]].filter(t => t[1]);
-  $("counters").textContent = "Audio: " + (trouble.map(t => t.join(" ")).join(", ") || "no errors") + `, backlog ${c.backlog_s.toFixed(1)} s`;
+  const c = s.counters, trouble = [[T("overflows"), c.overflows], [T("dropped"), c.dropped], [T("late"), c.late],
+                                   [T("underruns"), c.underruns], [T("decode dropped"), c.decode_dropped]].filter(t => t[1]);
+  $("counters").textContent = T("Audio: %1, backlog %2 s", trouble.map(t => t.join(" ")).join(", ") || T("no errors"), c.backlog_s.toFixed(1));
   $("counters").classList.toggle("bad", trouble.length > 0);
   setLamp($("busy"), s.busy);
   setLamp($("ptt"), s.ptt);
@@ -743,6 +834,8 @@ function show(s) {
   for (const r of s.rows) addRow(r);
   if (s.rows.length) { drawOverlay(); describeWaterfall(); }
   if (s.constellation) { plot = s.constellation; drawCons(); }
+  if (s.files) showFiles(s.files);
+  if (!started) start(s);
   Object.assign(seq, s.seq);
 }
 
@@ -759,14 +852,14 @@ function showLadder(l) {
     e.className = i === l.at ? "now" : i < l.at ? "under" : "";
     return e;
   }));
-  $("ladder-text").textContent = l.at < 0 ? `up to ${kbps(top)} kbps` : `${kbps(l.bps[l.at])} of ${kbps(top)} kbps`;
-  $("ladder-desc").textContent = l.at < 0 ? `${l.bps.length} modes, the fastest ${kbps(top)} kbps. None in use yet.`
-                                          : `Mode ${l.at + 1} of ${l.bps.length}, slowest first: ${kbps(l.bps[l.at])} kbps of ${kbps(top)}.`;
+  $("ladder-text").textContent = l.at < 0 ? T("up to %1 kbps", kbps(top)) : T("%1 of %2 kbps", kbps(l.bps[l.at]), kbps(top));
+  $("ladder-desc").textContent = l.at < 0 ? T("%1 modes, the fastest %2 kbps. None in use yet.", l.bps.length, kbps(top))
+                                          : T("Mode %1 of %2, slowest first: %3 kbps of %4.", l.at + 1, l.bps.length, kbps(l.bps[l.at]), kbps(top));
 }
 
 function setLamp(lamp, lit) {
   lamp.classList.toggle("lit", lit);
-  const state = lamp.querySelector(".sr-only"), text = lit ? ": on" : ": off";
+  const state = lamp.querySelector(".sr-only"), text = lit ? T(": on") : T(": off");
   if (state.textContent !== text) state.textContent = text;
 }
 
@@ -800,11 +893,11 @@ let said = null;
 function tell(now) {
   if (said) {
     const news = [];
-    if (said.running && !now.running) news.push("The modem stopped. " + now.station);
+    if (said.running && !now.running) news.push(T("The modem stopped: %1", now.station));
     if (now.link !== said.link) news.push(now.link);
     if (announceLevel === "all") {
-      if (now.busy !== said.busy) news.push(now.busy ? "BUSY on" : "BUSY off");
-      if (now.tx !== said.tx) news.push(now.tx ? "TX on" : "TX off");
+      if (now.busy !== said.busy) news.push(now.busy ? T("BUSY on") : T("BUSY off"));
+      if (now.tx !== said.tx) news.push(now.tx ? T("TX on") : T("TX off"));
     }
     announce(news.join(". "));
   }
@@ -819,8 +912,8 @@ function connect() {
   };
   ws.onmessage = e => show(JSON.parse(e.data));
   ws.onclose = async () => {
-    if ($("conn").className !== "down") announce("No connection to data2g-web.");
-    $("conn").textContent = "no connection to data2g-web"; $("conn").className = "down";
+    if ($("conn").className !== "down") announce(T("No connection to data2g-web."));
+    $("conn").textContent = T("no connection to data2g-web"); $("conn").className = "down";
     try {  // logged out, or the password changed: the login page
       if ([401, 503].includes((await fetch("/api/session")).status)) { location.reload(); return; }
     } catch (e) {}
@@ -830,9 +923,9 @@ function connect() {
 
 // ---- settings (gui/settings_dialog.cpp's fields; app/settings.hpp's keys)
 const LABELS = {  // in app::rig_choices' order, as the dialog's
-  rig_data_bits: ["Default"], rig_stop_bits: ["Default"], rig_parity: ["Default", "None", "Odd", "Even"],
-  rig_handshake: ["Default", "None", "XON/XOFF", "Hardware"], rig_dtr: ["Neither", "High", "Low"], rig_rts: ["Neither", "High", "Low"],
-  ptt_method: ["None (VOX or the application)", "CAT", "DTR", "RTS", "CM108"], ptt_audio: ["Mic / front", "Data / rear"], rig_mode: ["None", "USB", "Data/Pkt"],
+  rig_data_bits: [T("Default")], rig_stop_bits: [T("Default")], rig_parity: [T("Default"), T("None"), T("Odd"), T("Even")],
+  rig_handshake: [T("Default"), T("None"), "XON/XOFF", T("Hardware")], rig_dtr: [T("Neither"), T("High"), T("Low")], rig_rts: [T("Neither"), T("High"), T("Low")],
+  ptt_method: [T("None (VOX or the application)"), "CAT", "DTR", "RTS", "CM108"], ptt_audio: [T("Mic / front"), T("Data / rear")], rig_mode: [T("None"), "USB", T("Data/Pkt")],
 };
 const PORT = {NONE: 0, SERIAL: 1, NETWORK: 2, OTHER: 3};
 let cfg = null, models = new Map();  // number -> [number, label, port, micdata]
@@ -844,7 +937,7 @@ const fields = () => document.querySelectorAll("#settings [data-kind]");
 function options(sel, list, current) {  // [[value, label]...]; a current value not in the list is kept, marked
   sel.replaceChildren();
   for (const [v, l] of list) sel.add(new Option(l, v));
-  if (![...sel.options].some(o => o.value === String(current))) sel.add(new Option(`${current} (not found)`, current));
+  if (![...sel.options].some(o => o.value === String(current))) sel.add(new Option(T("%1 (not found)", current), current));
 }
 
 function modelText(n) { const m = models.get(n); return m ? `${m[1]} (${m[0]})` : String(n); }
@@ -881,7 +974,7 @@ function sync() {  // what shows, as the dialog's sync_interface and sync_rig
   for (const el of document.querySelectorAll("[data-port=serial]")) el.hidden = !serial;
   document.querySelector("[data-port=device]").hidden = !cat || port === PORT.NONE;
   for (const el of document.querySelectorAll("[data-cat]")) el.hidden = !cat;
-  $("rig_device").placeholder = port === PORT.SERIAL ? "/dev/ttyUSB0 or COM5" : n === 2 ? "localhost:4532" : port === PORT.NETWORK ? "host:port" : "(Hamlib's default)";
+  $("rig_device").placeholder = port === PORT.SERIAL ? T("/dev/ttyUSB0 or COM5") : n === 2 ? "localhost:4532" : port === PORT.NETWORK ? "host:port" : T("(Hamlib's default)");
   const pm = $("ptt_method");
   if (cat !== hadCat) {  // picking a rig makes CAT the PTT if nothing keyed; dropping it, the reverse
     hadCat = cat;
@@ -891,7 +984,7 @@ function sync() {  // what shows, as the dialog's sync_interface and sync_rig
   pm.querySelector("option[value=cat]").disabled = !cat;
   const method = pm.value, line = method === "dtr" || method === "rts";
   $("ptt_device-row").hidden = !line;
-  $("ptt_device").placeholder = serial ? "(the CAT port)" : "/dev/ttyUSB0 or COM5";
+  $("ptt_device").placeholder = serial ? T("(the CAT port)") : T("/dev/ttyUSB0 or COM5");
   $("lines-row").hidden = !(line || serial);  // the other line on the PTT port, or both on a serial CAT port
   $("rig_dtr-set").hidden = method === "dtr";
   $("rig_rts-set").hidden = method === "rts";
@@ -902,16 +995,16 @@ function sync() {  // what shows, as the dialog's sync_interface and sync_rig
   const logs = $("log_max_kb").value !== "0";  // empty: a number being retyped
   $("log_files").checked = logs;
   $("log_max_kb").disabled = $("log_dir").disabled = !logs;
-  $("data-port").textContent = "data on " + (Number($("command_port").value) + 1);
+  $("data-port").textContent = T("data on %1", Number($("command_port").value) + 1);
   const e = Number($("decoder_effort").value);
-  $("decoder_effort-v").textContent = e === 25 ? "25 (default)" : e;
+  $("decoder_effort-v").textContent = e === 25 ? T("25 (default)") : e;
   const nr = Number($("noise_rule").value);
-  $("noise_rule-v").textContent = nr === 0 ? "off" : nr === 1 ? "1.00 (default)" : nr.toFixed(2);
+  $("noise_rule-v").textContent = nr === 0 ? T("off") : nr === 1 ? T("1.00 (default)") : nr.toFixed(2);
   $("save").disabled = $("revert").disabled = !dirty.size;
   // a change the running station can't take live (app::needs_restart): say what OK costs
   const restart = cfg.running && [...dirty].some(id => !cfg.live.includes(id) && read($(id)) !== cfg.values[id]);
   $("restart-warn").hidden = !restart;
-  $("save").textContent = restart ? "Save and restart" : "Save";
+  $("save").textContent = restart ? T("Save and restart") : T("Save");
 }
 
 async function loadSettings() {
@@ -921,18 +1014,22 @@ async function loadSettings() {
   const v = cfg.values;
   models = new Map(cfg.rig_models.map(m => [m[0], m]));
   $("rig-models").replaceChildren(...cfg.rig_models.map(m => new Option(`${m[1]} (${m[0]})`)));
-  const dev = list => [["", "(system default)"], ...list.map(n => [n, n])];
+  const dev = list => [["", T("(system default)")], ...list.map(n => [n, n])];
   options($("input_device"), dev(cfg.inputs), v.input_device);
   options($("output_device"), dev(cfg.outputs), v.output_device);
   options($("sample_rate"), [8000, 16000, 24000, 32000, 48000, 96000].map(r => [r, r]), v.sample_rate);
-  options($("rig_baud"), [[0, "Default"], ...[1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200].map(b => [b, b])], v.rig_baud);
+  options($("rig_baud"), [[0, T("Default")], ...[1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200].map(b => [b, b])], v.rig_baud);
   for (const [f, values] of Object.entries(cfg.choices)) options($(f), values.map((x, i) => [x, LABELS[f][i] ?? x]), v[f]);
-  options($("cm108_device"), [["", "(the only one plugged in)"], ...cfg.cm108], v.cm108_device);
+  options($("cm108_device"), [["", T("(the only one plugged in)")], ...cfg.cm108], v.cm108_device);
   $("tci_host").placeholder = cfg.defaults.tci_host;
   $("log_dir").placeholder = cfg.log_dir_default;
   $("audio-io").hidden = !cfg.audio_io;
   $("tx_path-row").hidden = $("tx_path-hint").hidden = cfg.profile !== "fm";  // HF ignores it
-  $("audio-io").textContent = `Audio is --audio-io ${cfg.audio_io} for this run.`;
+  $("audio-io").textContent = T("Audio is --audio-io %1 for this run.", cfg.audio_io);
+  $("language").replaceChildren(...cfg.languages.map(([code, name]) => new Option(name, code)));
+  $("language").value = cfg.language;
+  $("files-on-row").hidden = $("files-on-hint").hidden = cfg.profile !== "fm";
+  $("files-on").checked = cfg.files;
   dirty.clear();
   // a saved 'no rig' shows as no CAT and no PTT
   const shown = id => !v.rig && id === "rig_model" ? 0 : !v.rig && id === "ptt_method" ? "vox" : v[id];
@@ -963,15 +1060,15 @@ $("settings").onsubmit = async e => {
   const v = cfg.values, had = v.rig && !(v.rig_model === 0 && v.ptt_method === "vox");
   if (rig !== had) Object.assign(changes, {rig, rig_model: read($("rig_model")), ptt_method: read($("ptt_method"))});
   $("save").disabled = true;
-  $("save-msg").className = ""; $("save-msg").textContent = "Saving…";
+  $("save-msg").className = ""; $("save-msg").textContent = T("Saving…");
   try {
     const [ok, r] = await post("/api/settings", changes);
     if (!ok) { $("save-msg").className = "err"; $("save-msg").textContent = r.error; $("save").disabled = false; return; }
     await loadSettings();
     $("save-msg").className = r.running ? "" : "err";
-    $("save-msg").textContent = r.running ? "Saved; the modem is running." : "Saved, but the modem is stopped: " + r.error;
+    $("save-msg").textContent = r.running ? T("Saved; the modem is running.") : T("Saved, but the modem is stopped: %1", r.error);
   } catch (err) {
-    $("save-msg").className = "err"; $("save-msg").textContent = "No connection to data2g-web.";
+    $("save-msg").className = "err"; $("save-msg").textContent = T("No connection to data2g-web.");
     $("save").disabled = false;
   }
 };
@@ -988,20 +1085,419 @@ $("cm108-refresh").onclick = async () => {  // re-list, keeping the choice (mark
   const r = await fetch("/api/cm108");
   if (!r.ok) return;
   cfg.cm108 = (await r.json()).cm108;
-  options($("cm108_device"), [["", "(the only one plugged in)"], ...cfg.cm108], $("cm108_device").value);
+  options($("cm108_device"), [["", T("(the only one plugged in)")], ...cfg.cm108], $("cm108_device").value);
 };
+// ---- small pieces for the Files tab and the setup wizard
+function h(tag, props, ...kids) {  // an element; text stays text, whoever sent it
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith("on")) e[k] = v;
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v !== undefined && v !== null) e.setAttribute(k, v);
+  }
+  e.append(...kids.flat(Infinity).filter(k => k || k === 0));
+  return e;
+}
+const bigButton = (id, text, onclick, primary) => h("button", {id, type: "button", class: "act big" + (primary ? " primary" : ""), onclick}, text);
+const feet = (left, right) => h("div", {class: "feet"}, left, h("span", {class: "spacer"}), right);
+const MARKS = {ok: "\u2713", bad: "!", ask: "?"};
+const mark = m => m ? h("span", {class: "mark " + m, "aria-hidden": "true"}, MARKS[m]) : "";
+function option(name, id, text, about, checked, onchange) {
+  return h("label", {class: "option"}, h("input", {type: "radio", name, id, checked, onchange}), h("span", {}, h("b", {}, text), about ? h("span", {class: "about"}, about) : ""));
+}
+function put(box, ...kids) {  // what it shows now, with the focus left on the control that had it
+  const id = box.contains(document.activeElement) ? document.activeElement.id : "";
+  box.replaceChildren(...kids.flat(Infinity).filter(Boolean));
+  if (id && $(id)) $(id).focus();
+}
+
+// ---- files (docs/files.md; gui/files_page.cpp): the server says what shows, app/files_view.hpp, in its language
+let filesView = null, filesShown = "", compose = null;  // compose: {step: "who"|"confirm"|"received", ...}, this browser's own
+const filesBox = $("files");
+async function doFiles(what, more) {
+  try {
+    const [ok, r] = await post("/api/files", {do: what, ...more});
+    return ok ? r : {error: r.error};
+  } catch (e) { return {error: T("No connection to data2g-web.")}; }
+}
+function goHome() { compose = null; drawFiles(true); ($("send-file") || filesBox).focus(); }
+
+function showFiles(v) {
+  const was = filesView;
+  filesView = v;
+  $("tab-btn-files").hidden = false;
+  if (v.page !== "home" && (!was || was.page !== v.page)) {
+    compose = null;
+    if (was) announce(v.title);
+    if (v.page === "asking" && $("setup").hidden && !dirty.size) selectTab($("tab-btn-files"));  // a station waits for an answer
+  }
+  drawFiles();
+}
+
+// Drawn again only when something other than a number changed: a button must not go from under a finger.
+function drawFiles(now) {
+  const v = filesView;
+  if (!v) return;
+  const still = JSON.stringify([v.page, v.title, v.hint, v.file, v.about, v.notes, v.checks, v.stop, v.ready, v.unseen, v.received,
+                                v.page === "home" ? v.stations.map(s => [s.call, s.name, s.saved]) : 0]);
+  if (now || still !== filesShown) {
+    filesShown = still;
+    if (v.page !== "home") put(filesBox, transferPane(v));
+    else if (!compose) put(filesBox, homePane(v));
+    else if (compose.step === "received") put(filesBox, receivedPane(v));
+  }
+  if (v.page === "home") {
+    for (const s of v.stations) {
+      const e = $("status-" + s.call);
+      if (e) { e.textContent = s.status; e.className = s.on ? "about on" : "about"; }
+    }
+  } else {
+    if ($("percent")) $("percent").textContent = v.percent + "%";
+    if ($("progress")) $("progress").value = v.percent;
+    if ($("left")) $("left").textContent = v.left || "";
+  }
+}
+
+const stationTitle = s => s.name ? T("%1, %2", s.name, s.call) : s.call;
+function homePane(v) {
+  const drop = h("div", {class: "drop"}, bigButton("send-file", T("Send file…"), () => chooseFile(""), true), h("p", {class: "about"}, T("or drop a file here")));
+  drop.firstChild.disabled = !v.ready;
+  return [
+    h("h2", {id: "files-title"}, v.title), v.hint ? h("p", {}, v.hint) : "", drop,
+    v.stations.length ? h("ul", {class: "rows", "aria-label": T("Station")}, v.stations.map(s => h("li", {},
+      h("div", {}, h("b", {}, stationTitle(s)), h("span", {id: "status-" + s.call, class: "about"}, s.status)),
+      h("button", {id: "edit-" + s.call, type: "button", class: "act", onclick: () => editContact(s), "aria-label": s.saved ? T("Edit contact %1", stationTitle(s)) : T("Add %1 to my contacts", stationTitle(s))},
+        s.saved ? T("Edit…") : T("Add…")),
+      h("button", {id: "send-" + s.call, type: "button", class: "act", disabled: !v.ready, onclick: () => chooseFile(s.call), "aria-label": T("Send file to %1", stationTitle(s))}, T("Send file…")))))
+      : h("p", {class: "about"}, T("Stations appear here by themselves when your radio hears them. You can also add a contact.")),
+    feet(bigButton("add-contact", T("Add contact…"), () => editContact(null)),
+         bigButton("received-files", v.unseen ? T("Received files (%1 new)", v.unseen) : T("Received files"), () => { compose = {step: "received"}; drawFiles(true); $("received-back").focus(); })),
+  ];
+}
+
+const saveLink = (id, name, text, primary) => h("a", {href: "/api/files/received?id=" + id, download: name, class: "act" + (primary ? " big primary" : ""), "aria-label": T("Save %1", name)}, text);
+function receivedPane(v) {
+  return [
+    h("h2", {}, T("Received files")),
+    v.received.length ? h("ul", {class: "rows"}, v.received.map(r => h("li", {}, h("div", {}, h("b", {}, r.fresh ? T("%1 (new)", r.name) : r.name), h("span", {class: "about"}, r.about)), saveLink(r.id, r.name, T("Save")))))
+                      : h("p", {class: "about"}, T("No files yet.")),
+    feet(bigButton("received-back", T("Back"), goHome)),
+  ];
+}
+
+function transferPane(v) {
+  const running = v.page === "sending" || v.page === "receiving";
+  const end = () => doFiles("dismiss"), saved = v.page === "received" ? v.received.find(r => r.path === v.path) : null;
+  const left = [], right = [];
+  if (v.page === "asking") left.push(bigButton("refuse", T("Refuse"), () => doFiles("answer", {accept: false})));
+  if (v.page === "sent") left.push(bigButton("another", T("Send another file…"), async () => { await end(); chooseFile(""); }));
+  if (v.page === "failed" && v.checks) left.push(bigButton("test-radio", T("Test my radio"), async () => { await end(); openSetup(4); }));
+  if (v.stop) right.push(bigButton("stop", v.stop, () => doFiles("stop")));
+  if (v.page === "failed") right.push(bigButton("close", T("Close"), end));
+  if (v.page === "sent" || v.page === "received") right.push(bigButton("done", T("Done"), end, v.page === "sent"));
+  if (saved) right.push(saveLink(saved.id, saved.name, T("Save"), true));
+  if (v.page === "asking") right.push(bigButton("receive", T("Receive"), () => doFiles("answer", {accept: true, add: $("add-sender").checked}), true));
+  if (v.again) right.push(bigButton("again", v.again, () => doFiles("again"), true));
+  return [
+    h("h2", {id: "files-title"}, mark(v.mark), v.title),
+    h("div", {class: "card"}, h("b", {}, v.file), h("span", {class: "about"}, v.about)),
+    v.percent >= 0 ? h("p", {id: "percent", class: "percent"}, v.percent + "%") : "",
+    v.percent >= 0 ? h("progress", {id: "progress", max: 100, value: v.percent, "aria-label": v.title}) : "",
+    running ? h("p", {id: "left", class: "left"}, v.left || "") : "",
+    (v.notes || []).map(n => h("p", {class: running ? "about" : ""}, n)),
+    v.checks && v.checks.length ? h("ol", {class: "rows"}, v.checks.map(c => h("li", {}, c))) : "",
+    v.add ? h("label", {class: "check"}, h("input", {type: "checkbox", id: "add-sender"}), v.add) : "",
+    feet(left, right),
+  ];
+}
+
+// -- sending: a file, to whom, and what it costs before it goes
+function chooseFile(call) { compose = {call}; $("pick").value = ""; $("pick").click(); }
+$("pick").onchange = e => { if (e.target.files[0]) offer(e.target.files[0], compose ? compose.call : ""); };
+$("pick").addEventListener("cancel", () => { compose = null; });
+filesBox.ondragover = e => { if (filesView && filesView.ready) e.preventDefault(); };
+filesBox.ondrop = e => {
+  e.preventDefault();
+  if (filesView && filesView.ready && filesView.page === "home" && e.dataTransfer.files[0]) offer(e.dataTransfer.files[0], "");
+};
+function offer(file, call) {
+  compose = {step: call ? "confirm" : "who", file, call};
+  call ? confirmSend(call) : whoPane();
+}
+function whoPane() {
+  const error = h("p", {id: "who-error", class: "bad", role: "alert"});
+  const go = e => {
+    e.preventDefault();
+    const call = $("who-call").value.trim().toUpperCase();
+    if (call) confirmSend(call); else { error.textContent = T("Choose a station above, or type its callsign."); $("who-call").focus(); }
+  };
+  put(filesBox, h("form", {onsubmit: go, autocomplete: "off"},
+    h("h2", {}, T("Who is it for?")),
+    h("div", {class: "card"}, h("b", {}, compose.file.name)),
+    h("div", {class: "options"}, filesView.stations.map(s => h("button", {id: "to-" + s.call, type: "button", class: "option", onclick: () => confirmSend(s.call)}, h("span", {}, h("b", {}, stationTitle(s)), h("span", {class: "about"}, s.status))))),
+    h("label", {for: "who-call", class: "above"}, T("Another station's callsign")), h("input", {id: "who-call", type: "text", class: "bigtext", autocapitalize: "characters"}), error,
+    feet(bigButton("who-cancel", T("Cancel"), goHome), h("button", {id: "who-next", class: "act big"}, T("Next")))));
+  (filesBox.querySelector(".options button") || $("who-call")).focus();
+}
+
+// A photo about 1280 pixels long, as app/photo.cpp's; null: not a photo, or no smaller.
+async function smallPhoto(file) {
+  if (!/\.(jpe?g|png|webp|heic|heif|bmp|tiff?)$/i.test(file.name) || file.size <= 250000) return null;
+  try {
+    const all = await createImageBitmap(file), by = Math.min(1, 1280 / Math.max(all.width, all.height));
+    const c = h("canvas", {width: Math.round(all.width * by), height: Math.round(all.height * by)});
+    const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);  // a JPEG has no transparency
+    x.imageSmoothingQuality = "high";
+    x.drawImage(all, 0, 0, c.width, c.height);
+    const blob = await new Promise(done => c.toBlob(done, "image/jpeg", .75));
+    return blob && blob.size < file.size ? blob : null;
+  } catch (e) { return null; }  // one this browser can't read: sent as it is
+}
+async function confirmSend(call) {
+  const c = compose;
+  if (!c || !c.file) return;
+  if (c.small === undefined) c.small = await smallPhoto(c.file);
+  const v = await doFiles("confirm", {call, name: c.file.name, size: c.file.size, small: c.small ? c.small.size : 0});
+  if (compose !== c) return;  // something else came up meanwhile
+  Object.assign(c, {step: "confirm", call});
+  const error = h("p", {id: "confirm-error", class: "bad", role: "alert"}, v.refused || v.error || "");
+  const send = bigButton("confirm-send", T("Send"), () => upload(error, send), true);
+  send.disabled = !!(v.refused || v.error) || !filesView.ready;
+  put(filesBox,
+    h("h2", {}, v.title || ""), h("div", {class: "card"}, h("b", {}, c.file.name), h("span", {class: "about"}, v.about || "")),
+    (v.choices || []).length ? h("div", {class: "options", role: "radiogroup", "aria-label": v.title}, v.choices.map((o, i) => option("size", o.small ? "small-photo" : "original", o.text, o.about, i === 0))) : "",
+    error, h("p", {class: "about"}, v.warning || ""), feet(bigButton("confirm-cancel", T("Cancel"), goHome), send));
+  ($("small-photo") || (send.disabled ? $("confirm-cancel") : send)).focus();
+}
+async function upload(error, button) {
+  const c = compose, small = $("small-photo") && $("small-photo").checked;
+  const name = small ? c.file.name.replace(/\.[^.]*$/, "") + ".jpg" : c.file.name;
+  button.disabled = true;
+  try {
+    const r = await fetch(`/api/files/send?to=${encodeURIComponent(c.call)}&name=${encodeURIComponent(name)}`,
+                          {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: small ? c.small : c.file});
+    if (r.ok) { compose = null; return; }  // the server shows it under way
+    error.textContent = (await r.json()).error;
+  } catch (e) { error.textContent = T("No connection to data2g-web."); }
+  button.disabled = false;
+}
+
+function editContact(s) {
+  const d = $("contact"), known = s && s.saved;
+  const call = h("input", {id: "contact-call", type: "text", value: s ? s.call : "", readonly: !!s, autocapitalize: "characters"});
+  const name = h("input", {id: "contact-name", type: "text", value: s ? s.name : ""});
+  const error = h("p", {id: "contact-error", class: "bad", role: "alert"});
+  const save = async e => {
+    e.preventDefault();
+    const r = await doFiles("contact", {call: call.value, name: name.value});
+    if (r.error) { error.textContent = r.error; call.focus(); } else d.close();
+  };
+  d.replaceChildren(h("form", {onsubmit: save, autocomplete: "off"},
+    h("h2", {id: "contact-title"}, known ? T("Contact") : T("Add contact")),
+    h("label", {for: "contact-call", class: "above"}, T("Callsign")), call, h("label", {for: "contact-name", class: "above"}, T("Name")), name,
+    h("p", {class: "about"}, T("Files from a contact are received without asking you.")), error,
+    feet(known ? bigButton("contact-remove", T("Remove"), async () => { await doFiles("forget", {call: s.call}); d.close(); }) : "",
+         [bigButton("contact-cancel", T("Cancel"), () => d.close()), h("button", {class: "act big primary", id: "contact-save"}, T("Save"))])));
+  d.showModal();
+  (s ? name : call).focus();
+}
+
+// ---- the setup wizard (gui/setup_wizard.cpp's four steps)
+let wizard = null, testTimer = 0;
+const setupBox = $("setup");
+async function openSetup(step) {
+  try {
+    const [r, c] = await Promise.all([fetch("/api/setup"), fetch("/api/settings")]);
+    wizard = {...await r.json(), languages: (await c.json()).languages, alone: step === 4};
+  } catch (e) { return; }
+  for (const o of tabButtons) $("tab-" + o.dataset.tab).hidden = true;
+  setupBox.hidden = false;
+  document.body.classList.add("setting-up");
+  setupStep(step);
+}
+function closeSetup() {
+  clearInterval(testTimer);
+  setupBox.hidden = true;
+  document.body.classList.remove("setting-up");
+  selectTab(homeTab());
+}
+const LANG = document.documentElement.lang;
+function setupStep(n) {
+  clearInterval(testTimer);
+  const error = h("p", {id: "setup-error", class: "bad", role: "alert"});
+  const say = async body => {
+    try {
+      const [ok, r] = await post("/api/setup", body);
+      if (!ok) error.textContent = r.error;
+      return ok;
+    } catch (e) { error.textContent = T("No connection to data2g-web."); return false; }
+  };
+  const back = n > 1 && !wizard.alone ? bigButton("setup-back", T("Back"), () => setupStep(n - 1)) : "";
+  const next = h("button", {id: "setup-next", class: "act big" + (n < 4 ? " primary" : "")}, n < 4 ? T("Next") : T("Finish"));
+  let body, go;
+  if (n === 1) {
+    body = [h("h2", {}, T("Choose your language")),
+            h("div", {class: "options", role: "radiogroup", "aria-label": T("Language")}, wizard.languages.map(([code, name, english]) => option("language", "language-" + code, name, name === english ? "" : english, code === LANG, () => useLanguage(code, 1)))),
+            h("p", {class: "about"}, T("You can change it later in Settings."))];
+    go = () => setupStep(2);
+  } else if (n === 2) {
+    body = [h("h2", {}, T("What is your callsign?")),
+            h("label", {for: "setup-call", class: "above"}, T("Callsign")), h("input", {id: "setup-call", type: "text", class: "bigtext", value: wizard.call, autocapitalize: "characters", autocomplete: "off"}),
+            h("label", {for: "setup-name", class: "above"}, T("Your name (optional)")), h("input", {id: "setup-name", type: "text", class: "bigtext", value: wizard.name, autocomplete: "off"}),
+            h("p", {class: "about"}, T("Your callsign is sent on the air with every contact.")), error];
+    go = async () => {
+      Object.assign(wizard, {call: $("setup-call").value.trim().toUpperCase(), name: $("setup-name").value.trim()});
+      if (await say({call: wizard.call, name: wizard.name})) setupStep(3); else $("setup-call").focus();
+    };
+  } else if (n === 3) {
+    const known = wizard.radios.some(r => r.id === wizard.radio) ? wizard.radio : wizard.radios[0].id;
+    const sockets = h("div", {class: "options two", role: "radiogroup", "aria-label": T("Where is the cable plugged into the radio?")},
+                      option("socket", "socket-mic", T("Microphone socket"), "", !wizard.flat, () => { wizard.flat = false; }),
+                      option("socket", "socket-flat", T("9600 or data port"), "", wizard.flat, () => { wizard.flat = true; }));
+    const which = h("div", {}, h("p", {}, T("Where is the cable plugged into the radio?")), sockets);
+    const pick = r => { wizard.radio = r.id; which.hidden = !r.sockets; };
+    const cable = h("div", {id: "setup-cable", class: "card with-button"});
+    const showCable = () => put(cable, h("div", {role: "status"}, h("b", {class: wizard.cable.found ? "mark ok" : ""}, (wizard.cable.found ? "\u2713 " : "") + wizard.cable.text), h("span", {class: "about"}, wizard.cable.note)),
+      h("button", {id: "cable-look", type: "button", class: "act", onclick: async () => { try { wizard.cable = (await (await fetch("/api/setup")).json()).cable; } catch (e) {} showCable(); }}, T("Look again")));
+    showCable();
+    body = [h("h2", {}, T("Which radio do you have?")),
+            h("div", {class: "options two", role: "radiogroup", "aria-label": T("Which radio do you have?")}, wizard.radios.map(r => option("radio", "radio-" + r.id, r.name, r.note, r.id === known, () => pick(r)))),
+            which, cable, error];
+    pick(wizard.radios.find(r => r.id === known));
+    go = async () => { if (await say({radio: wizard.radio, flat: !which.hidden && wizard.flat})) setupStep(4); };
+  } else {
+    body = [h("h2", {}, T("Test the radio")), testLines(next), error];
+    go = async () => { await say({done: true}); closeSetup(); };
+  }
+  put(setupBox, h("form", {onsubmit: e => { e.preventDefault(); go(); }, oninput: () => { error.textContent = ""; }, autocomplete: "off"},
+    h("p", {class: "about step"}, T("Step %1 of 4", n)), body, feet(back, next)));
+  (n === 2 ? $("setup-call") : n === 4 ? $("test-again") : setupBox.querySelector("input:checked")).focus();
+}
+function testLines(next) {
+  const line = (id, text, note) => h("li", {id}, h("span", {class: "mark", "aria-hidden": "true"}), h("div", {role: "status"}, h("b", {}, text), h("span", {class: "about"}, note)));
+  const cable = line("test-cable", T("Cable"), wizard.cable.name), sound = line("test-sound", T("Sound from the radio"), T("Listening…"));
+  const light = line("test-light", T("Transmission"), T("The radio will transmit for 2 seconds. Choose a free frequency, then press Test."));
+  const set = (li, m, text, note) => {  // only what changed: it is a live region
+    const s = li.querySelector(".mark"), [b, a] = li.querySelectorAll("b, .about");
+    s.className = "mark " + m; s.textContent = MARKS[m] || "";
+    if (text !== undefined && b.textContent !== text) b.textContent = text;
+    if (a.textContent !== note) a.textContent = note;
+  };
+  set(cable, wizard.cable.found ? "ok" : "bad", undefined, wizard.cable.name);
+  set(light, "ask", undefined, light.querySelector(".about").textContent);
+  let keyed = false;
+  const answer = lit => {
+    yes.hidden = no.hidden = true;
+    set(light, lit ? "ok" : "bad", lit ? T("The radio transmits") : T("The radio didn't transmit"),
+        lit ? "" : T("Check that the cable is pushed all the way into the radio, and that the radio may transmit on this channel. Then test again."));
+    next.classList.toggle("primary", lit); again.classList.toggle("primary", !lit);
+    (lit ? next : again).focus();
+  };
+  const yes = bigButton("light-yes", T("Yes"), () => answer(true)), no = bigButton("light-no", T("No"), () => answer(false));
+  yes.hidden = no.hidden = true;
+  light.append(yes, no);
+  const failed = why => { set(light, "bad", T("The radio can't be made to transmit"), why); keyed = false; again.disabled = false; again.textContent = T("Test again"); };
+  const again = bigButton("test-again", T("Test"), async () => {
+    yes.hidden = no.hidden = true;
+    again.disabled = true;
+    try {
+      const [ok, r] = await post("/api/setup/test", {});
+      if (!ok) return failed(r.error);
+      keyed = true;
+      set(light, "ask", T("Look at the radio: it is transmitting now"), "");
+    } catch (e) { failed(T("No connection to data2g-web.")); }
+  }, true);
+  const look = async () => {
+    let t;
+    try { t = await (await fetch("/api/setup/test")).json(); } catch (e) { return; }
+    if (!t.running) set(sound, "bad", undefined, T("The modem isn't running. Choose the sound card in Settings."));
+    else if (t.sound) set(sound, t.sound.ok ? "ok" : "bad", undefined, t.sound.note ? T("%1. %2", t.sound.text, t.sound.note) : t.sound.text);
+    if (!keyed || t.tx === "keyed") return;
+    if (t.tx === "failed") return failed(t.why);
+    keyed = false;
+    again.disabled = false; again.textContent = T("Test again");
+    set(light, "ask", T("Did the red light on the radio come on?"), T("The radio transmitted for 2 seconds."));
+    yes.hidden = no.hidden = false;
+    yes.focus();
+  };
+  testTimer = setInterval(look, 300);
+  return [h("ul", {class: "rows"}, cable, sound, light), h("p", {}, again)];
+}
+// The words come with the page: a language is a page loaded again, at the step it was picked on.
+async function useLanguage(code, step) {
+  await post("/api/options", {language: code});
+  try { if (step) sessionStorage.setItem("data2g-setup", step); } catch (e) {}
+  location.reload();
+}
+
+// ---- the menu, where the page is the files' alone: the modem's tabs are in it
+const homeTab = () => $("tab-btn-files").hidden ? $("tab-btn-monitor") : $("tab-btn-files");
+const menu = $("menu");
+$("menu-btn").onclick = () => {
+  menu.hidden = !menu.hidden;
+  $("menu-btn").setAttribute("aria-expanded", String(!menu.hidden));
+  if (menu.hidden) return;
+  const r = $("menu-btn").getBoundingClientRect();
+  menu.style.top = r.bottom + 4 + "px";
+  menu.style.left = Math.max(4, r.right - menu.offsetWidth) + "px";
+  menu.querySelector("button").focus();
+};
+function closeMenu(refocus) {
+  if (menu.hidden) return;
+  menu.hidden = true;
+  $("menu-btn").setAttribute("aria-expanded", "false");
+  if (refocus) $("menu-btn").focus();
+}
+menu.onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  closeMenu(false);
+  if (b.dataset.to) { selectTab($("tab-btn-" + b.dataset.to)); $("tab-btn-" + b.dataset.to).focus(); }
+  else if (b.id === "menu-setup") openSetup(1);
+  else $("logout").click();
+};
+menu.onkeydown = e => {
+  const items = [...menu.querySelectorAll("button")], i = items.indexOf(document.activeElement), n = items.length;
+  const to = {ArrowDown: (i + 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1}[e.key];
+  if (to !== undefined) { e.preventDefault(); items[to].focus(); }
+  else if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
+  else if (e.key === "Tab") closeMenu(false);
+};
+addEventListener("mousedown", e => { if (!menu.contains(e.target) && !$("menu-btn").contains(e.target)) closeMenu(false); });
+
 // Unsaved settings are kept across a tab change (the page only hides them),
 // but leaving the page or logging out would lose them: ask first.
 addEventListener("beforeunload", e => { if (dirty.size) { e.preventDefault(); e.returnValue = ""; } });
 $("logout").onclick = async () => {
-  if (dirty.size && !confirm("Log out and lose the settings you haven't saved?")) return;
+  if (dirty.size && !confirm(T("Log out and lose the settings you haven't saved?"))) return;
   dirty.clear();  // asked already: no second question from beforeunload
   await post("/api/logout", {});
   location.reload();
 };
 
-// ---- start
-try { const t = localStorage.getItem("data2g-tab"), b = t && document.querySelector(`nav [data-tab=${t}]`); if (b) selectTab(b); } catch (e) {}
+// Both are the station's, and used at once; the page is loaded again in the language.
+$("language").onchange = async e => {
+  if (dirty.size && !confirm(T("Change the language and lose the settings you haven't saved?"))) { e.target.value = cfg.language; return; }
+  dirty.clear();
+  await useLanguage(e.target.value);
+};
+$("files-on").onchange = async e => {
+  await post("/api/options", {files: e.target.checked});
+  cfg.files = e.target.checked;
+  if (!cfg.files) { filesView = null; $("tab-btn-files").hidden = true; }
+};
+
+// ---- start: with the state first told, which says whether there is a Files tab, and a station to set up
+let started = false;
+function start(s) {
+  started = true;
+  let tab = "", step = 0;
+  try { tab = localStorage.getItem("data2g-tab"); step = Number(sessionStorage.getItem("data2g-setup")); sessionStorage.removeItem("data2g-setup"); } catch (e) {}
+  const b = tab && tab !== "monitor" && document.querySelector(`nav [data-tab=${tab}]`);
+  selectTab(b && !b.hidden ? b : homeTab());
+  if (s.first_start || step) openSetup(step || 1);
+}
 resizeScope();
 connect();
 </script>

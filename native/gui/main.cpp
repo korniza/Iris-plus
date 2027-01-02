@@ -16,6 +16,7 @@
 
 #include "app/language.hpp"
 #include "app/log_dir.hpp"
+#include "app/radio_setup.hpp"
 #include "config/brand.hpp"
 #include "app/station.hpp"
 #include "main_window.hpp"
@@ -65,7 +66,7 @@ int main(int argc, char** argv) {
         };
         w->show();
     };
-    open(a, gui::MainWindow::first_start(a, *store) ? std::optional(gui::SetupWizard::LANGUAGE) : std::nullopt);
+    open(a, app::first_start(a, *store) ? std::optional(gui::SetupWizard::LANGUAGE) : std::nullopt);
     QTimer quit_check;  // a signal quits like closing the window: the station stops, PTT off
     QObject::connect(&quit_check, &QTimer::timeout, [] {
         if (app::quit_requested()) QApplication::quit();

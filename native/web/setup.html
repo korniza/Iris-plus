@@ -33,6 +33,12 @@ code { background: var(--code); border-radius: 3px; padding: 1px 5px; font: 13px
 </main>
 <script>
 "use strict";
+/* texts */
+const T = english => TEXTS[english] ?? english;
+for (const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); words.nextNode();) {
+  const n = words.currentNode, t = TEXTS[n.data.trim().replace(/\s+/g, " ")];
+  if (t) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0];
+}
 setInterval(async () => {
   try { if ((await fetch("/api/session")).status !== 503) location.reload(); } catch (e) {}
 }, 3000);
