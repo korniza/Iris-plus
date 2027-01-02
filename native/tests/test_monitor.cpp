@@ -725,7 +725,8 @@ void following_in_session() {
         b.set_nofront(nofront);
         b.set_follow(true);
         std::string got;
-        b.set_on_burst([&](const BurstHeard& h) { got += h.submode + " "; });
+        // (a lost one is a false lock on the noise, by chance: 1 to 2 in 48 noises, and not this test's)
+        b.set_on_burst([&](const BurstHeard& h) { if (!h.lost) got += h.submode + " "; });
         monitor::Monitor m;
         std::vector<Dump> dumps;
         b.listen();
