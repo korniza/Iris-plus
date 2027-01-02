@@ -19,6 +19,7 @@
 #include "config/brand.hpp"
 #include "app/log_dir.hpp"
 #include "app/settings.hpp"
+#include "app/spectrum.hpp"
 #include "app/web_password.hpp"
 #include "arq/modes.hpp"
 #include "arq/session.hpp"
@@ -68,8 +69,11 @@ WebUi::Reply page(int code, const char* name) {
     if (!f.open(QIODevice::ReadOnly)) return error(500, QStringLiteral("the page is missing from the build"));
     QByteArray html = QByteArray::fromStdString(config::brand(f.readAll().toStdString()));
     QFile icon(QStringLiteral(":/web/iris-plus.svg"));  // FM builds only; inlined, so the login page needs no open route
-    if (icon.open(QIODevice::ReadOnly))
-        html.replace("</title>", "</title>\n<link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml;base64," + icon.readAll().toBase64() + "\">");
+    if (icon.open(QIODevice::ReadOnly)) {
+        const QByteArray uri = "data:image/svg+xml;base64," + icon.readAll().toBase64();
+        html.replace("</title>", "</title>\n<link rel=\"icon\" type=\"image/svg+xml\" href=\"" + uri + "\">");
+        html.replace("<!-- logo -->", "<img class=\"logo\" alt=\"\" src=\"" + uri + "\">");
+    }
     return {code, "text/html; charset=utf-8", html};
 }
 
@@ -182,7 +186,10 @@ void WebUi::poll() {
                                         {"symbols", points(c->symbols)}, {"weights", weights},
                                         {"failed", failed}, {"n_failed", c->n_failed}, {"n_cw", c->n_cw}, {"points", points(c->points)}});
     }
+    const app::LinkStatus l = s.link();
+    const int cap = l.state == arq::SessionState::CONNECTED ? l.cap : arq::path_cap(s.args().tx_path);
     for (const auto& b : s.take_bursts()) {
+        if (b.decoded) ladder_.update(cap, b.mode);
         const QString result = b.lost           ? QStringLiteral("Lost")
                                : b.another    ? QStringLiteral("Another session")  // named by the monitor
                                : b.decoded == 0 ? QStringLiteral("Undecoded")  // none of it ours, or none of it decoded
@@ -209,14 +216,12 @@ void WebUi::poll() {
             bins[qsizetype(i)] = char(std::lround(std::clamp((db[i] - floor) / (ceil - floor), 0.0, 1.0) * 255.0));
         QJsonObject row{{"tx", tx}, {"bins", QString::fromLatin1(bins.toBase64())}};
         if (!tx) {
-            double peak = 0.0;
-            for (auto it = block.end() - config::FS / 10; it != block.end(); ++it) peak = std::max(peak, std::abs(*it));
-            row["peak"] = peak;
+            row["peak"] = app::spectrum::peak(block, config::FS / 10);  // no further back than the block: FM's is shorter than 0.1 s
         }
         rows_.push(row);
     }
 
-    const app::LinkStatus l = s.link();
+    ladder_.update(cap, l.mode);
     const auto now = std::chrono::steady_clock::now();
     if (!samples_.empty() && (l.rx_bytes < samples_.back().rx || l.tx_bytes < samples_.back().tx)) samples_.clear();  // a new connection
     samples_.push_back({now, l.rx_bytes, l.tx_bytes});
@@ -303,16 +308,18 @@ QJsonObject WebUi::status(Seqs& seq, bool hex) const {
         o["station"] = trouble.empty() ? QStringLiteral("%1 on %2").arg(call, on.join(QStringLiteral(", "))) : QStringLiteral("%1: %2").arg(call, qs(trouble));
     }
     o["running"] = s.running();
+    o["call"] = call;
+    o["display_hz"] = app::spectrum::DISPLAY_HZ;  // the waterfall's width: the profile's
 
     using arq::SessionState;
     const app::LinkStatus l = s.link();
     QJsonObject link{{"state", QString::fromLatin1(arq::state_name(l.state))},
                      {"peer", qs(l.peer)},
-                     {"bw", qs(arq::bw_name(std::clamp(l.cap, 0, 2)))},
-                     {"mode", qs(l.mode)},
+                     {"bw", qs(app::bw_text(l.cap))},
+                     {"mode", qs(ladder_.mode())},
                      {"rx_bytes", double(l.rx_bytes)},
                      {"tx_bytes", double(l.tx_bytes)}};
-    if (const auto* m = l.mode.empty() ? nullptr : arq::mode(l.mode)) link["mode_hz"] = std::round(arq::width_hz(*m));
+    if (const auto* m = ladder_.mode().empty() ? nullptr : arq::mode(ladder_.mode())) link["mode_hz"] = std::round(arq::width_hz(*m));
     if (!samples_.empty()) {
         const double dt = std::chrono::duration<double>(samples_.back().t - samples_.front().t).count();
         const auto bps = [&](std::int64_t d) { return dt > 0 ? std::round(8.0 * double(d) / dt) : 0.0; };
@@ -320,6 +327,9 @@ QJsonObject WebUi::status(Seqs& seq, bool hex) const {
         link["tx_bps"] = bps(l.tx_bytes - samples_.front().tx);
     }
     o["link"] = link;
+    QJsonArray rates;
+    for (const auto& r : ladder_.rungs()) rates.append(std::round(r.bps));
+    o["ladder"] = QJsonObject{{"bps", rates}, {"at", ladder_.current()}};
     o["abortable"] = s.running() && (l.state == SessionState::CONNECTING || l.state == SessionState::CONNECTED ||
                                      l.state == SessionState::DISCONNECTING);
     if (s.running() && ((a.rig_poll_interval > 0 && a.rig_model != rig::MODEL_NONE) || a.tci)) {  // TCI reports the dial unasked
