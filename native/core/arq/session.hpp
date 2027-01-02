@@ -180,9 +180,12 @@ public:
     void listen() { state = SessionState::LISTEN; }
     void connect(const std::string& peer, int cap, double now);
     void disconnect();
-    // the host's ABORT: closed at once, nothing more sent (a queued DISC_ACK dropped); the link is kept
-    // for answer_disc (session.py abort)
-    void abort() { close("ABORT"); }
+    // the host's ABORT: closed at once (a queued DISC_ACK dropped), one DISC left for poll() once the peer can
+    // hear it, unless there is no link or `tell` is off; the link is kept for answer_disc. air_end: the end of
+    // the burst on air, `mine` or the peer's (session.py abort)
+    void abort(double now = 0.0, bool tell = true, std::optional<double> air_end = std::nullopt, bool mine = false);
+    void drop_abort_disc();  // that DISC, if it has not gone: another session has the air
+    TxBurstPtr abort_disc;
     // a closed session (aborted): whether rx is a DISC from its peer under its key, which then gets its
     // DISC_ACK (poll sends it); nothing else is taken (session.py answer_disc, #439)
     bool answer_disc(RxBurst& rx, double now);

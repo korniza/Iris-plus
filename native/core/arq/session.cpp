@@ -445,6 +445,30 @@ bool Session::answer_disc(RxBurst& rx, double now) {
     return true;
 }
 
+void Session::abort(double now, bool tell, std::optional<double> air_end, bool mine) {
+    double at = air_end ? std::max(now, *air_end) : now;
+    const double reply = peer_turn() + tune.reply_start_s;
+    if (mine) at += reply;
+    else if (deadline) at = std::max(at, *deadline);
+    else if (!master()) at = std::max(at, quiet_from + reply);
+    TxBurstPtr disc;
+    if (tell && station && live(state)) {
+        tries = 0;
+        disc_mode = session_mode();
+        disc = disc_burst();
+    }
+    close("ABORT", nullptr, now);
+    abort_disc = disc;
+    if (disc) queue(disc, at);
+}
+
+void Session::drop_abort_disc() {
+    if (abort_disc && out == abort_disc) {
+        out.reset();
+        due.reset();
+    }
+}
+
 void Session::disconnect() {
     // Nothing to close: a flag left set here would end the next session at its first burst.
     if (state == SessionState::IDLE || state == SessionState::LISTEN || state == SessionState::CLOSED) return;
