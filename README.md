@@ -39,6 +39,11 @@ Weak signals and moving stations are slower.
 
 Also simulation, not measured on the air. The signal is the carrier over the noise in a 15 kHz receiver, and the speeds are what a file transfer gets over two minutes, connecting included:
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fm-noise-study/speed-dark.svg">
+  <img src="docs/fm-noise-study/speed-light.svg" alt="Simulated speed against signal over noise for a 9600 port, a microphone input and a microphone station driving in town. The table below has the numbers.">
+</picture>
+
 | Signal over noise | Microphone input, NARROW | 9600 port, WIDE | NARROW, driving in town |
 |---|---|---|---|
 | 30 dB | 10.5 kbps | 20.9 kbps | 4.5 kbps |
@@ -55,7 +60,7 @@ Also simulation, not measured on the air. The signal is the carrier over the noi
 - **If the signal drops in the middle of a session**, the modem slows down and carries on. When it hears nothing for 90 seconds, it closes the connection. In every run, the data that arrived was correct.
 - **Keep the squelch open.** A closed squelch mutes weak signals that the modem could still decode.
 
-The [noise study](docs/fm-noise-study.md) has every level, 12.5 kHz channels, and what the simulation leaves out.
+The [noise study](docs/fm-noise-study.md), written as a paper ([PDF](docs/fm-noise-study/fm-noise-study.pdf)), has every level, 12.5 kHz channels, and what the simulation leaves out.
 
 ## Status
 
