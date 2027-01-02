@@ -15,7 +15,8 @@
 // not saved stay while another page shows.
 // The status bar has the station's ports and the audio counters.
 // The menus (File: Settings, Sounding on HF, Quit; Help) are a menu bar on
-// macOS and a button in the header elsewhere.
+// macOS and a button in the header elsewhere, without Settings there: its page
+// has a button of its own beside it.
 #pragma once
 
 #include <QMainWindow>

@@ -911,6 +911,14 @@ void test_window(const QTemporaryDir& dir) {
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
         check_mnemonics(&w, menus, "main window");
         check::is_true(w.menuBar()->isNativeMenuBar() || w.findChild<QPushButton*>(QStringLiteral("menu")), "the menus can be reached");
+        if (const auto* button = w.findChild<QPushButton*>(QStringLiteral("menu"))) {
+            QStringList entries;
+            for (const QAction* e : button->menu()->actions())
+                if (!e->isSeparator()) entries << e->text();
+            check::equal(entries.join(QLatin1Char(' ')).toStdString(),
+                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "") + exit + " Open &log folder " + config::brand("&About Data2G"),
+                         "the Menu button: no Settings, which has its page's button beside it");
+        }
         QMenu wf_menu;
         w.fill_waterfall_menu(wf_menu);
         const auto acts = wf_menu.actions();

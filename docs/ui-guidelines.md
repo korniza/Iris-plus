@@ -79,7 +79,9 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   operator looks at another page, and closing the program asks about them.
 - **File** (Settings…, Sounding… on HF, Exit or Quit) and **Help** (Open log
   folder, About) are behind the header's **Menu** button on Windows and Linux,
-  and in the system's menu bar on macOS. Keep them short. Commands in a menu
+  and in the system's menu bar on macOS. Settings… is only in the macOS menu
+  bar, where people look for it: the Menu button stands beside the Settings
+  page's own button, and one command has one place in the header. Keep them short. Commands in a menu
   also have a button only if they are used during operation.
 - Standard shortcuts from `QKeySequence` (Preferences, Quit), never literal key
   combinations. Every menu item and button label has a mnemonic (`&`) that is

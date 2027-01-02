@@ -65,6 +65,7 @@
 namespace data2g::gui {
 
 namespace {
+constexpr const char* SETTINGS_ACTION = "settings";  // the object name of File > Settings
 
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 
@@ -568,7 +569,8 @@ QWidget* MainWindow::build_header() {
         auto* menu = new QMenu(menu_button_);
         for (const QAction* m : menuBar()->actions()) {
             if (!menu->isEmpty()) menu->addSeparator();
-            menu->addActions(m->menu()->actions());
+            for (QAction* e : m->menu()->actions())
+                if (e->objectName() != QLatin1String(SETTINGS_ACTION)) menu->addAction(e);  // the header has its page's button
             connect(menu, &QMenu::aboutToShow, m->menu(), &QMenu::aboutToShow);  // what it updates as it opens
         }
         menu_button_->setMenu(menu);
@@ -654,6 +656,7 @@ void MainWindow::build_menu() {
     // /utf-8, so a literal one would only survive by luck of the code page.
     QMenu* file = menuBar()->addMenu(tr("&File"));
     QAction* settings = file->addAction(tr("&Settings\xE2\x80\xA6"));
+    settings->setObjectName(QLatin1String(SETTINGS_ACTION));  // not in the header's Menu button, which stands beside the page's own
     settings->setMenuRole(QAction::NoRole);
     settings->setShortcut(QKeySequence::Preferences);
     connect(settings, &QAction::triggered, this, &MainWindow::open_settings);
