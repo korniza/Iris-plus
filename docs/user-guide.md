@@ -274,6 +274,8 @@ data2g-host --mycall W1AW --input-device "USB Audio" --output-device "USB Audio"
 
 Software-defined radios driven by ExpertSDR, Thetis, AetherSDR and similar programs can offer a TCI server. TCI carries audio, PTT and the dial frequency over one network connection, so no sound card or CAT setup is needed. Choose **TCI** as the radio interface and enter the server's address (the default is `localhost:50001`). The sample rate must be 8000, 24000 or 48000.
 
+A radio with Bluetooth audio can also be reached this way, with no cable: see [fm-bluetooth.md](fm-bluetooth.md).
+
 On the headless host, a sound card or radio flag on the command line (`--input-device`, `--output-device`, `--audio-io`, `--rig-model`, `--rig-device`, `--ptt-method`, `--ptt-device`, `--cm108-device`) turns TCI off even when the saved settings have it on.
 
 ### Setting up the radio itself

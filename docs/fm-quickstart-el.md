@@ -27,6 +27,7 @@
 | Ασύρματος | Προφίλ | Εύρος |
 |---|---|---|
 | Φορητός από μικρόφωνο/ηχείο (π.χ. AnyTone D878UV) | `foritos` | NARROW |
+| Ασύρματος με Bluetooth, χωρίς καλώδιο (π.χ. AnyTone D878UVII) | `bluetooth` | NARROW |
 | Βάση ή αυτοκίνητο από είσοδο μικροφώνου | `vasi-mikrofono` | NARROW |
 | Βάση ή αυτοκίνητο από θύρα 9600/data | `vasi-9600` | WIDE με άλλη θύρα 9600, NARROW με φορητό |
 
@@ -41,6 +42,21 @@
 ## Android
 
 Εγκατέστησε το APK. Ο φορητός συνδέεται με interface USB ήχου και σειριακής (Digirig, AIOC) με καλώδιο OTG. Ίδιες ρυθμίσεις PTT. Στέλνει αρχεία μόνη της, και είναι και TNC για άλλη εφαρμογή στις θύρες 8300/8301 (εντολές/δεδομένα) και 8100 (KISS).
+
+## Χωρίς καλώδιο, με Bluetooth
+
+Για ασύρματο με ήχο Bluetooth, π.χ. AnyTone D878UVII. Δεν έχει δοκιμαστεί ακόμα σε πραγματικό ασύρματο, μόνο σε προσομοίωση.
+
+Χρειάζεται Linux ή Raspberry Pi, κατά προτίμηση με USB Bluetooth dongle. Ο υπολογιστής παριστάνει το ακουστικό του ασυρμάτου.
+
+1. `sudo apt install bluez python3-numpy python3-dbus python3-gi libsbc1`
+2. Στο `/etc/bluetooth/main.conf`, κάτω από το `[General]`, βάλε `Class = 0x240404` και κάνε `sudo systemctl restart bluetooth`. Σε Linux με γραφικό περιβάλλον θέλει και το βήμα 3 του [πλήρους οδηγού](https://github.com/korniza/iris-plus/blob/master/docs/fm-bluetooth.md) (PipeWire).
+3. Κατέβασε το [bluetooth_radio.py](https://github.com/korniza/iris-plus/blob/master/tools/bluetooth_radio.py) και τρέξε `/usr/bin/python3 bluetooth_radio.py -v`.
+4. Σε άλλο τερματικό τρέξε `bluetoothctl` και δώσε `agent NoInputNoOutput`, `default-agent`, `pairable on`, `discoverable on`. Στον ασύρματο άνοιξε το Bluetooth, κάνε αναζήτηση και διάλεξε τον υπολογιστή.
+5. Δοκιμή PTT, με χαμηλή ισχύ ή dummy load: σταμάτα το πρόγραμμα και τρέξε το με `--ptt-test --ptt redial`. **Εκπέμπει τόνο για 2 δευτερόλεπτα.** Αν δεν ανάψει το TX, δοκίμασε `answer`, μετά `vox`, και τελευταίο `button`.
+6. Τρέξε το ξανά με το `--ptt` που δούλεψε, και μετά `./qrq-delta --config profiles/bluetooth.conf`.
+
+Βάλε το TOT του ασυρμάτου στα 30 δευτερόλεπτα: αν κοπεί το Bluetooth την ώρα της εκπομπής, μόνο αυτό την σταματά. Αν το πρόγραμμα γράφει ότι ο ήχος είναι δυνατός, χαμήλωσε το BT Spk Gain.
 
 ## Ασύρματος
 
