@@ -1,8 +1,10 @@
 #include "waterfall.hpp"
 
 #include <QKeyEvent>
+#include <QLocale>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QTimer>
 
 #include <algorithm>
@@ -13,6 +15,7 @@
 #include "app/spectrum.hpp"
 #include "colors.hpp"
 #include "generated/config.hpp"
+#include "theme.hpp"
 
 namespace data2g::gui {
 
@@ -23,6 +26,7 @@ constexpr std::size_t METER_SAMPLES = config::FS / 10;  // one engine block
 
 const QColor OK = colors::good(true), CAUTION = colors::busy(), DANGER = colors::tx();  // on black
 constexpr double METER_FLOOR_DB = -60.0;  // the meter's bottom, as draw_level_meter
+constexpr int METER_W = 52, GAP = 10, RADIUS = 10;  // pixels: the meter's strip, the space beside it, the corners
 constexpr double DESCRIBED_STEP_DB = 3.0;  // the level in the description, rounded: it changes ten times a second
 
 }  // namespace
@@ -40,15 +44,23 @@ Waterfall::Waterfall(QWidget* parent, int fps) : QWidget(parent) {
 
 void Waterfall::set_fps(int fps) { timer_->start(std::max(1, 1000 / std::max(1, fps))); }
 
+int Waterfall::scope_width() const { return std::max(1, width() - METER_W - GAP); }
+
+QRect Waterfall::clip_rect() const {
+    const QFontMetrics fm(font());
+    const QSize s(fm.horizontalAdvance(tr("CLIP")) + 22, fm.height() + 8);
+    return {scope_width() - s.width() - 8, 8, s.width(), s.height()};
+}
+
 void Waterfall::ensure_image() {
     const qreal dpr = devicePixelRatioF();
-    const int w = std::max(1, static_cast<int>(std::lround(width() * dpr)));
+    const int w = std::max(1, static_cast<int>(std::lround(scope_width() * dpr)));
     const int h = std::max(1, static_cast<int>(std::lround(height() * dpr)));
     if (image_.width() == w && image_.height() == h && qFuzzyCompare(image_.devicePixelRatio(), dpr)) return;
     // carry the history across a resize: rows kept, columns point-resampled
     QImage grown(w, h, QImage::Format_RGB888);
     grown.setDevicePixelRatio(dpr);
-    grown.fill(Qt::black);
+    grown.fill(theme::scope());
     if (!image_.isNull()) {
         const int rows = std::min(h, image_.height()), old_w = image_.width();
         for (int y = 0; y < rows; ++y) {
@@ -93,18 +105,26 @@ void Waterfall::resizeEvent(QResizeEvent* event) {
 void Waterfall::paintEvent(QPaintEvent*) {
     ensure_image();
     QPainter painter(this);
+    const QRectF scope(0, 0, scope_width(), height());
+    QPainterPath corners;
+    corners.addRoundedRect(scope, RADIUS, RADIUS);
+    painter.save();
+    painter.setClipPath(corners);
     painter.drawImage(QPointF(0, 0), image_);  // 1:1 by construction: a blit
     draw_grid(painter);
+    painter.restore();
     draw_level_meter(painter);
-    if (hasFocus()) {  // the focus ring: the highlight colour, which stands out on black
+    if (hasFocus()) {  // the focus ring: the highlight colour, 3:1 or more on the dark plot
+        painter.setRenderHint(QPainter::Antialiasing);
         painter.setPen(QPen(palette().color(QPalette::Highlight), 2));
-        painter.drawRect(QRectF(rect()).adjusted(1, 1, -1, -1));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRoundedRect(scope.adjusted(1, 1, -1, -1), RADIUS - 1, RADIUS - 1);
     }
 }
 
 // A 500 Hz grid, labelled every kHz, shadowed for contrast.
 void Waterfall::draw_grid(QPainter& painter) {
-    const int w = width(), h = height();
+    const int w = scope_width(), h = height();
     const double scale = w / DISPLAY_HZ;
     for (int hz = 500; hz < static_cast<int>(DISPLAY_HZ); hz += 500) {
         const int x = static_cast<int>(hz * scale);
@@ -122,23 +142,49 @@ void Waterfall::draw_grid(QPainter& painter) {
     }
 }
 
-// dBFS bar down the right edge: enough to set the sound card's gain.
+// The level in dBFS beside the spectrum: enough to set the sound card's gain.
 void Waterfall::draw_level_meter(QPainter& painter) {
-    const int w = width(), h = height();
-    constexpr int bar_w = 8;
-    const int x0 = w - bar_w - 2;
-    painter.fillRect(x0, 2, bar_w, h - 4, QColor(0, 0, 0, 140));
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    const QRectF strip(scope_width() + GAP, 0, METER_W, height());
+    painter.setBrush(theme::scope());
+    painter.drawRoundedRect(strip, RADIUS, RADIUS);
     const double db = 20.0 * std::log10(std::max(peak_, 1e-6));
-    const double frac = std::clamp((db + 60.0) / 60.0, 0.0, 1.0);
-    const int filled = static_cast<int>((h - 4) * frac);
-    painter.fillRect(x0, h - 2 - filled, bar_w, filled, clipping_ ? DANGER : frac > 0.85 ? CAUTION : OK);
+    const double frac = std::clamp((db - METER_FLOOR_DB) / -METER_FLOOR_DB, 0.0, 1.0);
+
+    QFont small = font();
+    small.setPointSizeF(small.pointSizeF() * 0.85);
+    painter.setFont(small);
+    const double line = QFontMetricsF(small).height();
+    painter.setPen(theme::colors(true).text);
+    const QString level = peak_ > 0 ? QLocale::c().toString(std::max(METER_FLOOR_DB, std::round(db)) + 0.0, 'f', 0).replace(QLatin1Char('-'), QChar(0x2212)) : QStringLiteral("-");
+    painter.drawText(QRectF(strip.left(), 7, METER_W, line), Qt::AlignCenter, level);
+    painter.drawText(QRectF(strip.left(), 7 + line, METER_W, line), Qt::AlignCenter, tr("dBFS"));
+
+    painter.setPen(Qt::NoPen);
+    constexpr double BAR_W = 10;
+    const double top = 15 + 2 * line;
+    const QRectF track(strip.center().x() - BAR_W / 2, top, BAR_W, std::max(0.0, height() - top - 10));
+    painter.setBrush(theme::colors(true).raised);
+    painter.drawRoundedRect(track, BAR_W / 2, BAR_W / 2);
+    if (frac > 0) {
+        QRectF fill = track;
+        fill.setTop(track.bottom() - track.height() * frac);
+        QPainterPath inside;
+        inside.addRoundedRect(track, BAR_W / 2, BAR_W / 2);
+        painter.save();
+        painter.setClipPath(inside);
+        painter.fillRect(fill, clipping_ ? DANGER : frac > 0.85 ? CAUTION : OK);
+        painter.restore();
+    }
     if (clip_latched_) {
-        const QString label = tr("CLIP");
-        const int text_x = x0 - painter.fontMetrics().horizontalAdvance(label) - 4;
-        painter.setPen(QColor(0, 0, 0, 160));
-        painter.drawText(text_x + 1, 15, label);
-        painter.setPen(DANGER);
-        painter.drawText(text_x, 14, label);
+        QFont bold = font();
+        bold.setBold(true);
+        painter.setFont(bold);
+        painter.setBrush(DANGER);
+        painter.drawRoundedRect(clip_rect(), 6, 6);
+        painter.setPen(Qt::black);
+        painter.drawText(clip_rect(), Qt::AlignCenter, tr("CLIP"));
     }
 }
 
@@ -149,7 +195,7 @@ void Waterfall::clear_clip() {
 }
 
 void Waterfall::describe() {
-    QString d = tr("The receive spectrum, 0 to 4 kHz, newest at the top.");
+    QString d = tr("The receive spectrum, 0 to %1 kHz, newest at the top.").arg(DISPLAY_HZ / 1000.0);
     if (peak_ > 0) {
         const double db = std::max(METER_FLOOR_DB, 20.0 * std::log10(peak_));
         d += QLatin1Char(' ') + tr("Receive level %1 dBFS.").arg(DESCRIBED_STEP_DB * std::round(db / DESCRIBED_STEP_DB) + 0.0, 0, 'f', 0);  // + 0.0: never "-0"
@@ -180,7 +226,7 @@ void Waterfall::focusOutEvent(QFocusEvent* event) {
 }
 
 void Waterfall::mousePressEvent(QMouseEvent* event) {
-    if (clip_latched_ && event->position().x() >= width() - 30) {
+    if (clip_latched_ && (event->position().x() >= scope_width() || clip_rect().contains(event->position().toPoint()))) {
         clear_clip();
         return;
     }

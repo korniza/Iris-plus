@@ -1,13 +1,13 @@
-// The settings dialog, and the QSettings store behind it. The values are
+// The settings (a page of the main window), and the QSettings store behind it. The values are
 // data2g-host's options (app::Args): what is saved is overridden by the
 // same flags on data2g-gui's command line. The dialog edits a copy and
-// writes back only through apply_to (on OK), so Cancel cancels.
+// writes back only through apply_to (on Save), so Cancel cancels.
 //
 // Devices are stored by name, which select_device() matches as a
 // substring: indices renumber when a USB card comes or goes.
 //
 // The Computer tab also sets data2g-web's password (app/web_password.hpp),
-// saved on OK when one is typed, and the GUI's own screen reader
+// saved on Save when one is typed, and the GUI's own screen reader
 // announcements (Announce), which the main window saves: not an Arg.
 //
 // The Radio tab picks the radio interface first: a sound card, or TCI; only
@@ -62,7 +62,7 @@ class SettingsDialog : public QDialog {
 
 public:
     // Device lists from the audio backend (empty without one). `running`: the
-    // station is, so OK on a change it can't take live (app::needs_restart)
+    // station is, so Save on a change it can't take live (app::needs_restart)
     // drops its sessions and clients; a note by the buttons says so.
     SettingsDialog(const app::Args& a, const QStringList& inputs, const QStringList& outputs, bool running = false,
                    QWidget* parent = nullptr);
@@ -72,6 +72,7 @@ public:
     void apply_to(app::Args& a) const;
     void set_announce(Announce a);  // the main window's, shown on the Computer tab
     Announce announce() const;
+    bool changed() const;  // something in it isn't as it was given
 
 private:
     QWidget* rig_tab(const app::Args& a, const QStringList& inputs, const QStringList& outputs);
@@ -87,6 +88,8 @@ private:
 
     app::Station* station_ = nullptr;
     QComboBox* announce_;  // Announce, in its order
+    Announce given_announce_ = Announce::SESSION;
+    app::Args opened_;  // as the form had them when it opened
     app::Args base_;  // what apply_to keeps for fields the dialog doesn't show
     QWidget *serial_row_, *serial_row2_, *lines_row_, *hamlib_row_, *cm108_row_;
     QLabel *dtr_label_, *rts_label_;
@@ -109,7 +112,7 @@ private:
     QDoubleSpinBox* poll_;
     QPushButton *test_cat_ = nullptr, *test_ptt_ = nullptr;
     QLineEdit* listen_;
-    QLineEdit *web_pw_, *web_pw2_;  // data2g-web's password: saved on OK when typed
+    QLineEdit *web_pw_, *web_pw2_;  // data2g-web's password: saved on Save when typed
     QSpinBox *cmd_port_, *kiss_port_;
     QCheckBox* record_;
     QLineEdit* record_dir_;
@@ -130,7 +133,7 @@ private:
     QComboBox* cw_id_;     // off, add, only (its item data)
     QSpinBox* cw_wpm_;
     QComboBox* tx_path_;  // mic, flat (its item data): modem::set_tx_path
-    QLabel* restart_note_;  // shown while OK would restart a running station
+    QLabel* restart_note_;  // shown while Save would restart a running station
 };
 
 }  // namespace data2g::gui

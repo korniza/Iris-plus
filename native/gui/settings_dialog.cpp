@@ -17,6 +17,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
@@ -26,6 +27,7 @@
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QStyle>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QThread>
 #include <QVBoxLayout>
@@ -43,6 +45,7 @@
 #include "app/station.hpp"
 #include "app/web_password.hpp"
 #include "colors.hpp"
+#include "theme.hpp"
 #include "rig/cm108.hpp"
 #include "rig/controller.hpp"
 
@@ -99,15 +102,16 @@ std::string chosen(const QComboBox* c) { return c->currentData().toString().toSt
 
 // A visible line of help under a setting whose label can't explain it
 // (docs/ui-guidelines.md section 3: a tooltip explains, but touch, keyboard
-// and screen-reader users may never see it). The normal text colour, since
-// dimmed text fails contrast. Under a checkbox it lines up with the box's text.
+// and screen-reader users may never see it). Dimmed (theme.cpp: 4.5:1 or more). Under a checkbox it lines up with the box's text.
 QLabel* hint(const char* name, const QString& text, bool under_checkbox = false) {
     auto* l = new QLabel(text);
     l->setObjectName(QLatin1String(name));
     l->setWordWrap(true);
+    l->setProperty("dim", true);
     if (under_checkbox) {
-        const QStyle* st = l->style();
-        l->setIndent(st->pixelMetric(QStyle::PM_IndicatorWidth) + st->pixelMetric(QStyle::PM_CheckBoxLabelSpacing));
+        QCheckBox box;  // a styled one: the style sheet sets its sizes
+        box.ensurePolished();
+        l->setIndent(box.style()->pixelMetric(QStyle::PM_IndicatorWidth, nullptr, &box) + box.style()->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, nullptr, &box));
     }
     return l;
 }
@@ -143,6 +147,54 @@ protected:
     }
 };
 
+// The parts of the settings down the left side, their names upright: Qt turns a west tab's on its side.
+class SideTabs : public QTabBar {
+public:
+    SideTabs() {
+        setDrawBase(false);
+        setExpanding(false);
+        setFocusPolicy(Qt::TabFocus);
+    }
+
+protected:
+    static constexpr int PAD_X = 16, PAD_Y = 9, GAP = 4;  // around a name, and between two
+
+    QSize tabSizeHint(int) const override {
+        int w = 0;
+        for (int i = 0; i < count(); ++i) w = std::max(w, fontMetrics().size(Qt::TextShowMnemonic, tabText(i)).width());
+        return {std::max(150, w + 2 * PAD_X + 20), fontMetrics().height() + 2 * PAD_Y + GAP};
+    }
+    QSize minimumTabSizeHint(int i) const override { return tabSizeHint(i); }
+
+    void paintEvent(QPaintEvent*) override {
+        const theme::Colors& c = theme::colors(palette());
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        for (int i = 0; i < count(); ++i) {
+            const QRectF r = QRectF(tabRect(i)).adjusted(1, 1, -11, -GAP);
+            const bool on = i == currentIndex();
+            if (on) {
+                p.setPen(hasFocus() ? QPen(c.accent, 2) : QPen(Qt::NoPen));
+                p.setBrush(c.raised);
+                p.drawRoundedRect(r, 8, 8);
+                p.setPen(Qt::NoPen);
+                p.setBrush(c.accent);
+                p.drawRoundedRect(QRectF(r.left() + 1, r.top() + 8, 3, r.height() - 16), 1.5, 1.5);
+            }
+            p.setPen(on ? c.text : c.dim);
+            p.drawText(r.adjusted(PAD_X, 0, 0, 0), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextShowMnemonic, tabText(i));
+        }
+    }
+};
+
+class SideTabWidget : public QTabWidget {
+public:
+    SideTabWidget() {
+        setTabBar(new SideTabs);
+        setTabPosition(QTabWidget::West);
+    }
+};
+
 // A list of names from elsewhere (devices, radios): it takes the width there
 // is and cuts a long one short, where by default the longest would set the window's.
 void elide(QComboBox* c) {
@@ -167,7 +219,8 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     : QDialog(parent), base_(a) {
     setWindowTitle(QString::fromStdString(config::brand("Data2G settings")));
     auto* outer = new QVBoxLayout(this);
-    auto* tabs = new QTabWidget;
+    outer->setContentsMargins(20, 16, 20, 14);
+    auto* tabs = new SideTabWidget;
     outer->addWidget(tabs);
     // Four tabs, from the air inward (docs/ui-guidelines.md section 5): Station
     // (who is on the air), Radio (the hardware), Modem (what trades speed, reach
@@ -448,7 +501,8 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     modem_top->addStretch();
     machine_top->addStretch();
 
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    buttons->button(QDialogButtonBox::Save)->setDefault(true);
     connect(buttons, &QDialogButtonBox::accepted, this, [this] {
         if (web_pw_->text() != web_pw2_->text()) {
             QMessageBox::warning(this, tr("Web UI password"), tr("The two passwords don't match."));
@@ -479,6 +533,8 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     for (auto* w : findChildren<QDoubleSpinBox*>()) connect(w, &QDoubleSpinBox::valueChanged, this, note);
     for (auto* w : findChildren<QSlider*>()) connect(w, &QSlider::valueChanged, this, note);
     note();
+    opened_ = base_;
+    apply_to(opened_);  // what the form makes of them untouched
     if (const QScreen* s = screen()) resize(sizeHint().boundedTo(s->availableGeometry().size() * 0.9));
 }
 
@@ -496,7 +552,17 @@ QString announce_name(Announce a) {
     }
 }
 
-void SettingsDialog::set_announce(Announce a) { announce_->setCurrentIndex(static_cast<int>(a)); }
+void SettingsDialog::set_announce(Announce a) {
+    announce_->setCurrentIndex(static_cast<int>(a));
+    given_announce_ = a;
+}
+
+bool SettingsDialog::changed() const {
+    app::Args now = base_;
+    apply_to(now);
+    return !(now == opened_) || announce() != given_announce_ || !web_pw_->text().isEmpty() || !web_pw2_->text().isEmpty();
+}
+
 Announce SettingsDialog::announce() const { return static_cast<Announce>(announce_->currentIndex()); }
 
 // SSTVAE's Rig tab (gui/settings_dialog.cpp rig_tab), in a plain form.

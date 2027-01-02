@@ -1,7 +1,10 @@
 #include "main_window.hpp"
 
 #include <QAccessible>
+#include <QApplication>
+#include <QButtonGroup>
 #include <QCheckBox>
+#include <QCloseEvent>
 #include <QColor>
 #include <QComboBox>
 #include <QCoreApplication>
@@ -13,18 +16,22 @@
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QFormLayout>
-#include <QGridLayout>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QKeySequence>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPixmap>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QSettings>
+#include <QShortcut>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QStatusBar>
 #include <QTableWidget>
 #include <QTextCharFormat>
@@ -51,6 +58,8 @@
 #include "colors.hpp"
 #include "settings_dialog.hpp"
 #include "constellation.hpp"
+#include "mode_ladder_view.hpp"
+#include "theme.hpp"
 #include "waterfall.hpp"
 
 namespace data2g::gui {
@@ -65,8 +74,7 @@ QString link_text(const app::LinkStatus& l) {
     switch (l.state) {
         case SessionState::LISTEN: return QObject::tr("Listening");
         case SessionState::CONNECTING: return QObject::tr("Connecting to %1").arg(peer);
-        case SessionState::CONNECTED:
-            return QObject::tr("Connected to %1 (BW%2)").arg(peer, qs(arq::bw_name(std::clamp(l.cap, 0, 2))));
+        case SessionState::CONNECTED: return QObject::tr("Connected to %1").arg(peer);
         case SessionState::DISCONNECTING: return QObject::tr("Disconnecting from %1").arg(peer);
         default: return QObject::tr("Not listening");  // idle, closed
     }
@@ -74,6 +82,47 @@ QString link_text(const app::LinkStatus& l) {
 
 QString bytes_text(std::int64_t n) {
     return n < 10000 ? QObject::tr("%1 B").arg(n) : QObject::tr("%1 kB").arg(static_cast<double>(n) / 1000.0, 0, 'f', 1);
+}
+
+// A rate as its number and unit: "96", "bps"; "7.3", "kbps".
+std::pair<QString, QString> rate_text(double bps) {
+    return bps < 999.5 ? std::pair(QString::number(bps, 'f', 0), QObject::tr("bps")) : std::pair(QString::number(bps / 1000.0, 'f', 1), QObject::tr("kbps"));
+}
+
+QLabel* dim(QLabel* l) {
+    l->setProperty("dim", true);  // theme.cpp's style sheet
+    return l;
+}
+
+void scale_font(QWidget* w, double by, bool bold = false) {
+    QFont f = w->font();
+    f.setPointSizeF(f.pointSizeF() * by);
+    if (bold) f.setWeight(QFont::DemiBold);
+    w->setFont(f);
+}
+
+// Before a burst's result, as the web page's: a dot for OK, a square for some of it, a ring for none. The words say it too.
+QIcon result_mark(const app::BurstLogEntry& b, const QPalette& palette) {
+    constexpr int SIDE = 10, SCALE = 2;
+    const theme::Colors& c = theme::colors(palette);
+    QPixmap pix(SIDE * SCALE, SIDE * SCALE);
+    pix.setDevicePixelRatio(SCALE);
+    pix.fill(Qt::transparent);
+    QPainter p(&pix);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF box(1, 1, SIDE - 2, SIDE - 2);
+    const bool some = !b.lost && !b.another && b.decoded;
+    if (!some) {
+        p.setPen(QPen(c.dim, 1.5));
+        p.drawEllipse(box.adjusted(0.5, 0.5, -0.5, -0.5));
+    } else if (b.failed) {
+        p.fillRect(box, c.warn);
+    } else {
+        p.setPen(Qt::NoPen);
+        p.setBrush(colors::good(colors::dark_background(palette)));
+        p.drawEllipse(box);
+    }
+    return QIcon(pix);
 }
 
 QStringList names(const std::vector<audio::DeviceInfo>& devs) {
@@ -84,43 +133,52 @@ QStringList names(const std::vector<audio::DeviceInfo>& devs) {
 
 }  // namespace
 
-// Every burst heard, and every one we send (in colors::own), as a packet dump,
+// The Monitor page: every burst heard, and every one we send (in colors::own), as a packet dump,
 // in a terminal-style scrolling view. It stays dark in a light theme, as the
-// waterfall does, on purpose: grey on black is 14.7:1, our orange 9.8:1. Data sent
-// again (ours or theirs) is a darker grey, 6.2:1, and labelled resent. Made with the main window and fed
+// waterfall does, on purpose: grey on it is 13.7:1, our orange 9.2:1. Data sent
+// again (ours or theirs) is a darker grey, 5.8:1, and labelled resent. Fed
 // while monitoring is on, shown or not: opened, its scrollback is complete.
-class MonitorWindow : public QWidget {
+class MonitorPage : public QWidget {
 public:
     static constexpr std::size_t MAX_DUMPS = 1000;  // kept to re-render on a format change
 
-    explicit MonitorWindow(QWidget* parent) : QWidget(parent, Qt::Window) {
-        setWindowTitle(QString::fromStdString(config::brand("Data2G monitor")));
+    explicit MonitorPage(QWidget* parent = nullptr) : QWidget(parent) {
         setObjectName(QStringLiteral("monitor"));
         auto* top = new QVBoxLayout(this);
+        top->setContentsMargins(20, 16, 20, 16);
+        top->setSpacing(12);
         auto* bar = new QHBoxLayout;
+        bar->setSpacing(14);
+        monitoring = new QCheckBox(tr("Monitor &packets"));
+        monitoring->setObjectName(QStringLiteral("monitoring"));
+        monitoring->setToolTip(tr("Decode every burst heard and sent, whoever it is for, into the log below, shown or not"));
         format_ = new QComboBox;
         format_->setObjectName(QStringLiteral("monitor_format"));
         format_->addItems({tr("Text"), tr("Hex dump")});
         auto* clear = new QPushButton(tr("&Clear"));
-        auto* payloads = new QLabel(tr("&Payloads:"));
+        auto* payloads = new QLabel(tr("Pa&yloads"));
         payloads->setBuddy(format_);
-        follow = new QCheckBox(tr("&Follow other stations' sessions"));
+        follow = new QCheckBox(tr("Fo&llow other stations' sessions"));
         follow->setObjectName(QStringLiteral("follow"));
         follow->setToolTip(tr("Also look for the bursts that other stations' sessions send without a start signal. Uses much more CPU. Paused during your own session."));
         follow->setVisible(config::PROFILE == "hf");  // FM bursts have no start signal to leave out
-        bar->addWidget(payloads);
-        bar->addWidget(format_);
+        bar->addWidget(monitoring);
         bar->addWidget(follow);
         bar->addStretch();
+        bar->addWidget(payloads);
+        bar->addWidget(format_);
         bar->addWidget(clear);
         top->addLayout(bar);
         view_ = new QPlainTextEdit;
         view_->setObjectName(QStringLiteral("monitor_text"));
+        view_->setAccessibleName(tr("Monitor"));
         view_->setReadOnly(true);
         view_->setLineWrapMode(QPlainTextEdit::NoWrap);
         view_->setMaximumBlockCount(50000);
         view_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-        view_->setStyleSheet(QStringLiteral("QPlainTextEdit { background: black; color: #d8d8d8; }"));
+        view_->setStyleSheet(QStringLiteral("QPlainTextEdit { background: %1; color: #d8d8d8; border: 2px solid transparent; border-radius: 10px; padding: 8px; }"
+                                            "QPlainTextEdit:focus { border-color: %2; }")
+                                 .arg(theme::scope().name(), theme::colors(true).accent.name()));
         top->addWidget(view_);
         connect(format_, &QComboBox::currentIndexChanged, this, [this] {
             view_->clear();
@@ -131,10 +189,10 @@ public:
             dumps_.clear();
             view_->clear();
         });
-        resize(780, 560);
     }
 
-    QCheckBox* follow;  // MainWindow's to wire: it has the station
+    QCheckBox* monitoring;  // MainWindow's to wire, as follow: it has the station
+    QCheckBox* follow;
 
     void add(std::vector<monitor::Dump> dumps) {
         for (auto& d : dumps) {
@@ -252,7 +310,47 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     setWindowTitle(QString::fromStdString(config::brand("Data2G")));
     build_menu();
     auto* central = new QWidget;
-    auto* top = new QVBoxLayout(central);
+    auto* outer = new QVBoxLayout(central);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
+    outer->addWidget(build_header());
+    pages_ = new QStackedWidget;
+    outer->addWidget(pages_, 1);
+
+    auto* modem = new QWidget;
+    auto* top = new QVBoxLayout(modem);
+    top->setContentsMargins(20, 16, 20, 16);
+    top->setSpacing(14);
+
+    // the session: its state, its bandwidth and the dial under it, Abort
+    const auto label = [](const char* name) {
+        auto* v = new QLabel(QStringLiteral("-"));
+        v->setObjectName(QLatin1String(name));
+        v->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        return v;
+    };
+    auto* session = new QHBoxLayout;
+    auto* state = new QVBoxLayout;
+    state->setSpacing(2);
+    link_ = label("link_state");
+    scale_font(link_, 1.7, true);
+    detail_ = dim(label("link_detail"));
+    dial_ = dim(label("dial"));
+    auto* under = new QHBoxLayout;
+    under->setSpacing(16);
+    under->addWidget(detail_);
+    under->addWidget(dial_);
+    under->addStretch();
+    state->addWidget(link_);
+    state->addLayout(under);
+    session->addLayout(state, 1);
+    abort_ = new QPushButton(tr("&Abort"));
+    abort_->setObjectName(QStringLiteral("abort"));
+    abort_->setToolTip(tr("Drop the session at once, without a disconnect handshake; the application is told DISCONNECTED"));
+    abort_->setEnabled(false);
+    connect(abort_, &QPushButton::clicked, this, [this] { station_->abort_session(); });
+    session->addWidget(abort_);
+    top->addLayout(session);
 
     waterfall_ = new Waterfall;
     waterfall_->set_source([this](std::size_t n, std::uint64_t* total, bool* tx) {
@@ -270,62 +368,63 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     constellation_ = new ConstellationPlot;
     constellation_->setObjectName(QStringLiteral("constellation"));
     auto* scope = new QHBoxLayout;
+    scope->setSpacing(10);
     scope->addWidget(waterfall_, 1);
     scope->addWidget(constellation_);
-    top->addLayout(scope, 2);
+    top->addLayout(scope, 5);
 
-    auto* grid = new QGridLayout;
-    const auto value = [&](const char* name, int row, int col, const QString& label) {
-        grid->addWidget(new QLabel(label), row, col);
-        auto* v = new QLabel(QStringLiteral("-"));
-        v->setObjectName(QLatin1String(name));
-        v->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        grid->addWidget(v, row, col + 1);
-        return v;
+    // the numbers, then the mode ladder
+    auto* stats = new QHBoxLayout;
+    stats->setSpacing(26);
+    const auto stat = [&](const char* name, const QString& title) {
+        auto* box = new QVBoxLayout;
+        box->setSpacing(1);
+        Stat st;
+        st.title = title;
+        box->addWidget(dim(new QLabel(title)));
+        auto* number = new QHBoxLayout;
+        number->setSpacing(5);
+        st.value = label(name);
+        scale_font(st.value, 2.2, true);
+        st.unit = dim(new QLabel);
+        number->addWidget(st.value, 0, Qt::AlignBaseline);
+        number->addWidget(st.unit, 0, Qt::AlignBaseline);
+        number->addStretch();
+        box->addLayout(number);
+        // as wide as the widest number, so that nothing beside it moves
+        box->addStrut(QFontMetrics(st.value->font()).horizontalAdvance(QStringLiteral("00.0")) + 5 + st.unit->fontMetrics().horizontalAdvance(tr("kbps")));
+        st.more = dim(new QLabel(QStringLiteral("-")));
+        box->addWidget(st.more);
+        box->addStretch();
+        stats->addLayout(box);
+        return st;
     };
-    link_ = value("link_state", 0, 0, tr("Link:"));
-    mode_ = value("mode", 1, 0, tr("Mode:"));
-    rx_ = value("throughput_rx", 0, 2, tr("Received:"));
-    tx_ = value("throughput_tx", 1, 2, tr("Sent:"));
-    counters_ = value("audio_counters", 2, 0, tr("Audio:"));
-    grid->addWidget(counters_, 2, 1, 1, 3);
-    dial_ = value("dial", 3, 0, tr("Dial:"));
-    dial_label_ = qobject_cast<QLabel*>(grid->itemAtPosition(3, 0)->widget());
-    const auto lamp = [&](const char* name, const QString& text) {
-        auto* l = new QLabel(text);
-        l->setObjectName(QLatin1String(name));
-        l->setAlignment(Qt::AlignCenter);
-        l->setMinimumWidth(60);
-        set_lamp(l, false, QColor());
-        return l;
-    };
-    busy_ = lamp("busy", tr("BUSY"));
-    ptt_ = lamp("ptt", tr("TX"));
-    auto* lamps = new QHBoxLayout;
-    lamps->addWidget(busy_);
-    lamps->addWidget(ptt_);
-    lamps->addStretch();
-    abort_ = new QPushButton(tr("&Abort"));
-    abort_->setObjectName(QStringLiteral("abort"));
-    abort_->setToolTip(tr("Drop the session at once, without a disconnect handshake; the application is told DISCONNECTED"));
-    abort_->setEnabled(false);
-    connect(abort_, &QPushButton::clicked, this, [this] { station_->abort_session(); });
-    lamps->addWidget(abort_);
-    monitoring_ = new QCheckBox(tr("Monitor &packets"));
-    monitoring_->setObjectName(QStringLiteral("monitoring"));
-    monitoring_->setToolTip(tr("Decode every burst heard and sent, whoever it is for, into the monitor window's log, open or not"));
+    rx_ = stat("throughput_rx", tr("Received"));
+    tx_ = stat("throughput_tx", tr("Sent"));
+    snr_ = stat("snr", tr("SNR"));
+    auto* ladder = new QVBoxLayout;
+    auto* in_use = new QHBoxLayout;
+    in_use->setSpacing(10);
+    mode_ = label("mode");
+    mode_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    ladder_text_ = dim(new QLabel);
+    in_use->addWidget(dim(new QLabel(tr("Mode"))));
+    in_use->addWidget(mode_, 1);
+    in_use->addWidget(ladder_text_);
+    ladder_view_ = new ModeLadderView;
+    ladder->addLayout(in_use);
+    ladder->addWidget(ladder_view_, 1);
+    stats->addLayout(ladder, 1);
+    top->addLayout(stats);
+
+    monitor_ = new MonitorPage;
+    monitoring_ = monitor_->monitoring;
     monitoring_->setChecked(store_.value(QStringLiteral("gui/monitoring"), false).toBool());
     connect(monitoring_, &QCheckBox::toggled, this, [this](bool on) {
         store_.setValue(QStringLiteral("gui/monitoring"), on);
         monitor_->follow->setEnabled(on);
         station_->set_monitor(on, monitor_->follow->isChecked());
     });
-    lamps->addWidget(monitoring_);
-    auto* monitor = new QPushButton(tr("&Monitor\xE2\x80\xA6"));  // U+2026, as in build_menu
-    monitor->setObjectName(QStringLiteral("open_monitor"));
-    connect(monitor, &QPushButton::clicked, this, &MainWindow::open_monitor);
-    lamps->addWidget(monitor);
-    monitor_ = new MonitorWindow(this);
     monitor_->follow->setChecked(store_.value(QStringLiteral("gui/follow_sessions"), false).toBool());
     monitor_->follow->setEnabled(monitoring_->isChecked());
     connect(monitor_->follow, &QCheckBox::toggled, this, [this](bool on) {
@@ -333,22 +432,21 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
         station_->set_monitor(monitoring_->isChecked(), on);
     });
     sounding_ = new SoundingDialog([this]() -> app::Station& { return *station_; }, this);
-    auto* settings = new QPushButton(tr("&Settings\xE2\x80\xA6"));
-    connect(settings, &QPushButton::clicked, this, &MainWindow::open_settings);
-    lamps->addWidget(settings);
-    grid->setColumnStretch(1, 1);
-    grid->setColumnStretch(3, 1);
-    top->addLayout(grid);
-    top->addLayout(lamps);
 
     log_ = new QTableWidget(0, 5);
     log_->setObjectName(QStringLiteral("burst_log"));
     log_->setHorizontalHeaderLabels({tr("Time"), tr("From"), tr("Mode"), tr("SNR (dB)"), tr("Result")});
+    log_->setAccessibleName(tr("Burst log"));
     log_->horizontalHeader()->setStretchLastSection(true);
+    log_->horizontalHeader()->setHighlightSections(false);
+    log_->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    log_->horizontalHeaderItem(3)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    log_->setShowGrid(false);
+    log_->setIconSize(QSize(10, 10));
     {
         // Each column as wide as its widest cell (the longest mode name), Result taking what is left.
         const QFontMetrics fm = log_->fontMetrics();
-        const int pad = 2 * fm.horizontalAdvance(QLatin1Char('M'));
+        const int pad = 3 * fm.horizontalAdvance(QLatin1Char('M'));
         int mode_w = 0;
         for (const arq::Mode& m : arq::modes()) mode_w = std::max(mode_w, fm.horizontalAdvance(tr("%1 x%2").arg(qs(std::string(m.name))).arg(99)));
         const auto fit = [&](int col, int text_w) {
@@ -361,15 +459,27 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
         fit(3, fm.horizontalAdvance(QStringLiteral("-00.0")));
     }
     log_->verticalHeader()->setVisible(false);
+    log_->verticalHeader()->setDefaultSectionSize(log_->fontMetrics().height() + 14);
     log_->setEditTriggers(QAbstractItemView::NoEditTriggers);
     log_->setSelectionBehavior(QAbstractItemView::SelectRows);
-    top->addWidget(log_, 3);
+    top->addWidget(log_, 5);
 
+    settings_page_ = new QWidget;
+    (new QVBoxLayout(settings_page_))->setContentsMargins(0, 0, 0, 0);
+    pages_->addWidget(modem);  // in Page's order
+    pages_->addWidget(monitor_);
+    pages_->addWidget(settings_page_);
     setCentralWidget(central);
-    status_ = new QLabel;
+    status_ = dim(new QLabel);
     status_->setObjectName(QStringLiteral("station_state"));
+    status_->setContentsMargins(14, 4, 0, 4);
+    status_->setMinimumWidth(1);  // a long one is cut short, not the window's width
+    counters_ = dim(label("audio_counters"));
+    counters_->setContentsMargins(0, 4, 14, 4);
+    statusBar()->setSizeGripEnabled(false);
     statusBar()->addWidget(status_, 1);
-    resize(720, 560);
+    statusBar()->addPermanentWidget(counters_);
+    resize(980, 740);
     restoreGeometry(store_.value(QStringLiteral("gui/geometry")).toByteArray());
     // Saved soon after each move or resize, not at close: the client that
     // started the modem may end it without closing the window.
@@ -388,6 +498,123 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
 }
 
 MainWindow::~MainWindow() = default;
+
+// The logo and name, the pages, and what is true whatever the page: the callsign, BUSY and TX.
+QWidget* MainWindow::build_header() {
+    auto* header = new QWidget;
+    header->setObjectName(QStringLiteral("header"));
+    header->setAttribute(Qt::WA_StyledBackground);
+    auto* row = new QHBoxLayout(header);
+    row->setContentsMargins(20, 9, 20, 9);
+    row->setSpacing(6);
+    if (const QIcon logo = QApplication::windowIcon(); !logo.isNull()) {
+        constexpr int LOGO = 30;
+        auto* l = new QLabel;
+        l->setPixmap(logo.pixmap(QSize(LOGO, LOGO), devicePixelRatioF()));
+        row->addWidget(l);
+    }
+    auto* name = new QLabel(windowTitle());
+    scale_font(name, 1.2, true);
+    row->addWidget(name);
+    row->addSpacing(14);
+    auto* group = new QButtonGroup(this);
+    // "&Modem" and so on: Alt and the letter, and Ctrl (Cmd on macOS) and the page's number. Settings has a form of its own
+    // with letters of its own, so the letters go while it shows (show_page).
+    const std::pair<const char*, QString> buttons[] = {{"modem", tr("&Modem")}, {"monitor", tr("M&onitor")}, {"settings", tr("&Settings")}};
+    for (int i = 0; i < PAGES; ++i) {
+        auto* b = new QPushButton(buttons[i].second);
+        b->setObjectName(QStringLiteral("page_") + QLatin1String(buttons[i].first));
+        b->setProperty("nav", true);
+        b->setProperty("icon_name", QString::fromLatin1(buttons[i].first));
+        b->setIconSize(QSize(18, 18));
+        b->setCheckable(true);
+        b->setChecked(i == MODEM);
+        group->addButton(b, i);
+        row->addWidget(b);
+        nav_[static_cast<std::size_t>(i)] = b;
+        nav_text_[static_cast<std::size_t>(i)] = buttons[i].second;
+        const QKeySequence key(Qt::CTRL | static_cast<Qt::Key>(Qt::Key_1 + i));
+        b->setToolTip(key.toString(QKeySequence::NativeText));
+        connect(new QShortcut(key, this), &QShortcut::activated, b, [b] { b->click(); });
+    }
+    connect(group, &QButtonGroup::idClicked, this, [this](int page) {
+        if (page == SETTINGS) open_settings();
+        else show_page(static_cast<Page>(page));
+    });
+    tint_icons();
+    row->addStretch();
+    call_ = new QLabel;
+    call_->setObjectName(QStringLiteral("callsign"));
+    scale_font(call_, 1.0, true);
+    row->addWidget(call_);
+    row->addSpacing(8);
+    const auto lamp = [&](const char* object, const QString& text) {
+        auto* l = new QLabel(text);
+        l->setObjectName(QLatin1String(object));
+        l->setAlignment(Qt::AlignCenter);
+        l->setMinimumWidth(62);
+        scale_font(l, 0.95, true);
+        set_lamp(l, false, QColor());
+        row->addWidget(l);
+        return l;
+    };
+    busy_ = lamp("busy", tr("BUSY"));
+    ptt_ = lamp("ptt", tr("TX"));
+    if (!menuBar()->isNativeMenuBar()) {  // the menus, where the system has no menu bar of its own (build_menu)
+        row->addSpacing(8);
+        menu_button_ = new QPushButton(tr("Me&nu"));
+        menu_button_->setObjectName(QStringLiteral("menu"));
+        menu_button_->setProperty("menu", true);
+        auto* menu = new QMenu(menu_button_);
+        for (const QAction* m : menuBar()->actions()) {
+            if (!menu->isEmpty()) menu->addSeparator();
+            menu->addActions(m->menu()->actions());
+            connect(menu, &QMenu::aboutToShow, m->menu(), &QMenu::aboutToShow);  // what it updates as it opens
+        }
+        menu_button_->setMenu(menu);
+        row->addWidget(menu_button_);
+        for (const QAction* m : menuBar()->actions()) addActions(m->menu()->actions());  // a hidden bar's shortcuts don't work
+        menuBar()->hide();
+    }
+    return header;
+}
+
+void MainWindow::tint_icons() {
+    for (QPushButton* b : nav_) b->setIcon(theme::icon(b->property("icon_name").toString(), theme::colors(palette())));
+}
+
+void MainWindow::changeEvent(QEvent* e) {
+    QMainWindow::changeEvent(e);
+    if (e->type() == QEvent::PaletteChange && nav_[0]) tint_icons();
+}
+
+void MainWindow::show_page(Page page) {
+    // settings left as they were: opened anew next time, with the values and devices of then
+    if (page != SETTINGS && settings_ && !settings_->changed()) close_settings();
+    pages_->setCurrentIndex(page);
+    for (int i = 0; i < PAGES; ++i) {
+        const auto k = static_cast<std::size_t>(i);
+        nav_[k]->setChecked(i == page);
+        nav_[k]->setText(page == SETTINGS ? QString(nav_text_[k]).remove(QLatin1Char('&')) : nav_text_[k]);
+    }
+    if (menu_button_) menu_button_->setText(page == SETTINGS ? tr("Menu") : tr("Me&nu"));
+}
+
+void MainWindow::close_settings() {
+    settings_->hide();
+    settings_->deleteLater();
+    settings_ = nullptr;
+}
+
+void MainWindow::closeEvent(QCloseEvent* e) {
+    // a signal's quit asks nothing: nobody may be there to answer
+    if (settings_ && settings_->changed() && !app::quit_requested() &&
+        QMessageBox::question(this, tr("Settings"), tr("You have settings that you haven't saved. Close without saving them?")) != QMessageBox::Yes) {
+        e->ignore();
+        return;
+    }
+    QMainWindow::closeEvent(e);
+}
 
 void MainWindow::moveEvent(QMoveEvent* e) {
     QMainWindow::moveEvent(e);
@@ -488,10 +715,12 @@ void MainWindow::show_about() {
 }
 
 void MainWindow::restart(const app::Args& args) {
+    if (settings_) settings_->set_station(nullptr);  // the old one's about to go
     station_.reset();  // stops it: PTT down, ports closed
     samples_.clear();
     error_.clear();
     station_ = std::make_unique<app::Station>(args);
+    if (settings_) settings_->set_station(station_.get());
     if (const auto bad = app::check(args)) {
         error_ = qs(*bad);
     } else {
@@ -511,8 +740,9 @@ void MainWindow::set_lamp(QLabel* lamp, bool lit, const QColor& color) {
     // announcements of it on or off. Set only on a change: each set is an event.
     const QString name = lit ? tr("%1: on").arg(lamp->text()) : tr("%1: off").arg(lamp->text());
     if (lamp->accessibleName() != name) lamp->setAccessibleName(name);
-    lamp->setStyleSheet(lit ? QStringLiteral("QLabel { background: %1; color: black; border-radius: 3px; padding: 2px; }").arg(color.name())
-                            : QStringLiteral("QLabel { color: %1; border: 1px solid %1; border-radius: 3px; padding: 2px; }").arg(colors::lamp_off().name()));
+    const QString style = lit ? QStringLiteral("QLabel { background: %1; color: black; border: 1px solid %1; border-radius: 7px; padding: 4px 8px; }").arg(color.name())
+                              : QStringLiteral("QLabel { color: %1; border: 1px solid %1; border-radius: 7px; padding: 4px 8px; }").arg(theme::colors(palette()).dim.name());
+    if (lamp->styleSheet() != style) lamp->setStyleSheet(style);
 }
 
 void MainWindow::announce(const QString& text) {
@@ -549,8 +779,10 @@ void MainWindow::poll() {
     }
     const app::Args& a = s.args();
     const QString call = qs(a.mycall.value_or("NOCALL"));
+    call_->setText(call);
+    const QString stopped = tr("%1: stopped: %2").arg(call, error_);
     if (!s.running()) {
-        status_->setText(tr("%1: stopped: %2").arg(call, error_));
+        status_->setText(stopped);
     } else {
         QStringList on;
         on << tr("VARA %1:%2").arg(qs(a.listen)).arg(a.command_port);
@@ -559,24 +791,36 @@ void MainWindow::poll() {
         const std::string trouble = s.audio_trouble();
         status_->setText(trouble.empty() ? tr("%1 on %2").arg(call, on.join(QStringLiteral(", "))) : tr("%1: %2").arg(call, qs(trouble)));
     }
+    status_->setToolTip(status_->text());  // where the window is too narrow for it
 
     const app::LinkStatus l = s.link();
-    abort_->setEnabled(s.running() && (l.state == arq::SessionState::CONNECTING || l.state == arq::SessionState::CONNECTED ||
-                                       l.state == arq::SessionState::DISCONNECTING));
-    link_->setText(link_text(l));
-    if (l.mode.empty()) {
-        mode_->setText(QStringLiteral("-"));
-    } else if (const auto* m = arq::mode(l.mode)) {
-        mode_->setText(tr("%1, %2 Hz").arg(qs(l.mode)).arg(arq::width_hz(*m), 0, 'f', 0));
-    } else {
-        mode_->setText(qs(l.mode));
-    }
+    const bool connected = l.state == arq::SessionState::CONNECTED;
+    abort_->setEnabled(s.running() && (l.state == arq::SessionState::CONNECTING || connected || l.state == arq::SessionState::DISCONNECTING));
+    const QString link = link_text(l);
+    link_->setText(s.running() ? link : tr("Stopped"));
+    detail_->setText(!s.running() ? stopped : connected ? qs(app::bw_text(l.cap)) : QString());
+    detail_->setStyleSheet(s.running() ? QString() : QStringLiteral("color: %1").arg(colors::error(colors::dark_background(palette())).name()));
     const bool polled = s.running() && ((a.rig_poll_interval > 0 && a.rig_model != rig::MODEL_NONE) || a.tci);  // TCI reports the dial unasked
-    dial_label_->setVisible(polled);
     dial_->setVisible(polled);
     if (polled) {
         const auto hz = s.rig_frequency();
-        dial_->setText(hz ? tr("%1 MHz").arg(*hz / 1e6, 0, 'f', 4) : QStringLiteral("-"));
+        dial_->setText(hz ? tr("%1 MHz").arg(*hz / 1e6, 0, 'f', 4) : tr("Dial -"));
+    }
+
+    const auto bursts = s.take_bursts();
+    const int cap = connected ? l.cap : arq::path_cap(a.tx_path);
+    for (const auto& b : bursts)
+        if (b.decoded) ladder_.update(cap, b.mode);
+    ladder_.update(cap, l.mode);
+    const std::string in_use = ladder_.mode();
+    const auto* m = in_use.empty() ? nullptr : arq::mode(in_use);
+    mode_->setText(in_use.empty() ? QStringLiteral("-") : m ? tr("%1, %2 Hz").arg(qs(in_use)).arg(arq::width_hz(*m), 0, 'f', 0) : qs(in_use));
+    ladder_view_->set(ladder_);
+    if (const auto& rungs = ladder_.rungs(); !rungs.empty()) {
+        const auto kbps = [](double bps) { return QString::number(bps / 1000.0, 'f', 1); };
+        const int at = ladder_.current();
+        ladder_text_->setText(at < 0 ? tr("up to %1 kbps").arg(kbps(rungs.back().bps))
+                                     : tr("%1 of %2 kbps").arg(kbps(rungs[static_cast<std::size_t>(at)].bps), kbps(rungs.back().bps)));
     }
     set_lamp(busy_, s.busy(), colors::busy());
     set_lamp(ptt_, s.ptt(), colors::tx());
@@ -589,28 +833,36 @@ void MainWindow::poll() {
     while (samples_.size() > 2 && std::chrono::duration<double>(now - samples_[1].t).count() >= window) samples_.pop_front();
     const double dt = std::chrono::duration<double>(now - samples_.front().t).count();
     const auto bps = [&](std::int64_t d) { return dt > 0 ? 8.0 * static_cast<double>(d) / dt : 0.0; };
-    rx_->setText(tr("%1, %2 bps").arg(bytes_text(l.rx_bytes)).arg(bps(l.rx_bytes - samples_.front().rx), 0, 'f', 0));
-    tx_->setText(tr("%1, %2 bps").arg(bytes_text(l.tx_bytes)).arg(bps(l.tx_bytes - samples_.front().tx), 0, 'f', 0));
+    const auto show = [](const Stat& st, const QString& value, const QString& unit, const QString& more) {
+        st.value->setText(value);
+        st.unit->setText(unit);
+        st.more->setText(more);
+        const QString name = QStringLiteral("%1: %2 %3, %4").arg(st.title, value, unit, more);
+        if (st.value->accessibleName() != name) st.value->setAccessibleName(name);
+    };
+    const auto rx = rate_text(bps(l.rx_bytes - samples_.front().rx)), tx = rate_text(bps(l.tx_bytes - samples_.front().tx));
+    show(rx_, rx.first, rx.second, bytes_text(l.rx_bytes));
+    show(tx_, tx.first, tx.second, bytes_text(l.tx_bytes));
+    for (const auto& b : bursts)
+        if (b.snr_db && b.decoded) show(snr_, QString::number(*b.snr_db, 'f', 1), tr("dB"), b.from.empty() ? tr("last burst") : tr("from %1").arg(qs(b.from)));
 
     const app::AudioCounters c = s.counters();
-    counters_->setText(tr("overflows %1, dropped %2, backlog %3 s (late %4), underruns %5, decode dropped %6")
-                           .arg(c.overflows)
-                           .arg(c.dropped)
-                           .arg(c.backlog_s, 0, 'f', 1)
-                           .arg(c.late)
-                           .arg(c.underruns)
-                           .arg(c.decode_dropped));
-    counters_->setStyleSheet(c.overflows || c.dropped || c.late || c.underruns || c.decode_dropped
-                                 ? QStringLiteral("color: %1").arg(colors::error(colors::dark_background(palette())).name())
-                                 : QString());
+    QStringList trouble;  // only what went wrong
+    const std::pair<QString, double> counts[] = {{tr("overflows"), double(c.overflows)}, {tr("dropped"), double(c.dropped)}, {tr("late"), double(c.late)},
+                                                 {tr("underruns"), double(c.underruns)}, {tr("decode dropped"), double(c.decode_dropped)}};
+    for (const auto& [what, n] : counts)
+        if (n > 0) trouble << QStringLiteral("%1 %2").arg(what).arg(n, 0, 'f', 0);
+    counters_->setText(tr("Audio: %1, backlog %2 s").arg(trouble.isEmpty() ? tr("no errors") : trouble.join(QStringLiteral(", "))).arg(c.backlog_s, 0, 'f', 1));
+    const QString alarm = trouble.isEmpty() ? QString() : QStringLiteral("color: %1").arg(colors::error(colors::dark_background(palette())).name());
+    if (counters_->styleSheet() != alarm) counters_->setStyleSheet(alarm);
 
     // Screen readers hear what changed since the last poll, as the operator chose.
-    const Said now_said{true, s.running(), s.busy(), s.ptt(), link_->text()};
+    const Said now_said{true, s.running(), s.busy(), s.ptt(), link};
     if (const QString n = news(said_, now_said, announce_level_, error_); !n.isEmpty()) announce(n);
     said_ = now_said;
 
     if (auto c = s.take_constellation()) constellation_->set(std::move(*c));
-    append_bursts(s.take_bursts());
+    append_bursts(bursts);
 
     if (sounding_->isVisible()) sounding_->refresh();
     s.set_monitor(monitoring_->isChecked(), monitor_->follow->isChecked());  // a restarted station's too
@@ -635,6 +887,8 @@ void MainWindow::append_bursts(const std::vector<app::BurstLogEntry>& bursts) {
                                    : b.failed         ? tr("Incomplete data (%1/%2)").arg(b.n_cw - b.failed).arg(b.n_cw)
                                                       : tr("OK")};
         for (int i = 0; i < cells.size(); ++i) log_->setItem(0, i, new QTableWidgetItem(cells[i]));
+        log_->item(0, 3)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        log_->item(0, 4)->setIcon(result_mark(b, palette()));
         added_px += log_->rowHeight(0);
     }
     // Dropping the current row makes QItemSelectionModel move currentIndex to the
@@ -661,31 +915,43 @@ void MainWindow::open_sounding() {
 }
 
 void MainWindow::open_monitor() {
-    monitoring_->setChecked(true);  // the window is for watching
-    monitor_->show();
-    monitor_->raise();
-    monitor_->activateWindow();
+    monitoring_->setChecked(true);
+    show_page(MONITOR);
     poll();
 }
 
 void MainWindow::open_settings() {
+    if (settings_) return show_page(SETTINGS);  // open already, with changes not saved yet
     QStringList inputs, outputs;
     try {
         const auto devices = app::audio_devices();
         inputs = names(devices.inputs);
         outputs = names(devices.outputs);
-    } catch (const std::exception& e) {  // the sound server gone: the dialog still opens, the saved devices "(not found)"
+    } catch (const std::exception& e) {  // the sound server gone: the page still opens, the saved devices "(not found)"
         app::log_line(app::ERROR, e.what());
     }
-    SettingsDialog d(station_->args(), inputs, outputs, station_->running(), this);
-    d.set_station(station_.get());
-    d.set_announce(announce_level_);
-    if (d.exec() != QDialog::Accepted) return;
-    set_announce(d.announce());
-    app::Args a = station_->args();
-    d.apply_to(a);
-    save_settings(store_, a);
-    apply_settings(a);
+    settings_ = new SettingsDialog(station_->args(), inputs, outputs, station_->running(), settings_page_);
+    settings_->setObjectName(QStringLiteral("settings"));
+    settings_->setWindowFlags(Qt::Widget);  // a page of this window
+    settings_->set_station(station_.get());
+    settings_->set_announce(announce_level_);
+    connect(settings_, &QDialog::finished, this, [this](int result) {
+        SettingsDialog* d = settings_;
+        if (result != QDialog::Accepted) {
+            close_settings();
+            return show_page(MODEM);
+        }
+        set_announce(d->announce());
+        app::Args a = station_->args();
+        d->apply_to(a);
+        close_settings();
+        save_settings(store_, a);
+        apply_settings(a);
+        show_page(MODEM);
+    });
+    settings_page_->layout()->addWidget(settings_);
+    settings_->show();
+    show_page(SETTINGS);
 }
 
 void MainWindow::apply_settings(const app::Args& a) {

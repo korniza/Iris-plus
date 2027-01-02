@@ -64,6 +64,8 @@
 #include "constellation.hpp"
 #include "waterfall.hpp"
 #include "settings_dialog.hpp"
+#include "theme.hpp"
+#include "mode_ladder_view.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 #include "app/settings.hpp"
 #include "app/station.hpp"
@@ -238,8 +240,8 @@ double contrast(const QColor& a, const QColor& b) {
 // colors.hpp's promises, on the windows they were checked against.
 void test_colors() {
     check::current_step = "colours: contrast";
-    const QColor light_windows[] = {QColor(0xef, 0xef, 0xef), QColor(0xf0, 0xf0, 0xf0), QColor(Qt::white)};
-    const QColor dark_windows[] = {QColor(0x35, 0x35, 0x35), QColor(0x32, 0x32, 0x32), QColor(0x1e, 0x1e, 0x1e)};
+    const QColor light_windows[] = {QColor(0xef, 0xef, 0xef), QColor(0xf0, 0xf0, 0xf0), QColor(Qt::white), gui::theme::colors(false).bg, gui::theme::colors(false).panel};
+    const QColor dark_windows[] = {QColor(0x35, 0x35, 0x35), QColor(0x32, 0x32, 0x32), QColor(0x1e, 0x1e, 0x1e), gui::theme::colors(true).bg, gui::theme::colors(true).panel};
     for (const QColor& w : light_windows) {
         const std::string on = " on " + w.name().toStdString();
         check::is_true(contrast(gui::colors::error(false), w) >= 4.5, "error text" + on);
@@ -251,8 +253,22 @@ void test_colors() {
         check::is_true(contrast(gui::colors::error(true), w) >= 4.5, "error text" + on);
         check::is_true(contrast(gui::colors::lamp_off(), w) >= 3.0, "an unlit lamp" + on);
     }
-    check::is_true(contrast(gui::colors::own(true), Qt::black) >= 4.5, "own text on the monitor's black");
-    check::is_true(contrast(gui::colors::resent(), Qt::black) >= 4.5, "resent text on the monitor's black");
+    check::is_true(contrast(gui::colors::own(true), gui::theme::scope()) >= 4.5, "own text on the monitor");
+    check::is_true(contrast(gui::colors::resent(), gui::theme::scope()) >= 4.5, "resent text on the monitor");
+    for (const bool dark : {false, true}) {
+        const gui::theme::Colors& c = gui::theme::colors(dark);
+        const std::string on = dark ? ", dark" : ", light";
+        for (const QColor& w : {c.bg, c.panel, c.raised}) {
+            check::is_true(contrast(c.text, w) >= 7.0, "text on " + w.name().toStdString() + on);
+            check::is_true(contrast(c.dim, w) >= 4.5, "dimmed text on " + w.name().toStdString() + on);
+            check::is_true(contrast(c.accent, w) >= 3.0, "the focus ring on " + w.name().toStdString() + on);
+        }
+        check::is_true(contrast(c.edge, c.panel) >= 3.0 && contrast(c.edge, c.bg) >= 3.0, "a control's edge" + on);
+        check::is_true(contrast(c.warn, c.panel) >= 4.5, "a warning" + on);
+        check::is_true(contrast(Qt::white, c.primary) >= 4.5, "white on a main button or a selection" + on);
+        check::is_true(contrast(c.primary, gui::theme::scope()) >= 3.0, "the waterfall's focus ring" + on);
+        check::is_true(contrast(c.rung_edge, c.bg) >= 3.0 && contrast(c.now_edge, c.bg) >= 3.0, "the mode ladder's bars" + on);
+    }
     check::is_true(contrast(Qt::black, gui::colors::busy()) >= 4.5 && contrast(Qt::black, gui::colors::tx()) >= 4.5,
                    "black text on a lit lamp");
 }
@@ -268,8 +284,8 @@ void test_announcements() {
     check::is_true(gui::MainWindow::news(was, turn, Announce::SESSION, {}).isEmpty(), "SESSION: a turn's BUSY and TX are quiet");
     check::equal(gui::MainWindow::news(was, turn, Announce::ALL, {}).toStdString(), std::string("BUSY on. TX on"), "ALL: they are told");
     Said linked = was;
-    linked.link = QStringLiteral("Connected to W1AW (BW2300)");
-    check::equal(gui::MainWindow::news(was, linked, Announce::SESSION, {}).toStdString(), std::string("Connected to W1AW (BW2300)"),
+    linked.link = QStringLiteral("Connected to W1AW");
+    check::equal(gui::MainWindow::news(was, linked, Announce::SESSION, {}).toStdString(), std::string("Connected to W1AW"),
                  "SESSION: a new link state is told");
     check::is_true(gui::MainWindow::news(was, linked, Announce::OFF, {}).isEmpty(), "OFF: nothing is");
     Said stopped = was;
@@ -882,7 +898,7 @@ void test_window(const QTemporaryDir& dir) {
         QString menus;
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
         check_mnemonics(&w, menus, "main window");
-        check_mnemonics(w.findChild<QWidget*>(QStringLiteral("monitor")), QString(), "monitor window");
+        check::is_true(w.menuBar()->isNativeMenuBar() || w.findChild<QPushButton*>(QStringLiteral("menu")), "the menus can be reached");
         QMenu wf_menu;
         w.fill_waterfall_menu(wf_menu);
         const auto acts = wf_menu.actions();
@@ -906,7 +922,7 @@ void test_window(const QTemporaryDir& dir) {
     auto* monitor = w.findChild<QPlainTextEdit*>(QStringLiteral("monitor_text"));
     auto* monitor_format = w.findChild<QComboBox*>(QStringLiteral("monitor_format"));
     check::is_true(monitoring && !monitoring->isChecked(), "monitoring off at first");
-    check::is_true(monitor && monitor_format && !monitor->isVisible(), "monitor window closed");
+    check::is_true(monitor && monitor_format && !monitor->isVisible(), "another page than the monitor shows");
     if (!(monitoring && monitor && monitor_format)) return;
     monitoring->setChecked(true);
     check::is_true(store.value(QStringLiteral("gui/monitoring")).toBool(), "monitoring saved");
@@ -980,7 +996,7 @@ void test_window(const QTemporaryDir& dir) {
         check::is_true(near > plot.symbols.size() * 9 / 10, "symbols land on the constellation");
     }
     check::is_true(wait_for([&] { return monitor->toPlainText().contains(QStringLiteral("CQ N0CQ bw 2")); }, 5000),
-                   "the monitor dumped the CQ, its window closed");
+                   "the monitor dumped the CQ, its page not shown");
     w.open_monitor();
     check::is_true(monitor->isVisible() && monitor->toPlainText().contains(QStringLiteral("CQ N0CQ bw 2")),
                    "opened, the CQ in its scrollback");
@@ -1124,16 +1140,47 @@ void test_window(const QTemporaryDir& dir) {
     check::is_true(wait_for([&] { return saved_height() == 620; }, 3000), "a resize is saved without closing the window");
     check::current_step = "window: settings with no working audio";
     qputenv("DATA2G_AUDIO_BACKEND", "no-such-backend");  // miniaudio's device list throws (the Qt backend ignores it)
-    bool opened = false;
-    QTimer::singleShot(200, [&] {
-        if (auto* d = qobject_cast<QDialog*>(QApplication::activeModalWidget())) {
-            opened = true;
-            d->reject();
+    const auto open_settings = [&w] { w.menuBar()->actions().first()->menu()->actions().first()->trigger(); };  // File > Settings...
+    const auto settings = [&w] { return w.findChild<gui::SettingsDialog*>(); };
+    open_settings();
+    qunsetenv("DATA2G_AUDIO_BACKEND");
+    check::is_true(settings() && settings()->isVisible(), "the settings open when the audio devices can't be listed");
+    if (!settings()) return;
+
+    check::current_step = "window: the settings page";
+    auto* const page_modem = w.findChild<QPushButton*>(QStringLiteral("page_modem"));
+    auto* const page_settings = w.findChild<QPushButton*>(QStringLiteral("page_settings"));
+    check::is_true(page_modem && page_settings && page_settings->isChecked() && !link->isVisible(), "a page of the window");
+    if (!(page_modem && page_settings)) return;
+    for (const auto* b : w.findChildren<QPushButton*>())
+        if (b->property("nav").toBool()) check::is_true(mnemonic(b->text()).isNull(), "the form's letters are its own: " + b->text().toStdString());
+    const auto gone = [&] {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        return settings() == nullptr;
+    };
+    page_modem->click();
+    check::is_true(gone() && link->isVisible(), "left unchanged: closed");
+    page_settings->click();
+    settings()->findChild<QDoubleSpinBox*>(QStringLiteral("output_volume"))->setValue(-12.5);
+    page_modem->click();
+    check::is_true(!gone() && link->isVisible(), "left with a change not saved: kept");
+    page_settings->click();
+    check::is_true(settings()->findChild<QDoubleSpinBox*>(QStringLiteral("output_volume"))->value() == -12.5, "and there again");
+    bool asked = false;
+    QTimer::singleShot(100, [&asked] {
+        if (auto* q = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            asked = true;
+            q->button(QMessageBox::No)->click();
         }
     });
-    w.menuBar()->actions().first()->menu()->actions().first()->trigger();  // File > Settings...
-    qunsetenv("DATA2G_AUDIO_BACKEND");
-    check::is_true(opened, "the settings dialog opens when the audio devices can't be listed");
+    check::is_true(!w.close() && asked && w.isVisible(), "closing the window asks first");
+    settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click();
+    check::is_true(gone() && link->isVisible() && w.station().args().output_volume != -12.5, "Cancel drops it");
+    page_settings->click();
+    settings()->findChild<QDoubleSpinBox*>(QStringLiteral("output_volume"))->setValue(-12.5);
+    settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click();
+    check::is_true(gone() && w.station().args().output_volume == -12.5, "Save applies it");
+    w.grab().save(QStringLiteral(DATA2G_GUI_SHOT));
     check::current_step = "window: close";
 }
 
@@ -1215,14 +1262,14 @@ void test_waterfall_tx() {
 
     wf.tick();
     const QColor tx = top_pixel();
-    check::is_true(tx.red() > tx.green() + 50 && tx.blue() > tx.green(), "TX row in TX colours (magenta, not RX's ramp)");
+    check::is_true(tx.red() > tx.blue() + 50, "TX row in TX colours (red, not RX's ramp)");
     check::equal(wf.peak(), 0.0, "TX audio stays off the input meter");
     check::is_true(!wf.clip_latched(), "full-scale TX audio doesn't latch CLIP");
 
     as_tx = false;
     wf.tick();
     const QColor rx = top_pixel();
-    check::is_true(rx.green() > rx.blue() + 100, "RX row back on the RX ramp");
+    check::is_true(rx.blue() > rx.red(), "RX row back on the RX ramp");
     check::is_true(wf.peak() > 0.9 && wf.clip_latched(), "full-scale input does latch CLIP");
 
     check::current_step = "waterfall: keyboard and screen reader";
@@ -1251,6 +1298,28 @@ void test_waterfall_tx() {
     check::is_true(wf.hasFocus() && edge() == wf.palette().color(QPalette::Highlight), "focused: a ring in the highlight colour");
     wf.clearFocus();
     check::is_true(edge() != wf.palette().color(QPalette::Highlight), "no ring without focus");
+}
+
+void test_mode_ladder_view() {
+    check::current_step = "mode ladder";
+    app::ModeLadder l;
+    l.update(0, "");
+    gui::ModeLadderView v;
+    v.resize(400, 60);
+    v.set(l);
+    check::is_true(v.accessibleDescription().contains(QStringLiteral("None in use yet")), "none in use, in words");
+    const auto amber = [&v] {
+        const QImage i = v.grab().toImage();
+        for (int x = 0; x < i.width(); ++x)
+            if (i.pixelColor(x, i.height() - 4) == gui::theme::colors(true).now) return x;
+        return -1;
+    };
+    check::equal(amber(), -1, "none marked");
+    l.update(0, l.rungs()[2].name);
+    v.set(l);
+    check::is_true(v.accessibleDescription().startsWith(QStringLiteral("Mode 3 of ")), "the third, in words");
+    const int at = amber(), rung = 400 / static_cast<int>(l.rungs().size());
+    check::is_true(at >= 2 * rung && at <= 3 * rung + 2, "and marked, at " + std::to_string(at));
 }
 
 // The plot's width as its window resizes. (Its points: tests/test_rx_plot.cpp.)
@@ -1282,10 +1351,11 @@ void test_constellation_plot() {
     rc.symbols = {{-0.5f, -0.5f}, {0.5f, -0.5f}};
     rc.weights = {1.0f, 0.0f};
     c->set(rc);
+    constexpr int CORNER = 10;  // the plot's are round: the window shows there
     const QImage shot = c->grab().toImage();
     int left = 0, right = 0;  // the greenest pixel in each lower quadrant, off the axes
-    for (int y = shot.width() / 2 + 3; y < shot.width(); ++y)
-        for (int x = 0; x < shot.width(); ++x) {
+    for (int y = shot.width() / 2 + 3; y < shot.width() - CORNER; ++y)
+        for (int x = CORNER; x < shot.width() - CORNER; ++x) {
             if (std::abs(x - shot.width() / 2) < 3) continue;
             int& g = x < shot.width() / 2 ? left : right;
             g = std::max(g, shot.pixelColor(x, y).green());
@@ -1299,14 +1369,14 @@ void test_constellation_plot() {
     c->set(rc);
     const QImage marked = c->grab().toImage();
     int red[2] = {0, 0};  // the most red over green in each lower quadrant, off the axes and the crosses
-    for (int y = marked.width() / 2 + 3; y < marked.width(); ++y)
-        for (int x = 0; x < marked.width(); ++x)
+    for (int y = marked.width() / 2 + 3; y < marked.width() - CORNER; ++y)
+        for (int x = CORNER; x < marked.width() - CORNER; ++x)
             if (std::abs(x - marked.width() / 2) >= 3) {
                 const QColor q = marked.pixelColor(x, y);
                 int& r = red[x > marked.width() / 2];
                 r = std::max(r, q.red() - q.green());
             }
-    check::is_true(red[0] > 30 && red[1] <= 0, "the failed codeword's dot amber, the other green");
+    check::is_true(red[0] > 30 && red[1] <= 0, "the failed codeword's dot amber, the other blue");
     check::is_true(c->accessibleDescription().contains(QStringLiteral("4 of 6 codewords decoded")), "its description counts them");
 }
 
@@ -1410,6 +1480,7 @@ int main(int argc, char** argv) {
     check::Watchdog dog(100, "gui");  // under ctest's TIMEOUT 120, so it names the step
     check::current_step = "QApplication";
     QApplication app(argc, argv);
+    gui::theme::apply(app);
     QTemporaryDir dir;
     test_settings(dir);
     test_config_beside_program(dir);
@@ -1430,6 +1501,7 @@ int main(int argc, char** argv) {
     test_ptt_while_running(dir);
 #endif
     test_constellation_plot();
+    test_mode_ladder_view();
     test_burst_log_scroll(dir);
     test_window(dir);
     return check::report("gui");
