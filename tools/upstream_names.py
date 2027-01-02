@@ -74,6 +74,8 @@ RULES = [
     # Names in code.
     (r"data2g", "qrqdelta"),
     (r"DATA2G", "QRQDELTA"),
+    # The Android app's QML module: an identifier, so no hyphen.
+    (r'(?<=^import )Data2G|(?<=\bURI )Data2G|(?<=loadFromModule\(")Data2G', "QRQDelta"),
     # The name in text, and HF's folders.
     (r"Data2G(?=\.[aA]pp)", "QRQ-Delta-HF"),
     (r"(?<=[/\\])Data2G(?![\w-])|Data2G(?=[/\\](?!n))", "QRQ-Delta HF"),
@@ -85,7 +87,7 @@ PACKAGING = ("native/packaging/", "tools/package_app.sh", "tools/make_installer.
              "tools/qrq_delta_stage.sh", ".github/workflows/native-build.yml", "docs/user-guide.md")
 PACKAGE = re.compile(r"(?<!cleverdomain\.)data2g(?![\w.-])")
 
-TEXT = re.compile("|".join([f"(?P<keep>{'|'.join(KEEP)})"] + [f"(?P<r{i}>{p})" for i, (p, _) in enumerate(RULES)]))
+TEXT = re.compile("|".join([f"(?P<keep>{'|'.join(KEEP)})"] + [f"(?P<r{i}>{p})" for i, (p, _) in enumerate(RULES)]), re.MULTILINE)
 
 
 def rename_text(s: str) -> str:

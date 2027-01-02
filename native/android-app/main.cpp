@@ -44,7 +44,7 @@ int main(int argc, char* argv[]) {
     androidapp::Modem::instance();  // its poll timer lives on this thread
 
     QQmlApplicationEngine engine;
-    engine.loadFromModule("QRQ-Delta", "Main");
+    engine.loadFromModule("QRQDelta", "Main");
     if (engine.rootObjects().isEmpty()) return 1;
     const int rc = QGuiApplication::exec();
     // End without unwinding (SSTVAE's main.cpp): returning runs static

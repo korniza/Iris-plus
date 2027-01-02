@@ -16,6 +16,8 @@ _spec.loader.exec_module(names)
     ("run data2g-host or data2g-monitor", "run qrq-delta-hf-host or qrq-delta-monitor"),
     ("org/cleverdomain/data2g/Share", "io/github/korniza/qrqdelta/Share"),
     ("the config dir's Data2G/data2g.conf", "the config dir's QRQ-Delta HF/qrq-delta-hf.conf"),
+    ("import QtQuick\nimport Data2G\n", "import QtQuick\nimport QRQDelta\n"),
+    ('engine.loadFromModule("Data2G", "Main")', 'engine.loadFromModule("QRQDelta", "Main")'),
     ("Data2G never keys", "QRQ-Delta never keys"),
 ])
 def test_names_are_replaced(old, new):

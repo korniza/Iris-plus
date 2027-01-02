@@ -41,7 +41,7 @@ get_directory_property(QRQDELTA_VERSION DIRECTORY .. DEFINITION QRQDELTA_VERSION
 
 qt_add_executable(qrqdelta_android main.cpp modem.cpp tnc.cpp rigsettings.cpp waterfall.cpp service_jni.cpp)
 set_source_files_properties(Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-qt_add_qml_module(qrqdelta_android URI QRQ-Delta VERSION 1.0
+qt_add_qml_module(qrqdelta_android URI QRQDelta VERSION 1.0
   QML_FILES Main.qml LevelMeter.qml RigPane.qml PlainButton.qml Colors.qml)
 # The style and its light or dark theme, read from :/qtquickcontrols2.conf.
 qt_add_resources(qrqdelta_android controls_conf PREFIX / FILES qtquickcontrols2.conf)
