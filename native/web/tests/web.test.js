@@ -141,6 +141,7 @@ test("a wrong password is refused, with a message, and so is a retry within a se
 test("settings come in the guidelines' four parts, with visible help", async () => {
   const page = await open();
   await page.click("#tab-btn-settings");
+  await page.waitForFunction(() => document.getElementById("mycall").value !== "");  // loaded: the profile hides what isn't its own
   const parts = await page.locator(".part-title").allTextContents();
   assert.deepEqual(parts, ["Station", "Radio", "Modem", "Computer"]);
   const legends = await page.locator("#part-computer ~ .groups legend").allTextContents();
