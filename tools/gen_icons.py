@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Rasterize native/packaging/data2g.svg (HF) and iris-plus.svg (FM) into the shipped icon formats.
+"""Rasterize native/packaging/data2g.svg (HF) and qrq-delta.svg (FM) into the shipped icon formats.
 
-    tools/gen_icons.py [data2g|iris-plus]...
+    tools/gen_icons.py [data2g|qrq-delta]...
 
     data2g.ico     Windows: the .exe resource (data2g.rc.in) and NSIS
     data2g.icns    macOS: Contents/Resources, named by CFBundleIconFile
     icons/*.png    freedesktop hicolor sizes (Linux menus, AppImage)
 
-and the same for iris-plus, plus its Android launcher icons (native/android-app/android-fm).
+and the same for qrq-delta, plus its Android launcher icons (native/android-app/android-fm).
 
 Committed, so a build needs neither librsvg nor Pillow. Not a CI gate:
 rasterizer output is not byte-stable across librsvg versions. Each size is
@@ -49,11 +49,11 @@ def write(name):
 
 
 def main():
-    for name in sys.argv[1:] or ("data2g", "iris-plus"):
+    for name in sys.argv[1:] or ("data2g", "qrq-delta"):
         write(name)
     for density, size in ANDROID_SIZES.items():
         (ANDROID_FM / f"mipmap-{density}").mkdir(parents=True, exist_ok=True)
-        render("iris-plus", size).save(ANDROID_FM / f"mipmap-{density}" / "ic_launcher.png", optimize=True)
+        render("qrq-delta", size).save(ANDROID_FM / f"mipmap-{density}" / "ic_launcher.png", optimize=True)
     print(f"wrote icons under {PKG}")
     return 0
 

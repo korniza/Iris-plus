@@ -22,8 +22,8 @@ import native_subs
 from data2g import host, kisslink, tnc
 from data2g.arq.modes import BW_NAME
 
-# this profile's build; FM's programs are Iris-plus's
-NAMES = {a: a for a in ("data2g-host", "data2g-gui")} if config.PROFILE == "hf" else {"data2g-host": "iris-plus-host", "data2g-gui": "iris-plus"}
+# this profile's build; FM's programs are QRQ-Delta's
+NAMES = {a: a for a in ("data2g-host", "data2g-gui")} if config.PROFILE == "hf" else {"data2g-host": "qrq-delta-host", "data2g-gui": "qrq-delta"}
 BINARY = native_subs.MODULE_DIR.parent / (NAMES["data2g-host"] + (".exe" if os.name == "nt" else ""))
 BAD = re.compile(r"overflow|underrun|behind the card|dropped|CRITICAL|Traceback")
 

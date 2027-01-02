@@ -210,7 +210,7 @@ codesign_it() {  # $1 = path, rest = extra flags
 
 if [ "$MODE" = app ]; then
     # Either one bundle or the staging directory holding them (Data2G.app, and
-    # Iris-plus.app with the FM profile). Tested for by *name*, not by `[ -d ]`:
+    # QRQ-Delta.app with the FM profile). Tested for by *name*, not by `[ -d ]`:
     # a staging directory is a directory too, so the obvious "is it already the
     # bundle?" check accepts `dist` itself and then signs a folder with no
     # Contents in it -- which codesign does without complaint, producing a
@@ -412,7 +412,7 @@ if [ "$MODE" = app ]; then
     # executable the user launches -- which is this list.
     found=""
     for exe in data2g-host.exe data2g-gui.exe data2g-web.exe data2g-monitor.exe data2g-audio-check.exe \
-               iris-plus-host.exe iris-plus.exe iris-plus-web.exe; do
+               qrq-delta-host.exe qrq-delta.exe qrq-delta-web.exe; do
         [ -f "$dir/$exe" ] && found="$found $exe"
     done
     [ -n "$found" ] || { echo "sign: no executables found in $dir" >&2; exit 1; }

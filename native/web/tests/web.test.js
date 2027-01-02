@@ -96,14 +96,14 @@ async function open(options = {}) {
 const text = (page, id) => page.evaluate(i => document.getElementById(i).textContent, id);
 const focused = page => page.evaluate(() => document.activeElement.id || document.activeElement.dataset.fps);
 
-test("the program is Iris-plus, with its logo, on the login page and in the header", async () => {
+test("the program is QRQ-Delta, with its logo, on the login page and in the header", async () => {
   const login = await browser.newPage();
   await login.goto(url);
   const page = await open();
   try {
     for (const p of [login, page]) {
-      assert.match(await p.textContent("h1"), /^Iris-plus( HF)?$/);
-      assert.match(await p.title(), /^Iris-plus( HF)?\b/);
+      assert.match(await p.textContent("h1"), /^QRQ-Delta( HF)?$/);
+      assert.match(await p.title(), /^QRQ-Delta( HF)?\b/);
       assert.ok(await p.evaluate(() => document.querySelector("img.logo").naturalWidth > 0), "the logo loads");
       assert.doesNotMatch(await p.evaluate(() => document.body.innerHTML), /Data2G/, "no other name, tooltips included");
     }
@@ -115,7 +115,7 @@ test("the settings end with the version and who maintains it", async () => {
   try {
     await page.click("#tab-btn-settings");
     await page.locator(".credit").scrollIntoViewIfNeeded();
-    assert.match(await page.textContent(".credit"), /^Iris-plus( HF)? \d+\.\d+\.\d+\S*\. Created and maintained by SY1EKQ\.$/);
+    assert.match(await page.textContent(".credit"), /^QRQ-Delta( HF)? \d+\.\d+\.\d+\S*\. Created and maintained by SY1EKQ\.$/);
     assert.ok(await page.isVisible(".credit"));
   } finally { await page.close(); }
 });

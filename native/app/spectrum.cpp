@@ -36,7 +36,7 @@ std::array<Rgb, 256> ramp(const Ramp& stops) {
         return out;
 }
 
-// Iris-plus's own colours (docs/ui-guidelines.md section 5), each rising in lightness throughout, so stronger reads as
+// QRQ-Delta's own colours (docs/ui-guidelines.md section 5), each rising in lightness throughout, so stronger reads as
 // stronger without the hue. The web page has the same stops (web/index.html RX_MAP, TX_MAP).
 // RX: night -> indigo -> violet -> lavender -> cream.
 const std::array<Rgb, 256>& colormap() {

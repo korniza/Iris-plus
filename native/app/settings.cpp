@@ -78,6 +78,15 @@ void migrate_old(const QString& to) {
     for (const QString& k : old.allKeys()) neu.setValue(k, old.value(k));
 }
 
+// FM's settings from before the program was renamed from Iris-plus, copied to
+// `to`; the old file stays, so the old program still starts with it.
+void copy_renamed(const QString& to) {
+    const QString old = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/Iris-plus/iris-plus.conf");
+    if (!QFile::exists(old)) return;
+    QDir().mkpath(QFileInfo(to).absolutePath());
+    if (!QFile::copy(old, to)) qWarning("could not copy the settings in %s to %s", qPrintable(old), qPrintable(to));
+}
+
 }  // namespace
 
 std::unique_ptr<QSettings> open_config(int argc, char** argv) {
@@ -90,7 +99,10 @@ std::unique_ptr<QSettings> open_config(int argc, char** argv) {
     if (path.isEmpty()) path = beside_program();
     if (path.isEmpty()) {
         path = default_config();
-        if (!QFile::exists(path) && config::PROFILE == "hf") migrate_old(path);  // the old store was HF's
+        if (!QFile::exists(path)) {
+            if (config::PROFILE == "hf") migrate_old(path);  // the old store was HF's
+            else copy_renamed(path);
+        }
     }
     g_config = path;
     return settings_store();

@@ -29,7 +29,7 @@ QString own_folder() {
     if (QDir(QFileInfo(settings_store()->fileName()).absolutePath()) == QDir(app)) return app;
     // tools/package_app.sh puts the marker at the package's top: beside the program on Windows, above bin/ on Linux
     for (const QString& d : {app, QDir::cleanPath(app + QStringLiteral("/.."))})
-        if (QFile::exists(d + QStringLiteral("/data2g-portable")) || QFile::exists(d + QStringLiteral("/iris-plus-portable"))) return d;
+        if (QFile::exists(d + QStringLiteral("/data2g-portable")) || QFile::exists(d + QStringLiteral("/qrq-delta-portable"))) return d;
     return {};
 }
 #endif
@@ -49,7 +49,7 @@ QString system_log_dir() {
 // The settings file's name, so two radios' logs (--config) can be told apart in one directory.
 std::string log_stem() {
     const QString name = QFileInfo(settings_store()->fileName()).completeBaseName();
-    const QString ours = config::PROFILE == "fm" ? QStringLiteral("iris-plus") : QStringLiteral("data2g");
+    const QString ours = config::PROFILE == "fm" ? QStringLiteral("qrq-delta") : QStringLiteral("data2g");
     return (name.startsWith(ours) ? name : ours + QStringLiteral("-") + name).toStdString();
 }
 
