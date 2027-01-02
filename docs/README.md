@@ -36,6 +36,7 @@ at the time, with names that may since have moved.
 | [emcomm-study.md](emcomm-study.md) | Study | Emergency nets of 6-10 stations on one FM channel, simulated: what is lost today, and carrier sense, acks, a relay and polling tried above KISS. |
 | [long-ofdm-study.md](long-ofdm-study.md) | Study (not adopted) | OFDM with twice the carriers and half the symbol rate and pilots, against single carrier: better than today's grid, level with single carrier only at the top. |
 | [fm-noise-study.md](fm-noise-study.md) | Study (paper) | How much noise an FM session stands, simulated: net speed at each carrier-to-noise ratio, where it no longer connects, and what a signal that drops mid-session does. `fm-noise-study/` has its data, figures and PDF. |
+| [fm-bluetooth.md](fm-bluetooth.md) | Guide, study | QRQ-Delta over a radio's Bluetooth headset link, with no cable (`tools/bluetooth_radio.py`): setting it up, PTT, levels, and the speed it costs, simulated. |
 
 Elsewhere: [native/README.md](../native/README.md) (the port's layout),
 [qrqdelta/codes_data/README.md](../qrqdelta/codes_data/README.md) (committed

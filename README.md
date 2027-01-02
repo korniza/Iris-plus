@@ -23,7 +23,7 @@ QRQ-Delta is created and maintained by **SY1EKQ**. It is a fork of [Data2G](http
 - **Send a file with one button.** Pick the file, pick the station, and see how long it will take. No other program is needed.
 - **Your language.** The screens are in English or Greek, and [anyone can add a language](docs/translation.md) without programming.
 - **FM programs, ready to download**, for Windows, Linux, Raspberry Pi and Android.
-- **Station profiles** for a 9600 port, a microphone input and a handheld, in [profiles](profiles).
+- **Station profiles** for a 9600 port, a microphone input, a handheld and Bluetooth, in [profiles](profiles).
 
 ## Sending a file
 
@@ -76,6 +76,17 @@ Also simulation, not measured on the air. The signal is the carrier over the noi
 
 The [noise study](docs/fm-noise-study.md), written as a paper ([PDF](docs/fm-noise-study/fm-noise-study.pdf)), has every level, 12.5 kHz channels, and what the simulation leaves out.
 
+## Without a cable, over Bluetooth
+
+A radio with Bluetooth audio, such as the AnyTone D878UVII, can be used with no cable or interface: a Linux computer or a Raspberry Pi acts as its headset, with audio and PTT. Simulated, with both stations on Bluetooth, a strong signal carries 9.2 kbps with the better headset codec (mSBC) and 7.5 kbps with the basic one (CVSD), against 10.5 kbps over a cable:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fm-bluetooth/speed-dark.svg">
+  <img src="docs/fm-bluetooth/speed-light.svg" alt="Simulated speed against signal over noise, over a cable and over Bluetooth with each codec: 10.5, 9.2 and 7.5 kbps at 30 dB, and about the same 1.6 to 1.7 kbps at 5 dB.">
+</picture>
+
+It has been tested with a software radio, not with a real one yet. [How to set it up, and the numbers](docs/fm-bluetooth.md).
+
 ## Status
 
 QRQ-Delta is experimental. The FM profile has run in simulation and over cross-connected audio, but these figures have not been measured on the air yet. The on-air format may still change, so keep both stations on the same build.
@@ -84,7 +95,7 @@ It is free software provided without warranty. Use your judgment before making i
 
 ## Getting started
 
-You need an analog FM radio and an audio interface with PTT, such as a Digirig. A radio's built-in packet TNC mode is a different, slower modem and is not used.
+You need an analog FM radio and an audio interface with PTT, such as a Digirig, or [Bluetooth](docs/fm-bluetooth.md). A radio's built-in packet TNC mode is a different, slower modem and is not used.
 
 - **Windows, Linux, Raspberry Pi and Android:** open the latest [FM build](../../actions/workflows/fm-build.yml) and download from the bottom of its page. You need to be signed in to GitHub. Linux needs Ubuntu 24.04, Debian 13 or later; a Raspberry Pi 4 or 5 needs 64-bit Raspberry Pi OS based on Debian 13 or later.
 - **Both stations need QRQ-Delta.** It does not talk to the HF modem it came from.
