@@ -8,6 +8,7 @@ at the time, with names that may since have moved.
 |---|---|---|
 | [user-guide.md](user-guide.md) | Guide | For operators: installing, radio setup, connecting apps, the modem in plain terms, the screen, troubleshooting. `user-guide-pdf.sh` makes the PDF; the release workflow attaches it to each release. |
 | [ui-guidelines.md](ui-guidelines.md) | Guidelines (draft) | For the GUI, web UI and Android app: platform conventions, accessibility, one vocabulary for Data2G's terms, plain language, and where the code differs today. |
+| [README.data2g.md](../README.data2g.md) | Background | The original project's README: what each technique in the modem does, and the applications tested with it. |
 | [releasing.md](releasing.md) | Recipe | Release chores: speed sweep, the user's guide (survey, version, screenshots, text), then the Release workflow. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Map | Pipelines, layers, Python and native, the parity contract, where to start. |
 | [protocol-spec/](protocol-spec/README.md) | Spec | Standalone Data2G 1.1 HF wire protocol specification: per-chapter LaTeX sources (`build.sh` compiles the PDF), vector illustrations, and machine-readable JSON/binary reference tables (`data/`). |

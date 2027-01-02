@@ -223,6 +223,10 @@ native/build/data2g-host --help           # the C++ one
 python tools/gen_native_tables.py --check && python tools/check_layering.py
 ```
 
+Put `DATA2G_PROFILE=fm` before the pytest and build commands for the FM profile
+(QRQ-Delta's VHF/UHF modem); without it they run HF. The source keeps Data2G's
+names (`data2g/`, `DATA2G_*`) so that its improvements can be merged.
+
 `--extra tnc` is pyaudio (the Python host's sound card); `--extra train` is
 torch and friends (constellation training, GPU studies). Slow Monte Carlo
 tests are marked `slow` and skipped unless asked for (`-m slow`).
