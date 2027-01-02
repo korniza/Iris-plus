@@ -457,7 +457,8 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.bottomMargin: 16
                     font.pixelSize: window.smallPixels
-                    text: Application.name + " " + Application.version
+                    wrapMode: Text.Wrap
+                    text: qsTr("%1 %2. Created and maintained by %3.").arg(Application.name).arg(Application.version).arg("SY1EKQ")
                 }
             }
         }

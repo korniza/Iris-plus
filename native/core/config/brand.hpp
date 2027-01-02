@@ -17,6 +17,9 @@ namespace data2g::config {
 // The name alone, in titles. HF's says so: the two profiles don't hear each other.
 inline constexpr std::string_view NAME = PROFILE == "fm" ? "Iris-plus" : "Iris-plus HF";
 
+// Who makes and answers for Iris-plus: About, the web page, the Android app (Main.qml has it too).
+inline constexpr std::string_view MAINTAINER = "SY1EKQ";
+
 inline std::string brand(std::string s) {
     if (PROFILE != "fm") {
         constexpr std::string_view FROM = "Data2G", TO = "Iris-plus";

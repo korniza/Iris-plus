@@ -1,6 +1,6 @@
 # Data2G User's Guide
 
-For Data2G 1.0.0. In this fork the program is called **Iris-plus** on screen, and **Iris-plus HF** in the titles of the HF version that this guide describes. The HF programs, such as `data2g-gui`, and their settings keep their names.
+For Data2G 1.0.0. In this fork the program is called **Iris-plus** on screen, and **Iris-plus HF** in the titles of the HF version that this guide describes. The HF programs, such as `data2g-gui`, and their settings keep their names. Iris-plus is created and maintained by SY1EKQ.
 
 Data2G is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
 
@@ -913,7 +913,7 @@ Check that it is executable (`chmod +x`). Run it from a terminal to see any erro
 
 A good report includes:
 
-- The Data2G version (Help, About Data2G in the GUI) and your operating system.
+- The version (**Menu**, **About Iris-plus** in the GUI; the bottom of the settings in the web UI) and your operating system.
 - What you did, what you expected, and what happened.
 - The log file from the day it happened. In the GUI, **Help**, **Open log folder** shows the log files; section 8 says where they are. If you can make it happen again, run Data2G with `--log-level DEBUG` first for more detail.
 - For anything that happened on the air, a recording: turn on **Record every burst heard and sent**, reproduce the problem, and attach the folder it creates.

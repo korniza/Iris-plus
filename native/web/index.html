@@ -121,6 +121,7 @@ input[type=checkbox] { width: 1.125rem; height: 1.125rem; margin: 0; flex: none;
 /* visible help under a setting (docs/ui-guidelines.md section 3): --dim holds
    4.5:1 on both schemes; under a checkbox, level with its text */
 .hint { margin: 4px 0 0 clamp(0px, calc(100% - 20rem), calc(10rem + 8px)); font-size: .9em; color: var(--dim); }  /* level with the controls; none when they wrap under their labels */
+.credit { margin: 16px 0; font-size: .9em; color: var(--dim); }
 .hint.under-check { margin-left: calc(1.125rem + 8px); }
 .part { margin-bottom: 24px; }
 .part-title { font-size: 1.25rem; letter-spacing: -.01em; margin: 0 0 10px; }
@@ -371,6 +372,7 @@ input[type=range] { flex: 1; min-width: 120px; }
     </fieldset>
   </div>
   </section>
+  <p class="credit"><!-- credit --></p>
   <div class="savebar">
     <button type="submit" class="act primary" id="save" disabled>Save</button>
     <button type="button" class="act" id="revert" disabled>Revert</button>

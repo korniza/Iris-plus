@@ -71,6 +71,7 @@ WebUi::Reply page(int code, const char* name) {
     const QByteArray product = QByteArray::fromStdString(std::string(config::NAME));
     html.replace("<title>Data2G", "<title>" + product);
     html.replace("<h1>Data2G<", "<h1>" + product + "<");
+    html.replace("<!-- credit -->", product + " " DATA2G_VERSION ". Created and maintained by " + QByteArray::fromStdString(std::string(config::MAINTAINER)) + ".");
     html = QByteArray::fromStdString(config::brand(html.toStdString()));
     QFile icon(QStringLiteral(":/web/iris-plus.svg"));  // inlined, so the login page needs no open route
     if (icon.open(QIODevice::ReadOnly)) {

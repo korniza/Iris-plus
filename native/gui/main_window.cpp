@@ -694,11 +694,12 @@ void MainWindow::show_about() {
     // Our version first: the number a bug report needs. Hamlib's too, as
     // "which Hamlib" is the first question a rig problem raises.
     QString text = tr("<b>%1 %2</b><br>"
-                      "%3<br><br>"
+                      "%3<br>"
+                      "Created and maintained by %4<br><br>"
                       "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
                       "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
                        .arg(QString::fromStdString(std::string(config::NAME)), QCoreApplication::applicationVersion(),
-                            config::PROFILE == "fm" ? tr("A data modem for VHF/UHF FM.") : tr("An HF data modem."));
+                            config::PROFILE == "fm" ? tr("A data modem for VHF/UHF FM.") : tr("An HF data modem."), QString::fromStdString(std::string(config::MAINTAINER)));
 #ifdef DATA2G_HAVE_RIG
     text += tr("Hamlib %1<br>").arg(qs(rig::hamlib_version()));
 #endif

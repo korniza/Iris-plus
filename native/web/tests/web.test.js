@@ -110,6 +110,16 @@ test("the program is Iris-plus, with its logo, on the login page and in the head
   } finally { await login.close(); await page.close(); }
 });
 
+test("the settings end with the version and who maintains it", async () => {
+  const page = await open();
+  try {
+    await page.click("#tab-btn-settings");
+    await page.locator(".credit").scrollIntoViewIfNeeded();
+    assert.match(await page.textContent(".credit"), /^Iris-plus( HF)? \d+\.\d+\.\d+\S*\. Created and maintained by SY1EKQ\.$/);
+    assert.ok(await page.isVisible(".credit"));
+  } finally { await page.close(); }
+});
+
 test("a wrong password is refused, with a message, and so is a retry within a second", async () => {
   const page = await browser.newPage();
   const message = m => page.waitForFunction(t => document.getElementById("msg").textContent === t, m, { timeout: 5000 });
