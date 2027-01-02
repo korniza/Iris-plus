@@ -337,6 +337,10 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     auto* tx_path_hint = hint("tx_path_hint", tr("Flat for a 9600 or data port, Mic for a microphone input. Mic keeps sessions NARROW."));
     station->addRow(QString(), tx_path_hint);
     for (QWidget* w : {static_cast<QWidget*>(tx_path_), static_cast<QWidget*>(tx_path_hint)}) set_row_visible(station, w, config::PROFILE == "fm");  // HF ignores it
+    appearance_ = new QComboBox;  // theme::Appearance, in order
+    appearance_->setObjectName(QStringLiteral("appearance"));
+    appearance_->addItems({tr("Same as the system"), tr("Light"), tr("Dark")});
+    main_window->addRow(tr("Appearance"), appearance_);
     announce_ = new QComboBox;  // Announce, in order; the GUI's own, so last in the group
     announce_->setObjectName(QStringLiteral("announce"));
     announce_->addItems({tr("Off"), tr("Session and errors"), tr("Session, errors, BUSY and TX")});
@@ -557,10 +561,17 @@ void SettingsDialog::set_announce(Announce a) {
     given_announce_ = a;
 }
 
+void SettingsDialog::set_appearance(theme::Appearance a) {
+    appearance_->setCurrentIndex(static_cast<int>(a));
+    given_appearance_ = a;
+}
+
+theme::Appearance SettingsDialog::appearance() const { return static_cast<theme::Appearance>(appearance_->currentIndex()); }
+
 bool SettingsDialog::changed() const {
     app::Args now = base_;
     apply_to(now);
-    return !(now == opened_) || announce() != given_announce_ || !web_pw_->text().isEmpty() || !web_pw2_->text().isEmpty();
+    return !(now == opened_) || announce() != given_announce_ || appearance() != given_appearance_ || !web_pw_->text().isEmpty() || !web_pw2_->text().isEmpty();
 }
 
 Announce SettingsDialog::announce() const { return static_cast<Announce>(announce_->currentIndex()); }

@@ -141,6 +141,7 @@ test("a wrong password is refused, with a message, and so is a retry within a se
 test("settings come in the guidelines' four parts, with visible help", async () => {
   const page = await open();
   await page.click("#tab-btn-settings");
+  await page.waitForFunction(() => document.getElementById("mycall").value !== "");  // loaded: the profile hides what isn't its own
   const parts = await page.locator(".part-title").allTextContents();
   assert.deepEqual(parts, ["Station", "Radio", "Modem", "Computer"]);
   const legends = await page.locator("#part-computer ~ .groups legend").allTextContents();
@@ -270,6 +271,31 @@ test("the waterfall menu works from the keyboard, and clears CLIP", async () => 
   await page.keyboard.press("Escape");
   assert.equal(await page.isVisible("#fps-menu"), false);
   assert.equal(await focused(page), "wf-box", "Escape: focus back on the waterfall");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("light or dark: the system's, or this browser's choice", async () => {
+  const page = await open();
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const DARK = "rgb(18, 15, 38)", LIGHT = "rgb(243, 241, 250)";
+  const turns = colour => page.waitForFunction(c => getComputedStyle(document.body).backgroundColor === c, colour, { timeout: 5000 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await turns(DARK);
+  await page.emulateMedia({ colorScheme: "light" });
+  await turns(LIGHT);  // follows the system while the page is open
+  await page.click("#tab-btn-settings");
+  assert.equal(await page.inputValue("#appearance"), "system");
+  await page.selectOption("#appearance", "dark");
+  assert.equal(await bg(), DARK, "used at once");
+  await page.reload();
+  await page.waitForSelector("nav");
+  assert.equal(await bg(), DARK, "kept in this browser");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.click("#tab-btn-settings");
+  await page.selectOption("#appearance", "light");
+  assert.equal(await bg(), LIGHT);
+  await page.evaluate(() => localStorage.removeItem("data2g-appearance"));
   assert.deepEqual(page.errors, []);
   await page.close();
 });

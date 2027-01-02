@@ -315,6 +315,13 @@ void test_announcements() {
                    "and shows what it is given");
 }
 
+void test_appearance_names() {
+    using gui::theme::Appearance;
+    check::is_true(gui::theme::appearance_from(QString()) == Appearance::SYSTEM, "unsaved: as the system, the default");
+    for (Appearance a : {Appearance::SYSTEM, Appearance::LIGHT, Appearance::DARK})
+        check::is_true(gui::theme::appearance_from(gui::theme::appearance_name(a)) == a, "saved and read back: " + gui::theme::appearance_name(a).toStdString());
+}
+
 void test_settings_mnemonics() {
     check::current_step = "settings mnemonics";
     gui::SettingsDialog d(app::Args{}, {}, {}, false);
@@ -911,6 +918,14 @@ void test_window(const QTemporaryDir& dir) {
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
         check_mnemonics(&w, menus, "main window");
         check::is_true(w.menuBar()->isNativeMenuBar() || w.findChild<QPushButton*>(QStringLiteral("menu")), "the menus can be reached");
+        if (const auto* button = w.findChild<QPushButton*>(QStringLiteral("menu"))) {
+            QStringList entries;
+            for (const QAction* e : button->menu()->actions())
+                if (!e->isSeparator()) entries << e->text();
+            check::equal(entries.join(QLatin1Char(' ')).toStdString(),
+                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "") + exit + " Open &log folder " + config::brand("&About Data2G"),
+                         "the Menu button: no Settings, which has its page's button beside it");
+        }
         QMenu wf_menu;
         w.fill_waterfall_menu(wf_menu);
         const auto acts = wf_menu.actions();
@@ -1192,6 +1207,22 @@ void test_window(const QTemporaryDir& dir) {
     settings()->findChild<QDoubleSpinBox*>(QStringLiteral("output_volume"))->setValue(-12.5);
     settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click();
     check::is_true(gone() && w.station().args().output_volume == -12.5, "Save applies it");
+
+    check::current_step = "window: light and dark";
+    const bool was_running = w.station().running();
+    for (const auto& [index, name] : {std::pair<int, const char*>{2, "dark"}, {1, "light"}, {2, "dark"}}) {
+        page_settings->click();
+        settings()->findChild<QComboBox*>(QStringLiteral("appearance"))->setCurrentIndex(index);
+        check::is_true(settings()->changed(), "an appearance not saved yet counts as a change");
+        settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click();
+        check::is_true(gone() && store.value(QStringLiteral("gui/appearance")).toString() == QLatin1String(name), std::string("saved: ") + name);
+        check::is_true(w.palette().color(QPalette::Window) == gui::theme::colors(index == 2).bg, std::string("the open window turns ") + name);
+        check::is_true(w.station().running() == was_running, "the modem runs on");
+    }
+    page_settings->click();
+    check::equal(settings()->findChild<QComboBox*>(QStringLiteral("appearance"))->currentIndex(), 2, "the settings show the choice");
+    settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click();
+    check::is_true(gone(), "closed");
     w.grab().save(QStringLiteral(DATA2G_GUI_SHOT));
     check::current_step = "window: close";
 }
@@ -1500,6 +1531,7 @@ int main(int argc, char** argv) {
     test_noise_rule_slider();
     test_settings_mnemonics();
     test_announcements();
+    test_appearance_names();
     test_colors();
     test_decoder_effort();
     test_channel_estimator();

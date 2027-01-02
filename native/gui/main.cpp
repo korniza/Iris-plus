@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
     app::install_arq_log();
     app::open_log(a);
     app::quit_on_signals();
-    gui::theme::apply(qapp);
+    gui::theme::apply(qapp, gui::theme::appearance_from(store->value(QStringLiteral("gui/appearance")).toString()));
     gui::MainWindow w(a, *store);
     w.show();
     QTimer quit_check;  // a signal quits like closing the window: the station stops, PTT off

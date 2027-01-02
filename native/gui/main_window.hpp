@@ -15,7 +15,8 @@
 // not saved stay while another page shows.
 // The status bar has the station's ports and the audio counters.
 // The menus (File: Settings, Sounding on HF, Quit; Help) are a menu bar on
-// macOS and a button in the header elsewhere.
+// macOS and a button in the header elsewhere, without Settings there: its page
+// has a button of its own beside it.
 #pragma once
 
 #include <QMainWindow>
@@ -67,6 +68,7 @@ public:
     void fill_waterfall_menu(QMenu& menu);  // its speeds and Clear CLIP; public so a test can read it
     const QString& last_announcement() const { return last_announcement_; }  // for a test
     void set_announce(Announce a);  // and saves it
+    void set_appearance(theme::Appearance a);  // and saves it
 
     // What screen readers were last told about (docs/ui-guidelines.md section 3).
     struct Said {
@@ -123,7 +125,7 @@ private:
     app::ModeLadder ladder_;
     ModeLadderView* ladder_view_;
     QPushButton* abort_;  // enabled while a session is under way
-    QTableWidget* log_;
+    QTableWidget* log_ = nullptr;
     MonitorPage* monitor_;  // fed while monitoring_ is checked
     QCheckBox* monitoring_;  // the Monitor page's
     QWidget* settings_page_;

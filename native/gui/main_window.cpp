@@ -65,6 +65,7 @@
 namespace data2g::gui {
 
 namespace {
+constexpr const char* SETTINGS_ACTION = "settings";  // the object name of File > Settings
 
 QString qs(const std::string& s) { return QString::fromStdString(s); }
 
@@ -102,7 +103,15 @@ void scale_font(QWidget* w, double by, bool bold = false) {
 }
 
 // Before a burst's result, as the web page's: a dot for OK, a square for some of it, a ring for none. The words say it too.
-QIcon result_mark(const app::BurstLogEntry& b, const QPalette& palette) {
+enum class Mark { OK, SOME, NONE };
+constexpr int MARK_ROLE = Qt::UserRole;  // in its table item, to draw it again in other colours
+
+Mark mark_of(const app::BurstLogEntry& b) {
+    if (b.lost || b.another || !b.decoded) return Mark::NONE;
+    return b.failed ? Mark::SOME : Mark::OK;
+}
+
+QIcon result_mark(Mark m, const QPalette& palette) {
     constexpr int SIDE = 10, SCALE = 2;
     const theme::Colors& c = theme::colors(palette);
     QPixmap pix(SIDE * SCALE, SIDE * SCALE);
@@ -111,11 +120,10 @@ QIcon result_mark(const app::BurstLogEntry& b, const QPalette& palette) {
     QPainter p(&pix);
     p.setRenderHint(QPainter::Antialiasing);
     const QRectF box(1, 1, SIDE - 2, SIDE - 2);
-    const bool some = !b.lost && !b.another && b.decoded;
-    if (!some) {
+    if (m == Mark::NONE) {
         p.setPen(QPen(c.dim, 1.5));
         p.drawEllipse(box.adjusted(0.5, 0.5, -0.5, -0.5));
-    } else if (b.failed) {
+    } else if (m == Mark::SOME) {
         p.fillRect(box, c.warn);
     } else {
         p.setPen(Qt::NoPen);
@@ -568,7 +576,8 @@ QWidget* MainWindow::build_header() {
         auto* menu = new QMenu(menu_button_);
         for (const QAction* m : menuBar()->actions()) {
             if (!menu->isEmpty()) menu->addSeparator();
-            menu->addActions(m->menu()->actions());
+            for (QAction* e : m->menu()->actions())
+                if (e->objectName() != QLatin1String(SETTINGS_ACTION)) menu->addAction(e);  // the header has its page's button
             connect(menu, &QMenu::aboutToShow, m->menu(), &QMenu::aboutToShow);  // what it updates as it opens
         }
         menu_button_->setMenu(menu);
@@ -585,7 +594,12 @@ void MainWindow::tint_icons() {
 
 void MainWindow::changeEvent(QEvent* e) {
     QMainWindow::changeEvent(e);
-    if (e->type() == QEvent::PaletteChange && nav_[0]) tint_icons();
+    if (e->type() != QEvent::PaletteChange || !nav_[0]) return;
+    tint_icons();
+    for (int row = 0; log_ && row < log_->rowCount(); ++row) {
+        QTableWidgetItem* result = log_->item(row, 4);
+        result->setIcon(result_mark(static_cast<Mark>(result->data(MARK_ROLE).toInt()), palette()));
+    }
 }
 
 void MainWindow::show_page(Page page) {
@@ -654,6 +668,7 @@ void MainWindow::build_menu() {
     // /utf-8, so a literal one would only survive by luck of the code page.
     QMenu* file = menuBar()->addMenu(tr("&File"));
     QAction* settings = file->addAction(tr("&Settings\xE2\x80\xA6"));
+    settings->setObjectName(QLatin1String(SETTINGS_ACTION));  // not in the header's Menu button, which stands beside the page's own
     settings->setMenuRole(QAction::NoRole);
     settings->setShortcut(QKeySequence::Preferences);
     connect(settings, &QAction::triggered, this, &MainWindow::open_settings);
@@ -762,6 +777,13 @@ QString MainWindow::news(const Said& was, const Said& now, Announce level, const
 void MainWindow::set_announce(Announce a) {
     announce_level_ = a;
     store_.setValue(QStringLiteral("gui/announce"), announce_name(a));
+}
+
+void MainWindow::set_appearance(theme::Appearance a) {
+    const auto key = QStringLiteral("gui/appearance");
+    if (a == theme::appearance_from(store_.value(key).toString())) return;
+    store_.setValue(key, theme::appearance_name(a));
+    theme::choose(a);
 }
 
 void MainWindow::poll() {
@@ -881,7 +903,8 @@ void MainWindow::append_bursts(const std::vector<app::BurstLogEntry>& bursts) {
                                                       : tr("OK")};
         for (int i = 0; i < cells.size(); ++i) log_->setItem(0, i, new QTableWidgetItem(cells[i]));
         log_->item(0, 3)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        log_->item(0, 4)->setIcon(result_mark(b, palette()));
+        log_->item(0, 4)->setData(MARK_ROLE, static_cast<int>(mark_of(b)));
+        log_->item(0, 4)->setIcon(result_mark(mark_of(b), palette()));
         added_px += log_->rowHeight(0);
     }
     // Dropping the current row makes QItemSelectionModel move currentIndex to the
@@ -928,6 +951,7 @@ void MainWindow::open_settings() {
     settings_->setWindowFlags(Qt::Widget);  // a page of this window
     settings_->set_station(station_.get());
     settings_->set_announce(announce_level_);
+    settings_->set_appearance(theme::appearance_from(store_.value(QStringLiteral("gui/appearance")).toString()));
     connect(settings_, &QDialog::finished, this, [this](int result) {
         SettingsDialog* d = settings_;
         if (result != QDialog::Accepted) {
@@ -935,6 +959,7 @@ void MainWindow::open_settings() {
             return show_page(MODEM);
         }
         set_announce(d->announce());
+        set_appearance(d->appearance());
         app::Args a = station_->args();
         d->apply_to(a);
         close_settings();
