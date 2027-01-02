@@ -1,0 +1,21 @@
+/* fm-noise-study.pdf: an A4 paper, one column */
+@page { size: A4; margin: 19mm 24mm; @bottom-center { content: counter(page); font: 9pt serif; } }
+body { font: 10.5pt/1.42 "Liberation Serif", "Times New Roman", Times, serif; color: #111; max-width: none; margin: 0; padding: 0; }
+h1 { font-size: 19pt; line-height: 1.2; text-align: center; margin: 0 0 8pt; }
+h1 + p { text-align: center; margin-bottom: 16pt; }
+#abstract { text-align: center; font-size: 11pt; margin: 0 0 4pt; }
+#abstract + p { margin: 0 12mm 14pt; font-size: 9.8pt; text-align: justify; }
+h2 { font-size: 13pt; margin: 12pt 0 4pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+li { margin-bottom: 2pt; }
+p:has(> img) { break-inside: avoid; break-after: avoid; text-align: center; margin: 8pt 0 2pt; }
+img { width: 76%; }
+p:has(> img) + p { font-size: 9.3pt; margin: 0 8mm 12pt; text-align: center; }
+p:has(+ table) { break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4pt 0 12pt; break-inside: avoid; border-top: 1pt solid #111; border-bottom: 1pt solid #111; }
+th { border-bottom: 0.5pt solid #111; text-align: left; }
+th, td { padding: 1.8pt 6pt 1.8pt 0; }
+pre { font-size: 7.6pt; white-space: pre-wrap; background: #f5f5f5; padding: 6pt; break-inside: avoid; }
+code { font-family: "Liberation Mono", monospace; font-size: 0.88em; }
+a { color: inherit; }

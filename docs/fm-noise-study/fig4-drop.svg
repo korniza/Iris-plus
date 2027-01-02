@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="12.0" y="42.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Sessions of 8</text>
+<text x="12.0" y="20.0" font-size="15" font-weight="600" fill="#191919" text-anchor="start">After the signal drops mid-session, mic radio</text>
+<line x1="58" x2="610" y1="348.0" y2="348.0" stroke="#e7e7e7"/>
+<text x="50.0" y="352.0" font-size="12" font-weight="400" fill="#666666" text-anchor="end">0</text>
+<line x1="58" x2="610" y1="276.5" y2="276.5" stroke="#e7e7e7"/>
+<text x="50.0" y="280.5" font-size="12" font-weight="400" fill="#666666" text-anchor="end">2</text>
+<line x1="58" x2="610" y1="205.0" y2="205.0" stroke="#e7e7e7"/>
+<text x="50.0" y="209.0" font-size="12" font-weight="400" fill="#666666" text-anchor="end">4</text>
+<line x1="58" x2="610" y1="133.5" y2="133.5" stroke="#e7e7e7"/>
+<text x="50.0" y="137.5" font-size="12" font-weight="400" fill="#666666" text-anchor="end">6</text>
+<line x1="58" x2="610" y1="62.0" y2="62.0" stroke="#e7e7e7"/>
+<text x="50.0" y="66.0" font-size="12" font-weight="400" fill="#666666" text-anchor="end">8</text>
+<text x="58.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−8</text>
+<text x="127.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−7</text>
+<text x="196.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−6</text>
+<text x="265.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−5</text>
+<text x="334.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−4</text>
+<text x="403.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−3</text>
+<text x="472.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−2</text>
+<text x="541.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−1</text>
+<text x="610.0" y="366.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">0</text>
+<line x1="58" x2="610" y1="348" y2="348" stroke="#c2c2c2"/>
+<text x="334.0" y="388.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">Carrier-to-noise ratio after the drop, dB</text>
+<polyline points="58.0,348.0 196.0,348.0 265.0,348.0 334.0,348.0 403.0,240.8 472.0,97.8 610.0,62.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="348.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="196.0" cy="348.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="265.0" cy="348.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="334.0" cy="348.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="403.0" cy="240.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="472.0" cy="97.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="610.0" cy="62.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="622.0" y="66.0" font-size="12" font-weight="400" fill="#191919" text-anchor="start">Still delivers</text>
+<polyline points="58.0,62.0 196.0,62.0 265.0,62.0 334.0,348.0 403.0,348.0 472.0,348.0 610.0,348.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="62.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="196.0" cy="62.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="265.0" cy="62.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="334.0" cy="348.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="403.0" cy="348.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="472.0" cy="348.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="610.0" cy="348.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="622.0" y="352.0" font-size="12" font-weight="400" fill="#191919" text-anchor="start">Closed</text>
+</svg>
