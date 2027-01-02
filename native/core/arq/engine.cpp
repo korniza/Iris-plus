@@ -662,8 +662,9 @@ void Engine::probe_check(double t) {
     }
 }
 
-TxBurstPtr Engine::open_frame(int cap, int ext, const Bytes& body, const std::vector<std::pair<int, Bytes>>& more) const {
-    const std::string mode = session_->policy->connect_mode(cap, 0, false);
+TxBurstPtr Engine::open_frame(int cap, int ext, const Bytes& body, const std::vector<std::pair<int, Bytes>>& more,
+                              const std::string& in_mode) const {
+    const std::string mode = in_mode.empty() ? session_->policy->connect_mode(cap, 0, false) : in_mode;
     const int room = session_->policy->ctl_payload_bytes(mode);
     auto payloads = Control{Core{.ftype = SESSION}, {{ext, body}}}.pack(room);
     for (const auto& [e, b] : more)
@@ -678,17 +679,19 @@ TxBurstPtr Engine::open_frame(int cap, int ext, const Bytes& body, const std::ve
     return b;
 }
 
-TxBurstPtr Engine::id_frame(const Session& s) const {
+TxBurstPtr Engine::id_frame(const Session& s, const std::string& in_mode) const {
     log_write(LOG, INFO, format("TX ID %s", s.call.c_str()));
     const int side = s.station->direction;
-    return open_frame(s.cap, T_ID, pack_id(s.call, s.station->key), {{T_ID_SIDE, pack_id_side(side, s.peer)}, {T_ID_SIDE, pack_id_side(side)}});
+    return open_frame(s.cap, T_ID, pack_id(s.call, s.station->key), {{T_ID_SIDE, pack_id_side(side, s.peer)}, {T_ID_SIDE, pack_id_side(side)}}, in_mode);
 }
 
 // Track the session ID frames are owed for; once it closes, its last ID is pending.
 void Engine::id_check(double t) {
     if (!session_->station) return;
-    if (session_ != id_for_) {
+    if (session_ != id_for_ || session_->station != id_station_) {  // (a caller that dials again: the same Session)
         id_for_ = session_;
+        id_station_ = session_->station;
+        id_answer_ = !session_->station->master;
         id_due_ = t + id_interval_s;
     }
     if (session_->state == SessionState::CLOSED && id_due_) {
@@ -722,8 +725,21 @@ TxBurstPtr Engine::cw_burst(const std::string& call) const {
     return b;
 }
 
+// The ID ahead of the called station's first answer, in the answer's mode: the one its caller was just heard
+// in. A refusal outside a session says key 0. cw_id "only": a CW ID instead; "add"'s CW waits for the next ID
+// (engine.py _answer_id).
+TxBurstPtr Engine::answer_id(const TxBurstPtr& burst) const {
+    const Session& s = *session_;
+    if (cw_id == "only") return cw_burst(s.call);
+    if (burst == s.nak) {
+        log_write(LOG, INFO, format("TX ID %s", s.call.c_str()));
+        return open_frame(s.cap, T_ID, pack_id(s.call, 0), {}, burst->submode);
+    }
+    return id_frame(s, burst->submode);
+}
+
 // A session's burst -> (the bursts to send back to back, the session's among them): an ID first when one
-// is due, or the pending last ID after a closed session's final burst (its DISC_ACK; a CONNECT_NAK goes after
+// is due or it is the first answer to a call, or the pending last ID after a closed session's final burst (its DISC_ACK; a CONNECT_NAK goes after
 // it). A nod behind an ID would miss its slot (engine.py _with_id): it goes as the control it stands for.
 std::pair<std::vector<TxBurstPtr>, TxBurstPtr> Engine::with_id(TxBurstPtr burst, double t) {
     if (session_->state == SessionState::CLOSED && id_pending_) {
@@ -737,6 +753,12 @@ std::pair<std::vector<TxBurstPtr>, TxBurstPtr> Engine::with_id(TxBurstPtr burst,
         auto out = ids(*session_, false);
         out.insert(out.begin(), burst);
         return {out, burst};
+    }
+    // a refusal during a session: that one's IDs are its own
+    const auto st = session_->state;
+    if (burst == session_->nak ? st == SessionState::IDLE || st == SessionState::LISTEN || st == SessionState::CLOSED : id_answer_) {
+        id_answer_ = false;
+        return {{answer_id(burst), burst}, burst};
     }
     if (session_ == id_for_ && id_due_ && t >= *id_due_) {
         id_due_ = t + id_interval_s;
@@ -1079,6 +1101,7 @@ Engine::Done Engine::process(Block& b) {
             } else if (id_pending_ && ((t >= id_pending_t_ && hand_free) || (owed && id_first(t)))) {
                 bursts = ids(*id_pending_, false);
                 id_pending_.reset();
+                if (owed) id_answer_ = false;  // the answer that waits for it follows my call already
                 tx_kiss_ = true;  // not the current session's: no reply timer
             } else if (!extra_.empty() && free) {
                 main = extra_.front();

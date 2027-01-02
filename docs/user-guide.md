@@ -493,7 +493,7 @@ Why so many? Most modems have a ladder of a dozen or so modes ordered from slow 
 
 ### Identification
 
-QRQ-Delta identifies your station for you. In a session it sends a short ID burst carrying your callsign at least every ten minutes and once more when the session ends. Any QRQ-Delta station listening can decode it. If you also want an ID that people without QRQ-Delta can copy, turn on **CW ID** in the settings to add your callsign in Morse.
+QRQ-Delta identifies your station for you. When you call, your callsign goes out with the call. When you are called, a short ID burst carrying your callsign goes ahead of your station's first answer, which makes a connection one or two seconds longer (about five on a very weak HF path). During a session another follows at least every ten minutes, and one more when the session ends. Any QRQ-Delta station listening can decode it. If you also want an ID that people without QRQ-Delta can copy, turn on **CW ID** in the settings to add your callsign in Morse.
 
 Some licensing authorities require an identification that can be read without special software, such as CW. Knowing your own rules is your responsibility. If they require a CW ID, turn it on. It is off by default.
 
