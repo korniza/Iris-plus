@@ -1,4 +1,4 @@
-# Data2G UI guidelines
+# Iris-plus UI guidelines
 
 Status: **draft**. These are rules for the operator-facing text and screens of
 data2g-gui (Qt Widgets, `native/gui/`), data2g-web (`native/web/`) and the
@@ -6,22 +6,38 @@ Android app (Qt Quick, `native/android-app/`). They describe how the front ends
 *should* look and read. The last section lists where today's code doesn't match
 yet. Those are follow-up changes, not part of adopting this document.
 
+Sections 1, 2 and 5 are Iris-plus's own: Data2G, the project it is built on,
+asks for the platform's plain widgets and no styling. The accessibility rules,
+the vocabulary and the language rules are Data2G's and still hold. On screen
+the FM build is called Iris-plus and the HF build Data2G, each with its own logo
+(`config::brand`); this document writes Data2G for both, as the rest of `docs/`
+does.
+
 The user's guide (`docs/user-guide.md`) is the operator's reference, and its
 glossary (section 13) is where terms are defined. This document sets
 which word the screens use for each term, and how they say things.
 
 ## 1. Spirit
 
-Data2G looks like a radio program, not like a web service. Keep it that way.
+A modern instrument: calm surfaces, large type for what matters during a
+contact, and one family of colours taken from the logo.
 
-- **Plain and traditional.** Use the platform's own widgets, fonts and colours.
-  Don't add custom styling, branding, gradients, cards, icons-instead-of-words
-  or animation. The waterfall and the constellation are the only pictures.
+- **One look, three front ends.** The same palette, names and order on the
+  desktop, the web and Android. Cards, rounded corners and the accent colour
+  are fine. Gradients, shadows, animation and decoration that says nothing are
+  not.
+- **Words first.** An icon may stand beside a word, never in its place. The
+  waterfall, the constellation and the mode ladder are the only pictures, and
+  the logo in the header the only branding.
 - **One screen to operate.** The main screen shows what the modem is doing.
-  Settings sit behind one button or tab. An operator should never have to
-  open a dialog during a contact.
+  Settings and the monitor are one button or tab away, in the same window. An
+  operator should never have to open a dialog during a contact.
+- **The eye lands on the contact.** Who we are connected to is the largest text
+  on the screen, then the throughput and the SNR. Everything else is smaller
+  and quieter.
 - **Dense, but readable.** Hams expect numbers. Show them, in a fixed place,
-  with units. Don't hide them behind clicks or replace them with gauges.
+  with units. Don't hide them behind clicks. A picture may stand beside a
+  number (the level meter, the mode ladder), never replace it.
 - **Defaults that work.** A setting that most stations should leave alone says
   "(default)" next to its default value. Don't add settings to avoid a decision.
   Each setting is a question the operator has to understand.
@@ -43,32 +59,40 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   case on menus and buttons. We accept that deviation in exchange for one set of
   strings.
 - **Ellipsis** (`…`, U+2026, not three dots) on a command that opens a window
-  or asks for more input before it acts: "Settings…", "Monitor…". Not on
-  commands that act at once ("Clear", "Abort"), and not on toggles. Also used
+  or asks for more input before it acts: "Settings…", "Sounding…". Not on
+  commands that act at once ("Clear", "Abort"), not on toggles, and not on the
+  header's pages and tabs ("Settings"). Also used
   for an action in progress: "Starting…", "Saving…".
 - **Settings**, not Preferences or Options. That is what Windows, current macOS,
   GNOME and Android call it.
 - **Light and dark.** Follow the system's choice. Never hard-code a background
   colour on its own: a colour set for one mode needs its pair for the other,
   both meeting section 3's contrast rules. The waterfall, the constellation and
-  the packet monitor stay black in both, as test equipment and terminals do.
+  the packet monitor stay dark in both, as test equipment and terminals do.
 
 ### Desktop (data2g-gui)
 
-- A menu bar with **File** (Settings…, Sounding… on HF, Exit or Quit) and **Help** (Open log
-  folder, About Data2G). Keep the menus short. Commands in a menu also have a button only if
-  they are used during operation.
+- A header with the logo, the pages **Modem**, **Monitor** and **Settings**
+  (Ctrl+1, 2 and 3), and the BUSY and TX lamps, which stay in view on every
+  page. Settings is a page, not a dialog: it keeps unsaved changes while the
+  operator looks at another page, and closing the program asks about them.
+- **File** (Settings…, Sounding… on HF, Exit or Quit) and **Help** (Open log
+  folder, About) are behind the header's **Menu** button on Windows and Linux,
+  and in the system's menu bar on macOS. Keep them short. Commands in a menu
+  also have a button only if they are used during operation.
 - Standard shortcuts from `QKeySequence` (Preferences, Quit), never literal key
   combinations. Every menu item and button label has a mnemonic (`&`) that is
   unique in its window.
 - The exit command is **Exit** on Windows and **Quit** on macOS and Linux, as
   each platform names it.
-- Dialogs use `QDialogButtonBox` so the platform orders OK and Cancel. A dialog
-  that applies settings has OK and Cancel. It doesn't add Apply.
+- Dialogs and the Settings page use `QDialogButtonBox`, so the platform orders
+  the buttons. Settings has Save and Cancel. It doesn't add Apply.
 - Forms use `QFormLayout`. It aligns labels the platform's way and sets each
   label's buddy, which screen readers and mnemonics need.
-- Use the system palette (`palette()`), not style sheets, except for the
-  semantic colours in section 5.
+- All styling is in `native/gui/theme.cpp`: Fusion, one palette and one style
+  sheet. A widget elsewhere takes its colours from `theme::colors()`, and sets
+  a style sheet of its own only for one of section 5's semantic colours. When the system asks for high contrast, the theme
+  isn't applied and the system's style and colours are used.
 - Restore window size and position where the user left them.
 
 ### Web (data2g-web)
@@ -85,14 +109,16 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   box.
 - `prefers-color-scheme` for light and dark, and `prefers-reduced-motion` for
   anything that moves apart from the waterfall.
-- System font stack. Size text in `rem` so the browser's text size setting
+- System font stack. Colours only through the custom properties in `:root`. Size text in `rem` so the browser's text size setting
   applies.
 - Ask before discarding unsaved settings (a tab change, a reload, Log out).
 
 ### Android
 
 - Material conventions as Qt Quick Controls' Material style provides them. Use
-  Controls types, not hand-drawn `Rectangle` buttons.
+  Controls types, so that touch, focus and TalkBack keep working. Restyle one by
+  replacing its `background` (`PlainButton.qml`), not with a `Rectangle` and a
+  `MouseArea`. Colours come from `Colors.qml`.
 - Back behaves as Android users expect: closes a dialog, then leaves the app.
   While the modem runs, Back sends the app to the background, because the
   foreground service keeps the modem on the air.
@@ -251,6 +277,7 @@ release notes.
 | Use | Meaning | Not |
 |---|---|---|
 | **waterfall** | The spectrum display. | spectrum, spectrogram |
+| **mode ladder** | The row of bars that shows every mode of the session from slowest to fastest, with the one in use lit. | speedometer, speed bars, gauge |
 | **level meter** | The receive level bar. | VU meter, S-meter |
 | **CLIP** | The receive audio reached full scale. Always this word, in capitals. | OVL, OVER, clipping (as the indicator) |
 | **constellation** | The plot of received symbols. | scatter plot, IQ plot |
@@ -258,7 +285,7 @@ release notes.
 | **TX** | Data2G is transmitting. Red lamp. It lights whenever Data2G sends audio, whoever keys the radio, so it is right with keying set to None too. | PTT (as the lamp), ON AIR, keyed |
 | **burst log** | The table of bursts: Time, From, Mode, SNR (dB), Result. | activity, history, bursts |
 | **log** | The program's own message log. | activity, console, debug output |
-| **monitor** | The decoded dump of every burst heard and sent. Its on/off control is **Monitor packets**. **Follow other stations' sessions**, beside Payloads in the monitor, also searches for bursts sent without a front. | packets, packet log, sniffer |
+| **monitor** | The decoded dump of every burst heard and sent. It is the **Monitor** page (or tab), and its on/off control is **Monitor packets**. **Follow other stations' sessions**, beside Payloads in the monitor, also searches for bursts sent without a front. | packets, packet log, sniffer |
 | **Audio counters** | Overflows, dropped, backlog, late, underruns, decode dropped. | audio trouble, audio errors |
 | **dial** | The radio's frequency, from rig control or TCI. | frequency, VFO, QRG |
 | **status bar** | The line with the callsign, ports and audio devices. | |
@@ -266,7 +293,8 @@ release notes.
 ### Values
 
 - **Link states**: Listening, Not listening, Connecting to W1AW, Connected to
-  W1AW (BW2300), Disconnecting from W1AW, Stopped. Use the same words in the
+  W1AW, Disconnecting from W1AW, Stopped. The bandwidth limit goes in the
+  smaller line below (500 Hz, or NARROW and WIDE on FM). Use the same words in the
   GUI, the web UI, the Android status line and its notification.
 - **Burst results**: OK, Incomplete data (5/8), Another session, Undecoded,
   Lost. Same words, same order, everywhere. The sender is **From** (a column,
@@ -275,7 +303,7 @@ release notes.
   noise in 2500 Hz (see AGENTS.md section 11). A number on another scale must
   not appear next to it unlabelled.
 - **Units**: SI, a space before the unit (500 Hz, 12 s, 2.4 kB, -18 dB). Bytes
-  are B and kB (1000 bytes). Rates are bps. The dial is in MHz with four
+  are B and kB (1000 bytes). Rates are bps, and kbps from 1000 up. The dial is in MHz with four
   decimals (14.1030 MHz). Levels are dB, or dBFS where full scale is meant.
   Use a real minus sign (−) where the platform's font has one, and tabular figures
   in columns.
@@ -287,13 +315,13 @@ release notes.
 
 ### Semantic colours
 
-These are the only colours the front ends choose themselves. Define them once
-per front end (a constant in C++, a CSS custom property, a QML singleton) and
-use the same values in all three.
+Colours that mean something. Define them once per front end (a constant in C++,
+a CSS custom property, a QML singleton) and use the same values in all three.
+Nothing else on the screen may use them.
 
 | Name | Meaning | On dark | On light |
 |---|---|---|---|
-| busy | The BUSY lamp, levels near the top, a failed codeword's symbols on the constellation | `#e6a01e` | `#e6a01e` |
+| busy | The BUSY lamp, levels near the top, unsaved settings, a failed codeword's symbols on the constellation | `#e6a01e` | `#e6a01e` |
 | busy text | Amber as text or an outline ("Incomplete data", an unsaved setting) | `#e6a01e` | `#8f5f00` |
 | tx | The TX lamp, CLIP | `#f03c3c` | `#f03c3c` |
 | own | Our own transmissions in the monitor | `#f0a040` | `#9a5200` |
@@ -309,26 +337,63 @@ A lit lamp has black text on its colour in both modes. A lamp that is off
 uses the platform's secondary text colour for its text and border, and meets
 3:1 contrast.
 
+### Surfaces and text
+
+The rest of the palette, from the logo's violet. The same names are used in
+`theme.hpp`, `index.html` and `Colors.qml`.
+
+| Name | Used for | Dark | Light |
+|---|---|---|---|
+| bg | The window or page | `#120f26` | `#f3f1fa` |
+| panel | Cards, the header, fields | `#1b1736` | `#ffffff` |
+| raised | The chosen page or tab, hovered buttons | `#2a2452` | `#e9e4fa` |
+| line | Edges of cards, which carry no meaning | `#332c5c` | `#d9d3ec` |
+| edge | Edges of controls, lamps that are off (3:1) | `#8a82b4` | `#7a729c` |
+| text | Text | `#f0edfb` | `#1d1838` |
+| dim | Labels, hints (4.5:1 on all three surfaces) | `#aba4d0` | `#5f5884` |
+| accent | Links, the chosen page's icon, focus rings | `#a78bfa` | `#6544d0` |
+| primary | The main button, under white text | `#7150dc` | `#6544d0` |
+| now | The mode in use on the mode ladder | `#fbbf24` | `#fbbf24`, edged `#8f5f00` |
+
+One button on a screen at most is primary (Save, Start). Abort is an ordinary
+button, and Stop too.
+
+### The plots
+
+The waterfall, the constellation and the monitor are on `#0b0b20` in both modes.
+
+- **Waterfall, received**: night, indigo, violet, lavender, cream.
+  **Our own transmissions**: wine, red, orange, cream. Both ramps rise in
+  lightness all the way, so a stronger signal looks stronger without the hue,
+  and the two differ in more than red against green. The stops are in
+  `native/app/spectrum.cpp` and, the same, in `index.html`.
+- **Constellation**: periwinkle dots, amber where the codeword failed, and white
+  crosses where the points should be.
+
 ### Layout
 
 The main screen is the same top to bottom in every front end. Leave out what a
 platform doesn't have, but don't reorder:
 
-1. Waterfall (with the level meter and CLIP), and the constellation beside it
-   where there is room.
-2. Status values: Link, Mode, Received, Sent, Audio, Dial.
-3. Lamps and controls: BUSY, TX, Abort, Monitor packets, Monitor…,
-   Settings….
+1. Header: the logo and name, the pages or tabs, BUSY and TX.
+2. Waterfall, the level meter and CLIP, and the constellation beside it where
+   there is room.
+3. The contact: Link with Abort (Android: Start or Stop), then Received, Sent
+   and SNR, then Mode with the mode ladder.
 4. Burst log, newest first.
-5. Status bar (desktop: the window's status bar; web: the header; Android: the
-   notification and the status line).
+5. Footer: the callsign, ports and audio devices, Dial, the Audio counters.
+
+The monitor and the settings are pages of their own. Where a wide screen has the
+contact beside the waterfall, reading order and tab order still follow this list.
+The Android app leaves out the constellation, the throughput and the mode
+ladder; its footer is the notification and the line under the link state.
 
 Settings are grouped and ordered the same way in every front end, in four
 parts from the air inward. Station: the Station group (who you are, and what
 the radio is given). Radio: Audio, Rig control, PTT, Transmit. Modem: Session
 and Decoding (everything that trades speed, reach and CPU). Computer: Main
 window (the Android app: Modem screen), Ports, Recording, Log, Web UI password.
-The desktop shows the parts as tabs; a front end with room for one page may run
+The desktop shows the parts as tabs down the side; a front end with room for one page may run
 them together in that order. A setting that applies only to one front end goes
 at the end of the group it belongs to, never in a group of its own.
 
@@ -340,7 +405,10 @@ choice (a PTT port with keying set to None). Don't just disable them.
 
 - Monospace only for mode names, logs, the monitor, hex dumps, file paths and
   command-line flags. Everything else uses the system font.
-- No bold for emphasis in running text. Bold is for group headings and lit lamps.
+- No bold for emphasis in running text. Bold is for headings, the link state,
+  the large values, buttons and lamps.
+- Three sizes: the link state, the large values, and everything else. Sizes
+  follow the system's text size.
 - Capitals only for lamp words and acronyms. Never for emphasis.
 
 ## 6. Language
@@ -403,7 +471,8 @@ For any change to operator-visible text or layout:
    one can't have it, say why in the PR.
 3. Update the user's guide (AGENTS.md section 14), and its screenshots if the
    change shows in one.
-4. Check light and dark mode, keyboard-only operation, and a screen reader
+4. Check light and dark mode (`DATA2G_GUI_THEME=light` or `dark` forces one on
+   the desktop), keyboard-only operation, and a screen reader
    (Orca or NVDA on desktop, VoiceOver or NVDA with a browser, TalkBack on
    Android) for anything you added that a screen reader would reach.
 5. Check 200% text size on the page or screen you touched.
