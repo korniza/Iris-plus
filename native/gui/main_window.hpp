@@ -3,6 +3,11 @@
 // its snapshots and atomics, as SSTVAE's rx_panel polls its decoder. Nothing
 // here waits on the engine.
 //
+// The Files page (files_page.hpp, docs/files.md; FM, unless turned off) is the
+// one shown first, alone: its header has the Menu button and no pages, and the
+// pages below are in that menu. The first start shows the setup wizard
+// (setup_wizard.hpp) in place of everything.
+//
 // A header (the name, the pages, the callsign, BUSY and TX) over three pages,
 // as the web page has them:
 // Modem: the link state and Abort; the RX waterfall, the input level and the
@@ -25,12 +30,16 @@
 #include <array>
 #include <chrono>
 #include <deque>
+#include <functional>
 #include <memory>
+#include <optional>
 #include <vector>
 
+#include "app/files.hpp"
 #include "app/mode_ladder.hpp"
 #include "app/station.hpp"
 #include "settings_dialog.hpp"  // Announce
+#include "setup_wizard.hpp"     // its steps
 
 class QCheckBox;
 class QColor;
@@ -45,6 +54,7 @@ class QTableWidget;
 namespace data2g::gui {
 
 class ConstellationPlot;
+class FilesPage;
 class ModeLadderView;
 class MonitorPage;
 class SoundingDialog;
@@ -70,6 +80,15 @@ public:
     void set_announce(Announce a);  // and saves it
     void set_appearance(theme::Appearance a);  // and saves it
 
+    // The setup wizard, over every page until it is done.
+    void start_setup(SetupWizard::Step step = SetupWizard::LANGUAGE);
+    // Whether a start with these settings is a first one: no callsign, and the wizard never finished.
+    static bool first_start(const app::Args& a, const QSettings& store);
+    // The language changed: this window has the old one's words, and its owner makes another (at `step` of the wizard, if any).
+    std::function<void(std::optional<SetupWizard::Step> step)> reopen;
+    FilesPage* files_page() const { return files_page_; }  // null: turned off
+    app::Files* files() const { return files_.get(); }
+
     // What screen readers were last told about (docs/ui-guidelines.md section 3).
     struct Said {
         bool polled = false, running = false, busy = false, tx = false;
@@ -94,7 +113,8 @@ protected:
     void closeEvent(QCloseEvent* e) override;  // asks, with settings not saved
 
 private:
-    enum Page { MODEM, MONITOR, SETTINGS, PAGES };
+    enum Page { MODEM, MONITOR, SETTINGS, FILES, PAGES };
+    static constexpr int SETUP = PAGES;  // the wizard, after them: no button
     // A number on the Modem page: what it is, its unit, and the line under it.
     struct Stat {
         QString title;
@@ -105,11 +125,15 @@ private:
     void tint_icons();
     void show_page(Page page);
     void close_settings();
+    void show_header(int page);
+    void set_files(bool on);
+    Page home() const { return files_page_ ? FILES : MODEM; }
     void set_lamp(QLabel* lamp, bool lit, const QColor& color);
     // To screen readers, politely (Qt 6.8 and later; recorded either way).
     void announce(const QString& text);
 
     QSettings& store_;
+    std::unique_ptr<app::Files> files_;  // outlives the stations: restart() gives it each
     std::unique_ptr<app::Station> station_;
     QString error_;
     QTimer* geometry_changed_ = nullptr;  // running: the window moved or resized and that is not saved yet
@@ -128,6 +152,9 @@ private:
     QTableWidget* log_ = nullptr;
     MonitorPage* monitor_;  // fed while monitoring_ is checked
     QCheckBox* monitoring_;  // the Monitor page's
+    FilesPage* files_page_ = nullptr;
+    SetupWizard* setup_ = nullptr;
+    std::vector<QAction*> simple_actions_;  // the Menu button's, while the header has no pages
     QWidget* settings_page_;
     SettingsDialog* settings_ = nullptr;  // in settings_page_, while open
     SoundingDialog* sounding_;  // made hidden with this window; polled while shown

@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSettings>
@@ -18,7 +19,6 @@
 #include <utility>
 
 #include "app/log.hpp"
-#include "app/settings.hpp"
 #include "app/station.hpp"
 #include "arq/frames.hpp"
 #include "config/brand.hpp"
@@ -63,16 +63,17 @@ bool is_photo(const QString& name) {
     return PHOTO.contains(QFileInfo(name).suffix(), Qt::CaseInsensitive);
 }
 
-QString default_files_dir() {
+QString default_files_dir([[maybe_unused]] const QSettings& s) {
 #ifdef Q_OS_ANDROID
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/files");
 #else
-    const QFileInfo conf(settings_store()->fileName());  // two radios' settings (--config), two lists
+    const QFileInfo conf(s.fileName());  // two radios' settings (--config), two lists
     return conf.absolutePath() + QLatin1Char('/') + conf.completeBaseName() + QStringLiteral("-files");
 #endif
 }
 
-QString default_received_dir() {
+QString default_received_dir(const QSettings& s) {
+    if (const QString own = s.value(QLatin1String(RECEIVED_DIR_KEY)).toString(); !own.isEmpty()) return own;
 #ifdef Q_OS_ANDROID
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/received");
 #else
@@ -225,7 +226,7 @@ bool Files::send(const QString& to, const QString& name, const QByteArray& conte
     const QString call = to.trimmed().toUpper();
     if (ready() != Ready::YES || !is_call(call)) return false;
     rate_ = 0;
-    return transfer_->send(QString::fromStdString(*station_->args().mycall), settings_store()->value(QStringLiteral("files/my_name")).toString(), call, name, content);
+    return transfer_->send(QString::fromStdString(*station_->args().mycall), my_name ? my_name() : QString(), call, name, content);
 }
 
 bool Files::again() {
@@ -334,45 +335,6 @@ void Files::save_received() {
     for (const auto& r : received_)
         a.append(QJsonObject{{"path", r.path}, {"call", r.call}, {"size", static_cast<double>(r.size)}, {"when", static_cast<double>(r.when_ms)}, {"seen", r.seen}});
     write_list(dir_ + QStringLiteral("/received.json"), a);
-}
-
-const char* Files::state_name(FileTransfer::State s) {
-    static constexpr const char* NAMES[] = {"idle", "calling", "offering", "waiting", "sending", "sent", "asking", "receiving", "received", "failed"};
-    return NAMES[static_cast<int>(s)];
-}
-const char* Files::failure_name(FileTransfer::Failure f) {
-    static constexpr const char* NAMES[] = {"", "no_answer", "cant_call", "not_ours", "declined", "nobody_there", "too_big", "cant_save", "lost", "damaged", "stopped"};
-    return NAMES[static_cast<int>(f)];
-}
-const char* Files::ready_name(Ready r) {
-    static constexpr const char* NAMES[] = {"yes", "stopped", "no_callsign", "other_program", "under_way"};
-    return NAMES[static_cast<int>(r)];
-}
-
-QJsonObject Files::json() const {
-    QJsonArray st, rx;
-    for (const auto& c : stations())
-        st.append(QJsonObject{{"call", c.call}, {"name", c.name}, {"heard", static_cast<double>(c.heard_ms)}, {"saved", c.saved},
-                              {"bytes_per_s", c.bytes_per_s > 0 ? c.bytes_per_s : DEFAULT_BYTES_PER_S}});
-    for (std::size_t i = 0; i < received_.size(); ++i) {
-        const auto& r = received_[i];
-        const Contact c = contact(r.call);
-        rx.append(QJsonObject{{"id", static_cast<double>(r.when_ms)}, {"path", r.path}, {"name", r.name}, {"call", r.call}, {"from", c.title()},
-                              {"size", static_cast<double>(r.size)}, {"when", static_cast<double>(r.when_ms)}, {"seen", r.seen}, {"runs", runs_when_opened(r.name)}});
-    }
-    const auto& t = *transfer_;
-    const Contact peer = contact(t.offer().call);
-    const auto left = left_s();
-    return {{"ready", ready_name(ready())},
-            {"setup_s", SETUP_S},
-            {"stations", st},
-            {"received", rx},
-            {"unseen", unseen()},
-            {"transfer", QJsonObject{{"state", state_name(t.state())}, {"failure", failure_name(t.failure())}, {"sending", t.sending()}, {"stopping", t.stopping()},
-                                     {"call", t.offer().call}, {"title", peer.title()}, {"contact", peer.saved}, {"sender", t.offer().sender}, {"file", t.offer().name},
-                                     {"size", static_cast<double>(t.offer().size)}, {"done", static_cast<double>(t.done())},
-                                     {"left_s", left ? QJsonValue(std::ceil(*left)) : QJsonValue()}, {"ended", static_cast<double>(ended_ms_)}, {"path", t.saved()},
-                                     {"estimate_s", estimate_s(t.offer().call, t.offer().size)}, {"runs", runs_when_opened(t.offer().name)}}}};
 }
 
 }  // namespace data2g::app

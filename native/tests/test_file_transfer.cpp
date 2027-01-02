@@ -28,6 +28,7 @@
 
 #include "app/file_transfer.hpp"
 #include "app/files.hpp"
+#include "app/files_view.hpp"
 #include "app/settings.hpp"
 #include "app/station.hpp"
 #include "check.hpp"
@@ -329,7 +330,7 @@ void contacts() {
         check::is_true(s[1].call == QStringLiteral("SV2ABC") && !s[1].saved, "the other");
         check::is_true(f.set_contact(QStringLiteral("SV2ABC"), {}) && f.stations()[1].heard_ms > 0, "kept as a contact, with when it was heard");
         check::is_true(f.estimate_s(QStringLiteral("SV1XYZ"), 150000) > f.estimate_s(QStringLiteral("SV1XYZ"), 1000), "a bigger file takes longer");
-        check::equal(f.json()[QStringLiteral("stations")].toArray().size(), qsizetype{2}, "told to the web page");
+        check::equal(app::files_view(f)[QStringLiteral("stations")].toArray().size(), qsizetype{2}, "told to the web page");
     }
     app::Files f(dir.filePath(QStringLiteral("data")), dir.filePath(QStringLiteral("rx")));
     check::equal(f.stations().size(), std::size_t{2}, "still there");

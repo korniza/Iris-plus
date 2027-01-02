@@ -1,13 +1,12 @@
 // Sending and receiving files, as the screens see it (docs/files.md): the
 // contacts, the stations heard, the files received, and the transfer under
 // way (app/file_transfer.hpp), over a Station's own client. The three front
-// ends show the same Files; what it says to the web page is json().
+// ends show the same Files, in the words of app/files_view.hpp.
 //
 // On the owner's thread, all of it. It outlives the stations it is attached
 // to: attach() each one before its start(), and detach() before it goes.
 #pragma once
 
-#include <QJsonObject>
 #include <QObject>
 #include <QString>
 #include <QTimer>
@@ -19,6 +18,8 @@
 #include <vector>
 
 #include "app/file_transfer.hpp"
+
+class QSettings;
 
 namespace data2g::app {
 
@@ -47,7 +48,9 @@ public:
     void attach(Station& s);  // before its start()
     void detach();            // the station is stopped, or about to be
 
-    std::function<void()> changed;  // something json() says did; at most once a turn of the event loop
+    std::function<void()> changed;  // something files_view() says did; at most once a turn of the event loop
+
+    std::function<QString()> my_name;  // the operator's, told with each file; none: only the callsign
 
     // Why nothing can be sent now.
     enum class Ready { YES, STOPPED, NO_CALLSIGN, OTHER_PROGRAM, UNDER_WAY };
@@ -71,17 +74,14 @@ public:
     double estimate_s(const QString& call, std::int64_t bytes) const;
     std::optional<double> left_s() const;  // of the transfer under way
     const FileTransfer& transfer() const { return *transfer_; }
+    FileTransfer& transfer() { return *transfer_; }  // for a test, which has no station to say its lines
+    std::int64_t ended_ms() const { return ended_ms_; }  // when it was sent, received or failed
 
     // -- received
     const std::vector<ReceivedFile>& received() const { return received_; }
     QString received_dir() const { return received_dir_; }
     void mark_seen(const QString& path);
     int unseen() const;
-
-    QJsonObject json() const;
-    static const char* state_name(FileTransfer::State s);
-    static const char* failure_name(FileTransfer::Failure f);
-    static const char* ready_name(Ready r);
 
 private:
     void load();
@@ -111,7 +111,9 @@ inline constexpr int SMALL_PHOTO_SIDE = 1280, SMALL_PHOTO_QUALITY = 75;
 inline constexpr std::int64_t SMALL_PHOTO_FROM = 250 * 1000;
 bool is_photo(const QString& name);
 
-QString default_files_dir();     // beside the settings
-QString default_received_dir();  // Documents/QRQ-Delta; Android: the app's own storage
+QString default_files_dir(const QSettings& s);     // beside the settings
+// Documents/QRQ-Delta, or the folder saved under RECEIVED_DIR_KEY; Android: the app's own storage
+QString default_received_dir(const QSettings& s);
+inline constexpr const char* RECEIVED_DIR_KEY = "files/received_dir";
 
 }  // namespace data2g::app

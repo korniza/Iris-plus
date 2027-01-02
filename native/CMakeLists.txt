@@ -282,10 +282,14 @@ target_link_libraries(data2g-bench-tx PRIVATE data2g_core)
 if(NOT DATA2G_BUILD_HOST STREQUAL "OFF" OR NOT DATA2G_BUILD_GUI STREQUAL "OFF")
   find_package(Qt6 6.4 COMPONENTS Core Network QUIET)
   if(Qt6Network_FOUND)
-    add_library(data2g_station STATIC app/station.cpp app/transmitter.cpp app/options.cpp app/settings.cpp app/log_dir.cpp app/web_password.cpp app/tcp_servers.cpp app/rx_plot.cpp app/file_transfer.cpp app/files.cpp
+    add_library(data2g_station STATIC app/station.cpp app/transmitter.cpp app/options.cpp app/settings.cpp app/log_dir.cpp app/web_password.cpp app/tcp_servers.cpp app/rx_plot.cpp app/file_transfer.cpp app/files.cpp app/files_view.cpp
+                                      app/language.cpp app/radio_setup.cpp
                                       app/realtime.cpp app/spectrum.cpp app/mode_ladder.cpp)
     target_include_directories(data2g_station PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(data2g_station PUBLIC data2g_core data2g_applog Qt6::Core Qt6::Network)
+    # one file per language (docs/translation.md): a new one only has to be there
+    file(GLOB _languages CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/languages/*.json)
+    qt_add_resources(data2g_station languages PREFIX /languages BASE ${CMAKE_CURRENT_SOURCE_DIR}/languages FILES ${_languages})
     target_compile_definitions(data2g_station PUBLIC QT_NO_KEYWORDS)  # the core has members named slots
     # RealtimeKit (real-time scheduling for the audio threads) is a D-Bus service: Linux, when Qt has DBus
     if(UNIX AND NOT APPLE AND NOT ANDROID)
@@ -377,7 +381,7 @@ if(NOT DATA2G_BUILD_GUI STREQUAL "OFF")
   string(REPLACE ";" ", " _gui_missing_text "${_gui_missing}")
   if(NOT _gui_missing)
     add_library(data2g_gui STATIC gui/main_window.cpp gui/settings_dialog.cpp gui/waterfall.cpp gui/constellation.cpp
-                gui/mode_ladder_view.cpp gui/theme.cpp gui/theme/theme.qrc)
+                gui/mode_ladder_view.cpp gui/theme.cpp gui/files_page.cpp gui/setup_wizard.cpp app/photo.cpp gui/theme/theme.qrc)
     set_target_properties(data2g_gui PROPERTIES AUTOMOC ON AUTORCC ON)
     target_include_directories(data2g_gui PUBLIC gui)
     target_link_libraries(data2g_gui PUBLIC data2g_station Qt6::Gui Qt6::Widgets)

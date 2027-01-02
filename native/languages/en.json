@@ -1,0 +1,30 @@
+{
+ "language": "English",
+ "english": "English",
+ "texts": {
+  "Heard %n minutes ago": {
+   "one": "Heard %n minute ago",
+   "other": "Heard %n minutes ago"
+  },
+  "Heard %n hours ago": {
+   "one": "Heard %n hour ago",
+   "other": "Heard %n hours ago"
+  },
+  "About %n minutes left": {
+   "one": "About %n minute left",
+   "other": "About %n minutes left"
+  },
+  "%n hours": {
+   "one": "%n hour",
+   "other": "%n hours"
+  },
+  "%n minutes": {
+   "one": "%n minute",
+   "other": "%n minutes"
+  },
+  "%n fps": {
+   "one": "%n fps",
+   "other": "%n fps"
+  }
+ }
+}

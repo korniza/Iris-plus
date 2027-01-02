@@ -46,7 +46,9 @@
 #include <utility>
 
 #include "config/brand.hpp"
+#include "app/language.hpp"
 #include "app/log_dir.hpp"
+#include "app/radio_setup.hpp"
 #include "arq/modes.hpp"
 #include "generated/config.hpp"
 #include "arq/session.hpp"
@@ -58,9 +60,11 @@
 #include "colors.hpp"
 #include "settings_dialog.hpp"
 #include "constellation.hpp"
+#include "files_page.hpp"
 #include "mode_ladder_view.hpp"
 #include "theme.hpp"
 #include "waterfall.hpp"
+#include "widgets.hpp"
 
 namespace data2g::gui {
 
@@ -93,13 +97,6 @@ std::pair<QString, QString> rate_text(double bps) {
 QLabel* dim(QLabel* l) {
     l->setProperty("dim", true);  // theme.cpp's style sheet
     return l;
-}
-
-void scale_font(QWidget* w, double by, bool bold = false) {
-    QFont f = w->font();
-    f.setPointSizeF(f.pointSizeF() * by);
-    if (bold) f.setWeight(QFont::DemiBold);
-    w->setFont(f);
 }
 
 // Before a burst's result, as the web page's: a dot for OK, a square for some of it, a ring for none. The words say it too.
@@ -502,10 +499,65 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     auto* timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &MainWindow::poll);
     timer->start(200);
+    set_files(config::PROFILE == "fm" && store_.value(QLatin1String(app::FILES_KEY), true).toBool());
     restart(args);
+    show_page(home());
 }
 
-MainWindow::~MainWindow() = default;
+MainWindow::~MainWindow() {
+    if (files_) files_->detach();  // the station goes first
+}
+
+bool MainWindow::first_start(const app::Args& a, const QSettings& store) {
+    return config::PROFILE == "fm" && !a.mycall && !store.value(QLatin1String(app::SETUP_KEY), false).toBool();
+}
+
+// The Files page, with what is behind it, made or taken away. A station made later is attached by restart().
+void MainWindow::set_files(bool on) {
+    if (on == (files_page_ != nullptr)) return;
+    if (!on) {
+        files_->detach();
+        pages_->removeWidget(files_page_);
+        files_page_->deleteLater();
+        files_page_ = nullptr;
+        files_.reset();
+    } else {
+        files_ = std::make_unique<app::Files>(app::default_files_dir(store_), app::default_received_dir(store_));
+        files_->my_name = [this] { return store_.value(QLatin1String(app::NAME_KEY)).toString(); };
+        files_page_ = new FilesPage(*files_);
+        files_page_->test_radio = [this] { start_setup(SetupWizard::TEST); };
+        files_page_->announce = [this](const QString& text) {
+            if (announce_level_ != Announce::OFF) announce(text);
+        };
+        files_->changed = [this] {
+            const bool asked = files_page_->asking();
+            files_page_->refresh(error_);
+            if (!files_page_->asking() || asked) return;
+            if (!setup_ && !settings_) show_page(FILES);  // a station waits for an answer
+            QApplication::alert(this);
+        };
+        pages_->insertWidget(FILES, files_page_);
+    }
+    nav_[FILES]->setVisible(on);
+}
+
+void MainWindow::start_setup(SetupWizard::Step step) {
+    if (setup_) return;
+    setup_ = new SetupWizard(store_, {[this] { return station_.get(); },
+                                      [this](const app::Args& a) { apply_settings(a); },
+                                      [this] {
+                                          if (reopen) return reopen(setup_->step());
+                                      },
+                                      [this] {
+                                          SetupWizard* done = std::exchange(setup_, nullptr);
+                                          pages_->removeWidget(done);
+                                          done->deleteLater();
+                                          show_page(home());
+                                      }}, step);
+    pages_->addWidget(setup_);
+    pages_->setCurrentWidget(setup_);
+    show_header(SETUP);
+}
 
 // The logo and name, the pages, and what is true whatever the page: the callsign, BUSY and TX.
 QWidget* MainWindow::build_header() {
@@ -528,8 +580,8 @@ QWidget* MainWindow::build_header() {
     auto* group = new QButtonGroup(this);
     // "&Modem" and so on: Alt and the letter, and Ctrl (Cmd on macOS) and the page's number. Settings has a form of its own
     // with letters of its own, so the letters go while it shows (show_page).
-    const std::pair<const char*, QString> buttons[] = {{"modem", tr("&Modem")}, {"monitor", tr("M&onitor")}, {"settings", tr("&Settings")}};
-    for (int i = 0; i < PAGES; ++i) {
+    const std::pair<const char*, QString> buttons[] = {{"modem", tr("&Modem")}, {"monitor", tr("M&onitor")}, {"settings", tr("&Settings")}, {"files", tr("F&iles")}};
+    for (const int i : {int(FILES), int(MODEM), int(MONITOR), int(SETTINGS)}) {  // the file page first; the numbers stay the others'
         auto* b = new QPushButton(buttons[i].second);
         b->setObjectName(QStringLiteral("page_") + QLatin1String(buttons[i].first));
         b->setProperty("nav", true);
@@ -574,6 +626,12 @@ QWidget* MainWindow::build_header() {
         menu_button_->setObjectName(QStringLiteral("menu"));
         menu_button_->setProperty("menu", true);
         auto* menu = new QMenu(menu_button_);
+        for (const int i : {int(MODEM), int(MONITOR), int(SETTINGS)}) {  // the pages, while the header doesn't have them
+            QAction* a = menu->addAction(buttons[i].second);
+            a->setObjectName(QStringLiteral("menu_") + QLatin1String(buttons[i].first));
+            connect(a, &QAction::triggered, nav_[static_cast<std::size_t>(i)], [this, i] { nav_[static_cast<std::size_t>(i)]->click(); });
+            simple_actions_.push_back(a);
+        }
         for (const QAction* m : menuBar()->actions()) {
             if (!menu->isEmpty()) menu->addSeparator();
             for (QAction* e : m->menu()->actions())
@@ -606,12 +664,23 @@ void MainWindow::show_page(Page page) {
     // settings left as they were: opened anew next time, with the values and devices of then
     if (page != SETTINGS && settings_ && !settings_->changed()) close_settings();
     pages_->setCurrentIndex(page);
+    show_header(page);
     for (int i = 0; i < PAGES; ++i) {
         const auto k = static_cast<std::size_t>(i);
         nav_[k]->setChecked(i == page);
         nav_[k]->setText(page == SETTINGS ? QString(nav_text_[k]).remove(QLatin1Char('&')) : nav_text_[k]);
     }
     if (menu_button_) menu_button_->setText(page == SETTINGS ? tr("Menu") : tr("Me&nu"));
+}
+
+// The Files page and the wizard have a header without the pages, where the Menu button can have them.
+void MainWindow::show_header(int page) {
+    const bool simple = page == SETUP || (page == FILES && menu_button_);
+    for (int i = 0; i < PAGES; ++i) nav_[static_cast<std::size_t>(i)]->setVisible(!simple && (i != FILES || files_page_));
+    if (menu_button_) menu_button_->setVisible(page != SETUP);
+    for (QAction* a : simple_actions_) a->setVisible(simple);
+    for (QWidget* w : std::initializer_list<QWidget*>{call_, busy_, ptt_}) w->setVisible(page != SETUP);
+    statusBar()->setVisible(!simple);
 }
 
 void MainWindow::close_settings() {
@@ -677,6 +746,12 @@ void MainWindow::build_menu() {
         sounding->setMenuRole(QAction::NoRole);
         connect(sounding, &QAction::triggered, this, &MainWindow::open_sounding);
     }
+    if constexpr (config::PROFILE == "fm") {
+        QAction* setup = file->addAction(tr("Set up the &radio\xE2\x80\xA6"));
+        setup->setObjectName(QStringLiteral("set_up"));
+        setup->setMenuRole(QAction::NoRole);
+        connect(setup, &QAction::triggered, this, [this] { start_setup(); });
+    }
     file->addSeparator();
 #ifdef Q_OS_WIN
     QAction* exit = file->addAction(tr("E&xit"));  // each platform's own word
@@ -724,11 +799,13 @@ void MainWindow::show_about() {
 
 void MainWindow::restart(const app::Args& args) {
     if (settings_) settings_->set_station(nullptr);  // the old one's about to go
+    if (files_) files_->detach();
     station_.reset();  // stops it: PTT down, ports closed
     samples_.clear();
     error_.clear();
     station_ = std::make_unique<app::Station>(args);
     if (settings_) settings_->set_station(station_.get());
+    if (files_) files_->attach(*station_);
     if (const auto bad = app::check(args)) {
         error_ = qs(*bad);
     } else {
@@ -878,6 +955,7 @@ void MainWindow::poll() {
 
     if (auto c = s.take_constellation()) constellation_->set(std::move(*c));
     append_bursts(bursts);
+    if (files_page_ && pages_->currentIndex() == FILES) files_page_->refresh(error_);  // the minutes since a station was heard
 
     if (sounding_->isVisible()) sounding_->refresh();
     s.set_monitor(monitoring_->isChecked(), monitor_->follow->isChecked());  // a restarted station's too
@@ -951,21 +1029,35 @@ void MainWindow::open_settings() {
     settings_->setWindowFlags(Qt::Widget);  // a page of this window
     settings_->set_station(station_.get());
     settings_->set_announce(announce_level_);
+    settings_->set_language(app::language());
+    settings_->set_files(files_page_ != nullptr);
     settings_->set_appearance(theme::appearance_from(store_.value(QStringLiteral("gui/appearance")).toString()));
     connect(settings_, &QDialog::finished, this, [this](int result) {
         SettingsDialog* d = settings_;
         if (result != QDialog::Accepted) {
             close_settings();
-            return show_page(MODEM);
+            return show_page(home());
         }
         set_announce(d->announce());
         set_appearance(d->appearance());
         app::Args a = station_->args();
         d->apply_to(a);
+        const QString language = d->language();
+        const bool files = d->files();
         close_settings();
         save_settings(store_, a);
-        apply_settings(a);
-        show_page(MODEM);
+        if (files != (files_page_ != nullptr)) {
+            store_.setValue(QLatin1String(app::FILES_KEY), files);
+            set_files(files);
+            restart(a);  // the station has it, or no longer does
+        } else {
+            apply_settings(a);
+        }
+        if (language != app::language()) {
+            store_.setValue(QLatin1String(app::LANGUAGE_KEY), language);
+            if (reopen) return reopen(std::nullopt);
+        }
+        show_page(home());
     });
     settings_page_->layout()->addWidget(settings_);
     settings_->show();

@@ -9,7 +9,12 @@
 
 #include <clocale>
 #include <cstdio>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <utility>
 
+#include "app/language.hpp"
 #include "app/log_dir.hpp"
 #include "config/brand.hpp"
 #include "app/station.hpp"
@@ -46,8 +51,21 @@ int main(int argc, char** argv) {
     app::open_log(a);
     app::quit_on_signals();
     gui::theme::apply(qapp, gui::theme::appearance_from(store->value(QStringLiteral("gui/appearance")).toString()));
-    gui::MainWindow w(a, *store);
-    w.show();
+    app::set_language(*store);
+    std::unique_ptr<gui::MainWindow> w;
+    // Again in another language: every word of a window is asked for as it is made.
+    const std::function<void(app::Args, std::optional<gui::SetupWizard::Step>)> open = [&](app::Args args, std::optional<gui::SetupWizard::Step> step) {
+        w.reset();  // its station with it: the ports and the sound card are free again
+        app::set_language(*store);
+        w = std::make_unique<gui::MainWindow>(std::move(args), *store);
+        if (step) w->start_setup(*step);
+        w->reopen = [&](std::optional<gui::SetupWizard::Step> at) {
+            const app::Args now = w->station().args();
+            QTimer::singleShot(0, &qapp, [&open, now, at] { open(now, at); });  // not from inside the window that goes
+        };
+        w->show();
+    };
+    open(a, gui::MainWindow::first_start(a, *store) ? std::optional(gui::SetupWizard::LANGUAGE) : std::nullopt);
     QTimer quit_check;  // a signal quits like closing the window: the station stops, PTT off
     QObject::connect(&quit_check, &QTimer::timeout, [] {
         if (app::quit_requested()) QApplication::quit();

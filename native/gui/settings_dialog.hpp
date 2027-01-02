@@ -76,6 +76,10 @@ public:
     Announce announce() const;
     void set_appearance(theme::Appearance a);  // likewise
     theme::Appearance appearance() const;
+    void set_language(const QString& code);  // likewise: app::languages' codes
+    QString language() const;
+    void set_files(bool on);  // likewise: send and receive files
+    bool files() const;
     bool changed() const;  // something in it isn't as it was given
 
 private:
@@ -93,6 +97,10 @@ private:
     app::Station* station_ = nullptr;
     QComboBox* announce_;  // Announce, in its order
     Announce given_announce_ = Announce::SESSION;
+    QComboBox* language_;  // app::languages, in order; the code is its data
+    QString given_language_;
+    QCheckBox* files_;
+    bool given_files_ = false;
     QComboBox* appearance_;  // theme::Appearance, in its order
     theme::Appearance given_appearance_ = theme::Appearance::SYSTEM;
     app::Args opened_;  // as the form had them when it opened
