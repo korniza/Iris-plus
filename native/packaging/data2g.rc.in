@@ -5,7 +5,7 @@
 #include <winver.h>
 
 // The first icon in the table is the executable's, so it stays first.
-IDI_ICON1 ICON "@DATA2G_PACKAGING_DIR@/data2g.ico"
+IDI_ICON1 ICON "@DATA2G_PACKAGING_DIR@/@DATA2G_ICON@.ico"
 
 VS_VERSION_INFO VERSIONINFO
   FILEVERSION    @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
@@ -22,7 +22,7 @@ BEGIN
     BEGIN
       // Must match the signing certificate's subject once there is one
       // (and installer.nsi's Publisher). Placeholder until then.
-      VALUE "CompanyName",      "Data2G"
+      VALUE "CompanyName",      "@DATA2G_PRODUCT@"
       VALUE "FileDescription",  "@DATA2G_DESCRIPTION@"
       VALUE "FileVersion",      "@PROJECT_VERSION@.0"
       VALUE "InternalName",     "@DATA2G_RC_NAME@"

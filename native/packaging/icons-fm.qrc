@@ -1,0 +1,7 @@
+<!-- icons.qrc for the FM profile: Iris-plus's icon under the same names. -->
+<RCC>
+  <qresource prefix="/">
+    <file alias="data2g-48.png">icons/iris-plus-48.png</file>
+    <file alias="data2g-256.png">icons/iris-plus-256.png</file>
+  </qresource>
+</RCC>

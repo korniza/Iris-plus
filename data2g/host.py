@@ -728,6 +728,7 @@ def serve(a, pa, stop: threading.Event | None = None):
                     min_header_score=a.min_header_score, kiss=link, stats_interval_s=a.stats_interval)
     engine.cw_id, engine.cw_wpm = getattr(a, "cw_id", "off"), getattr(a, "cw_wpm", cwid.WPM)  # (a test's args may lack them)
     modem.TX_PATH = getattr(a, "tx_path", modem.TX_PATH)  # the station's radio path (FM's transmit)
+    engine.set_max_cap(modes.path_cap(modem.TX_PATH))
     engine.hand_round = getattr(a, "hand_decoder", "full")
     engine.channel_estimator = getattr(a, "channel_estimator", "lite")
     engine.pending = getattr(a, "pending", "all")

@@ -65,15 +65,25 @@ function(data2g_stage_package_dir from into)
   endforeach()
 endfunction()
 data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android" "${_pkg_dir}")
+if(DATA2G_PROFILE STREQUAL "fm")  # Iris-plus's icons over HF's
+  data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android-fm" "${_pkg_dir}")
+endif()
 foreach(_java IN ITEMS "${DATA2G_ANDROID_AUDIO_JAVA_DIR}" "${DATA2G_ANDROID_RIG_JAVA_DIR}"
                        "${DATA2G_ANDROID_USBSERIAL_JAVA_DIR}" "${DATA2G_ANDROID_USBSERIAL_SHIM_DIR}")
   data2g_stage_package_dir("${_java}" "${_pkg_dir}/src")
 endforeach()
 
+# The FM profile (-DDATA2G_PROFILE=fm) is an app of its own, beside HF's.
+set(_app_id "org.cleverdomain.data2g")
+set(_app_name "Data2G TNC")
+if(DATA2G_PROFILE STREQUAL "fm")
+  set(_app_id "io.github.korniza.irisplus")
+  set(_app_name "Iris-plus")
+endif()
 set_target_properties(data2g_android PROPERTIES
   QT_ANDROID_PACKAGE_SOURCE_DIR "${_pkg_dir}"
-  QT_ANDROID_PACKAGE_NAME "org.cleverdomain.data2g"
-  QT_ANDROID_APP_NAME "Data2G TNC"
+  QT_ANDROID_PACKAGE_NAME "${_app_id}"
+  QT_ANDROID_APP_NAME "${_app_name}"
   QT_ANDROID_TARGET_SDK_VERSION 36
   QT_ANDROID_MIN_SDK_VERSION 29
   QT_ANDROID_VERSION_NAME "${DATA2G_VERSION}"

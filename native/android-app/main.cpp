@@ -10,6 +10,7 @@
 #include <cstdlib>
 
 #include "audio/android/androidaudio.hpp"
+#include "config/brand.hpp"
 #include "modem.hpp"
 #include "rig/android/androidrig.hpp"
 
@@ -35,9 +36,9 @@ void init_bridges() {
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     // QSettings keys off these: set before anything reads one.
-    QCoreApplication::setOrganizationName(QStringLiteral("Data2G"));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("Data2G")));
     QCoreApplication::setOrganizationDomain(QStringLiteral("cleverdomain.org"));
-    QCoreApplication::setApplicationName(QStringLiteral("Data2G TNC"));
+    QCoreApplication::setApplicationName(config::PROFILE == "fm" ? QStringLiteral("Iris-plus") : QStringLiteral("Data2G TNC"));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));
     init_bridges();
     androidapp::Modem::instance();  // its poll timer lives on this thread

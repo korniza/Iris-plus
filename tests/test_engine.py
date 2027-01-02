@@ -519,6 +519,29 @@ def test_set_cap_is_for_the_next_call():
     assert e.session.cap == 1
 
 
+def test_the_radio_path_bounds_every_cap():
+    """Engine.set_max_cap: neither a BW line nor a call goes past what the radio
+    path carries, and lifting it gives the host's own cap back."""
+    from data2g.arq.modes import FM, path_cap
+
+    assert (path_cap("mic"), path_cap("flat")) == ((1, 2) if FM else (2, 2))
+    e = Engine("W1AW", seed=1)
+    e.listen()
+    e.set_max_cap(1)
+    assert e.session.cap == 1
+    e.set_cap(2)
+    assert e.session.cap == 1
+    e.connect("K2XYZ", 2)
+    assert e.session.cap == 1
+    e.abort()
+    e.listen()
+    e.set_cap(0)
+    assert e.session.cap == 0
+    e.set_cap(2)
+    e.set_max_cap(2)
+    assert e.session.cap == 2
+
+
 def test_vara_commands_drive_a_session(tmp_path):
     import json
 

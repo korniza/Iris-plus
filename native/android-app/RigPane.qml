@@ -59,7 +59,7 @@ ColumnLayout {
         text: pane.cat ? qsTr("A command keys the radio, over USB serial, Bluetooth or the network.")
             : pane.line ? qsTr("A serial control line keys the radio, as most interface cables do. Only the "
                                + "cable's USB serial device is needed; choose a radio as well only for CAT.")
-            : qsTr("Data2G doesn't key the radio. Its VOX keys it on the transmit audio, or the "
+            : qsTr("The app doesn't key the radio. Its VOX keys it on the transmit audio, or the "
                    + "application keys it on PTT ON and PTT OFF.")
     }
     ComboBox {

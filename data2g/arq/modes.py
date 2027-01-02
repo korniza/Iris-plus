@@ -91,6 +91,13 @@ BW_NAME = {0: "500", 1: "NARROW", 2: "WIDE"} if FM else {0: "500", 1: "1200", 2:
 WIDTH_HZ = {"n4": 200, "n10": 500, "w": 1200, "w48": 2400, "f55": 2700, "f108": 5350, "s24": 2400, "s5": 500}
 
 
+def path_cap(tx_path: str) -> int:
+    """The widest cap a station's radio path carries (Engine.set_max_cap). FM: a mic
+    input or a speaker jack stops near 3 kHz, so NARROW; WIDE needs a flat path. A
+    WIDE session with one such station moves nothing its way (f108 past the audio)."""
+    return 1 if FM and tx_path == "mic" else 2
+
+
 def single_band(cap: int) -> str:
     """singlecarrier.BANDS' that a session or port of this cap has: the widest that fits, and only that."""
     return "s24" if cap == 2 else "s5"

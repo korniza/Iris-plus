@@ -138,7 +138,7 @@ public class TncService extends Service {
         if (nm == null) return;
         // LOW: it changes with every connection and over; anything louder would be unbearable.
         NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Modem running", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("Shown while the Data2G modem is on the air");
+        ch.setDescription("Shown while the modem is on the air");
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
     }
@@ -158,7 +158,7 @@ public class TncService extends Service {
         PendingIntent stopPi = PendingIntent.getService(
                 this, 1, new Intent(this, TncService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle("Data2G TNC")
+                .setContentTitle(getApplicationInfo().loadLabel(getPackageManager()))
                 .setContentText(text)
                 .setSmallIcon(smallIcon())
                 .setContentIntent(openPi)

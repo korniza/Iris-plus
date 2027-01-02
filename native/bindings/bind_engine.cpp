@@ -139,6 +139,7 @@ void bind_engine(py::module_& m) {
         .def("connect", &PyEngine::connect, py::arg("peer"), py::arg("cap"), py::arg("tries") = py::none())
         .def("set_chat", &PyEngine::set_chat)
         .def("set_cap", &PyEngine::set_cap)
+        .def("set_max_cap", &PyEngine::set_max_cap)
         .def("set_nofront", &PyEngine::set_nofront)
         .def("set_single", &PyEngine::set_single)
         .def_property_readonly("single", [](const PyEngine& e) { return e.single(); })

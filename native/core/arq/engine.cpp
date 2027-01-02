@@ -507,7 +507,7 @@ void Engine::connect(const std::string& peer, int cap, std::optional<int> tries)
     pack_call(peer);  // invalid_argument before any state changes
     new_session();
     if (tries) session_->tune.connect_tries = *tries;
-    session_->connect(peer, cap, now());
+    session_->connect(peer, std::min(cap, max_cap_), now());
 }
 
 void Engine::set_idle_close(std::optional<double> s) {
@@ -515,7 +515,14 @@ void Engine::set_idle_close(std::optional<double> s) {
     idle_close_ = s;
 }
 
+void Engine::set_max_cap(int cap) {
+    max_cap_ = cap;
+    set_cap(asked_cap_);
+}
+
 void Engine::set_cap(int cap) {
+    asked_cap_ = cap;
+    cap = std::min(cap, max_cap_);
     cap_ = session_->own_cap = cap;
     if (idle()) session_->cap = cap;
 }

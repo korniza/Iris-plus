@@ -10,7 +10,7 @@ import Data2G
 ApplicationWindow {
     id: window
     visible: true
-    title: "Data2G TNC"
+    title: Application.name
 
     // Android's font size setting, which Qt's Material style doesn't apply
     // (tnc.hpp fontScale): on the window's font, so every control has it, and
@@ -106,7 +106,7 @@ ApplicationWindow {
         }
         contentItem: RowLayout {
             Label {
-                text: "Data2G TNC"
+                text: Application.name
                 font.bold: true
                 font.pixelSize: Math.round(window.font.pixelSize * 1.3)
                 Layout.leftMargin: 12
@@ -399,7 +399,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.bottomMargin: 16
                     font.pixelSize: window.smallPixels
-                    text: qsTr("Data2G %1").arg(Application.version)
+                    text: Application.name + " " + Application.version
                 }
             }
         }
@@ -411,7 +411,7 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: Math.min(parent ? parent.width - 48 : 300, 420)
         modal: true
-        title: "Data2G TNC"
+        title: Application.name
         standardButtons: Dialog.Ok
         Label {
             id: errorText

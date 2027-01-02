@@ -37,12 +37,12 @@ int main(int argc, char** argv) {
     }
     if (a.list_rigs) {
         if (list_rigs()) return 0;
-        std::fprintf(stderr, "data2g-host: built without Hamlib: no rig models\n");
+        std::fprintf(stderr, "%s: built without Hamlib: no rig models\n", app::HOST_PROG);
         return 1;
     }
     const auto level = parse_level(a.log_level);
     if (!level) {
-        std::fprintf(stderr, "data2g-host: Unknown level: '%s'\n", a.log_level.c_str());
+        std::fprintf(stderr, "%s: Unknown level: '%s'\n", app::HOST_PROG, a.log_level.c_str());
         return 1;
     }
     g_level = *level;

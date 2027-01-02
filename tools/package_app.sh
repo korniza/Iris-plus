@@ -16,10 +16,10 @@
 #   Linux    dist/data2g/{bin,lib,plugins,share} and a `data2g` launcher
 #
 # With fm-build-dir (a -DDATA2G_PROFILE=fm build), the FM profile's programs
-# too, beside HF's: data2g-host-fm, data2g-gui-fm, data2g-web-fm. Windows: in
-# the same folder; macOS: a second bundle, "Data2G FM.app"; Linux: in the same
-# bin/, run as `data2g fm [host|web] ...` or the `data2g-fm` launcher, with a
-# "Data2G FM" desktop entry.
+# too, beside HF's: iris-plus-host, iris-plus, iris-plus-web. Windows: in
+# the same folder; macOS: a second bundle, "Iris-plus.app"; Linux: in the same
+# bin/, run as `data2g fm [host|web] ...` or the `iris-plus` launcher, with a
+# "Iris-plus" desktop entry.
 
 set -euo pipefail
 
@@ -56,7 +56,7 @@ echo "package_app: staging ${apps[*]} (main: $main)"
 # The FM profile's: host, GUI and web, all required (one package holds both profiles).
 fm_apps=()
 if [ -n "$FM_DIR" ]; then
-    for a in data2g-host-fm data2g-gui-fm data2g-web-fm; do
+    for a in iris-plus-host iris-plus iris-plus-web; do
         if [ -f "$FM_DIR/$a$exe_suffix" ] || [ -d "$FM_DIR/$a.app" ]; then
             fm_apps+=("$a")
         else
@@ -142,15 +142,15 @@ Darwin)
     codesign --verify --deep --strict "$app"
     if [ -n "$FM_DIR" ]; then
         # The FM profile: its own bundle (its own name, identifier and settings), Qt deployed into it too.
-        fm_app="$STAGE_DIR/Data2G FM.app"
-        cp -R "$FM_DIR/data2g-gui-fm.app" "$fm_app"
-        cp "$FM_DIR/data2g-host-fm" "$FM_DIR/data2g-web-fm" "$fm_app/Contents/MacOS/"
+        fm_app="$STAGE_DIR/Iris-plus.app"
+        cp -R "$FM_DIR/iris-plus.app" "$fm_app"
+        cp "$FM_DIR/iris-plus-host" "$FM_DIR/iris-plus-web" "$fm_app/Contents/MacOS/"
         mkdir -p "$fm_app/Contents/Frameworks"
         if [ -n "$HAMLIB_RUNTIME_DIR" ]; then
             cp "$HAMLIB_RUNTIME_DIR"/libhamlib*.dylib "$fm_app/Contents/Frameworks/" 2>/dev/null || true
         fi
-        macdeployqt "$fm_app" -verbose=1 -executable="$fm_app/Contents/MacOS/data2g-host-fm" \
-            -executable="$fm_app/Contents/MacOS/data2g-web-fm" \
+        macdeployqt "$fm_app" -verbose=1 -executable="$fm_app/Contents/MacOS/iris-plus-host" \
+            -executable="$fm_app/Contents/MacOS/iris-plus-web" \
             ${HAMLIB_RUNTIME_DIR:+-libpath="$HAMLIB_RUNTIME_DIR"}
         codesign --force --deep --sign - "$fm_app"
         codesign --verify --deep --strict "$fm_app"
@@ -176,14 +176,14 @@ Darwin)
     for a in "${apps[@]}"; do cp "$BUILD_DIR/$a" "$app/bin/"; done
     for a in ${fm_apps[@]+"${fm_apps[@]}"}; do cp "$FM_DIR/$a" "$app/bin/"; done
     if [ -n "$FM_DIR" ]; then
-        # "Data2G FM": its own desktop entry, through the data2g-fm launcher below.
-        sed -e 's/^Name=Data2G$/Name=Data2G FM/' \
+        # "Iris-plus": its own desktop entry, through the iris-plus launcher below.
+        sed -e 's/^Name=Data2G$/Name=Iris-plus/' \
             -e 's|^GenericName=.*|GenericName=VHF/UHF FM Data Modem|' \
             -e 's|^Comment=.*|Comment=Data modem for VHF/UHF FM radios (VARA-compatible host ports, KISS)|' \
-            -e 's/^Exec=data2g$/Exec=data2g-fm/' \
-            -e 's/^StartupWMClass=data2g-gui$/StartupWMClass=data2g-gui-fm/' \
+            -e 's/^Exec=data2g$/Exec=iris-plus/' \
+            -e 's/^StartupWMClass=data2g-gui$/StartupWMClass=iris-plus/' \
             -e 's/^Keywords=.*/Keywords=modem;ham;amateur;radio;FM;VHF;UHF;VARA;KISS;Winlink;/' \
-            "$PKG/org.cleverdomain.data2g.desktop" > "$app/share/applications/org.cleverdomain.data2g.fm.desktop"
+            "$PKG/org.cleverdomain.data2g.desktop" > "$app/share/applications/io.github.korniza.irisplus.desktop"
     fi
     if [ -n "$HAMLIB_RUNTIME_DIR" ]; then cp -P "$HAMLIB_RUNTIME_DIR"/libhamlib.so* "$app/lib/"; fi
 
@@ -288,50 +288,50 @@ Darwin)
     # GUI when there is one, the host otherwise; `data2g host ARGS` and
     # `data2g web ARGS` always run the host or the web station (the
     # AppImage's ways in for headless use). `data2g fm ...` the same for the
-    # FM profile's programs (data2g-*-fm), also as the `data2g-fm` launcher.
+    # FM profile's programs (iris-plus*), also as the `iris-plus` launcher.
     cat > "$app/data2g" <<'LAUNCH'
 #!/bin/sh
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$here/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
-sfx=""
+gui=data2g-gui host=data2g-host web=data2g-web
 if [ "${1:-}" = fm ]; then
     shift
-    sfx=-fm
-    if [ ! -x "$here/bin/data2g-host-fm" ]; then
+    gui=iris-plus host=iris-plus-host web=iris-plus-web
+    if [ ! -x "$here/bin/iris-plus-host" ]; then
         echo "data2g: this build has no FM profile" >&2
         exit 1
     fi
 fi
 if [ "${1:-}" = host ]; then
     shift
-    exec "$here/bin/data2g-host$sfx" "$@"
+    exec "$here/bin/$host" "$@"
 fi
 if [ "${1:-}" = web ]; then
     shift
-    if [ ! -x "$here/bin/data2g-web$sfx" ]; then
-        echo "data2g: this build has no data2g-web$sfx" >&2
+    if [ ! -x "$here/bin/$web" ]; then
+        echo "data2g: this build has no $web" >&2
         exit 1
     fi
-    exec "$here/bin/data2g-web$sfx" "$@"
+    exec "$here/bin/$web" "$@"
 fi
-if [ -x "$here/bin/data2g-gui$sfx" ]; then
+if [ -x "$here/bin/$gui" ]; then
     # Native dialogs through the portal, when the caller has not chosen.
     if [ -z "${QT_QPA_PLATFORMTHEME:-}" ] \
        && [ -e "$here/plugins/platformthemes/libqxdgdesktopportal.so" ]; then
         export QT_QPA_PLATFORMTHEME=xdgdesktopportal
     fi
-    exec "$here/bin/data2g-gui$sfx" "$@"
+    exec "$here/bin/$gui" "$@"
 fi
-exec "$here/bin/data2g-host$sfx" "$@"
+exec "$here/bin/$host" "$@"
 LAUNCH
     chmod +x "$app/data2g"
     if [ -n "$FM_DIR" ]; then
-        cat > "$app/data2g-fm" <<'LAUNCH'
+        cat > "$app/iris-plus" <<'LAUNCH'
 #!/bin/sh
 exec "$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/data2g" fm "$@"
 LAUNCH
-        chmod +x "$app/data2g-fm"
+        chmod +x "$app/iris-plus"
     fi
     ;;
 esac

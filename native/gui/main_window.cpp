@@ -38,6 +38,7 @@
 #include <initializer_list>
 #include <utility>
 
+#include "config/brand.hpp"
 #include "app/log_dir.hpp"
 #include "arq/modes.hpp"
 #include "generated/config.hpp"
@@ -93,7 +94,7 @@ public:
     static constexpr std::size_t MAX_DUMPS = 1000;  // kept to re-render on a format change
 
     explicit MonitorWindow(QWidget* parent) : QWidget(parent, Qt::Window) {
-        setWindowTitle(tr("Data2G monitor"));
+        setWindowTitle(QString::fromStdString(config::brand("Data2G monitor")));
         setObjectName(QStringLiteral("monitor"));
         auto* top = new QVBoxLayout(this);
         auto* bar = new QHBoxLayout;
@@ -248,7 +249,7 @@ private:
 
 MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     : QMainWindow(parent), store_(store), announce_level_(announce_from(store.value(QStringLiteral("gui/announce")).toString())) {
-    setWindowTitle(config::PROFILE == "hf" ? tr("Data2G") : tr("Data2G FM"));
+    setWindowTitle(QString::fromStdString(config::brand("Data2G")));
     build_menu();
     auto* central = new QWidget;
     auto* top = new QVBoxLayout(central);
@@ -450,7 +451,7 @@ void MainWindow::build_menu() {
     logs->setMenuRole(QAction::NoRole);
     connect(logs, &QAction::triggered, this, &MainWindow::open_log_folder);
     connect(help, &QMenu::aboutToShow, logs, [this, logs] { logs->setEnabled(station_->args().log_max_kb != 0); });
-    QAction* about = help->addAction(tr("&About Data2G"));
+    QAction* about = help->addAction(QString::fromStdString(config::brand("&About Data2G")));
     about->setMenuRole(QAction::NoRole);
     connect(about, &QAction::triggered, this, &MainWindow::show_about);
 }
@@ -465,7 +466,13 @@ void MainWindow::open_log_folder() {
 void MainWindow::show_about() {
     // Our version first: the number a bug report needs. Hamlib's too, as
     // "which Hamlib" is the first question a rig problem raises.
-    QString text = tr("<b>Data2G %1</b><br>"
+    QString text = config::PROFILE == "fm"
+        ? tr("<b>Iris-plus %1</b><br>"
+             "A data modem for VHF/UHF FM.<br><br>"
+             "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
+             "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
+              .arg(QCoreApplication::applicationVersion())
+        : tr("<b>Data2G %1</b><br>"
                       "by Andrew Rodland, KC2G<br>"
                       "An HF data modem.<br><br>"
                       "<a href=\"https://github.com/arodland/Data2G\">GitHub</a>"
@@ -477,7 +484,7 @@ void MainWindow::show_about() {
     text += tr("Hamlib %1<br>").arg(qs(rig::hamlib_version()));
 #endif
     text += tr("Qt %1").arg(QString::fromLatin1(qVersion()));
-    QMessageBox::about(this, tr("About Data2G"), text);
+    QMessageBox::about(this, QString::fromStdString(config::brand("About Data2G")), text);
 }
 
 void MainWindow::restart(const app::Args& args) {
