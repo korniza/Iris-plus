@@ -1,6 +1,6 @@
 // The receive waterfall and the input level, for Qt Quick: data2g-gui's
 // waterfall (gui/waterfall.cpp) over the same rows (app/spectrum.hpp), read
-// from the running modem's input. 0-4 kHz, newest row at the top, our own
+// from the running modem's input. 0 to spectrum::DISPLAY_HZ, newest row at the top, our own
 // TX audio in its own colours. `peak` feeds LevelMeter.qml.
 #pragma once
 
@@ -16,10 +16,13 @@ class Waterfall : public QQuickPaintedItem {
     QML_ELEMENT
     Q_PROPERTY(double peak READ peak NOTIFY peakChanged)  // 0..1, the newest 0.1 s of input
 
+    Q_PROPERTY(double displayKhz READ displayKhz CONSTANT)  // its right edge: the profile's
+
 public:
     explicit Waterfall(QQuickItem* parent = nullptr);
     void paint(QPainter* painter) override;
     double peak() const { return peak_; }
+    double displayKhz() const;
 
 Q_SIGNALS:
     void peakChanged();

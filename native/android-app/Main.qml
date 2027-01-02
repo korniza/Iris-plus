@@ -12,6 +12,13 @@ ApplicationWindow {
     visible: true
     title: Application.name
 
+    // The palette of docs/ui-guidelines.md section 5 on Material's controls.
+    color: Colors.bg
+    Material.background: Colors.bg
+    Material.foreground: Colors.text
+    Material.accent: Colors.accent
+    Material.primary: Colors.primary
+
     // Android's font size setting, which Qt's Material style doesn't apply
     // (tnc.hpp fontScale): on the window's font, so every control has it, and
     // small text as a share of that rather than in fixed pixels.
@@ -73,13 +80,41 @@ ApplicationWindow {
         Accessible.name: (lit ? qsTr("%1: on") : qsTr("%1: off")).arg(text)
         font.bold: true
         horizontalAlignment: Text.AlignHCenter
-        leftPadding: 8; rightPadding: 8; topPadding: 2; bottomPadding: 2
-        color: lit ? qsTr("black") : Colors.lampOff
+        leftPadding: 12; rightPadding: 12; topPadding: 5; bottomPadding: 5
+        color: lit ? "black" : Colors.dim
         background: Rectangle {
-            radius: 3
+            radius: 7
             color: parent.lit ? parent.litColor : "transparent"
-            border.color: parent.lit ? parent.litColor : Colors.lampOff
+            border.color: parent.lit ? parent.litColor : Colors.dim
         }
+    }
+
+    // A settings group: its title, then its settings on a panel.
+    component Title: Label {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        font.bold: true
+        font.pixelSize: Math.round(window.font.pixelSize * 1.1)
+        Layout.topMargin: 12
+    }
+    component Panel: Rectangle {
+        default property alias content: column.data
+        Layout.fillWidth: true
+        implicitHeight: column.implicitHeight + 2 * column.anchors.margins
+        radius: 12
+        color: Colors.panel
+        border.color: Colors.line
+        ColumnLayout {
+            id: column
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+            spacing: 6
+        }
+    }
+    component Hint: Label {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        font.pixelSize: window.smallPixels
+        color: Colors.dim
     }
 
     // Back while the modem runs sends the app to the background: ending the
@@ -93,37 +128,56 @@ ApplicationWindow {
     }
 
     // Edge-to-edge (targetSdk 35+): inset from the system bars ourselves.
-    // A neutral surface in both themes, as the web UI's header: Material's own
-    // toolbar colour (indigo, pale lavender in dark) put the grey of an unlit
-    // lamp at 1.4:1 and the dark theme's white title at 2:1.
     header: ToolBar {
         topPadding: SafeArea.margins.top
-        Material.foreground: Colors.dark ? qsTr("#e4e6ea") : "#1c1f24"
+        Material.foreground: Colors.text
         background: Rectangle {
-            implicitHeight: 48  // Material's toolbar height
-            color: Colors.dark ? "#1f2228" : "#ffffff"
-            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Colors.dark ? "#343841" : "#d5d8de" }
+            implicitHeight: 56
+            color: Colors.bg
         }
         contentItem: RowLayout {
+            spacing: 8
+            Image {
+                source: "qrc:/icons/logo.png"
+                sourceSize: Qt.size(128, 128)
+                mipmap: true
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+                Layout.leftMargin: 16
+                Accessible.ignored: true  // the name is beside it
+            }
             Label {
                 text: Application.name
                 font.bold: true
-                font.pixelSize: Math.round(window.font.pixelSize * 1.3)
-                Layout.leftMargin: 12
+                font.pixelSize: Math.round(window.font.pixelSize * 1.35)
+                fontSizeMode: Text.HorizontalFit  // smaller before it is cut, at a large font size
+                minimumPixelSize: window.font.pixelSize / 2
+                Layout.fillWidth: true
             }
-            Item { Layout.fillWidth: true }
             // The lamps, as the other front ends': always there, lit with black
-            // text on their colour, unlit grey (docs/ui-guidelines.md section 5).
+            // text on their colour, unlit an outline (docs/ui-guidelines.md section 5).
             Lamp { text: qsTr("BUSY"); lit: tnc.busy; litColor: Colors.busy }
-            Lamp { text: qsTr("TX"); lit: tnc.ptt; litColor: Colors.tx; Layout.rightMargin: 12 }
+            Lamp { text: qsTr("TX"); lit: tnc.ptt; litColor: Colors.tx; Layout.rightMargin: 16 }
         }
     }
 
     footer: TabBar {
         id: tabs
         bottomPadding: SafeArea.margins.bottom
-        TabButton { text: qsTr("Modem") }
-        TabButton { text: qsTr("Settings") }
+        background: Rectangle {
+            color: Colors.panel
+            Rectangle { width: parent.width; height: 1; color: Colors.line }
+        }
+        component Tab: TabButton {
+            display: AbstractButton.TextUnderIcon
+            icon.width: 24
+            icon.height: 24
+            font.capitalization: Font.MixedCase
+            font.pixelSize: window.smallPixels
+            Material.foreground: Colors.dim  // unselected; the selected one is the accent
+        }
+        Tab { text: qsTr("Modem"); icon.source: "qrc:/icons/modem.png" }
+        Tab { text: qsTr("Settings"); icon.source: "qrc:/icons/settings.png" }
     }
 
     StackLayout {
@@ -133,50 +187,57 @@ ApplicationWindow {
 
         // ---- Modem
         ColumnLayout {
-            spacing: 6
+            spacing: 0
 
             Waterfall {
                 id: waterfall
                 // A picture: named, and described with what an operator acts on from it.
                 Accessible.role: Accessible.Graphic
                 Accessible.name: qsTr("Waterfall")
-                Accessible.description: qsTr("The receive spectrum, 0 to 4 kHz, newest at the top. %1").arg(level.words)
+                Accessible.description: qsTr("The receive spectrum, 0 to %1 kHz, newest at the top. %2").arg(waterfall.displayKhz).arg(level.words)
                 Layout.fillWidth: true
-                Layout.preferredHeight: window.height * 0.3
+                Layout.preferredHeight: window.height * (window.fontScale > 1.3 ? 0.2 : 0.3)  // large text needs the room
             }
             LevelMeter {
                 id: level
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
                 peak: waterfall.peak
             }
-            RowLayout {
+            Label {  // the link state (Stopped, Listening, Connected to ...)
+                id: link
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
-                Button {
-                    text: tnc.starting ? qsTr("Starting…") : tnc.running ? qsTr("Stop") : qsTr("Start")
-                    enabled: !tnc.starting
-                    highlighted: !tnc.running
-                    onClicked: tnc.running ? tnc.stop() : tnc.start()
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: tnc.status
-                    wrapMode: Text.Wrap
-                }
+                Layout.margins: 16
+                Layout.bottomMargin: 0
+                text: tnc.status.split(" · ")[0]
+                wrapMode: Text.Wrap
+                font.bold: true
+                font.pixelSize: Math.round(window.font.pixelSize * (text.length > 40 ? 1.1 : 1.6))  // a reason it stopped is long
             }
-            Label {
-                Layout.leftMargin: 12
-                text: tnc.frequency
+            Label {  // what else the status has, and the dial
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                text: tnc.status.split(" · ").slice(1).concat(tnc.frequency !== "" ? [tnc.frequency] : []).join(", ")
                 visible: text !== ""
+                color: Colors.dim
+                wrapMode: Text.Wrap
+            }
+            PlainButton {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 8
+                Layout.preferredHeight: Math.max(60, implicitHeight)
                 font.pixelSize: Math.round(window.font.pixelSize * 1.15)
+                highlighted: !tnc.running && !tnc.starting  // Stop is an ordinary button
+                text: tnc.starting ? qsTr("Starting…") : tnc.running ? qsTr("Stop") : qsTr("Start")
+                enabled: !tnc.starting
+                onClicked: tnc.running ? tnc.stop() : tnc.start()
             }
             Label {
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 text: tnc.counters
                 visible: text !== ""
                 color: Colors.error
@@ -186,18 +247,18 @@ ApplicationWindow {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
-                Label { text: qsTr("Log"); font.bold: true; Layout.fillWidth: true }
-                ToolButton { text: qsTr("Share"); onClicked: tnc.shareLog() }
-                ToolButton { text: qsTr("Clear"); onClicked: tnc.clearLog() }
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Label { text: qsTr("Log"); font.bold: true; font.pixelSize: Math.round(window.font.pixelSize * 1.1); Layout.fillWidth: true }
+                ToolButton { text: qsTr("Share"); Material.foreground: Colors.accent; font.capitalization: Font.MixedCase; onClicked: tnc.shareLog() }
+                ToolButton { text: qsTr("Clear"); Material.foreground: Colors.accent; font.capitalization: Font.MixedCase; onClicked: tnc.clearLog() }
             }
             ListView {
                 id: log
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.leftMargin: 12
-                Layout.rightMargin: 12
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
                 clip: true
                 // Appended to, never replaced: a new model would reset the scroll position.
                 model: ListModel { id: logModel }
@@ -208,9 +269,10 @@ ApplicationWindow {
                     text: line
                     font.family: "monospace"
                     font.pixelSize: window.smallPixels
-                    wrapMode: Text.WrapAnywhere
+                    topPadding: 3; bottomPadding: 3
+                    wrapMode: Text.Wrap
                     color: line.indexOf(" ERROR: ") >= 0 ? Colors.error
-                         : line.indexOf(" WARNING: ") >= 0 ? Colors.busyText : Material.foreground  // palette.text stays dark in the dark theme
+                         : line.indexOf(" WARNING: ") >= 0 || line.indexOf("Incomplete data") >= 0 ? Colors.busyText : Colors.text
                 }
 
                 // Follow new lines while at the bottom. Decided by where the user left
@@ -242,8 +304,8 @@ ApplicationWindow {
             contentWidth: availableWidth
 
             ColumnLayout {
-                width: settingsView.availableWidth - 24
-                x: 12
+                width: settingsView.availableWidth - 32
+                x: 16
                 spacing: 8
 
                 Label {
@@ -255,145 +317,141 @@ ApplicationWindow {
                     color: Colors.busyText
                 }
 
-                Label { text: qsTr("Station"); font.bold: true; Layout.topMargin: 8 }
-                Label { id: callsignLabel; text: qsTr("Callsign") }
-                TextField {
-                    Accessible.name: callsignLabel.text
-                    Layout.fillWidth: true
-                    text: tnc.callsign
-                    inputMethodHints: Qt.ImhUppercaseOnly | Qt.ImhNoPredictiveText
-                    onTextEdited: tnc.callsign = text
-                }
-
-                Label { text: qsTr("Audio"); font.bold: true; Layout.topMargin: 12 }
-                Label { id: inputLabel; text: qsTr("Input (from the radio)") }
-                ComboBox {
-                    Accessible.name: inputLabel.text
-                    Layout.fillWidth: true
-                    model: tnc.inputDevices
-                    function sync() { currentIndex = Math.max(0, model.indexOf(tnc.inputDevice)) }
-                    Component.onCompleted: sync()
-                    onModelChanged: sync()
-                    onActivated: tnc.inputDevice = currentText
-                }
-                Label { id: outputLabel; text: qsTr("Output (to the radio)") }
-                ComboBox {
-                    Accessible.name: outputLabel.text
-                    Layout.fillWidth: true
-                    model: tnc.outputDevices
-                    function sync() { currentIndex = Math.max(0, model.indexOf(tnc.outputDevice)) }
-                    Component.onCompleted: sync()
-                    onModelChanged: sync()
-                    onActivated: tnc.outputDevice = currentText
-                }
-                Button { text: qsTr("Refresh devices"); onClicked: tnc.refreshDevices() }
-                Label { id: txLevelLabel; text: qsTr("Transmit level: %1 dB").arg(tnc.txLevelDb.toFixed(0)) }
-                Slider {
-                    Accessible.name: txLevelLabel.text
-                    Accessible.description: txLevelHint.text
-                    Layout.fillWidth: true
-                    from: -30; to: 0; stepSize: 1
-                    value: tnc.txLevelDb
-                    onMoved: tnc.txLevelDb = value
-                }
-                Label {
-                    id: txLevelHint
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    font.pixelSize: window.smallPixels
-                    text: qsTr("Set the radio's input so the transmit level here stays near 0 dB "
-                               + "without ALC action. The receive level is good anywhere in the green.")
-                }
-
-                Label { text: qsTr("Broadcast"); font.bold: true; Layout.topMargin: 12 }
-                Label { id: broadcastLabel; text: qsTr("Broadcast mode") }
-                ComboBox {
-                    Accessible.name: broadcastLabel.text
-                    Accessible.description: broadcastHint.text
-                    id: broadcastBox
-                    Layout.fillWidth: true
-                    textRole: "text"
-                    valueRole: "value"
-                    model: tnc.broadcastModes
-                    Component.onCompleted: currentIndex = Math.max(0, indexOfValue(tnc.broadcastMode))
-                    onActivated: tnc.broadcastMode = currentValue
-                }
-                Label {
-                    id: broadcastHint
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    font.pixelSize: window.smallPixels
-                    text: qsTr("The mode KISS frames go out in, until an application picks one with BCAST MODE. "
-                               + "A slower, narrower mode reaches further; a faster one takes less air time.")
-                }
-
-                Label { text: qsTr("Rig control"); font.bold: true; Layout.topMargin: 12 }
-                RigPane {
-                    Layout.fillWidth: true
-                    rig: rigSettings
-                }
-
-                Label { text: qsTr("Connecting an application"); font.bold: true; Layout.topMargin: 12 }
-                Label {
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    // Whole sentences with placeholders, for translation (docs/ui-guidelines.md section 6).
-                    text: (tnc.listenAll && tnc.addresses.length > 0
-                           ? qsTr("KISS on port %1, VARA HF-style commands on port %2 (data on %3), at 127.0.0.1 "
-                                  + "from this phone, or %4 from the network.").arg(tnc.addresses.join(qsTr(" or ")))
-                           : qsTr("KISS on port %1, VARA HF-style commands on port %2 (data on %3), at 127.0.0.1 "
-                                  + "from this phone."))
-                          .arg(tnc.kissPort).arg(tnc.varaPort).arg(tnc.varaPort + 1)
-                }
-                Switch {
-                    id: listenAllSwitch
-                    // Fills the width and wraps its words: at a large font size its
-                    // one line was wider than the phone, and widened the whole page.
-                    Layout.fillWidth: true
-                    text: qsTr("Accept connections from the network")
-                    contentItem: Label {
-                        text: listenAllSwitch.text
-                        wrapMode: Text.Wrap
-                        verticalAlignment: Text.AlignVCenter
-                        leftPadding: listenAllSwitch.indicator.width + listenAllSwitch.spacing
+                Title { text: qsTr("Station") }
+                Panel {
+                    Label { id: callsignLabel; text: qsTr("Callsign"); color: Colors.dim }
+                    TextField {
+                        Accessible.name: callsignLabel.text
+                        Layout.fillWidth: true
+                        text: tnc.callsign
+                        inputMethodHints: Qt.ImhUppercaseOnly | Qt.ImhNoPredictiveText
+                        onTextEdited: tnc.callsign = text
                     }
-                    checked: tnc.listenAll
-                    onToggled: tnc.listenAll = checked
-                    Accessible.name: text
-                    Accessible.description: listenAllHint.text
                 }
-                Label {
-                    id: listenAllHint
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    font.pixelSize: window.smallPixels
-                    text: qsTr("Listens on every interface (0.0.0.0) instead of this phone only. Anyone "
-                               + "who can reach the phone can then use the TNC, and transmit with your "
-                               + "callsign: use it only on a network you trust.")
+                Title { text: qsTr("Audio") }
+                Panel {
+                    Label { id: inputLabel; text: qsTr("Input (from the radio)"); color: Colors.dim }
+                    ComboBox {
+                        Accessible.name: inputLabel.text
+                        Layout.fillWidth: true
+                        model: tnc.inputDevices
+                        function sync() { currentIndex = Math.max(0, model.indexOf(tnc.inputDevice)) }
+                        Component.onCompleted: sync()
+                        onModelChanged: sync()
+                        onActivated: tnc.inputDevice = currentText
+                    }
+                    Label { id: outputLabel; text: qsTr("Output (to the radio)"); color: Colors.dim }
+                    ComboBox {
+                        Accessible.name: outputLabel.text
+                        Layout.fillWidth: true
+                        model: tnc.outputDevices
+                        function sync() { currentIndex = Math.max(0, model.indexOf(tnc.outputDevice)) }
+                        Component.onCompleted: sync()
+                        onModelChanged: sync()
+                        onActivated: tnc.outputDevice = currentText
+                    }
+                    PlainButton { text: qsTr("Refresh devices"); onClicked: tnc.refreshDevices() }
+                    Label { id: txLevelLabel; text: qsTr("Transmit level: %1 dB").arg(tnc.txLevelDb.toFixed(0)); color: Colors.dim }
+                    Slider {
+                        Accessible.name: txLevelLabel.text
+                        Accessible.description: txLevelHint.text
+                        Layout.fillWidth: true
+                        from: -30; to: 0; stepSize: 1
+                        value: tnc.txLevelDb
+                        onMoved: tnc.txLevelDb = value
+                    }
+                    Hint {
+                        id: txLevelHint
+                        text: qsTr("Set the radio's input so the transmit level here stays near 0 dB "
+                                   + "without ALC action. The receive level is good anywhere in the green.")
+                    }
+                }
+                Title { text: qsTr("Broadcast") }
+                Panel {
+                    Label { id: broadcastLabel; text: qsTr("Broadcast mode"); color: Colors.dim }
+                    ComboBox {
+                        Accessible.name: broadcastLabel.text
+                        Accessible.description: broadcastHint.text
+                        id: broadcastBox
+                        Layout.fillWidth: true
+                        textRole: "text"
+                        valueRole: "value"
+                        model: tnc.broadcastModes
+                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(tnc.broadcastMode))
+                        onActivated: tnc.broadcastMode = currentValue
+                    }
+                    Hint {
+                        id: broadcastHint
+                        text: qsTr("The mode KISS frames go out in, until an application picks one with BCAST MODE. "
+                                   + "A slower, narrower mode reaches further; a faster one takes less air time.")
+                    }
+                }
+                Title { text: qsTr("Rig control") }
+                Panel {
+                    RigPane {
+                        Layout.fillWidth: true
+                        rig: rigSettings
+                    }
+                }
+                Title { text: qsTr("Connecting an application") }
+                Panel {
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        // Whole sentences with placeholders, for translation (docs/ui-guidelines.md section 6).
+                        text: (tnc.listenAll && tnc.addresses.length > 0
+                               ? qsTr("KISS on port %1, VARA HF-style commands on port %2 (data on %3), at 127.0.0.1 "
+                                      + "from this phone, or %4 from the network.").arg(tnc.addresses.join(qsTr(" or ")))
+                               : qsTr("KISS on port %1, VARA HF-style commands on port %2 (data on %3), at 127.0.0.1 "
+                                      + "from this phone."))
+                              .arg(tnc.kissPort).arg(tnc.varaPort).arg(tnc.varaPort + 1)
+                    }
+                    Switch {
+                        id: listenAllSwitch
+                        // Fills the width and wraps its words: at a large font size its
+                        // one line was wider than the phone, and widened the whole page.
+                        Layout.fillWidth: true
+                        text: qsTr("Accept connections from the network")
+                        contentItem: Label {
+                            text: listenAllSwitch.text
+                            wrapMode: Text.Wrap
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: listenAllSwitch.indicator.width + listenAllSwitch.spacing
+                        }
+                        checked: tnc.listenAll
+                        onToggled: tnc.listenAll = checked
+                        Accessible.name: text
+                        Accessible.description: listenAllHint.text
+                    }
+                    Hint {
+                        id: listenAllHint
+                        text: qsTr("Listens on every interface (0.0.0.0) instead of this phone only. Anyone "
+                                   + "who can reach the phone can then use the TNC, and transmit with your "
+                                   + "callsign: use it only on a network you trust.")
+                    }
                 }
                 // The GUI's Main window group, as a phone has it.
-                Label { text: qsTr("Modem screen"); font.bold: true; Layout.topMargin: 12 }
-                Label { id: announceLabel; text: qsTr("Screen reader announcements") }
-                ComboBox {
-                    Layout.fillWidth: true
-                    Accessible.name: announceLabel.text
-                    Accessible.description: announceHint.text
-                    textRole: "text"
-                    valueRole: "value"
-                    model: [
-                        { text: qsTr("Off"), value: "off" },
-                        { text: qsTr("Session and errors"), value: "session" },
-                        { text: qsTr("Session, errors, BUSY and TX"), value: "all" }
-                    ]
-                    Component.onCompleted: currentIndex = Math.max(0, indexOfValue(prefs.announce))
-                    onActivated: prefs.announce = currentValue
-                }
-                Label {
-                    id: announceHint
-                    Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    font.pixelSize: window.smallPixels
-                    text: qsTr("What a screen reader is told as it happens. BUSY and TX change every turn.")
+                Title { text: qsTr("Modem screen") }
+                Panel {
+                    Label { id: announceLabel; text: qsTr("Screen reader announcements"); color: Colors.dim }
+                    ComboBox {
+                        Layout.fillWidth: true
+                        Accessible.name: announceLabel.text
+                        Accessible.description: announceHint.text
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Off"), value: "off" },
+                            { text: qsTr("Session and errors"), value: "session" },
+                            { text: qsTr("Session, errors, BUSY and TX"), value: "all" }
+                        ]
+                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(prefs.announce))
+                        onActivated: prefs.announce = currentValue
+                    }
+                    Hint {
+                        id: announceHint
+                        text: qsTr("What a screen reader is told as it happens. BUSY and TX change every turn.")
+                    }
                 }
                 Label {
                     Layout.fillWidth: true

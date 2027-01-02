@@ -7,9 +7,10 @@ import QtQuick.Layouts
 // zones: too quiet (amber), good (green, deliberately wide), clipping (red),
 // in the colours of docs/ui-guidelines.md section 5. The words beside the
 // bar, not over it: over the fill they lost their contrast.
-RowLayout {
+Rectangle {
     id: root
-    spacing: 8
+    color: Colors.scope  // under the waterfall, edge to edge with it
+    implicitHeight: layout.implicitHeight + 16
 
     property real peak: 0.0  // 0..1 linear
 
@@ -19,35 +20,39 @@ RowLayout {
     readonly property string words: peak <= 0 ? qsTr("No audio")
         : (db > -3 ? qsTr("Too loud") : db > -30 ? qsTr("Level good") : qsTr("Quiet")) + "  " + qsTr("%1 dBFS").arg(db.toFixed(0))
 
-    Item {
-        id: bar
-        Layout.fillWidth: true
-        Layout.preferredHeight: 14
-        function xFor(d) { return width * Math.max(0, (d - root.floorDb) / (0 - root.floorDb)) }
+    RowLayout {
+        id: layout
+        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 16; rightMargin: 16 }
+        spacing: 12
+        Item {
+            id: bar
+            Layout.fillWidth: true
+            Layout.preferredHeight: 10
+            function xFor(d) { return width * Math.max(0, (d - root.floorDb) / (0 - root.floorDb)) }
 
-        Rectangle {
-            anchors.fill: parent
-            radius: 3
-            color: Colors.dark ? "#26ffffff" : "#14000000"  // Qt colours are #AARRGGBB
-            border.color: Colors.dark ? "#40ffffff" : "#30000000"
+            Rectangle {
+                anchors.fill: parent
+                radius: 5
+                color: "#2a2452"
+            }
+            Rectangle {  // the good band, behind the bar
+                x: bar.xFor(-30)
+                width: bar.xFor(-6) - x
+                height: parent.height
+                color: "#403cb44b"  // Qt colours are #AARRGGBB
+            }
+            Rectangle {
+                height: parent.height
+                width: root.frac * parent.width
+                radius: 5
+                color: root.db > -3 ? Colors.tx : root.db > -30 ? "#3cb44b" : Colors.busy
+                Behavior on width { NumberAnimation { duration: 80 } }
+            }
         }
-        Rectangle {  // the good band, behind the bar
-            x: bar.xFor(-30)
-            width: bar.xFor(-6) - x
-            height: parent.height
-            color: Colors.dark ? "#303cb44b" : "#202e7d32"
+        Label {
+            text: root.words
+            color: Colors.scopeText
+            font.pixelSize: ApplicationWindow.window ? ApplicationWindow.window.smallPixels : 12
         }
-        Rectangle {
-            x: 1; y: 1
-            height: parent.height - 2
-            width: Math.max(0, root.frac * (parent.width - 2))
-            radius: 2
-            color: root.db > -3 ? Colors.tx : root.db > -30 ? Colors.good : Colors.busy
-            Behavior on width { NumberAnimation { duration: 80 } }
-        }
-    }
-    Label {
-        text: root.words
-        font.pixelSize: ApplicationWindow.window ? ApplicationWindow.window.smallPixels : 12
     }
 }

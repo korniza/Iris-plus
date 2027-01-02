@@ -15,6 +15,7 @@
 #include <memory>
 
 #include "app/log.hpp"
+#include "app/mode_ladder.hpp"
 #include "app/settings.hpp"
 #include "arq/modes.hpp"
 #include "arq/session.hpp"
@@ -55,7 +56,7 @@ std::string link_text(const app::LinkStatus& l) {
     switch (l.state) {
         case SessionState::LISTEN: return "Listening";
         case SessionState::CONNECTING: return "Connecting to " + l.peer;
-        case SessionState::CONNECTED: return "Connected to " + l.peer + " (BW" + arq::bw_name(std::clamp(l.cap, 0, 2)) + ")";
+        case SessionState::CONNECTED: return "Connected to " + l.peer;
         case SessionState::DISCONNECTING: return "Disconnecting from " + l.peer;
         default: return "Not listening";  // idle, closed
     }
@@ -218,7 +219,9 @@ void Modem::poll() {
     const bool ptt = station_->ptt();
     if (ptt && !was_ptt_) add_activity(std::chrono::system_clock::now(), "transmitting");
     was_ptt_ = ptt;
-    std::string s = link_text(station_->link());  // the header's TX lamp says when it transmits
+    const app::LinkStatus l = station_->link();
+    std::string s = link_text(l);  // the header's TX lamp says when it transmits
+    if (l.state == arq::SessionState::CONNECTED) s += " · " + app::bw_text(l.cap);
     s += " · KISS " + std::to_string(a.kiss_port) + ", VARA " + std::to_string(a.command_port);
     set_status(std::move(s));
 }

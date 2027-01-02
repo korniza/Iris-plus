@@ -13,12 +13,13 @@ ColumnLayout {
     // USB devices come and go with the cable: re-list whenever this shows.
     onVisibleChanged: if (visible) rig.refreshDevices()
 
-    // Visible help: the normal text colour (dimmed text fails contrast), a
+    // Visible help: dimmed (Colors.dim, 4.5:1 or more), a
     // little smaller than the window's font, so it follows Android's font size.
     component Hint: Label {
         font.pixelSize: ApplicationWindow.window ? ApplicationWindow.window.smallPixels : 12
         Layout.fillWidth: true
         wrapMode: Text.Wrap
+        color: Colors.dim
     }
 
     // Keying first, since it decides what else is needed: VOX nothing, a control
@@ -145,8 +146,8 @@ ColumnLayout {
                 }
             }
             RowLayout {
-                Button { text: qsTr("Refresh"); onClicked: pane.rig.refreshDevices() }
-                Button {
+                PlainButton { text: qsTr("Refresh"); onClicked: pane.rig.refreshDevices() }
+                PlainButton {
                     text: qsTr("Grant access")
                     // Bluetooth asks for the permission to list at all, before any device.
                     visible: !pane.rig.devicePermitted
@@ -201,7 +202,7 @@ ColumnLayout {
         }
 
         Label { id: radioLabel; text: pane.cat ? qsTr("Radio") : qsTr("Radio (optional, for CAT)") }
-        Button {
+        PlainButton {
             Layout.fillWidth: true
             text: pane.rig.modelLabel
             Accessible.name: radioLabel.text + ": " + text

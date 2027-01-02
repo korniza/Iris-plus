@@ -42,9 +42,16 @@ get_directory_property(DATA2G_VERSION DIRECTORY .. DEFINITION DATA2G_VERSION)
 qt_add_executable(data2g_android main.cpp modem.cpp tnc.cpp rigsettings.cpp waterfall.cpp service_jni.cpp)
 set_source_files_properties(Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(data2g_android URI Data2G VERSION 1.0
-  QML_FILES Main.qml LevelMeter.qml RigPane.qml Colors.qml)
+  QML_FILES Main.qml LevelMeter.qml RigPane.qml PlainButton.qml Colors.qml)
 # The style and its light or dark theme, read from :/qtquickcontrols2.conf.
 qt_add_resources(data2g_android controls_conf PREFIX / FILES qtquickcontrols2.conf)
+# The header's logo (the profile's) and the tabs' icons, white: the tabs tint them.
+set(_logo ../packaging/icons/data2g-256.png)
+if(DATA2G_PROFILE STREQUAL "fm")
+  set(_logo ../packaging/icons/iris-plus-256.png)
+endif()
+set_source_files_properties(${_logo} PROPERTIES QT_RESOURCE_ALIAS icons/logo.png)
+qt_add_resources(data2g_android icons PREFIX / FILES ${_logo} icons/modem.png icons/settings.png)
 target_link_libraries(data2g_android PRIVATE Qt6::Quick Qt6::Gui data2g_station data2g_rig_android)
 
 # libhamlib is a SHARED IMPORTED target: androiddeployqt can't find it by
