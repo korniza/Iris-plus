@@ -7,6 +7,18 @@
 <!-- data2g-web's page (web/web_ui.hpp): data2g-gui's main window, monitor
      window, sounding dialog and settings dialog as tabs. Self-contained: no CDN, so it
      works on a shack network with no internet. -->
+<script>
+// Light or dark (Settings, Appearance): the system's, or this browser's own choice. Here, before anything is drawn.
+const systemLight = matchMedia("(prefers-color-scheme: light)");
+let appearance = "system";
+try { appearance = localStorage.getItem("data2g-appearance") || "system"; } catch (e) {}
+function showAppearance() {
+  const light = appearance === "light" || (appearance !== "dark" && systemLight.matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+}
+systemLight.addEventListener("change", showAppearance);
+showAppearance();
+</script>
 <style>
 /* The palette of docs/ui-guidelines.md section 5, with its semantic colours
    (busy, ptt = tx, bad = error, ok = good), contrast-checked: --dim and --accent
@@ -20,11 +32,9 @@
   --busy: #e6a01e; --busy-text: #e6a01e; --ptt: #f03c3c; --bad: #ff7a7a; --on-bad: #000; --ok: #3cb44b;
   color-scheme: dark;
 }
-@media (prefers-color-scheme: light) {
-  :root { --bg: #f3f1fa; --panel: #ffffff; --raised: #e9e4fa; --line: #d9d3ec; --edge: #7a729c; --text: #1d1838; --dim: #5f5884;
-          --accent: #6544d0; --primary: #6544d0; --rung: #e9e4fa; --rung-edge: #8c82b4; --now-edge: #8f5f00;
-          --busy-text: #8f5f00; --bad: #c03030; --on-bad: #fff; --ok: #2e7d32; color-scheme: light; }
-}
+:root[data-theme="light"] { --bg: #f3f1fa; --panel: #ffffff; --raised: #e9e4fa; --line: #d9d3ec; --edge: #7a729c; --text: #1d1838; --dim: #5f5884;
+  --accent: #6544d0; --primary: #6544d0; --rung: #e9e4fa; --rung-edge: #8c82b4; --now-edge: #8f5f00;
+  --busy-text: #8f5f00; --bad: #c03030; --on-bad: #fff; --ok: #2e7d32; color-scheme: light; }
 /* Nothing animates but the waterfall, which is the content; keep it that way. */
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 * { box-sizing: border-box; }
@@ -349,6 +359,9 @@ input[type=range] { flex: 1; min-width: 120px; }
   <section class="part" aria-labelledby="part-computer"><h2 class="part-title" id="part-computer">Computer</h2>
   <div class="groups">
     <fieldset><legend>Main window</legend>
+      <div class="row"><label for="appearance">Appearance</label>
+        <select id="appearance" aria-describedby="appearance-hint"><option value="system">Same as the system</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="hint" id="appearance-hint">Kept in this browser, and used at once.</div>
       <div class="row"><label for="announce">Screen reader announcements</label>
         <select id="announce" aria-describedby="announce-hint"><option value="off">Off</option><option value="session">Session and errors</option><option value="all">Session, errors, BUSY and TX</option></select></div>
       <div class="hint" id="announce-hint">What a screen reader is told as it happens. BUSY and TX change every turn. Kept in this browser, and used at once.</div>
@@ -756,6 +769,15 @@ function setLamp(lamp, lit) {
   const state = lamp.querySelector(".sr-only"), text = lit ? ": on" : ": off";
   if (state.textContent !== text) state.textContent = text;
 }
+
+// ---- light or dark (the script in <head> has the rest). Kept per browser.
+$("appearance").value = appearance;
+if (!$("appearance").value) $("appearance").value = appearance = "system";
+$("appearance").onchange = e => {
+  appearance = e.target.value;
+  try { localStorage.setItem("data2g-appearance", appearance); } catch (err) {}
+  showAppearance();
+};
 
 // ---- screen reader announcements (docs/ui-guidelines.md section 3), as
 // data2g-gui's: "session" (the default) tells link state changes and the

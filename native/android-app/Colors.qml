@@ -3,11 +3,16 @@ import QtQuick
 
 // The semantic colours of docs/ui-guidelines.md section 5, as the GUI's
 // gui/colors.hpp and the web page's: with the surfaces and text of its palette (the web page's :root, by the same names).
-// Dark or light as the system is, which the Material theme follows too
-// (qtquickcontrols2.conf). error and busyText are text colours (4.5:1 on their
+// Dark or light as the system is, or as the operator chose (`appearance`:
+// "system", "light", "dark"; Main.qml keeps it), which Main.qml gives the
+// Material theme too. error and busyText are text colours (4.5:1 on their
 // side); busy and tx are lamp fills under black text; good is a meter fill.
 QtObject {
-    readonly property bool dark: Application.styleHints.colorScheme === Qt.ColorScheme.Dark
+    property string appearance: "system"
+    // the parts the system draws (the status bar's icons) too; Unknown is the system's own again
+    onAppearanceChanged: Application.styleHints.colorScheme = appearance === "dark" ? Qt.ColorScheme.Dark
+                                                            : appearance === "light" ? Qt.ColorScheme.Light : Qt.ColorScheme.Unknown
+    readonly property bool dark: appearance === "dark" || (appearance !== "light" && Application.styleHints.colorScheme === Qt.ColorScheme.Dark)
 
     readonly property color busy: "#e6a01e"
     readonly property color busyText: dark ? "#e6a01e" : "#8f5f00"  // amber as text: the lamp's is 2.2:1 on light

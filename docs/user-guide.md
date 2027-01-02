@@ -479,7 +479,7 @@ Some licensing authorities require an identification that can be read without sp
 
 The GUI and the web UI show the same information, laid out a little differently. In the web UI everything below is on the **Modem** tab, except the monitor and soundings, which have their own.
 
-The buttons at the top of the window switch between three pages: **Modem**, **Monitor** and **Settings** (Ctrl+1, Ctrl+2 and Ctrl+3, or Cmd on a Mac). The BUSY and TX indicators stay in view on all of them. The **Menu** button beside them has the rest: soundings (HF), the log folder, About and Exit. On a Mac these are in the menu bar. The colours follow your system's light or dark setting, and the waterfall, the constellation and the monitor are dark in both.
+The buttons at the top of the window switch between three pages: **Modem**, **Monitor** and **Settings** (Ctrl+1, Ctrl+2 and Ctrl+3, or Cmd on a Mac). The BUSY and TX indicators stay in view on all of them. The **Menu** button beside them has the rest: soundings (HF), the log folder, About and Exit. On a Mac these are in the menu bar. The colours follow your system's light or dark setting, unless you choose one under Settings, Computer, **Appearance**, and the waterfall, the constellation and the monitor are dark in both.
 
 ![The main window, with W1AW receiving a file from K2XYZ](user-guide-img/gui-main.png)
 
@@ -610,6 +610,7 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 
 ### Main window
 
+- **Appearance**: light or dark colours. **Same as the system**, the default, follows your system's setting. **Light** and **Dark** keep one whatever the system does. The GUI changes when you press Save, and the modem runs on. The web UI keeps this choice in each browser, and uses it at once. If your system is set to high contrast, the GUI uses the system's colours and this setting does nothing.
 - **Screen reader announcements**: what a screen reader is told as it happens. The web UI keeps this choice in each browser, and uses it at once. **Session and errors**, the default, announces changes of the Link state and the modem stopping. **Session, errors, BUSY and TX** adds the BUSY and TX lamps going on and off, which happens every turn. **Off** announces nothing. Whatever you choose, the BUSY and TX lamps report their state ("TX: on") when your screen reader reads them.
 
 ### Ports

@@ -14,6 +14,7 @@ ApplicationWindow {
 
     // The palette of docs/ui-guidelines.md section 5 on Material's controls.
     color: Colors.bg
+    Material.theme: Colors.dark ? Material.Dark : Material.Light
     Material.background: Colors.bg
     Material.foreground: Colors.text
     Material.accent: Colors.accent
@@ -49,6 +50,12 @@ ApplicationWindow {
         category: "screen_reader"
         property string announce: "session"
     }
+    Settings {
+        id: screenPrefs
+        category: "screen"
+        property string appearance: "system"
+    }
+    Binding { target: Colors; property: "appearance"; value: screenPrefs.appearance }
     property string lastAnnouncement: ""  // what was last said: for a test
     property var said: null
     function announce(text) {
@@ -433,6 +440,21 @@ ApplicationWindow {
                 // The GUI's Main window group, as a phone has it.
                 Title { text: qsTr("Modem screen") }
                 Panel {
+                    Label { id: appearanceLabel; text: qsTr("Appearance"); color: Colors.dim }
+                    ComboBox {
+                        objectName: "appearance"
+                        Layout.fillWidth: true
+                        Accessible.name: appearanceLabel.text
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Same as the system"), value: "system" },
+                            { text: qsTr("Light"), value: "light" },
+                            { text: qsTr("Dark"), value: "dark" }
+                        ]
+                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(screenPrefs.appearance))
+                        onActivated: screenPrefs.appearance = currentValue
+                    }
                     Label { id: announceLabel; text: qsTr("Screen reader announcements"); color: Colors.dim }
                     ComboBox {
                         Layout.fillWidth: true
