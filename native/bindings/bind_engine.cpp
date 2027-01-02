@@ -135,7 +135,7 @@ void bind_engine(py::module_& m) {
         .def("set_call", [](PyEngine& self, const std::string& call, py::args aliases) {
             self.set_call(call, aliases.cast<std::vector<std::string>>());
         })
-        .def("abort", &PyEngine::abort)
+        .def("abort", &PyEngine::abort, py::arg("tell") = true)
         .def("connect", &PyEngine::connect, py::arg("peer"), py::arg("cap"), py::arg("tries") = py::none())
         .def("set_chat", &PyEngine::set_chat)
         .def("set_cap", &PyEngine::set_cap)

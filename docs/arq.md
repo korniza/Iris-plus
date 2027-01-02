@@ -780,7 +780,14 @@ without). So the last codeword of a write rides in the control's padding when it
     more tries. A CONNECT not yet on air is dropped. DISCONNECTED is `CLIENT
     unconfirmed`. BPQ32 sends ABORT 30 s after an unanswered DISCONNECT, and five
     tries take about a minute (#215).
-  - ABORT closes at once and sends nothing, but the engine keeps the aborted
+  - ABORT closes at once and leaves one DISC to send (`Session.abort`), with the
+    station's ID after it and no retry, so the peer need not find out from
+    LINK_LOST_S of silence (#491). It waits until the peer can hear it: for the end
+    of a burst on air (one of its own, cut short, which the peer receives to its
+    stated end, or the peer's) and, after a burst of its own, for the time the
+    peer's reply may take to start. A session started first drops it. None goes
+    before there is a link, or when an exception dropped the session.
+  - The engine also keeps the aborted
     session's link for LINK_LOST_S (`Engine._aborted`). While no other session is
     under way, a DISC from its peer under its key still gets a DISC_ACK, with the
     station's ID after it (`Session.answer_disc`). The peer, which never heard of

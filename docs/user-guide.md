@@ -367,7 +367,7 @@ A connected session is a reliable link between two stations, like a phone call.
 1. One station calls the other by callsign. If nothing comes back it tries again, moving to a slower and tougher mode for the retries. Disconnecting while calling stops the call after the try already on the air.
 2. Once connected, the two stations alternate bursts. Each burst carries data (if there is any to send) and an acknowledgment of what the other station just sent.
 3. When neither side has data, the link goes quiet apart from a short keep-alive every 15 to 30 seconds. A link that carries no data for five minutes disconnects by itself.
-4. Either side can disconnect. The **Abort** button drops the link at once without telling the other station, for when you need the frequency back immediately.
+4. Either side can disconnect. The **Abort** button drops the link at once, without sending what is still queued. Your station then sends one short burst, as soon as the other station can hear it, so that it disconnects too.
 
 Everything sent in a session is delivered complete and in order, or the session ends with an error. Text is compressed automatically.
 
@@ -520,7 +520,7 @@ The bottom line of the window has two more:
 
 ### Buttons
 
-- **Abort** drops the current session immediately, with no disconnect handshake. The application is told the link is gone. The other station finds out when it stops hearing you.
+- **Abort** drops the current session immediately, without sending what is still queued. The application is told the link is gone. One short burst tells the other station, once a transmission already on the air has ended. If it misses that burst, it finds out when it stops hearing you. A call you start before the burst has gone takes its place.
 - **Monitor packets**, on the **Monitor** page, turns packet monitoring on or off.
 
 ### Burst log
