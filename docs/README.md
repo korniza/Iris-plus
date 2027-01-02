@@ -31,6 +31,7 @@ at the time, with names that may since have moved.
 | [single-carrier-study.md](single-carrier-study.md) | Study (prototype) | #555: single-carrier modes in 2400 and 2800 Hz with a turbo receiver, against the OFDM and FSK modes at equal PEP. The 2400 Hz ones are on by default. |
 | [single-carrier-500hz-proposal.md](single-carrier-500hz-proposal.md) | Plan (proposal) | Single-carrier modes for the 500 Hz cap: a rough screen against `n10`, the waveform, compatibility, and a staged plan with a go/no-go first. |
 | [single-carrier-500hz-study.md](single-carrier-500hz-study.md) | Study | The 500 Hz single-carrier modes' go/no-go against `n10`: passed. The frozen design, the final measurement, dropped fronts, false locks. Python behind `DATA2G_SC500`. |
+| [emcomm-study.md](emcomm-study.md) | Study | Emergency nets of 6-10 stations on one FM channel, simulated: what is lost today, and carrier sense, acks, a relay and polling tried above KISS. |
 | [long-ofdm-study.md](long-ofdm-study.md) | Study (not adopted) | OFDM with twice the carriers and half the symbol rate and pilots, against single carrier: better than today's grid, level with single carrier only at the top. |
 | [fm-noise-study.md](fm-noise-study.md) | Study (paper) | How much noise an FM session stands, simulated: net speed at each carrier-to-noise ratio, where it no longer connects, and what a signal that drops mid-session does. `fm-noise-study/` has its data, figures and PDF. |
 
