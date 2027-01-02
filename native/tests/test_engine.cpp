@@ -119,7 +119,8 @@ void sync_session(const std::filesystem::path& dir) {
     a.session().disconnect();
     check::is_true(link(a, b, 12, 60, [&] { return both(a, b, SessionState::CLOSED); }, 2), "closed");
     const auto ev = a.events();
-    check::is_true(!ev.empty() && ev.front() == "CONNECTED K2XYZ" && ev.back().rfind("DISCONNECTED", 0) == 0, "events");
+    // the called station's ID goes ahead of its answer (docs/arq.md §7a)
+    check::is_true(ev.size() > 2 && ev.front().rfind("ID K2XYZ ", 0) == 0 && ev[1] == "CONNECTED K2XYZ" && ev.back().rfind("DISCONNECTED", 0) == 0, "events");
 
     check::current_step = "sync: recorder";
     std::ifstream log(dir / "events.jsonl");
