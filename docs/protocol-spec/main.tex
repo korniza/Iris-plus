@@ -1,4 +1,4 @@
-% Data2G 1.1 Wire Protocol Specification -- Master LaTeX Document
+% QRQ-Delta 1.1 Wire Protocol Specification -- Master LaTeX Document
 \documentclass[10pt,oneside,openany]{report}
 
 \usepackage[T1]{fontenc}
@@ -36,8 +36,8 @@
     linkcolor=navy,
     citecolor=teal,
     urlcolor=teal,
-    pdftitle={Data2G 1.1 Wire Protocol Specification},
-    pdfauthor={Data2G Project},
+    pdftitle={QRQ-Delta 1.1 Wire Protocol Specification},
+    pdfauthor={QRQ-Delta Project},
     pdfsubject={HF SSB Digital Modem and ARQ/Broadcast Wire Protocol Specification}
 }
 
@@ -63,7 +63,7 @@
 % Running Headers and Footers
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{slate}Data2G 1.1 Wire Protocol Specification}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}QRQ-Delta 1.1 Wire Protocol Specification}
 \fancyhead[R]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
 \fancyfoot[C]{\sffamily\footnotesize\color{slate}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -132,7 +132,7 @@
 \vspace{0.5cm}
 {\color{navy}\rule{\textwidth}{1.8pt}\par}
 \vspace{0.7cm}
-{\sffamily\Huge\bfseries\color{navy} Data2G 1.1\\[0.25em]
+{\sffamily\Huge\bfseries\color{navy} QRQ-Delta 1.1\\[0.25em]
 \LARGE Wire Protocol Specification\par}
 \vspace{0.5cm}
 {\sffamily\large\color{slate} Physical Waveforms, Universal Front, Error-Correcting Codes,\\
@@ -144,20 +144,21 @@ Broadcast Framing, Hybrid ARQ State Machine, Show of Hands, and Extensibility\pa
 \begin{tcolorbox}[colback=codebg,colframe=navy!40,boxrule=0.6pt,arc=3pt,left=12pt,right=12pt,top=10pt,bottom=10pt]
 \sffamily\small
 \begin{tabular}{@{}ll@{}}
-\textbf{Protocol Release Baseline:} & Data2G 1.1 (release \code{1.1.0} / December 2026) \\[4pt]
+\textbf{Protocol Release Baseline:} & QRQ-Delta 1.1 (release \code{1.1.0} / December 2026) \\[4pt]
 \textbf{Radio Service Profile:}     & HF Single-Sideband Audio Passband (\code{PROFILE = "hf"}, $F_s = 8000\text{ Hz}$) \\[4pt]
 \textbf{PHY Protocol Version:}      & \code{PROTOCOL\_VERSION = 16} (\code{PROFILE\_TAG = 0x00}) \\[4pt]
 \textbf{Universal Floor Header:}    & \code{front.VERSION = 0} \\[4pt]
 \textbf{Broadcast Control Version:} & \code{kisslink.VERSION = 3} \\[4pt]
 \textbf{Connected ARQ Major Version:}& \code{session.VERSION = 1} \\[4pt]
 \textbf{Companion Reference Data:}  & \code{docs/protocol-spec/data/} (SHA-256 verified in Appendix~\ref{app:manifest}) \\[4pt]
-\textbf{Reference Implementation:}  & \url{https://github.com/arodland/Data2G} (Artistic License 2.0)
+\textbf{Reference Implementation:}  & \url{https://github.com/korniza/Iris-plus} (Artistic License 2.0) \\[4pt]
+\textbf{Origin:}                    & The HF protocol of \href{https://github.com/arodland/Data2G}{Data2G} 1.1, unchanged on the air
 \end{tabular}
 \end{tcolorbox}
 
 \vfill
 {\small\color{slate}
-This specification defines the complete on-air signal and framing contract of Data2G~1.1 on HF. Companion JSON and binary reference files in \code{docs/protocol-spec/data/} are incorporated by reference and may be regenerated deterministically from the normative Python package (\code{data2g/}) using \code{export\_spec\_data.py}.\par}
+This specification defines the complete on-air signal and framing contract of QRQ-Delta~1.1 on HF. Companion JSON and binary reference files in \code{docs/protocol-spec/data/} are incorporated by reference and may be regenerated deterministically from the normative Python package (\code{data2g/}) using \code{export\_spec\_data.py}.\par}
 \end{titlepage}
 
 % --- Front Matter ---

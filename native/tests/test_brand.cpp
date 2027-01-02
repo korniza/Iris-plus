@@ -7,12 +7,12 @@
 int main() {
     using namespace data2g;
     const bool fm = config::PROFILE == "fm";
-    check::equal(config::brand("Data2G never keys"), std::string("Iris-plus never keys"), "prose, either profile");
-    check::equal(std::string(config::NAME), std::string(fm ? "Iris-plus" : "Iris-plus HF"), "the title says which profile");
-    check::equal(config::brand("run data2g-web --set-password"), std::string(fm ? "run iris-plus-web --set-password" : "run data2g-web --set-password"),
+    check::equal(config::brand("Data2G never keys"), std::string("QRQ-Delta never keys"), "prose, either profile");
+    check::equal(std::string(config::NAME), std::string(fm ? "QRQ-Delta" : "QRQ-Delta HF"), "the title says which profile");
+    check::equal(config::brand("run data2g-web --set-password"), std::string(fm ? "run qrq-delta-web --set-password" : "run data2g-web --set-password"),
                  "a program by the name it has");
-    check::equal(config::brand("the config dir's Data2G/data2g.conf"), std::string(fm ? "the config dir's Iris-plus/iris-plus.conf" : "the config dir's Data2G/data2g.conf"),
+    check::equal(config::brand("the config dir's Data2G/data2g.conf"), std::string(fm ? "the config dir's QRQ-Delta/qrq-delta.conf" : "the config dir's Data2G/data2g.conf"),
                  "the settings folder by the name it has");
-    check::equal(config::brand_files("/Data2G/logs"), std::string(fm ? "/Iris-plus/logs" : "/Data2G/logs"), "HF's files don't move");
+    check::equal(config::brand_files("/Data2G/logs"), std::string(fm ? "/QRQ-Delta/logs" : "/Data2G/logs"), "HF's files don't move");
     return check::report("brand");
 }

@@ -1,4 +1,4 @@
-# Iris-plus UI guidelines
+# QRQ-Delta UI guidelines
 
 Status: **draft**. These are rules for the operator-facing text and screens of
 data2g-gui (Qt Widgets, `native/gui/`), data2g-web (`native/web/`) and the
@@ -6,13 +6,12 @@ Android app (Qt Quick, `native/android-app/`). They describe how the front ends
 *should* look and read. The last section lists where today's code doesn't match
 yet. Those are follow-up changes, not part of adopting this document.
 
-Sections 1, 2 and 5 are Iris-plus's own: Data2G, the project it is built on,
-asks for the platform's plain widgets and no styling. The accessibility rules,
-the vocabulary and the language rules are Data2G's and still hold. On screen
-the program is called Iris-plus, and Iris-plus HF in the HF build's titles
-(`config::brand`, `config::NAME`). Data2G appears only as the credit in About and
-in the names of HF's programs and files. This document writes Data2G for both, as
-the rest of `docs/` does.
+Sections 1, 2 and 5 are this fork's own: the original project asks for the
+platform's plain widgets and no styling. The accessibility rules, the
+vocabulary and the language rules come from it and still hold. On screen the
+program is called QRQ-Delta, and QRQ-Delta HF in the HF build's titles
+(`config::brand`, `config::NAME`). The original's name appears only as the
+credit in About and in the names of HF's programs and files.
 
 The user's guide (`docs/user-guide.md`) is the operator's reference, and its
 glossary (section 13) is where terms are defined. This document sets
@@ -252,7 +251,7 @@ release notes.
 | **acknowledgment** (ACK in tight space) | A receiver's report of which codewords arrived. | ack (lower case) in prose, receipt |
 | **resend** | A codeword sent again. | retransmit, retry, repeat |
 | **sounding** | Every mode of the chosen bands sent one after another, for another station to record and analyze (`docs/sounding.md`). | test transmission, sweep, probe |
-| **ID** | Automatic identification: an **ID frame** (Data2G) or a **CW ID** (Morse). | beacon, ident |
+| **ID** | Automatic identification: an **ID frame** (QRQ-Delta) or a **CW ID** (Morse). | beacon, ident |
 | **front** | The tone sequence ahead of a burst. Needs a glossary entry before more settings use it. | preamble (that's part of the front), sync |
 | **gear shifter** | What chooses the mode for each burst. | rate adaptation, the model, the AI |
 | **channel estimator** | What works out how the path changed each carrier of a burst. Its choices are **Off**, **Lite** and **Full**. | equalizer, neural mode, the AI |
@@ -261,22 +260,21 @@ release notes.
 
 | Use | Meaning | Not |
 |---|---|---|
-| **Iris-plus** | The program, on screen, in that spelling. **Iris-plus HF** in the HF build's titles. | IrisPlus, Iris plus, Iris+ |
-| **Data2G** | The project it is a fork of, and the modem in `docs/`, in that spelling. | DATA2G, data2G, D2G |
+| **QRQ-Delta** | The program, on screen, in that spelling. **QRQ-Delta HF** in the HF build's titles. | Iris-plus (its name until January 2027), QRQ Delta, QRQDelta, QRQ |
 | `data2g-gui`, `data2g-web`, `data2g-host` | The programs, only where the executable matters (in monospace). Otherwise **the GUI**, **the web UI**, **the Android app**. | |
-| **modem** | The running Data2G engine: "Start the modem", "The modem stopped". | station (for the program), TNC (except in the Android app's name), engine, service |
+| **modem** | The running QRQ-Delta engine: "Start the modem", "The modem stopped". | station (for the program), TNC (except in the Android app's name), engine, service |
 | **station** | A radio station: "this station", "the other station". | node, peer (on screen) |
 | **callsign** | One word. | call sign, call, MYCALL |
 | **radio** | The transceiver. | rig (except in "rig control"), transceiver, TRX |
 | **rig control** | Controlling the radio from the computer: CAT, or the Hamlib settings. | CAT control, radio control |
 | **CAT**, **PTT**, **VOX**, **TCI**, **CM108** | As in the glossary. Spell out once in the guide, not on screen. | |
 | **keying** | How the transmitter is switched on: the **PTT** settings group and its **Keyed by** setting. | |
-| **None** (keying) | Data2G doesn't key the radio. Either the radio keys itself on the audio (VOX), or the application keys it from the PTT ON and PTT OFF it sees on the command port. Label it so that both readings fit: "None (VOX or the application)". Never "VOX" alone. | VOX (as the option), no PTT, off |
+| **None** (keying) | QRQ-Delta doesn't key the radio. Either the radio keys itself on the audio (VOX), or the application keys it from the PTT ON and PTT OFF it sees on the command port. Label it so that both readings fit: "None (VOX or the application)". Never "VOX" alone. | VOX (as the option), no PTT, off |
 | **sound card** | The audio interface. Its **input** is from the radio and its **output** to the radio. Say so where it could be misread: "Input (from the radio)". | audio device, soundcard |
-| **transmit level** | The level Data2G sends at, in dB below full scale. | output volume, TX gain, drive |
-| **receive level** | The audio level Data2G hears, in dBFS. | input volume, RX gain |
-| **application** | A program that uses Data2G over VARA or KISS (Winlink Express, Pat, Ragtime). | client, host, app (that is ours) |
-| **connection** | An application's TCP connection to Data2G. | session, link |
+| **transmit level** | The level QRQ-Delta sends at, in dB below full scale. | output volume, TX gain, drive |
+| **receive level** | The audio level QRQ-Delta hears, in dBFS. | input volume, RX gain |
+| **application** | A program that uses QRQ-Delta over VARA or KISS (Winlink Express, Pat, Ragtime). | client, host, app (that is ours) |
+| **connection** | An application's TCP connection to QRQ-Delta. | session, link |
 | **command port**, **data port**, **KISS port**, **listen address** | As in the glossary. | |
 
 ### On the screen
@@ -288,8 +286,8 @@ release notes.
 | **level meter** | The receive level bar. | VU meter, S-meter |
 | **CLIP** | The receive audio reached full scale. Always this word, in capitals. | OVL, OVER, clipping (as the indicator) |
 | **constellation** | The plot of received symbols. | scatter plot, IQ plot |
-| **BUSY** | Data2G hears a signal on the frequency. Amber lamp. | DCD, CHANNEL BUSY, carrier |
-| **TX** | Data2G is transmitting. Red lamp. It lights whenever Data2G sends audio, whoever keys the radio, so it is right with keying set to None too. | PTT (as the lamp), ON AIR, keyed |
+| **BUSY** | QRQ-Delta hears a signal on the frequency. Amber lamp. | DCD, CHANNEL BUSY, carrier |
+| **TX** | QRQ-Delta is transmitting. Red lamp. It lights whenever QRQ-Delta sends audio, whoever keys the radio, so it is right with keying set to None too. | PTT (as the lamp), ON AIR, keyed |
 | **burst log** | The table of bursts: Time, From, Mode, SNR (dB), Result. | activity, history, bursts |
 | **log** | The program's own message log. | activity, console, debug output |
 | **monitor** | The decoded dump of every burst heard and sent. It is the **Monitor** page (or tab), and its on/off control is **Monitor packets**. **Follow other stations' sessions**, beside Payloads in the monitor, also searches for bursts sent without a front. | packets, packet log, sniffer |
@@ -421,7 +419,7 @@ choice (a PTT port with keying set to None). Don't just disable them.
 ## 6. Language
 
 Write for an operator at the radio, not for a developer. They know ham radio.
-They don't know Data2G's internals.
+They don't know QRQ-Delta's internals.
 
 ### Labels and buttons
 
@@ -461,7 +459,7 @@ They don't know Data2G's internals.
 
 ### Translation readiness
 
-Data2G ships in English only. Write so that translation stays possible:
+QRQ-Delta ships in English only. Write so that translation stays possible:
 
 - Every operator-visible string goes through `tr()` (C++) or `qsTr()` (QML).
   The web page keeps its strings in one place.

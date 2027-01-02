@@ -2,7 +2,7 @@
 \chapter{Single-Carrier Physical Layer}
 \label{ch:single}
 
-Data2G~1.1 adds $22$ \textbf{single-carrier} modes: one stream of PSK or QAM-like symbols that fills the whole bandwidth, in place of OFDM's many slow carriers. An OFDM burst spends part of its airtime on cyclic prefixes and pilots and $6\text{--}7\text{ dB}$ of the transmitter's peak power on its envelope. A single carrier spends less on both, so it carries more at the same peak power on most paths. The receiver pays for it, because it has to undo multipath by iterating.
+QRQ-Delta~1.1 adds $22$ \textbf{single-carrier} modes: one stream of PSK or QAM-like symbols that fills the whole bandwidth, in place of OFDM's many slow carriers. An OFDM burst spends part of its airtime on cyclic prefixes and pilots and $6\text{--}7\text{ dB}$ of the transmitter's peak power on its envelope. A single carrier spends less on both, so it carries more at the same peak power on most paths. The receiver pays for it, because it has to undo multipath by iterating.
 
 There are two bands. A session has only one of them, set by its agreed bandwidth cap:
 \begin{itemize}
@@ -323,13 +323,13 @@ Toward a peer that advertised \code{CAP\_NOFRONT}, a sender \MAY{} leave the fro
 \end{itemize}
 The choice is the sender's, burst by burst, and needs no signal. A receiver that advertises both \code{CAP\_NOFRONT} and \code{CAP\_SINGLE} \MUST{} look for such bursts in its session's band as well as for fronts.
 
-\section{Coexistence with Data2G 1.0}
+\section{Coexistence with QRQ-Delta 1.0}
 \label{sec:sc-coexistence}
 
 \code{F5} and \code{F6} were reserved in 1.0. A 1.0 station, or a 1.1 station with these modes switched off, reports an unknown waveform when it hears one. These fronts state no duration, so it cannot hold the channel for the burst's length, as it would for a Floor Header's \code{HOLD\_S}. A 1.0 station ignores \code{CAP\_SINGLE} in \code{CONNECT} and does not set it in its answer, so it is never sent a single-carrier burst.
 
 \begin{infonote}{Informative Receiver Guidance: Turbo Equalization}
-Data2G's reference receiver (\code{data2g/singlecarrier.py}, \code{native/core/singlecarrier/}) works on complex baseband at two samples a symbol:
+QRQ-Delta's reference receiver (\code{data2g/singlecarrier.py}, \code{native/core/singlecarrier/}) works on complex baseband at two samples a symbol:
 \begin{enumerate}
   \item \textbf{Finding the burst.} After a front, it reads the header at delays of $-8$ to $+18\text{ ms}$ about the place the front gives. Without one, it looks for the opening UW and its repeat $N_U + N_H$ symbols later, near the peer's last CFO, and then requires a good header score. The UW's other repeats are $N_U + N_D$ symbols apart, so they do not pass for the opening pair. A second header copy, found by its sign, dates a burst whose opening was missed.
   \item \textbf{Channel.} Each tap, half a symbol apart, is a Gaussian process in time. Its power and the Doppler spread come from expectation maximization, from the UWs first and from all symbols once some are believed.

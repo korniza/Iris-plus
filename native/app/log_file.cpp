@@ -26,7 +26,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view PREFIX = "data2g", FM_PREFIX = "iris-plus", SUFFIX = ".log";
+constexpr std::string_view PREFIX = "data2g", FM_PREFIX = "qrq-delta", SUFFIX = ".log";
 constexpr std::size_t DATE_DIGITS = 8, MAX_NUMBER_DIGITS = 9;  // 9: fits an int
 constexpr int MAX_BUSY = 100;  // files in use by other programs passed over before giving up
 

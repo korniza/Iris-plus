@@ -1,24 +1,24 @@
-# Hand burst: response from Data2G
+# Hand burst: response from QRQ-Delta
 
 The design record for the show of hands. What shipped: data2g/hand.py, native/core/hand, and the host commands in docs/arq.md §9 (which supersede the draft primitive below).
 
 TLDR: the show of hands is feasible in data2g-host with no new dependencies. Keep the plan's 6.25 Hz 8-FSK ("if your rig works for FT8, it works for this"). Change five things:
 
 - Start the Hand window about 3 s after `ANY TRAFFIC` ends, not 1.0 s.
-- Use Data2G's existing CRC-aided polar code instead of FT8's LDPC(174,91), and trim the payload to 63 bits.
+- Use QRQ-Delta's existing CRC-aided polar code instead of FT8's LDPC(174,91), and trim the payload to 63 bits.
 - Drop Hand-25. It is about 3 dB more sensitive in simulation, but 3.125 Hz is too narrow for rig drift over a 21 s transmission, and Hand-50 already has margin over traffic.
 - Treat near-far as the main risk. On fading paths, a neighbouring Hand 15 dB or more stronger blocks a weak one completely (simulated, below). Order the channel map by strength, leave an empty channel at any jump of more than 5 dB, and keep strangers away from expected stations.
 - Give expected stations that didn't answer a second round. On slowly fading paths a single Hand misses more often than its 10% point suggests.
 
 ## Why receiving is tractable
 
-Data2G's receiver expects one burst at a time. A Hand round doesn't go through it. Net control knows each Hand's start (±0.6 s) and channel (a few Hz), so it gets its own windowed decoder:
+QRQ-Delta's receiver expects one burst at a time. A Hand round doesn't go through it. Net control knows each Hand's start (±0.6 s) and channel (a few Hz), so it gets its own windowed decoder:
 
 1. Capture the window.
 2. Search each channel's Costas sync over the known time and frequency span.
 3. Compute soft bits, decode, check the CRC, measure the SNR.
 
-That is an FT8 decoder with the blind search removed. Data2G already has continuous-phase M-FSK with Costas sync (its bottom rungs), so most of the parts exist.
+That is an FT8 decoder with the blind search removed. QRQ-Delta already has continuous-phase M-FSK with Costas sync (its bottom rungs), so most of the parts exist.
 
 Rough size of the change, each part written in Python and C++ with parity tests:
 
@@ -43,7 +43,7 @@ A station learns its channel only after its host has decoded `ANY TRAFFIC` and p
 
 ## 2. Code: CRC-aided polar, and 63 bits of payload
 
-Data2G has a punctured polar code with a list decoder, in Python and C++.
+QRQ-Delta has a punctured polar code with a list decoder, in Python and C++.
 
 Payload changes (77 → 63 bits):
 
@@ -69,7 +69,7 @@ I tried faster tones in a time × frequency grid, to keep the same number of han
 | CCIR disturbed (mpd) | -15.8 dB | -13.0 dB | -10.1 dB |
 | Measured slow, selective (mps) | -14.1 dB | -9.7 dB | -5.6 dB |
 
-The slow-fading rows (mpg, mps) favour the long Hand most, because a 10.6 s Hand rides through more fades. The weakest SNR in Data2G's traffic training data is -9.2 dB, so 6.25 Hz Hands have margin over the traffic they announce on every channel.
+The slow-fading rows (mpg, mps) favour the long Hand most, because a 10.6 s Hand rides through more fades. The weakest SNR in QRQ-Delta's traffic training data is -9.2 dB, so 6.25 Hz Hands have margin over the traffic they announce on every channel.
 
 Hand-25 (3.125 Hz, 21.1 s in this frame) was simulated the same way, with a constant frequency offset and no transmitter drift:
 
@@ -299,7 +299,7 @@ A station needs no assignment. Its channel in a round of m slots is `hand.slot(c
 - **Vectors:** `slot("W1AW", t, 32)` for t = 0, 1, 90, 255 is 26, 19, 5, 31. `slot(c, 90, 16)` for W1AW, K2XYZ, N0CALL-7, VE3ABC is 5, 15, 0, 7.
 - **Why not a CRC:** a CRC is linear in its seed, so two calls that share a slot under one tag would share it under every tag.
 
-Net control knows its roster, so it sends a tag under which no two of them share a slot: `hand.clean_tags(calls, m)` lists them. Its call carries the tag and m; that is the client's frame, not Data2G's.
+Net control knows its roster, so it sends a tag under which no two of them share a slot: `hand.clean_tags(calls, m)` lists them. Its call carries the tag and m; that is the client's frame, not QRQ-Delta's.
 
 | Roster | m | Round | Clean tags of 256 |
 |---|---|---|---|

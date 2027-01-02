@@ -1,5 +1,5 @@
 """A speed sweep's reports (scripts/cpu_profile/speed_sweep.sh) against the
-Data2G values in make_charts.py: per point the new B/min, the old, the
+QRQ-Delta values in make_charts.py: per point the new B/min, the old, the
 change, and transfers completed. `--arrays` also prints the new values as
 make_charts.py's "data2g" lists, to paste in.
 

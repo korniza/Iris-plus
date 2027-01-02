@@ -1,6 +1,6 @@
-# Data2G 1.1 Wire Protocol Specification
+# QRQ-Delta 1.1 Wire Protocol Specification
 
-Standalone, multi-chapter wire protocol specification for Data2G 1.1 (HF profile, release 1.1.0; compatible with 1.0, see Appendix C), renderable offline to a publication-quality PDF alongside machine-readable reference tables and golden test vectors.
+Standalone, multi-chapter wire protocol specification for QRQ-Delta 1.1 (HF profile, release 1.1.0; compatible with 1.0, see Appendix C), renderable offline to a publication-quality PDF alongside machine-readable reference tables and golden test vectors.
 
 ## Layout
 

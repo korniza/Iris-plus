@@ -90,7 +90,7 @@ struct Args {
 // argparse does on -h and on a bad flag. `prog` names the binary in errors;
 // `extra_help` (the front end's own flags) follows the shared help text.
 // This profile's host program, as its usage line names it.
-inline const char* const HOST_PROG = config::PROFILE == "fm" ? "iris-plus-host" : "data2g-host";
+inline const char* const HOST_PROG = config::PROFILE == "fm" ? "qrq-delta-host" : "data2g-host";
 Args parse(int argc, char** argv, Args a = {}, const char* prog = HOST_PROG, const char* extra_help = "");
 [[noreturn]] void usage_error(const std::string& msg, const char* prog = HOST_PROG);
 // What main() checks once parsed; the message, or nullopt when fine.

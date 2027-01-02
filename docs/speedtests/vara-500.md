@@ -18,7 +18,7 @@ start-up count.
 
 ## The modems
 
-- **Data2G 1.1.0-dev** at its 500 Hz cap (BW500)
+- **QRQ-Delta 1.1.0-dev** at its 500 Hz cap (BW500)
   is our speed test, simulated: the same channel model
   (`noise.py`, `channel.py`), the host's turnaround latency and the apps'
   default settings (single-carrier modes on, channel estimator `lite`). Swept
@@ -27,7 +27,7 @@ start-up count.
   [wide page](vara-2300.md#the-modems). This mode was not checked in real time.
 - **ARDOP2 2.0.0-ft626** (field-test.626, HF) at its 500 Hz setting ran in real time:
   two of its TNCs through the same channel model (`ardoptrials.py`), full drive,
-  bursts from the start. Data2G's own host gave its simulated figures on that
+  bursts from the start. QRQ-Delta's own host gave its simulated figures on that
   path, within 1.3% on AWGN and 5% on fading (8 points, 3 seeds).
 - **VARA HF 500** 4.0 and **PACTOR 2** are the IONOS SIM paper's figures, from
   the March 2021 spreadsheet, HF 500 sheet.
@@ -36,7 +36,7 @@ start-up count.
 
 ![AWGN: throughput of each modem against SNR](bw500-awgn.svg)
 
-| SNR | Data2G 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
+| SNR | QRQ-Delta 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
 |---:|---:|---:|---:|---:|---:|
 | 40 dB | 1,767 | 1,029 | 1,898 | 1,384 | 541 |
 | 35 dB | 1,765 | 1,029 | 1,903 | 1,385 | 540 |
@@ -53,7 +53,7 @@ start-up count.
 
 ![MPG: throughput of each modem against SNR](bw500-mpg.svg)
 
-| SNR | Data2G 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
+| SNR | QRQ-Delta 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
 |---:|---:|---:|---:|---:|---:|
 | 40 dB | 1,758 | 951 | 1,795 | 1,019 | 455 |
 | 35 dB | 1,751 | 939 | 1,640 | 979 | 460 |
@@ -70,7 +70,7 @@ start-up count.
 
 ![MPP: throughput of each modem against SNR](bw500-mpp.svg)
 
-| SNR | Data2G 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
+| SNR | QRQ-Delta 1.1.0-dev | open-hf-2800 0.7.1-beta.2 | ARDOP2 2.0.0-ft626 | VARA HF 500 4.0 (paper) | PACTOR 2 (paper) |
 |---:|---:|---:|---:|---:|---:|
 | 40 dB | 1,762 | 668 | 1,545 | 836 | 137 |
 | 35 dB | 1,764 | 668 | 1,508 | 784 | 138 |
@@ -86,9 +86,9 @@ start-up count.
 ## Notes
 
 - Message sizes are the paper's VARA 500 sizes for each point (137,007 B at
-  high SNR, down to 8,640 B), so Data2G and VARA include the same start-up
+  high SNR, down to 8,640 B), so QRQ-Delta and VARA include the same start-up
   share. PACTOR 2 used smaller files in the paper (69,311 B on WGN, 19,451 B
   on fading, down to 8,654 B), which costs it some rate to start-up.
 - Measured at −26 dB, ARDOP2 occupies 680 to 960 Hz, open-hf-2800 about 470 Hz
-  and Data2G 500 to 600 Hz. By 99% of the
+  and QRQ-Delta 500 to 600 Hz. By 99% of the
   power, ARDOP2's fast modes take 458 Hz and its slow ones 575 to 655.

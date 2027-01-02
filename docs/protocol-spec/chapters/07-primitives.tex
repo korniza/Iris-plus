@@ -7,7 +7,7 @@ This chapter defines the callsign/group-name binary packings, non-cryptographic 
 \section{Callsign and Group-Name Encodings}
 \label{sec:callsigns}
 
-Data2G uses a 39-character uppercase alphanumeric alphabet (\code{CALL\_ALPHABET}) for amateur callsigns (with optional SSIDs or portable suffixes such as \code{K2XYZ-7} or \code{W1AW/P}) and Broadcast group names (up to $\code{CALL\_CHARS} = 10$ characters):
+QRQ-Delta uses a 39-character uppercase alphanumeric alphabet (\code{CALL\_ALPHABET}) for amateur callsigns (with optional SSIDs or portable suffixes such as \code{K2XYZ-7} or \code{W1AW/P}) and Broadcast group names (up to $\code{CALL\_CHARS} = 10$ characters):
 \begin{equation}
   \code{CALL\_ALPHABET}[0..38] = \text{\code{" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-"}}.
 \end{equation}
@@ -71,7 +71,7 @@ Four protocol identifiers derive from the 32-bit FNV-1a hash over a byte sequenc
   h_{i+1} = \bigl((h_i \oplus B_i) \times \hex{01000193}\bigr) \mathbin{\&} \hex{FFFFFFFF}.
   \label{eq:fnv1a}
 \end{equation}
-Table~\ref{tab:hashes} specifies the exact input byte representation and output folding of every FNV-1a derivative in Data2G. Pay particular attention to \code{session\_key}, which hashes the ASCII string \code{"<CALLER>|\allowbreak<CALLEE>|\allowbreak<DECIMAL\_NONCE>"} with \code{nonce} formatted in base-10 ASCII digits (no leading zeros except \code{"0"}), whereas \code{group\_key} hashes the 8-byte binary output of \code{pack\_call(group)}.
+Table~\ref{tab:hashes} specifies the exact input byte representation and output folding of every FNV-1a derivative in QRQ-Delta. Pay particular attention to \code{session\_key}, which hashes the ASCII string \code{"<CALLER>|\allowbreak<CALLEE>|\allowbreak<DECIMAL\_NONCE>"} with \code{nonce} formatted in base-10 ASCII digits (no leading zeros except \code{"0"}), whereas \code{group\_key} hashes the 8-byte binary output of \code{pack\_call(group)}.
 
 \begin{table}[htbp]
 \centering

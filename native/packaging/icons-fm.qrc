@@ -1,7 +1,7 @@
-<!-- Compiled into data2g-gui, either profile: Iris-plus's icon under the names of icons.qrc (upstream's, which says what they are for). -->
+<!-- Compiled into data2g-gui, either profile: QRQ-Delta's icon under the names of icons.qrc (upstream's, which says what they are for). -->
 <RCC>
   <qresource prefix="/">
-    <file alias="data2g-48.png">icons/iris-plus-48.png</file>
-    <file alias="data2g-256.png">icons/iris-plus-256.png</file>
+    <file alias="data2g-48.png">icons/qrq-delta-48.png</file>
+    <file alias="data2g-256.png">icons/qrq-delta-256.png</file>
   </qresource>
 </RCC>

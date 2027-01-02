@@ -786,9 +786,9 @@ void test_settings(const QTemporaryDir& dir) {
     check::is_true(!legacy.contains("rigctld_port") && !legacy.contains("host"), "...and saving drops the old keys");
 }
 
-// The profile's settings file name (app/settings.cpp): data2g.conf, FM's iris-plus.conf.
+// The profile's settings file name (app/settings.cpp): data2g.conf, FM's qrq-delta.conf.
 QString conf_name() {
-    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf") : QStringLiteral("iris-plus.conf");
+    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf") : QStringLiteral("qrq-delta.conf");
 }
 
 // open_config: a data2g.conf beside the program before the config dir's, and
@@ -846,6 +846,24 @@ void test_config_file(const QTemporaryDir& dir) {
         check::is_true(s->fileName() == conf && !s->contains("mycall") && QFile::exists(old_file),
                        "FM: its own file, the old HF store left alone");
     check::is_true(app::settings_store()->fileName() == conf, "settings_store() opens the same file");
+    if (config::PROFILE == "fm") {
+        check::current_step = "settings from before the rename";
+        const QString before = dir.filePath(QStringLiteral("new/Iris-plus/iris-plus.conf"));
+        QFile::remove(conf);
+        {
+            QSettings iris(before, QSettings::IniFormat);
+            iris.setValue("mycall", QStringLiteral("IRIS1"));
+        }
+        check::is_true(app::open_config(1, bare)->value("mycall").toString() == "IRIS1" && QFile::exists(before),
+                       "Iris-plus's settings are copied, its file left");
+        {
+            QSettings iris(before, QSettings::IniFormat);
+            iris.setValue("mycall", QStringLiteral("IRIS2"));
+        }
+        check::is_true(app::open_config(1, bare)->value("mycall").toString() == "IRIS1", "...once only");
+        QFile::remove(conf);
+        QFile::remove(before);
+    }
 #else
     (void)dir;
 #endif
@@ -1131,7 +1149,7 @@ void test_window(const QTemporaryDir& dir) {
     live.record = false;
     live.log_dir = dir.filePath(QStringLiteral("live-log")).toStdString();
     w.apply_settings(live);
-    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("data2g*.log"), QStringLiteral("iris-plus*.log")}).size(); };
+    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("data2g*.log"), QStringLiteral("qrq-delta*.log")}).size(); };
     check::equal(static_cast<int>(log_files()), 1, "a log folder set live: a file in it");
     check::is_true(again.state() == QAbstractSocket::ConnectedState, "the command client kept through that too");
     {

@@ -2,15 +2,15 @@
 \chapter{Protocol Extensibility and Compatibility}
 \label{ch:extensibility}
 
-Data2G~1.0 was designed as a long-lived wire baseline for the entire 1.x release series. New submodes, new narrowband or wideband waveforms, new payload compressors, and new ARQ/Broadcast metadata can be deployed in future 1.x releases \emph{without} bumping \code{PROTOCOL\_VERSION} or breaking interoperability with existing Data2G~1.0 stations, while incurring \textbf{zero steady-state airtime overhead} when extensions are unused.
+QRQ-Delta~1.0 was designed as a long-lived wire baseline for the entire 1.x release series. New submodes, new narrowband or wideband waveforms, new payload compressors, and new ARQ/Broadcast metadata can be deployed in future 1.x releases \emph{without} bumping \code{PROTOCOL\_VERSION} or breaking interoperability with existing QRQ-Delta~1.0 stations, while incurring \textbf{zero steady-state airtime overhead} when extensions are unused.
 
-Data2G~1.1's single-carrier modes are the first extension made this way. They took two reserved fronts (plane~1), a capability bit (plane~3), and mode numbers above 1.0's (plane~4). Chapter~\ref{ch:single} is an example of how the planes fit together.
+QRQ-Delta~1.1's single-carrier modes are the first extension made this way. They took two reserved fronts (plane~1), a capability bit (plane~3), and mode numbers above 1.0's (plane~4). Chapter~\ref{ch:single} is an example of how the planes fit together.
 
 This chapter consolidates the normative forward- and backward-compatibility contracts across all five extension planes of the protocol (summarized in Table~\ref{tab:extensibility-planes}).
 
 \begin{table}[htbp]
 \centering
-\caption{The Five Extension Planes of Data2G 1.x}
+\caption{The Five Extension Planes of QRQ-Delta 1.x}
 \label{tab:extensibility-planes}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -35,14 +35,14 @@ This chapter consolidates the normative forward- and backward-compatibility cont
 \label{sec:ext-phy}
 
 \subsection{Universal Fronts and Polite Channel Hold}
-Because \code{PROTOCOL\_VERSION} ($16$) seeds the 6-bit OFDM/light-CPM header CRC, changing \code{PROTOCOL\_VERSION} makes all stations deaf to each other and is reserved strictly for a major Data2G~2.0 protocol break. Within Data2G~1.x:
+Because \code{PROTOCOL\_VERSION} ($16$) seeds the 6-bit OFDM/light-CPM header CRC, changing \code{PROTOCOL\_VERSION} makes all stations deaf to each other and is reserved strictly for a major QRQ-Delta~2.0 protocol break. Within QRQ-Delta~1.x:
 \begin{enumerate}
-  \item \textbf{New Wide/Mid Waveforms (\code{F4}, \code{F7}):} A future 1.x waveform family on a new carrier grid can prepend one of the reserved $0.32\text{ s}$ templates \code{F4} or \code{F7} (Table~\ref{tab:front-sequences}), as 1.1's single carrier did with \code{F5} and \code{F6}. A receiver scanning \code{f8r50} \MUST{} recognize every front of the family that it does not decode as a Data2G front (all of \code{F4}--\code{F7} for a 1.0 station), log it, and \MUSTNOT{} attempt to read an OFDM header behind it (while mid-burst pilot/tone presence sensing in Section~\ref{sec:lbt-busy} asserts \code{BUSY} whenever the body uses an existing grid).
+  \item \textbf{New Wide/Mid Waveforms (\code{F4}, \code{F7}):} A future 1.x waveform family on a new carrier grid can prepend one of the reserved $0.32\text{ s}$ templates \code{F4} or \code{F7} (Table~\ref{tab:front-sequences}), as 1.1's single carrier did with \code{F5} and \code{F6}. A receiver scanning \code{f8r50} \MUST{} recognize every front of the family that it does not decode as a QRQ-Delta front (all of \code{F4}--\code{F7} for a 1.0 station), log it, and \MUSTNOT{} attempt to read an OFDM header behind it (while mid-burst pilot/tone presence sensing in Section~\ref{sec:lbt-busy} asserts \code{BUSY} whenever the body uses an existing grid).
   \item \textbf{New Floor or $200\text{ Hz}$ Narrow Waveforms (\code{HOLD\_S}):} A future 1.x mode using the Floor Head (with $\code{version} = 0$ and reserved $\code{mode} \in \{9..13\}$, or $\code{version} \in \{1, 2\}$) or the $200\text{ Hz}$ Narrow Head \code{N} (Section~\ref{sec:narrow-head}) encodes the smallest index $h \in \{0, \dots, 63\}$ satisfying $\code{HOLD\_S}[h] \ge T_{\text{burst}}$ in bits $5\dots 0$ of the 12-bit header. Every receiver decodes all $4096$ valid-CRC words on both heads; when the winning word is unrecognized (and leads the runner-up by at least $\code{HOLD\_MARGIN} = 12.0$ nats), the station suppresses channel access for $\code{HOLD\_S}[h]$ seconds ($0.5\text{--}120\text{ s}$) from the head's start, preventing CSMA collisions with waveforms it cannot demodulate.
 \end{enumerate}
 
 \subsection{Spare Submode Indices on Existing Bands}
-Existing sync bands retain unallocated header submode indices in Data2G~1.1:
+Existing sync bands retain unallocated header submode indices in QRQ-Delta~1.1:
 \begin{itemize}
   \item Sync band \code{w} (4-bit index): indices \code{11, 12, 13, 14} free (\code{0..10} submodes, \code{15} \code{CONNECT});
   \item Sync band \code{n10} (5-bit index): indices \code{18..30} free (\code{0..17} submodes, \code{31} \code{CONNECT});

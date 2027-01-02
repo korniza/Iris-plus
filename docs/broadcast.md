@@ -1,4 +1,4 @@
-# Data2G broadcast
+# QRQ-Delta broadcast
 
 Status: accepted 2026-10-02; implemented in `data2g/kisslink.py` (link) and `data2g/host.py` (commands).
 
@@ -148,7 +148,7 @@ and reads any codeword. A mask only decides whose CRC check passes.
     leaving a single trailing byte `>= 2`. So a trailing `0xF1..0xFF` after at least
     one COBS chunk unambiguously carries KISS command nibbles `1..15` (such as VARA's
     commands `1` and `2`, issue #283) at 1 byte per frame, while command `0` frames
-    (standard KISS, APRS, ACKMODE, native Data2G apps) pay **0 bytes** of overhead.
+    (standard KISS, APRS, ACKMODE, native QRQ-Delta apps) pay **0 bytes** of overhead.
     Because each frame carries its own tag inside its `0x00`-delimited segment,
     command nibbles survive both control-codeword loss (`find_data`) and mid-burst
     codeword loss, and frames with different command nibbles share one burst.
@@ -228,7 +228,7 @@ and reads any codeword. A mask only decides whose CRC check passes.
   mode, then every queued frame of that port that fits. KISS p-persistence and
   SLOTTIME apply to all ports. Broadcast still goes only between ARQ sessions.
 - **Channel access:** a queued burst waits while a burst is locked, and also while a
-  Data2G burst is on the air that we never locked: one that began while we were
+  QRQ-Delta burst is on the air that we never locked: one that began while we were
   transmitting, or under another burst (`Receiver.data2g_on_air`).
   - Missing those, two stations that each missed the other's start talked over
     each other, and every later station joined in.
@@ -298,7 +298,7 @@ gain fields and new kinds can be added without breaking a client:
   letter. `mode` is the burst's mode, named as in a `MODE` line
   (`BCAST 3 HEARD K2XYZ 12.5 mode=qpsk-r1/2`), the same as the KISS port's `RXMODE`.
 - `BCAST n NEWER [call] snr [ver=N]`: a burst for port n's group in a format this
-  station doesn't read (§3), most likely from a newer Data2G. No frames follow, and
+  station doesn't read (§3), most likely from a newer QRQ-Delta. No frames follow, and
   nothing else is said of the burst. `call` and `snr` as in HEARD. `ver=N` is the
   control's version when that is above this station's (3); it is absent when the
   version is the same and the cause is a critical TLV this station doesn't know.
@@ -315,7 +315,7 @@ gain fields and new kinds can be added without breaking a client:
   start). Receiver AGC can pull it low under strong signals. Only outside an ARQ session: during one, a lost burst is
   most likely the peer's.
 
-**SetHardware.** KISS has only 4 bits of command, so Data2G's own KISS extensions share
+**SetHardware.** KISS has only 4 bits of command, so QRQ-Delta's own KISS extensions share
 SetHardware (command `0x06`). The payload's first byte says which kind it is:
 
 | first byte | direction | contents |

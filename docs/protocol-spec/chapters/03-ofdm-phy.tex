@@ -5,7 +5,7 @@
 \section{Carrier Grid and Symbol Timing}
 \label{sec:ofdm-grid}
 
-All Data2G OFDM submodes share a single uniform frequency-division grid and symbol timing structure at $F_s = 8000\text{ Hz}$ (Table~\ref{tab:ofdm-timing}). Every carrier sits at an integer multiple of $R_s = 50\text{ Hz}$ indexed relative to \code{CARRIER0} $= 950\text{ Hz}$:
+All QRQ-Delta OFDM submodes share a single uniform frequency-division grid and symbol timing structure at $F_s = 8000\text{ Hz}$ (Table~\ref{tab:ofdm-timing}). Every carrier sits at an integer multiple of $R_s = 50\text{ Hz}$ indexed relative to \code{CARRIER0} $= 950\text{ Hz}$:
 \begin{equation}
   f_k = \code{CARRIER0} + R_s\,(k_0 + k) = 950 + 50\,(k_0 + k)\text{ Hz}, \qquad k \in \{0, 1, \dots, n_c - 1\},
   \label{eq:carrier-freq}
@@ -35,7 +35,7 @@ Lead-in / lead-out & \code{LEADIN}, \code{LEADOUT} & $160$ each & $20.0\text{ ms
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{fig_band_spectrum.pdf}
-\caption{Data2G 1.1 HF audio passband frequency allocation showing the four OFDM bands, two single-carrier bands, four CPM grids, Universal Front grids, and bandwidth caps.}
+\caption{QRQ-Delta 1.1 HF audio passband frequency allocation showing the four OFDM bands, two single-carrier bands, four CPM grids, Universal Front grids, and bandwidth caps.}
 \label{fig:band-spectrum}
 \end{figure}
 
@@ -56,7 +56,7 @@ where the factor $2/M$ restores unit complex symbol scale from the real passband
 \section{OFDM Bands and Pilot Phase Sequences}
 \label{sec:ofdm-bands}
 
-Data2G defines four HF OFDM bands (Table~\ref{tab:ofdm-bands}). Notably, the narrowest band \code{n4} ($200\text{ Hz}$, $4$ carriers) delegates its preamble, PHY header, and header submode index namespace to sync band \code{n10} (\code{sync\_band = "n10"}), because a $200\text{ Hz}$ span fades coherently as a single flat notch under multipath; syncing on \code{n10}'s $500\text{ Hz}$ preamble/header lowers \code{n4}'s fading acquisition floor by over $8\text{ dB}$ while keeping its data frames confined to $1450\text{--}1600\text{ Hz}$.
+QRQ-Delta defines four HF OFDM bands (Table~\ref{tab:ofdm-bands}). Notably, the narrowest band \code{n4} ($200\text{ Hz}$, $4$ carriers) delegates its preamble, PHY header, and header submode index namespace to sync band \code{n10} (\code{sync\_band = "n10"}), because a $200\text{ Hz}$ span fades coherently as a single flat notch under multipath; syncing on \code{n10}'s $500\text{ Hz}$ preamble/header lowers \code{n4}'s fading acquisition floor by over $8\text{ dB}$ while keeping its data frames confined to $1450\text{--}1600\text{ Hz}$.
 
 \begin{table}[htbp]
 \centering
@@ -298,7 +298,7 @@ $i$ & \textbf{Bits} & $(I_i, Q_i)$ & $i$ & \textbf{Bits} & $(I_i, Q_i)$ & \textb
 \end{table}
 
 \subsection{Clipper-Optimized Learned 64-Point and 256-Point Constellations}
-High-order OFDM submodes use five non-square constellations jointly optimized (point positions and bit-to-point labeling together) to maximize bit-wise mutual information (BMI) end-to-end through Data2G's iterative crest-factor clipper at each code rate's operating PEP-fair SNR:
+High-order OFDM submodes use five non-square constellations jointly optimized (point positions and bit-to-point labeling together) to maximize bit-wise mutual information (BMI) end-to-end through QRQ-Delta's iterative crest-factor clipper at each code rate's operating PEP-fair SNR:
 \begin{itemize}
   \item \textbf{64-point ($m = 6$):} \code{c64-w48-r12}, \code{c64-w48-r712}, \code{c64-w48-r23}, and \code{c64-w48-r34}.
   \item \textbf{256-point ($m = 8$):} \code{c256-w48-r58}.
@@ -389,10 +389,10 @@ Table~\ref{tab:ofdm-submodes} specifies all $44$ normative HF OFDM submodes acro
 \section{Transmitter Conditioning and Receiver Equalization (Informative / Demapper Coupling)}
 \label{sec:ofdm-tx-rx}
 
-While an independent transmitter has latitude in how it controls crest factor and filters out-of-band emissions, its output \SHOULD{} confine spectral regrowth within the sync band's passband (Table~\ref{tab:ofdm-bands}) and match Data2G's pilot-to-data Bussgang amplitude ratio closely enough that a standard Data2G receiver's high-order QAM soft demapper is not biased.
+While an independent transmitter has latitude in how it controls crest factor and filters out-of-band emissions, its output \SHOULD{} confine spectral regrowth within the sync band's passband (Table~\ref{tab:ofdm-bands}) and match QRQ-Delta's pilot-to-data Bussgang amplitude ratio closely enough that a standard QRQ-Delta receiver's high-order QAM soft demapper is not biased.
 
 \subsection{Reference Transmitter Conditioning (\code{tx\_condition}, ACE, and Full-Scale Limiter)}
-Data2G's reference transmitter processes the unclipped waveform $x[n]$ (over active span $\mathcal{A}$ excluding the $160$-sample lead-in/lead-out silences, with input mean power $P_{\text{in}} = \frac{1}{|\mathcal{A}|}\sum_{n \in \mathcal{A}} x[n]^2$) as follows. The eight submodes marked \code{+ACE} differ in steps~1 and~2, as step~3 says:
+QRQ-Delta's reference transmitter processes the unclipped waveform $x[n]$ (over active span $\mathcal{A}$ excluding the $160$-sample lead-in/lead-out silences, with input mean power $P_{\text{in}} = \frac{1}{|\mathcal{A}|}\sum_{n \in \mathcal{A}} x[n]^2$) as follows. The eight submodes marked \code{+ACE} differ in steps~1 and~2, as step~3 says:
 \begin{enumerate}
   \item \textbf{Clip Threshold:} $\tau = \sqrt{2 P_{\text{in}}}\,10^{\text{headroom}_{\text{dB}} / 20}$.
   \item \textbf{Iterative Overshoot Clip-and-Filter:} Three passes with overshoot exponents $(k_0, k_1, k_2) = (1.0, 1.5, 2.0)$ are applied. In each pass, the analytic signal $x_a[n]$ (computed via overlap-save Hilbert blocks of $4096$ samples with $512$-sample margins) is scaled by $\min(1,\, \tau / |x_a[n]|)^k$, projected back to $\operatorname{Re}\{\cdot\}$, and convolved with a $201$-tap Hamming-windowed linear-phase FIR bandpass filter (\code{scipy.signal.firwin} over the sync band's \code{tx\_bandpass} in Table~\ref{tab:ofdm-bands}).
@@ -415,7 +415,7 @@ Because the minimized-crest-factor pilots ($\approx 1\text{ dB}$ PAPR) clip much
 and computes exact bit LLRs $L(b_j) = \ln \sum_{x \in \mathcal{X}: b_j(x)=0} e^{-|Y - H_{\text{eff}} x|^2 / \sigma_{\text{eff}}^2} - \ln \sum_{x \in \mathcal{X}: b_j(x)=1} e^{-|Y - H_{\text{eff}} x|^2 / \sigma_{\text{eff}}^2}$, clamped to $[-16, +16]$ at the LDPC decoder input.
 
 \begin{infonote}{Informative Receiver Choices: 2-D Equalization, Neural Refinement, and DD}
-Data2G's reference OFDM receiver combines three techniques that are optional for interoperability:
+QRQ-Delta's reference OFDM receiver combines three techniques that are optional for interoperability:
 \begin{itemize}
   \item \textbf{Wiener Header \& 2-D Slepian/LMMSE Frame Equalization:} Header symbols are equalized via a temporal Wiener filter across all 8 preamble repeats and the header pilot(s) (selecting Doppler spread by leave-one-out cross-validation). Data frames are equalized burst-wide by a separable 2-D LMMSE estimator over delay support and Doppler spread. Cyclic-prefix samples that the measured delay support leaves free are averaged into each symbol's window, for $0.3\text{--}0.45\text{ dB}$ on the wide bands. The equalizer works while tracking sample-clock drift ($\pm 2$-sample steps from pilot phase slope) and buffer-underrun timing slips ($5\text{--}30\text{ ms}$).
   \item \textbf{Optional Neural Channel Estimator:} A compact residual convolutional network (\code{lite} or \code{full}) can refine the 2-D LMMSE pilot estimate on HF scattered-pilot bursts under severe multipath/Doppler.
