@@ -52,18 +52,12 @@ The spec is open, and QRQ-Delta comes with a built-in monitor mode that shows al
 
 ## Under the hood
 
-OFDM with crest-factor control, optimized constellations, long-block LDPC and polar codes, hybrid ARQ with soft combining, decision-directed channel re-estimation, transparent compression and receiver-driven rate shifting. The [original README](README.data2g.md) explains each one, and lists the applications tested with it.
+OFDM with crest-factor control, optimized constellations, long-block LDPC and polar codes, hybrid ARQ with soft combining, decision-directed channel re-estimation, transparent compression and receiver-driven rate shifting.
 
 ## Developing
 
-```
-uv sync --extra dev
-DATA2G_PROFILE=fm uv run pytest tests -q       # the Python reference
-DATA2G_PROFILE=fm tools/build_native.sh --test # build native/, then ctest and pytest --native
-```
-
-Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The source keeps the original names (`data2g/`, `DATA2G_*`), so that upstream improvements can be merged. Report problems here, not upstream.
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the code and how to build and test it. Report problems in this repository.
 
 ## License
 
-[Artistic License 2.0](LICENSE), with an [additional permission](LICENSE_exception), the same as Data2G. It incorporates features from [Ion](https://github.com/jesseforkum/ion-hf) by N0JLF, distributed under the [Apache License, v2.0](LICENSE_ion).
+[Artistic License 2.0](LICENSE), with an [additional permission](LICENSE_exception). It incorporates features from [Ion](https://github.com/jesseforkum/ion-hf) by N0JLF, distributed under the [Apache License, v2.0](LICENSE_ion).

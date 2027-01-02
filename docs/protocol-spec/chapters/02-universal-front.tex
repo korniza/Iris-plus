@@ -5,13 +5,13 @@
 \section{Overview and Design Purpose}
 \label{sec:front-overview}
 
-Every Data2G HF burst---except in-session OFDM and single-carrier bursts sent to an ARQ peer that explicitly advertised \code{CAP\_NOFRONT} (Section~\ref{sec:cap-nofront}), codewordless ARQ Nods (Section~\ref{sec:nods}), Show-of-Hands responses (Chapter~\ref{ch:hands}), and Morse CW IDs (Section~\ref{sec:cwid})---begins with a short constant-envelope continuous-phase FSK \textbf{Universal Front} transmitted within the central $500\text{ Hz}$ of the audio passband around $1500\text{ Hz}$.
+Every QRQ-Delta HF burst---except in-session OFDM and single-carrier bursts sent to an ARQ peer that explicitly advertised \code{CAP\_NOFRONT} (Section~\ref{sec:cap-nofront}), codewordless ARQ Nods (Section~\ref{sec:nods}), Show-of-Hands responses (Chapter~\ref{ch:hands}), and Morse CW IDs (Section~\ref{sec:cwid})---begins with a short constant-envelope continuous-phase FSK \textbf{Universal Front} transmitted within the central $500\text{ Hz}$ of the audio passband around $1500\text{ Hz}$.
 
 The Universal Front serves three protocol functions:
 \begin{enumerate}
   \item \textbf{Unified Low-CPU Idle Acquisition:} An idle receiver need only monitor two compact FSK tone spectrograms inside $1300\text{--}1675\text{ Hz}$ across $\pm 150\text{ Hz}$ of carrier frequency offset (CFO), rather than continuously running full-band OFDM preamble correlators on \code{w}, \code{n10}, and \code{w48} plus every CPM grid tracker in parallel.
   \item \textbf{Sync-Band and Waveform Identification:} Which front template matches tells the receiver whether an OFDM burst (and on which sync band), a single-carrier burst (and on which band), a wide-band \code{c32r62} CPM burst, a narrowband floor CPM / Hand Call burst, or an unrecognized future waveform is arriving, along with initial timing and coarse CFO.
-  \item \textbf{Forward-Compatible Channel Occupancy:} Reserved front patterns (\code{F4} and \code{F7}; \code{F4}--\code{F7} in 1.0), the reserved $200\text{ Hz}$ Narrow Head (\code{N}), and the 6-bit \code{HOLD\_S} duration field in unrecognized Floor/Narrow headers allow a station to recognize the waveforms of later Data2G~1.x releases and defer channel access politely for the burst's stated airtime.
+  \item \textbf{Forward-Compatible Channel Occupancy:} Reserved front patterns (\code{F4} and \code{F7}; \code{F4}--\code{F7} in 1.0), the reserved $200\text{ Hz}$ Narrow Head (\code{N}), and the 6-bit \code{HOLD\_S} duration field in unrecognized Floor/Narrow headers allow a station to recognize the waveforms of later QRQ-Delta~1.x releases and defer channel access politely for the burst's stated airtime.
 \end{enumerate}
 
 \section{Front Tone Grids and Waveform Synthesis}
@@ -84,7 +84,7 @@ Figure~\ref{fig:universal-fronts} displays all Universal Front time--frequency t
 \small
 \begin{tabular}{@{}llll@{}}
 \toprule
-\textbf{Name} & \textbf{Grid} & \textbf{Assignment in Data2G 1.1} & \textbf{Tone Sequence $a_0, a_1, \dots, a_{L-1}$} \\
+\textbf{Name} & \textbf{Grid} & \textbf{Assignment in QRQ-Delta 1.1} & \textbf{Tone Sequence $a_0, a_1, \dots, a_{L-1}$} \\
 \midrule
 \code{F0} & \code{f8r50} & OFDM sync band \code{w} & \code{4, 5, 2, 7, 0, 3, 3, 4, 1, 1, 6, 0, 7, 5, 6, 2} \\
 \code{F1} & \code{f8r50} & OFDM sync band \code{n10} (\& \code{n4}) & \code{3, 2, 0, 1, 7, 0, 1, 4, 3, 5, 7, 5, 2, 6, 6, 4} \\
@@ -161,7 +161,7 @@ The $12$ information bits of a Floor Header are packed into an integer $v \in \{
 
 The fields in Figure~\ref{fig:floor-header-bits} are defined as follows:
 \begin{itemize}
-  \item \textbf{\code{version} (2 bits):} Must be \code{0} for all Data2G~1.x transmissions so far. Values \code{1} and \code{2} are reserved for future formats that participate in \code{HOLD\_S} channel hold; value \code{3} is reserved as an escape that states no hold (Section~\ref{sec:hold-s}).
+  \item \textbf{\code{version} (2 bits):} Must be \code{0} for all QRQ-Delta~1.x transmissions so far. Values \code{1} and \code{2} are reserved for future formats that participate in \code{HOLD\_S} channel hold; value \code{3} is reserved as an escape that states no hold (Section~\ref{sec:hold-s}).
   \item \textbf{\code{mode} (4 bits):} Selects the payload waveform or special burst type according to Table~\ref{tab:floor-modes}.
   \item \textbf{\code{n\_data} (4 bits):}
     \begin{itemize}
@@ -232,7 +232,7 @@ Because $19840 - 12800 = 7040\text{ samples}$ ($0.88\text{ s}$) and $12800\text{
 \section{The Reserved 200 Hz Narrow Head (\code{N})}
 \label{sec:narrow-head}
 
-To let later Data2G~1.x releases introduce ultra-narrowband waveforms fitting inside $200\text{ Hz}$ band-plan segments while remaining visible to every 1.x station's carrier-sense and channel-hold logic, Data2G specifies the \textbf{$200\text{ Hz}$ Narrow Head}:
+To let later QRQ-Delta~1.x releases introduce ultra-narrowband waveforms fitting inside $200\text{ Hz}$ band-plan segments while remaining visible to every 1.x station's carrier-sense and channel-hold logic, QRQ-Delta specifies the \textbf{$200\text{ Hz}$ Narrow Head}:
 \begin{enumerate}
   \item $24$ symbols ($0.96\text{ s}$) of template \code{N} (Table~\ref{tab:front-sequences}); followed immediately by
   \item $32$ symbols ($1.28\text{ s}$) encoding the same 20-bit vector $\mathbf{w} = [b_0\dots b_{11}, \text{CRC-8}]$ over $\mathbb{Z}_7$ using the frozen matrix $\mathbf{A}_{\text{narrow}} \in \{0,\dots,6\}^{20 \times 32}$ from \datafile{floor\_and\_cpm\_headers.json} (\code{narrow\_200hz\_head.\allowbreak generator\_matrix\_20x32\_mod7}):
@@ -263,7 +263,7 @@ spanning $0.500\text{ s}$ ($h = 0$) to $120.000\text{ s}$ ($h = 63$) in $\approx
 \section{Channel Sensing (\code{BUSY}) and Listen-Before-Transmit Rules}
 \label{sec:lbt-busy}
 
-Shared HF channels lack a central coordinator and suffer from hidden terminals, mid-burst tune-ins, and faded burst preambles. Data2G combines four complementary channel-occupancy detectors with traffic-class-specific listen-before-transmit (LBT) rules so stations share a frequency politely without letting false locks or third-party headers stall an active ARQ link.
+Shared HF channels lack a central coordinator and suffer from hidden terminals, mid-burst tune-ins, and faded burst preambles. QRQ-Delta combines four complementary channel-occupancy detectors with traffic-class-specific listen-before-transmit (LBT) rules so stations share a frequency politely without letting false locks or third-party headers stall an active ARQ link.
 
 \subsection{Channel-Occupancy Signals}
 \label{sec:busy-sources}
@@ -277,7 +277,7 @@ A station tracks four distinct occupancy mechanisms while not transmitting:
   \end{itemize}
 
   \item \textbf{Lockless Mid-Burst Waveform Presence (\code{Receiver.data2g\_on\_air}):}
-  A station that finishes transmitting while another burst is already under way, tunes onto an active frequency, or misses a faded front/header holds no header lock ($\code{pending} = \text{None}$). Whenever nothing is locked (gated on HF by a $\ge 0.4\text{ dB}$ full-band or $\ge 0.85\text{ dB}$ $1250\text{--}1750\text{ Hz}$ core power rise over the 5th-percentile window floor), the receiver tests trailing audio for Data2G waveform structure:
+  A station that finishes transmitting while another burst is already under way, tunes onto an active frequency, or misses a faded front/header holds no header lock ($\code{pending} = \text{None}$). Whenever nothing is locked (gated on HF by a $\ge 0.4\text{ dB}$ full-band or $\ge 0.85\text{ dB}$ $1250\text{--}1750\text{ Hz}$ core power rise over the 5th-percentile window floor), the receiver tests trailing audio for QRQ-Delta waveform structure:
   \begin{itemize}
     \item \emph{OFDM Pilot Folding ($\code{PRESENCE\_S} = 1.75\text{ s}$):} Folds frame-spaced pilot products and verifies coherence against each band's known pilot phase vector.
     \item \emph{CPM Multi-Tone Presence ($\code{CPM\_PRESENCE\_S} = 3.0\text{ s}$):} Detects median-whitened multi-tone FSK energy across each CPM grid, rejecting steady or fading carriers, narrowband QRM, CW, and band-limited noise.
@@ -294,7 +294,7 @@ A station tracks four distinct occupancy mechanisms while not transmitting:
 
 \subsection{Listen-Before-Transmit Rules by Transmission Class}
 \label{sec:lbt-classes}
-Different Data2G transmission classes obey deliberately distinct channel-access rules (Table~\ref{tab:lbt-rules}):
+Different QRQ-Delta transmission classes obey deliberately distinct channel-access rules (Table~\ref{tab:lbt-rules}):
 
 \begin{table}[htbp]
 \centering
@@ -318,13 +318,13 @@ In-Session ARQ Replies, Polls, Wakes \& \code{DISC} & Locked incoming burst (\co
 \end{table}
 
 \begin{itemize}
-  \item \textbf{CSMA and $p$-Persistence on Broadcast and \code{HAND CALL}:} When a Broadcast frame or Hand Call is queued onto an already-clear channel, it transmits immediately (draining all queued Broadcast bursts back-to-back on a single PTT unless an armed \code{HAND LISTEN} awaits an anchor burst). If transmission was deferred by \emph{any} busy condition---including a heard Hand Call roll-call window---once the channel clears the station enters slotted KISS $p$-persistence: at each slot boundary ($\code{slot\_s} \ge \code{SLOT\_S} = 1.0\text{ s}$, floored at $1.0\text{ s}$ because HF Data2G presence/header detection requires $0.44\text{--}0.79\text{ s}$ rather than VHF's $100\text{ ms}$), it keys with probability $(P + 1)/256$ (default $P = 63$, i.e.\ $25\%$) and otherwise waits another $\code{slot\_s}$. To prevent a wedged detector from silencing an unattended TNC forever, continuous deferral on \code{Receiver.busy}/\code{data2g\_on\_air}/\code{cw} expires after $\code{busy\_limit\_s} = 60.0\text{ s}$, whereas a stated \code{HOLD\_S} duration expires deterministically on its own and is never cut short by \code{busy\_limit\_s}.
+  \item \textbf{CSMA and $p$-Persistence on Broadcast and \code{HAND CALL}:} When a Broadcast frame or Hand Call is queued onto an already-clear channel, it transmits immediately (draining all queued Broadcast bursts back-to-back on a single PTT unless an armed \code{HAND LISTEN} awaits an anchor burst). If transmission was deferred by \emph{any} busy condition---including a heard Hand Call roll-call window---once the channel clears the station enters slotted KISS $p$-persistence: at each slot boundary ($\code{slot\_s} \ge \code{SLOT\_S} = 1.0\text{ s}$, floored at $1.0\text{ s}$ because HF QRQ-Delta presence/header detection requires $0.44\text{--}0.79\text{ s}$ rather than VHF's $100\text{ ms}$), it keys with probability $(P + 1)/256$ (default $P = 63$, i.e.\ $25\%$) and otherwise waits another $\code{slot\_s}$. To prevent a wedged detector from silencing an unattended TNC forever, continuous deferral on \code{Receiver.busy}/\code{data2g\_on\_air}/\code{cw} expires after $\code{busy\_limit\_s} = 60.0\text{ s}$, whereas a stated \code{HOLD\_S} duration expires deterministically on its own and is never cut short by \code{busy\_limit\_s}.
   \item \textbf{Why In-Session ARQ Ignores \code{HOLD\_S} and \code{data2g\_on\_air}:} Once two stations have established a connected ARQ session, they coordinate half-duplex turns explicitly (Chapter~\ref{ch:arq-state}). They still wait for any locked incoming burst or active CW ID to finish before keying, and a caller whose reply deadline expires with no header lock checks the trailing $\code{CARRIER\_TAIL\_S} = 1.0\text{ s}$ of in-band energy ($z \ge \code{CARRIER\_Z} = 5.0$), extending its timeout in $0.25\text{ s}$ steps up to the expected reply's end so it does not trample a faded reply header. However, active ARQ turns \MUSTNOT{} block on \code{HOLD\_S} or \code{data2g\_on\_air}: honoring an unauthenticated external \code{HOLD\_S} inside a session would allow a single false or third-party header to stall the link past its $90\text{ s}$ \code{LINK\_LOST\_S} disconnect timer.
   \item \textbf{Scheduled Show-of-Hands Responses:} A responder's Hand burst (Section~\ref{sec:hand-burst}) is time- and frequency-slotted by net control's opening call; when its scheduled sample arrives and the station is not already transmitting, it keys within $\code{LATE\_S} = 0.1\text{ s}$ (or drops the Hand if the radio remained busy past $t_{\text{slot}} + 0.1\text{ s}$).
 \end{itemize}
 
 \begin{infonote}{Informative Receiver Guidance: Front Scanning and Joint Head Decoding}
-In the Data2G reference receiver (\code{data2g/front.py}), idle acquisition maintains one $4\times$-oversampled symbol FFT spectrogram per grid across $\pm 150\text{ Hz}$:
+In the QRQ-Delta reference receiver (\code{data2g/front.py}), idle acquisition maintains one $4\times$-oversampled symbol FFT spectrogram per grid across $\pm 150\text{ Hz}$:
 \begin{enumerate}
   \item \textbf{Stage 1 (Energy Share):} At $T/4$ time hops and $R/4$ frequency steps, each template scores the mean fraction of symbol energy landing on the template's active tones (threshold $0.178$ for \code{F0}--\code{F7}, $0.078$ for \code{C}/\code{C'}, $0.068$ for \code{N}).
   \item \textbf{Stage 2 (Tone LLR Gate):} Candidates clearing Stage~1 sum the noncoherent \code{tone\_llr} across the template's symbols (threshold $10.0$ for \code{F0}--\code{F7}, $6.0$ for \code{C}/\code{C'}, $4.0$ for \code{N}). Without Stage~2, in-band FSK data clears Stage~1 over $100$ times/s; Stage~2 reduces false triggers to within $4\times$ of white noise at $\le 0.1\text{ dB}$ sensitivity cost.

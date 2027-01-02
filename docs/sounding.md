@@ -1,6 +1,6 @@
 # Over-the-air sounding
 
-`scripts/sounding.py` builds one WAV holding every mode Data2G uses, and
+`scripts/sounding.py` builds one WAV holding every mode QRQ-Delta uses, and
 reports on a recording of it made anywhere: the far station, a KiwiSDR or
 WebSDR, or a receiver next to the transmitter.
 
@@ -66,7 +66,7 @@ chosen, and `--reps` if **Repeats** wasn't 2 (the lengths below are for 2):
 The operator transmits; the script never keys anything.
 
 1. Make the WAV at the sound card's rate (`--rate 48000` for most cards).
-2. Set the TX audio level as for Data2G itself: the file's bursts peak at
+2. Set the TX audio level as for QRQ-Delta itself: the file's bursts peak at
    full scale (envelope peak 1.0; `phy.full_scale` holds a session's there with its limiter, a short burst a little under),
    so set the level where ALC just stops acting, at the rig's data
    power. Each burst is constant peak power, like a live session.
@@ -80,14 +80,14 @@ The operator transmits; the script never keys anything.
    `--reps`), an ID goes between two rounds as well.
 
 Transmitting it in a busy segment is not a test of anything; pick a clear
-frequency, as for any data QSO. Live Data2G stations ignore the bursts:
+frequency, as for any data QSO. Live QRQ-Delta stations ignore the bursts:
 every codeword's CRC is masked with a fixed sounding key (`SOUND_KEY`),
 so a listener's CQ/ID check (mask 0) fails. They may show BUSY while the
 bursts are on air, which is right.
 
 ### Recording at the far end
 
-- Another Data2G station, or anyone with a receiver: record the receiver's
+- Another QRQ-Delta station, or anyone with a receiver: record the receiver's
   audio for the whole file, starting before the first CW ID. Any recorder
   works; the decoder finds the sequence by itself.
 - KiwiSDR: tune to the same dial frequency in USB, widen the passband to

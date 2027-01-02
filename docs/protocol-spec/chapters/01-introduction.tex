@@ -5,15 +5,15 @@
 \section{Purpose and Version Baseline}
 \label{sec:scope}
 
-Data2G is an open, high-performance digital communication protocol designed for amateur radio transmissions over High Frequency (HF) Single-Sideband (SSB) audio channels. It supports both connected, half-duplex Hybrid Automatic Repeat Request (HARQ) byte-stream sessions and unconnected Forward Error Correction (FEC) broadcast group transmissions, alongside lightweight multi-station net roll-call waveforms (\emph{Show of Hands}) and Morse Code (\emph{CW}) station identification.
+QRQ-Delta is an open, high-performance digital communication protocol designed for amateur radio transmissions over High Frequency (HF) Single-Sideband (SSB) audio channels. It supports both connected, half-duplex Hybrid Automatic Repeat Request (HARQ) byte-stream sessions and unconnected Forward Error Correction (FEC) broadcast group transmissions, alongside lightweight multi-station net roll-call waveforms (\emph{Show of Hands}) and Morse Code (\emph{CW}) station identification.
 
-This document specifies the \textbf{Data2G 1.1} on-air wire protocol (release \code{1.1.0}). It is compatible with Data2G~1.0: no version identifier changed, and a 1.1 station uses what is new only with a peer that says it has it. Appendix~\ref{app:revisions} lists the changes. Together with the machine-readable external reference tables in \code{data/} (cataloged with SHA-256 digests in Appendix~\ref{app:manifest}), this specification provides all normative definitions required to construct an independent, fully interoperable transmitter, receiver, or passive protocol monitor.
+This document specifies the \textbf{QRQ-Delta 1.1} on-air wire protocol (release \code{1.1.0}). It is compatible with QRQ-Delta~1.0: no version identifier changed, and a 1.1 station uses what is new only with a peer that says it has it. Appendix~\ref{app:revisions} lists the changes. Together with the machine-readable external reference tables in \code{data/} (cataloged with SHA-256 digests in Appendix~\ref{app:manifest}), this specification provides all normative definitions required to construct an independent, fully interoperable transmitter, receiver, or passive protocol monitor.
 
-Table~\ref{tab:version-baseline} lists the frozen version identifiers that define a compliant Data2G~1.x HF station on the air.
+Table~\ref{tab:version-baseline} lists the frozen version identifiers that define a compliant QRQ-Delta~1.x HF station on the air.
 
 \begin{table}[htbp]
 \centering
-\caption{Data2G 1.x Frozen Wire Version Identifiers (HF Profile, the Same in 1.0 and 1.1)}
+\caption{QRQ-Delta 1.x Frozen Wire Version Identifiers (HF Profile, the Same in 1.0 and 1.1)}
 \label{tab:version-baseline}
 \begin{tabular}{@{}llrl@{}}
 \toprule
@@ -29,7 +29,7 @@ Connected ARQ Session & \code{session.VERSION} & \code{1} & Upper 4 bits of 20-b
 \end{table}
 
 \begin{infonote}{Scope Note: VHF/UHF FM Profile Isolation}
-The Data2G reference codebase also contains an experimental VHF/UHF FM profile (\code{PROFILE = "fm"}, $F_s = 16000\text{ Hz}$, wider \code{f55} and \code{f108} bands, FM level-check probes, and time-slotted Hands). As of Data2G~1.1, the FM profile is \emph{draft and unfrozen} and is outside the scope of this specification. To prevent accidental cross-decoding where carrier grids overlap, FM headers XOR \code{PROFILE\_TAG = 0x20} into the PHY header CRC-6 seed, ensuring HF and FM headers are mutually orthogonal on the air.
+The QRQ-Delta reference codebase also contains an experimental VHF/UHF FM profile (\code{PROFILE = "fm"}, $F_s = 16000\text{ Hz}$, wider \code{f55} and \code{f108} bands, FM level-check probes, and time-slotted Hands). As of QRQ-Delta~1.1, the FM profile is \emph{draft and unfrozen} and is outside the scope of this specification. To prevent accidental cross-decoding where carrier grids overlap, FM headers XOR \code{PROFILE\_TAG = 0x20} into the PHY header CRC-6 seed, ensuring HF and FM headers are mutually orthogonal on the air.
 \end{infonote}
 
 \section{Normative Requirements vs.\ Implementation Freedom}
@@ -37,10 +37,10 @@ The Data2G reference codebase also contains an experimental VHF/UHF FM profile (
 
 The key words \MUST, \MUSTNOT, \REQUIRED, \SHALL, \SHALLNOT, \SHOULD, \SHOULDNOT, \RECOMMENDED, \MAY, and \OPTIONAL{} in this document are to be interpreted as described in RFC~2119.
 
-A guiding principle of Data2G is clean separation between \emph{on-air compatibility} (which binds every compliant implementation) and \emph{modem/link policy} (where an independent implementation is free to trade CPU complexity against sensitivity or throughput). Table~\ref{tab:normative-boundary} summarizes this boundary. Where Data2G's reference implementation (\code{data2g/} in Python and \code{native/} in C++20) employs specific signal-processing or rate-adaptation techniques that substantially improve HF performance, those choices are described in clearly marked informative sections.
+A guiding principle of QRQ-Delta is clean separation between \emph{on-air compatibility} (which binds every compliant implementation) and \emph{modem/link policy} (where an independent implementation is free to trade CPU complexity against sensitivity or throughput). Table~\ref{tab:normative-boundary} summarizes this boundary. Where QRQ-Delta's reference implementation (\code{data2g/} in Python and \code{native/} in C++20) employs specific signal-processing or rate-adaptation techniques that substantially improve HF performance, those choices are described in clearly marked informative sections.
 
 \paragraph{Normative Reference and Resolution of Conflicts:}
-Data2G's Python implementation (\code{data2g/}) is the normative reference for the Data2G~1.1 wire protocol. In case of any unintentional conflict or ambiguity between this specification document and the Python implementation, the benefit of the doubt goes to the Python implementation, while the protocol's author (\code{KC2G}) retains the right to decide between them or specify an interoperable compromise.
+QRQ-Delta's Python implementation (\code{data2g/}) is the normative reference for the QRQ-Delta~1.1 wire protocol. In case of any unintentional conflict or ambiguity between this specification document and the Python implementation, the benefit of the doubt goes to the Python implementation, while the protocol's author (\code{KC2G}) retains the right to decide between them or specify an interoperable compromise.
 
 \begin{table}[htbp]
 \centering
@@ -87,7 +87,7 @@ ARQ \& Broadcast & \code{Core} word, TLV formats and criticality rules, \code{CO
 \end{enumerate}
 
 \subsection{Bandwidth Caps}
-Data2G defines three HF bandwidth cap codes used in session negotiation (\code{CONNECT}, \code{CONNECT\_ACK}), \code{CQ} frames, and CPM transmitter filtering (Table~\ref{tab:bw-caps}). Mode eligibility under cap $c$ gates on nominal mode width $\code{width\_hz}(\text{mode}) \le W_c$ ($n_c R_s \in \{200, 500, 1200, 2400\}\text{ Hz}$ for OFDM; $M R \in \{400, 2000\}\text{ Hz}$ for CPM; $500$ or $2400\text{ Hz}$ for single carrier, which also has only one band per cap: \code{s24} at cap~\code{2}, \code{s5} below it). Note that OFDM bands are centered at $1525\text{ Hz}$ and their post-clip TX bandpass filters include transition skirts slightly wider than $W_c$ (e.g., $1225\text{--}1825\text{ Hz}$ [$600\text{ Hz}$] on \code{n10} and $275\text{--}2775\text{ Hz}$ [$2500\text{ Hz}$] on \code{w48}; Table~\ref{tab:ofdm-bands}).
+QRQ-Delta defines three HF bandwidth cap codes used in session negotiation (\code{CONNECT}, \code{CONNECT\_ACK}), \code{CQ} frames, and CPM transmitter filtering (Table~\ref{tab:bw-caps}). Mode eligibility under cap $c$ gates on nominal mode width $\code{width\_hz}(\text{mode}) \le W_c$ ($n_c R_s \in \{200, 500, 1200, 2400\}\text{ Hz}$ for OFDM; $M R \in \{400, 2000\}\text{ Hz}$ for CPM; $500$ or $2400\text{ Hz}$ for single carrier, which also has only one band per cap: \code{s24} at cap~\code{2}, \code{s5} below it). Note that OFDM bands are centered at $1525\text{ Hz}$ and their post-clip TX bandpass filters include transition skirts slightly wider than $W_c$ (e.g., $1225\text{--}1825\text{ Hz}$ [$600\text{ Hz}$] on \code{n10} and $275\text{--}2775\text{ Hz}$ [$2500\text{ Hz}$] on \code{w48}; Table~\ref{tab:ofdm-bands}).
 
 \begin{table}[htbp]
 \centering
@@ -107,7 +107,7 @@ Data2G defines three HF bandwidth cap codes used in session negotiation (\code{C
 \end{table}
 
 \subsection{SNR Reference Bandwidth and Power Conventions}
-All Signal-to-Noise Ratio (SNR) figures in Data2G are referenced to a standard SSB noise bandwidth of
+All Signal-to-Noise Ratio (SNR) figures in QRQ-Delta are referenced to a standard SSB noise bandwidth of
 \begin{equation}
   B_{\text{ref}} = \code{SNR\_REF\_BW\_HZ} = 2500\text{ Hz}.
 \end{equation}
@@ -140,7 +140,7 @@ Unless explicitly stated otherwise for a specific primitive:
 \end{enumerate}
 
 \subsection{Plain-on-Air Transparency and Masked CRCs}
-Amateur radio regulations (e.g., 47~CFR~\S97.113(a)(4)) prohibit messages encoded to obscure their meaning. Data2G satisfies this requirement unconditionally:
+Amateur radio regulations (e.g., 47~CFR~\S97.113(a)(4)) prohibit messages encoded to obscure their meaning. QRQ-Delta satisfies this requirement unconditionally:
 \begin{itemize}
   \item Payload whitening uses an \textbf{unkeyed} PN9 scrambler seeded solely by the codeword's zero-based slot index within the burst (Section~\ref{sec:scrambler}). Any passive listener can decode and descramble every codeword on the air without knowing session nonces, callsigns, or broadcast group names.
   \item Session identity, direction, sequence number, DEFLATE compression state, and stream-slicing epoch are bound into a 16-, 24-, or 32-bit mask XORed into the codeword's trailing CRC (Section~\ref{sec:crc-mask}). This achieves zero-byte on-air framing verification while leaving the information bits in the clear.
@@ -149,7 +149,7 @@ Amateur radio regulations (e.g., 47~CFR~\S97.113(a)(4)) prohibit messages encode
 \section{Protocol Architecture and Transmission Taxonomy}
 \label{sec:taxonomy}
 
-Figure~\ref{fig:protocol-stack} illustrates the layered architecture of Data2G~1.1 from host data streams down to the $8\text{ kHz}$ passband audio signal, and Table~\ref{tab:tx-taxonomy} summarizes the nine distinct physical transmission formats that can appear on an HF channel.
+Figure~\ref{fig:protocol-stack} illustrates the layered architecture of QRQ-Delta~1.1 from host data streams down to the $8\text{ kHz}$ passband audio signal, and Table~\ref{tab:tx-taxonomy} summarizes the nine distinct physical transmission formats that can appear on an HF channel.
 
 \begin{figure}[htbp]
 \centering
@@ -205,13 +205,13 @@ Figure~\ref{fig:protocol-stack} illustrates the layered architecture of Data2G~1
   \draw[arr] (ufront.south)   -- (ufront.south |- audio.north);
 \end{tikzpicture}%
 }
-\caption{Data2G 1.1 Layered Protocol Architecture}
+\caption{QRQ-Delta 1.1 Layered Protocol Architecture}
 \label{fig:protocol-stack}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption{Taxonomy of Data2G 1.1 On-Air Transmissions}
+\caption{Taxonomy of QRQ-Delta 1.1 On-Air Transmissions}
 \label{tab:tx-taxonomy}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
