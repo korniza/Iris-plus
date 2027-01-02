@@ -4,7 +4,7 @@
 
 Iris-plus is a data modem for VHF/UHF FM: connected sessions, file transfer, chat and broadcast over an ordinary analog FM channel, for any station. Base, mobile or handheld, run from a PC, a Raspberry Pi or an Android phone.
 
-It is a fork of [Data2G](https://github.com/arodland/Data2G), the HF data modem by Andrew Rodland, KC2G, whose modem and protocol it is built on. Iris-plus turns the FM side into programs you can install, makes different kinds of FM stations work together, and is where features of its own will be added.
+Iris-plus is created and maintained by **SY1EKQ**. It is a fork of [Data2G](https://github.com/arodland/Data2G), the HF data modem by Andrew Rodland, KC2G, whose modem and protocol it is built on. Iris-plus turns the FM side into programs you can install, makes different kinds of FM stations work together, and is where features of its own will be added.
 
 ## What Iris-plus adds
 
@@ -48,7 +48,7 @@ There is also an experimental option to detect connected-mode AX.25 over KISS an
 
 ## Monitorable
 
-The spec is open, and Iris-plus comes with a built-in monitor mode that shows all decoded packets, with session reconstruction, and sender and receiver callsigns if you've heard the CONNECT or ID bursts. In the GUI, monitoring is a switch that runs whether or not the monitor window is open, and it includes your own transmissions (in their own color), so both sides of your sessions are followed.
+The spec is open, and Iris-plus comes with a built-in monitor mode that shows all decoded packets, with session reconstruction, and sender and receiver callsigns if you've heard the CONNECT or ID bursts. In the GUI, monitoring is a switch that runs whether or not the Monitor page is showing, and it includes your own transmissions (in their own color), so both sides of your sessions are followed.
 
 ## Under the hood
 

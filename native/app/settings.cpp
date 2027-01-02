@@ -49,11 +49,11 @@ const char* const OLD_KEYS[] = {"host", "kiss_address", "rigctld_host", "rigctld
 // One settings file per profile: an HF and an FM station are different radios.
 QString config_name() {
     return config::PROFILE == "hf" ? QStringLiteral("data2g.conf")
-                                   : QString::fromStdString(config::brand("data2g-" + std::string(config::PROFILE) + ".conf"));
+                                   : QString::fromStdString(config::brand_files("data2g-" + std::string(config::PROFILE) + ".conf"));
 }
 
 QString default_config() {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand("/Data2G/")) + config_name();
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand_files("/Data2G/")) + config_name();
 }
 QString g_config;  // open_config's choice
 

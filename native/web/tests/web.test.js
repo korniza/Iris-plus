@@ -96,6 +96,30 @@ async function open(options = {}) {
 const text = (page, id) => page.evaluate(i => document.getElementById(i).textContent, id);
 const focused = page => page.evaluate(() => document.activeElement.id || document.activeElement.dataset.fps);
 
+test("the program is Iris-plus, with its logo, on the login page and in the header", async () => {
+  const login = await browser.newPage();
+  await login.goto(url);
+  const page = await open();
+  try {
+    for (const p of [login, page]) {
+      assert.match(await p.textContent("h1"), /^Iris-plus( HF)?$/);
+      assert.match(await p.title(), /^Iris-plus( HF)?\b/);
+      assert.ok(await p.evaluate(() => document.querySelector("img.logo").naturalWidth > 0), "the logo loads");
+      assert.doesNotMatch(await p.evaluate(() => document.body.innerHTML), /Data2G/, "no other name, tooltips included");
+    }
+  } finally { await login.close(); await page.close(); }
+});
+
+test("the settings end with the version and who maintains it", async () => {
+  const page = await open();
+  try {
+    await page.click("#tab-btn-settings");
+    await page.locator(".credit").scrollIntoViewIfNeeded();
+    assert.match(await page.textContent(".credit"), /^Iris-plus( HF)? \d+\.\d+\.\d+\S*\. Created and maintained by SY1EKQ\.$/);
+    assert.ok(await page.isVisible(".credit"));
+  } finally { await page.close(); }
+});
+
 test("a wrong password is refused, with a message, and so is a retry within a second", async () => {
   const page = await browser.newPage();
   const message = m => page.waitForFunction(t => document.getElementById("msg").textContent === t, m, { timeout: 5000 });
@@ -172,6 +196,9 @@ test("the tabs work from the keyboard", async () => {
   await page.focus("#tab-btn-monitor");
   await page.waitForSelector("#tab-btn-sounding:not([hidden])");
   await page.keyboard.press("ArrowRight");
+  assert.equal(await focused(page), "tab-btn-packets");
+  assert.equal(await page.isVisible("#dumps"), true);
+  await page.keyboard.press("ArrowRight");
   assert.equal(await focused(page), "tab-btn-sounding");
   await page.keyboard.press("ArrowRight");
   assert.equal(await focused(page), "tab-btn-settings");
@@ -229,6 +256,7 @@ test("the waterfall menu works from the keyboard, and clears CLIP", async () => 
   loud = true;  // full scale: CLIP latches, and the description says so
   try {
     await page.waitForFunction(() => document.getElementById("wf-desc").textContent.includes("CLIP"), null, { timeout: 10000 });
+    assert.match(await text(page, "level"), /^(0|\u2212\d+) dBFS$/, "full scale is 0 dBFS");  // FM read before its block
   } finally {
     loud = false;
   }
@@ -285,7 +313,7 @@ test("the page reflows at 320 px, and at 200% text", async () => {
     const page = await open({ viewport: { width, height: 800 } });
     // 200% text, as the browser's text size setting does to a page sized in rem
     if (big) await page.addStyleTag({ content: "html { font-size: 32px; }" });
-    for (const tab of ["monitor", "sounding", "settings"]) {
+    for (const tab of ["monitor", "packets", "sounding", "settings"]) {
       await page.click(`#tab-btn-${tab}`);
       await page.waitForTimeout(200);
       const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
@@ -346,6 +374,7 @@ test("the log files turn off and on again, live", async () => {
 
 test("monitor: following other stations' sessions is off, needs monitoring, and is remembered", async () => {
   let page = await open();
+  await page.click("#tab-btn-packets");
   const follow = p => p.getByLabel("Follow other stations' sessions");
   await follow(page).waitFor();
   assert.equal(await follow(page).isChecked(), false);
@@ -356,6 +385,7 @@ test("monitor: following other stations' sessions is off, needs monitoring, and 
   assert.deepEqual(page.errors, []);
   await page.close();
   page = await open();
+  await page.click("#tab-btn-packets");
   await page.waitForFunction(() => document.getElementById("follow").checked && !document.getElementById("follow").disabled);
   await page.uncheck("#follow");
   await page.uncheck("#monitoring");
@@ -416,5 +446,47 @@ test("constellation: a failed codeword's symbols are amber, and counted in words
   assert.ok(failed > 30 && decoded <= 0, `failed ${failed}, decoded ${decoded}`);
   assert.match(await text(page, "cons-desc"), /4 of 6 codewords decoded/);
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("the mode ladder: a bar for each mode, the one in use marked and in words", async () => {
+  const page = await open();
+  await page.waitForFunction(() => document.querySelectorAll("#rungs i").length > 1);
+  assert.match(await text(page, "ladder-desc"), /None in use yet/);
+  const got = await page.evaluate(() => {
+    ws.onmessage = null;  // the server's state no longer redraws it
+    showLadder({ bps: [100, 400, 2000], at: 1 });
+    const bars = [...document.querySelectorAll("#rungs i")];
+    return { heights: bars.map(b => b.getBoundingClientRect().height), classes: bars.map(b => b.className),
+             words: document.getElementById("ladder-desc").textContent, shown: document.getElementById("ladder-text").textContent };
+  });
+  assert.ok(got.heights[0] < got.heights[1] && got.heights[1] < got.heights[2], `taller is faster: ${got.heights}`);
+  assert.deepEqual(got.classes, ["under", "now", ""]);
+  assert.equal(got.words, "Mode 2 of 3, slowest first: 0.4 kbps of 2.0.");
+  assert.equal(got.shown, "0.4 of 2.0 kbps");
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test("CLIP can be cleared with its button, and a stopped modem says why", async () => {
+  const page = await open();
+  await page.evaluate(() => { clipLatched = true; drawOverlay(); });
+  assert.equal(await page.isVisible("#clip"), true);
+  await page.click("#clip");
+  assert.equal(await page.isVisible("#clip"), false);
+  const [heading, why] = await page.evaluate(() => {
+    const first = ws.onmessage;
+    return new Promise(done => {
+      ws.onmessage = e => {
+        const s = JSON.parse(e.data);
+        s.running = false;
+        s.station = "N0WEB: stopped: no audio";
+        first({ data: JSON.stringify(s) });
+        ws.onmessage = null;
+        done(["link", "link-more"].map(i => document.getElementById(i).textContent));
+      };
+    });
+  });
+  assert.deepEqual([heading, why], ["Stopped", "N0WEB: stopped: no audio"]);
   await page.close();
 });

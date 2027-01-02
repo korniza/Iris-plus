@@ -18,6 +18,8 @@ Waterfall::Waterfall(QQuickItem* parent) : QQuickPaintedItem(parent) {
     timer_.start();
 }
 
+double Waterfall::displayKhz() const { return DISPLAY_HZ / 1000.0; }
+
 // The image in device pixels, so painting is a blit; history kept across a resize.
 void Waterfall::ensure_image() {
     const qreal dpr = window() ? window()->effectiveDevicePixelRatio() : 1.0;
@@ -25,7 +27,7 @@ void Waterfall::ensure_image() {
     const int h = std::max(1, static_cast<int>(std::lround(height() * dpr)));
     if (image_.width() == w && image_.height() == h) return;
     QImage grown(w, h, QImage::Format_RGB888);
-    grown.fill(Qt::black);
+    grown.fill(QColor(0x0b, 0x0b, 0x20));  // Colors.qml scope
     if (!image_.isNull()) {
         QPainter p(&grown);
         p.drawImage(QRect(0, 0, w, std::min(h, image_.height())), image_, QRect(0, 0, image_.width(), std::min(h, image_.height())));

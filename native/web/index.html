@@ -8,118 +8,177 @@
      window, sounding dialog and settings dialog as tabs. Self-contained: no CDN, so it
      works on a shack network with no internet. -->
 <style>
-/* The semantic colours of docs/ui-guidelines.md section 5 (busy, ptt = tx,
-   bad = error, ok = good), contrast-checked: --bad and --busy-text reach 4.5:1
-   as text, --on-bad is the text on a --bad badge. Our own transmissions in the
-   monitor stay #f0a040 on its black, data sent again #8c8c8c, in both schemes. */
+/* The palette of docs/ui-guidelines.md section 5, with its semantic colours
+   (busy, ptt = tx, bad = error, ok = good), contrast-checked: --dim and --accent
+   reach 4.5:1 as text on --bg, --panel and --raised, --edge 3:1 as a control's
+   edge, --bad and --busy-text 4.5:1 as text, --on-bad is the text on a --bad
+   badge. The waterfall, the constellation and the monitor stay --scope in both.
+   Our own transmissions in the monitor stay #f0a040 on it, data sent again #8c8c8c. */
 :root {
-  --bg: #16181c; --panel: #1f2228; --line: #343841; --text: #e4e6ea; --dim: #9aa0aa;
-  --accent: #4a9eff; --busy: #e6a01e; --busy-text: #e6a01e; --ptt: #f03c3c; --bad: #ff7a7a; --on-bad: #000; --ok: #3cb44b;
+  --bg: #120f26; --panel: #1b1736; --raised: #2a2452; --line: #332c5c; --edge: #8a82b4; --text: #f0edfb; --dim: #aba4d0;
+  --accent: #a78bfa; --primary: #7150dc; --scope: #0b0b20; --rung: #2a2452; --rung-edge: #6b619c; --now: #fbbf24; --now-edge: #fbbf24;
+  --busy: #e6a01e; --busy-text: #e6a01e; --ptt: #f03c3c; --bad: #ff7a7a; --on-bad: #000; --ok: #3cb44b;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
-  :root { --bg: #f3f4f6; --panel: #ffffff; --line: #d5d8de; --text: #1c1f24; --dim: #5d636e; --accent: #1a6ed8;
+  :root { --bg: #f3f1fa; --panel: #ffffff; --raised: #e9e4fa; --line: #d9d3ec; --edge: #7a729c; --text: #1d1838; --dim: #5f5884;
+          --accent: #6544d0; --primary: #6544d0; --rung: #e9e4fa; --rung-edge: #8c82b4; --now-edge: #8f5f00;
           --busy-text: #8f5f00; --bad: #c03030; --on-bad: #fff; --ok: #2e7d32; color-scheme: light; }
 }
 /* Nothing animates but the waterfall, which is the content; keep it that way. */
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 0.875rem/1.4 system-ui, sans-serif; }  /* rem: the browser's text size applies */
-header { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-header h1 { font-size: 1rem; margin: 0; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 0.875rem/1.4 system-ui, sans-serif; }  /* rem: the browser's text size applies */
+header { display: flex; align-items: center; gap: 8px 12px; padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: 12px; }
+.brand .logo { width: 2rem; height: 2rem; }
+header h1 { font-size: 1.0625rem; margin: 0; }
 nav { display: flex; flex-wrap: wrap; gap: 4px; }
-nav button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--dim); padding: 6px 12px; font: inherit; cursor: pointer; }
-nav button[aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); }
-#station { color: var(--dim); flex: 1; min-width: 200px; }
-#conn { font-size: 0.75rem; padding: 2px 8px; border-radius: 3px; }
+nav button { display: flex; align-items: center; gap: 8px; background: none; border: 0; border-radius: 8px; color: var(--dim); padding: 8px 14px; font: inherit; font-weight: 500; cursor: pointer; }
+nav svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav button:hover { color: var(--text); }
+nav button[aria-selected=true] { background: var(--raised); color: var(--text); box-shadow: inset 0 -2px var(--accent); }
+nav button[aria-selected=true] svg { color: var(--accent); }
+#call { font-weight: 600; margin-right: 4px; }
+#conn { font-size: 0.8125rem; padding: 3px 10px; border-radius: 6px; }
 #conn.down { background: var(--bad); color: var(--on-bad); }
-main { padding: 12px 16px; max-width: 1400px; margin: 0 auto; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
-.scope { display: flex; gap: 12px; height: 240px; }
-.wf { position: relative; flex: 1; min-width: 0; background: #000; border-radius: 4px; overflow: hidden; }
+main { width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px 24px; flex: 1; }
+footer { padding: 10px 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 0.8125rem; display: flex; flex-wrap: wrap; gap: 4px 24px; overflow-wrap: anywhere; }
+footer > :first-child { flex: 1 1 20rem; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.session { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.session > div { flex: 1; min-width: 0; }
+.session h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; margin: 0; overflow-wrap: anywhere; }
+.session p { margin: 2px 0 0; color: var(--dim); min-height: 1.4em; overflow-wrap: anywhere; }
+.session p.bad { color: var(--bad); }
+.scope { display: flex; gap: 10px; height: 250px; }
+.wf { position: relative; flex: 1; min-width: 0; background: var(--scope); border-radius: 10px; overflow: hidden; }
+.wf #wf-box { position: absolute; inset: 0; border-radius: 10px; }
 .wf canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #wf { image-rendering: auto; }
-#cons { height: 100%; aspect-ratio: 1; max-width: 30%; background: #000; border-radius: 4px; }
-/* label and value pairs that wrap: two to a row, or one, whatever the width and text size */
-.grid { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.grid .kv { flex: 1 1 max(18em, calc(50% - 12px)); display: flex; gap: 12px; min-width: 0; }  /* two to a row at most */
-.grid .kv.wide { flex-basis: 100%; }
-.grid .k { color: var(--dim); flex: 0 0 5.5em; }
-.grid .kv > :last-child { min-width: 0; overflow-wrap: anywhere; }
+#clip { position: absolute; top: 8px; right: 8px; background: var(--ptt); color: #000; border: 0; border-radius: 6px; padding: 3px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.meter { position: relative; width: 3.25rem; background: var(--scope); color: #f0edfb; border-radius: 10px; padding: 8px 2px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 0.6875rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.meter .track { flex: 1; width: 10px; border-radius: 5px; background: #2a2452; display: flex; align-items: flex-end; overflow: hidden; }
+.meter .fill { width: 100%; border-radius: 5px; background: #3cb44b; }
+#cons { height: 100%; aspect-ratio: 1; max-width: 30%; background: var(--scope); border-radius: 10px; }
 .bad { color: var(--bad); }
-.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
-.lamp { min-width: 60px; text-align: center; border: 1px solid var(--dim); color: var(--dim); border-radius: 3px; padding: 2px 6px; font-weight: 600; }
+/* the numbers, then the mode ladder; they wrap, whatever the width and text size */
+.stats { display: flex; flex-wrap: wrap; gap: 16px 32px; margin: 16px 0; }
+.stat { flex: 0 1 8.5rem; min-width: 0; font-variant-numeric: tabular-nums; }
+.k { color: var(--dim); }
+.stat .v { display: block; font-size: 2.125rem; line-height: 1.15; font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
+.stat .v small { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.stat .more { color: var(--dim); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.ladder { flex: 1 1 18rem; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ladder .top { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.ladder #mode { font: 0.8125rem ui-monospace, monospace; flex: 1; overflow-wrap: anywhere; }
+#rungs { flex: 1; min-height: 56px; display: flex; align-items: flex-end; gap: clamp(1px, .4%, 5px); }
+#rungs i { flex: 1; min-width: 0; border-radius: 3px; background: var(--rung); border-top: 2px solid var(--rung-edge); }
+#rungs i.under { background: var(--primary); border-color: var(--primary); }
+#rungs i.now { background: var(--now); border: 2px solid var(--now-edge); }
+.controls { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; }
+.lamp { min-width: 58px; text-align: center; border: 1px solid var(--dim); color: var(--dim); border-radius: 7px; padding: 4px 10px; font-size: 0.8125rem; font-weight: 700; }
 .lamp.busy.lit { background: var(--busy); border-color: var(--busy); color: #000; }
 .lamp.ptt.lit { background: var(--ptt); border-color: var(--ptt); color: #000; }
-button.act, .act { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 12px; font: inherit; cursor: pointer; }
+button.act, .act, .row button { background: var(--panel); color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 7px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+button.act:hover:enabled, .row button:hover:enabled { background: var(--raised); }
 button.act:disabled { opacity: .45; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary, button.primary:hover:enabled { background: var(--primary); border-color: var(--primary); color: #fff; }
 .spacer { flex: 1; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } .scope { height: 180px; } }
-.log { max-height: 420px; overflow: auto; }
+.log { max-height: 460px; overflow: auto; }
+.panel.flush { padding: 0; overflow: hidden; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 2px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { position: sticky; top: 0; background: var(--panel); color: var(--dim); font-weight: 500; }
+th, td { text-align: left; padding: 7px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--dim); font-weight: 500; box-shadow: 0 1px var(--line); }
+th:nth-child(4), td:nth-child(4) { text-align: right; }
+td:nth-child(3) { font: 0.8125rem ui-monospace, monospace; }
 td.from { max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; }
+td[class^=res-] { padding-left: 32px; }
+th:nth-child(5) { padding-left: 32px; }
+/* a mark before the words: a dot for OK, a square for some of it, a ring for none */
+td[class^=res-]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 9px; border-radius: 50%; border: 1.5px solid var(--dim); }
+td.res-ok::before { background: var(--ok); border-color: var(--ok); }
+td.res-incomplete::before { background: var(--busy-text); border-color: var(--busy-text); border-radius: 1px; }
 td.res-lost, td.res-undecoded, td.res-another { color: var(--dim); }
 td.res-incomplete { color: var(--busy-text); }
-h2 { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-h2 .spacer { flex: 1; }
-h2 label { font-weight: 400; text-transform: none; letter-spacing: 0; }
-#dumps { background: #000; color: #d8d8d8; font: 0.75rem/1.35 ui-monospace, monospace; height: 420px; overflow: auto; margin: 0; padding: 6px 8px; border-radius: 4px; white-space: pre; }
+#dumps { background: var(--scope); color: #d8d8d8; font: 0.75rem/1.45 ui-monospace, monospace; height: max(320px, calc(100vh - 230px)); overflow: auto; margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; white-space: pre; }
 #dumps .tx { color: #f0a040; }
 #dumps .resent { color: #8c8c8c; }
 /* settings */
-.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px; align-items: start; }
-fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); margin: 0; padding: 8px 12px 12px; }
-legend { color: var(--dim); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: .05em; padding: 0 4px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; align-items: start; }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin: 0; padding: 14px 16px 16px; }
+legend { float: left; width: 100%; font-size: 0.9375rem; font-weight: 650; padding: 0; margin-bottom: 4px; }  /* floated: inside the box, not in its edge */
+fieldset > * { clear: both; }
 /* label then control; with no room beside it, the control wraps under its label */
-.row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 10px; }
 .row > :first-child { flex: 0 0 10rem; }
 .row > :not(:first-child) { flex: 1 1 12rem; min-width: 0; }
-select, input { max-width: 100%; }
-.row > label:first-child { color: var(--dim); }
+select, input { max-width: 100%; accent-color: var(--accent); }
 .row .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.check { margin-top: 8px; display: flex; gap: 6px; align-items: center; }
-/* visible help under a setting (docs/ui-guidelines.md section 3): the normal
-   text colour, since dimmed text fails contrast; under a checkbox, level with its text */
-.hint { margin: 4px 0 0 clamp(0px, calc(100% - 20rem), calc(10rem + 8px)); font-size: .9em; }  /* level with the controls; none when they wrap under their labels */
-.hint.under-check { margin-left: 1.6em; }
-.part { margin-bottom: 16px; }
-.part-title { font-size: 1.07rem; text-transform: none; letter-spacing: 0; color: var(--text); margin: 4px 0 8px; }
+.check { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+input[type=checkbox] { width: 1.125rem; height: 1.125rem; margin: 0; flex: none; }
+/* visible help under a setting (docs/ui-guidelines.md section 3): --dim holds
+   4.5:1 on both schemes; under a checkbox, level with its text */
+.hint { margin: 4px 0 0 clamp(0px, calc(100% - 20rem), calc(10rem + 8px)); font-size: .9em; color: var(--dim); }  /* level with the controls; none when they wrap under their labels */
+.credit { margin: 16px 0; font-size: .9em; color: var(--dim); }
+.hint.under-check { margin-left: calc(1.125rem + 8px); }
+.part { margin-bottom: 24px; }
+.part-title { font-size: 1.25rem; letter-spacing: -.01em; margin: 0 0 10px; }
 .note { color: var(--dim); font-size: 0.75rem; margin-top: 6px; }
-input[type=text], input[type=number], input:not([type]), select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; min-width: 0; }
+input[type=text], input[type=number], input:not([type]), select { background: var(--bg); color: var(--text); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; font: inherit; min-width: 0; }
 input[type=number] { width: 7em; }
 input[type=range] { flex: 1; min-width: 120px; }
 .row .grow { flex: 1; width: 100%; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.menu { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 0; min-width: 140px; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
-.menu .title { color: var(--dim); font-size: 0.75rem; padding: 4px 12px; }
-.menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 4px 12px 4px 28px; cursor: pointer; position: relative; }
-.menu button:hover, .menu button:focus { background: var(--line); }
+.menu { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 0; min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.menu .title { color: var(--dim); font-size: 0.75rem; padding: 4px 14px; }
+.menu button { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 6px 14px 6px 32px; cursor: pointer; position: relative; }
+.menu button:hover, .menu button:focus { background: var(--raised); }
 .menu button[aria-disabled=true] { color: var(--dim); cursor: default; }
 .menu .sep { border-top: 1px solid var(--line); margin: 4px 0; }
 /* every focused control shows it (docs/ui-guidelines.md section 3): the accent, 3:1 or more on both schemes */
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.wf:focus-visible { outline-offset: -2px; }
-.menu button[aria-checked=true]::before { content: "\2713"; position: absolute; left: 10px; }
-.dirty { outline: 1px solid var(--busy-text); }
-.savebar { position: sticky; bottom: 0; display: flex; gap: 8px; align-items: center; padding: 10px 0; background: var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#wf-box:focus-visible, #clip:focus-visible { outline-offset: -2px; }
+.menu button[aria-checked=true]::before { content: "\2713"; position: absolute; left: 12px; }
+.dirty { outline: 2px solid var(--busy-text); }
+.savebar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 -24px -20px; padding: 12px 24px; background: var(--panel); border-top: 1px solid var(--line); }
 #save-msg.err, #restart-warn { color: var(--bad); }
+@media (max-width: 900px) { .scope { height: 190px; } }
+@media (max-width: 560px) {
+  header, footer { padding-left: 12px; padding-right: 12px; }
+  main { padding: 12px; }
+  .savebar { margin: 0 -12px -12px; padding: 10px 12px; }
+  .scope { flex-wrap: wrap; height: auto; }
+  .wf { flex: 1 1 70%; height: 190px; }
+  .meter { height: 190px; }
+  #cons { display: none; }  /* no room beside the waterfall; its words are in the burst log */
+  .stats { gap: 16px; }
+  .stat { flex-basis: 6rem; }
+  .stat .v { font-size: 1.75rem; }
+  table, td:nth-child(3) { font-size: 0.75rem; }
+  th, td { padding-left: 7px; padding-right: 7px; }
+  td[class^=res-], th:nth-child(5) { padding-left: 10px; }
+  td[class^=res-]::before { margin-right: 5px; }
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>Data2G</h1>
+  <div class="brand"><!-- logo --><h1>Data2G</h1></div>
   <nav role="tablist" aria-label="Pages">
-    <button role="tab" id="tab-btn-monitor" aria-controls="tab-monitor" aria-selected="true" data-tab="monitor">Modem</button>
-    <button role="tab" id="tab-btn-sounding" aria-controls="tab-sounding" aria-selected="false" tabindex="-1" data-tab="sounding" hidden>Sounding</button>
-    <button role="tab" id="tab-btn-settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1" data-tab="settings">Settings</button>
+    <button role="tab" id="tab-btn-monitor" aria-controls="tab-monitor" aria-selected="true" data-tab="monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.5-7 4 14 3-10 1.5 3h4"/></svg>Modem</button>
+    <button role="tab" id="tab-btn-packets" aria-controls="tab-packets" aria-selected="false" tabindex="-1" data-tab="packets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Monitor</button>
+    <button role="tab" id="tab-btn-sounding" aria-controls="tab-sounding" aria-selected="false" tabindex="-1" data-tab="sounding" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5M10 20V10M15 20V6M20 20V3"/></svg>Sounding</button>
+    <button role="tab" id="tab-btn-settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
   </nav>
-  <span id="station">-</span>
+  <span class="spacer"></span>
   <span id="conn"></span>
+  <span id="call">-</span>
+  <!-- a lamp's state is in its text for screen readers ("TX: off"), whatever is announced -->
+  <span class="lamp busy" id="busy">BUSY<span class="sr-only">: off</span></span>
+  <span class="lamp ptt" id="ptt">TX<span class="sr-only">: off</span></span>
   <button class="act" id="logout">Log out</button>
 </header>
 
@@ -127,42 +186,42 @@ input[type=range] { flex: 1; min-width: 120px; }
 <div id="announcer" class="sr-only" aria-live="polite"></div>
 <main>
 <section id="tab-monitor" role="tabpanel" aria-labelledby="tab-btn-monitor">
-  <div class="panel">
-    <div class="scope">
-      <div class="wf" id="wf-box" tabindex="0" role="img" aria-label="Waterfall" aria-describedby="wf-desc" aria-haspopup="menu" aria-keyshortcuts="Shift+F10"
-           title="Right-click, or Shift+F10: waterfall speed and Clear CLIP. Click CLIP to clear it"><canvas id="wf" width="512" height="240" aria-hidden="true"></canvas><canvas id="wf-over" aria-hidden="true"></canvas></div>
-      <canvas id="cons" role="img" aria-label="Constellation" aria-describedby="cons-desc"></canvas>
-      <span class="sr-only" id="wf-desc"></span><span class="sr-only" id="cons-desc">The received symbols of the last burst. No burst yet.</span>
-    </div>
-    <div class="grid" style="margin-top:10px">
-      <div class="kv"><span class="k">Link</span><span id="link">-</span></div>
-      <div class="kv"><span class="k">Received</span><span id="rx">-</span></div>
-      <div class="kv"><span class="k">Mode</span><span id="mode">-</span></div>
-      <div class="kv"><span class="k">Sent</span><span id="tx">-</span></div>
-      <div class="kv wide"><span class="k">Audio</span><span id="counters">-</span></div>
-      <div class="kv wide" id="dial-k" hidden><span class="k">Dial</span><span id="dial">-</span></div>
-    </div>
-    <div class="controls">
-      <!-- a lamp's state is in its text for screen readers ("TX: off"), whatever is announced -->
-      <span class="lamp busy" id="busy">BUSY<span class="sr-only">: off</span></span>
-      <span class="lamp ptt" id="ptt">TX<span class="sr-only">: off</span></span>
-      <span class="spacer"></span>
-      <button class="act" id="abort" disabled title="Drop the session at once, without a disconnect handshake; the application is told DISCONNECTED">Abort</button>
-      <label class="check" style="margin:0" title="Decode every burst heard and sent, whoever it is for, into the monitor"><input type="checkbox" id="monitoring"> Monitor packets</label>
+  <div class="session">
+    <div><h2 id="link">-</h2><p id="link-more"></p></div>
+    <button class="act" id="abort" disabled title="Drop the session at once, without a disconnect handshake; the application is told DISCONNECTED">Abort</button>
+  </div>
+  <div class="scope">
+    <div class="wf"><div id="wf-box" tabindex="0" role="img" aria-label="Waterfall" aria-describedby="wf-desc" aria-haspopup="menu" aria-keyshortcuts="Shift+F10"
+         title="Right-click, or Shift+F10: waterfall speed and Clear CLIP"><canvas id="wf" width="512" height="250" aria-hidden="true"></canvas><canvas id="wf-over" aria-hidden="true"></canvas></div><button id="clip" title="Clear CLIP" hidden>CLIP</button></div>
+    <div class="meter" aria-hidden="true"><!-- the waterfall's description says it in words -->
+      <span id="level">-</span><div class="track"><div class="fill" id="level-fill"></div></div></div>
+    <canvas id="cons" role="img" aria-label="Constellation" aria-describedby="cons-desc"></canvas>
+    <span class="sr-only" id="wf-desc"></span><span class="sr-only" id="cons-desc">The received symbols of the last burst. No burst yet.</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="k">Received</span><span class="v" id="rx">-</span><span class="more" id="rx-bytes">-</span></div>
+    <div class="stat"><span class="k">Sent</span><span class="v" id="tx">-</span><span class="more" id="tx-bytes">-</span></div>
+    <div class="stat"><span class="k">SNR</span><span class="v" id="snr">-</span><span class="more" id="snr-from">-</span></div>
+    <div class="ladder">
+      <div class="top"><span class="k">Mode</span><span id="mode">-</span><span class="k" id="ladder-text"></span></div>
+      <div id="rungs" role="img" aria-label="Mode ladder" aria-describedby="ladder-desc"></div><span class="sr-only" id="ladder-desc"></span>
     </div>
   </div>
-  <div class="cols">
-    <div class="panel">
-      <h2>Bursts</h2>
-      <div class="log"><table><thead><tr><th>Time</th><th>From</th><th>Mode</th><th>SNR (dB)</th><th>Result</th></tr></thead><tbody id="bursts"></tbody></table></div>
+  <div class="panel flush">
+    <div class="log"><table aria-label="Burst log"><thead><tr><th>Time</th><th>From</th><th>Mode</th><th>SNR (dB)</th><th>Result</th></tr></thead><tbody id="bursts"></tbody></table></div>
+  </div>
+</section>
+
+<section id="tab-packets" role="tabpanel" aria-labelledby="tab-btn-packets" hidden>
+  <div class="panel">
+    <div class="controls">
+      <label class="check" style="margin:0" title="Decode every burst heard and sent, whoever it is for, into the monitor"><input type="checkbox" id="monitoring"> Monitor packets</label>
+      <label id="follow-row" class="check" style="margin:0" title="Also look for the bursts that other stations' sessions send without a start signal. Uses much more CPU. Paused during your own session." hidden><input type="checkbox" id="follow"> Follow other stations' sessions</label>
+      <span class="spacer"></span>
+      <label>Payloads <select id="fmt"><option value="text">Text</option><option value="hex">Hex dump</option></select></label>
+      <button class="act" id="clear-dumps">Clear</button>
     </div>
-    <div class="panel">
-      <h2>Monitor <span class="spacer"></span>
-        <label>Payloads <select id="fmt"><option value="text">Text</option><option value="hex">Hex dump</option></select></label>
-        <label id="follow-row" class="check" style="margin:0" title="Also look for the bursts that other stations' sessions send without a start signal. Uses much more CPU. Paused during your own session." hidden><input type="checkbox" id="follow"> Follow other stations' sessions</label>
-        <button class="act" id="clear-dumps">Clear</button></h2>
-      <pre id="dumps"></pre>
-    </div>
+    <pre id="dumps" tabindex="0" aria-label="Monitor"></pre>
   </div>
 </section>
 
@@ -313,6 +372,7 @@ input[type=range] { flex: 1; min-width: 120px; }
     </fieldset>
   </div>
   </section>
+  <p class="credit"><!-- credit --></p>
   <div class="savebar">
     <button type="submit" class="act primary" id="save" disabled>Save</button>
     <button type="button" class="act" id="revert" disabled>Revert</button>
@@ -322,6 +382,7 @@ input[type=range] { flex: 1; min-width: 120px; }
   </form>
 </section>
 </main>
+<footer><span id="station">-</span><span id="counters">-</span></footer>
 
 <script>
 "use strict";
@@ -339,6 +400,7 @@ function selectTab(b) {
   }
   if (b.dataset.tab === "settings" && !dirty.size) loadSettings();
   if (b.dataset.tab === "monitor") resizeScope();
+  if (b.dataset.tab === "packets") $("dumps").scrollTop = $("dumps").scrollHeight;
   if (b.dataset.tab === "sounding") loadSounding();
   try { localStorage.setItem("data2g-tab", b.dataset.tab); } catch (e) {}
 }
@@ -365,14 +427,22 @@ function linkText(l) {
   switch (l.state) {
     case "LISTEN": case "listen": return "Listening";
     case "CONNECTING": case "connecting": return "Connecting to " + l.peer;
-    case "CONNECTED": case "connected": return `Connected to ${l.peer} (BW${l.bw})`;
+    case "CONNECTED": case "connected": return "Connected to " + l.peer;
     case "DISCONNECTING": case "disconnecting": return "Disconnecting from " + l.peer;
     default: return "Not listening";  // idle, closed
   }
 }
+const rate = bps => bps < 1000 ? [String(bps), "bps"] : [(bps / 1000).toFixed(1), "kbps"];
+function setNumber(el, value, unit) {  // a number and its unit, smaller; nothing to show is a dash
+  el.textContent = value;
+  if (!unit) return;
+  const u = document.createElement("small");
+  u.textContent = unit;
+  el.append(" ", u);
+}
 const bytes = n => n < 10000 ? n + " B" : (n / 1000).toFixed(1) + " kB";
 
-// ---- waterfall (gui/waterfall.cpp): rows of 512 bins, 0-4 kHz, as bytes over the display range
+// ---- waterfall (gui/waterfall.cpp): rows of 512 bins, 0 to displayHz, as bytes over the display range
 function ramp(stops) {
   const out = [];
   for (let i = 0; i < 256; i++) {
@@ -384,11 +454,13 @@ function ramp(stops) {
   }
   return out;
 }
-const RX_MAP = ramp([[0, [0, 0, 0]], [.25, [0, 0, 140]], [.5, [0, 170, 90]], [.75, [245, 235, 40]], [1, [255, 255, 255]]]);
-const TX_MAP = ramp([[0, [0, 0, 0]], [.25, [70, 0, 90]], [.5, [200, 30, 140]], [.75, [255, 140, 200]], [1, [255, 255, 255]]]);
+const RX_MAP = ramp([[0, [12, 9, 32]], [.25, [42, 28, 107]], [.5, [115, 80, 224]], [.75, [201, 184, 255]], [1, [255, 243, 201]]]);  // app/spectrum.cpp's
+const TX_MAP = ramp([[0, [20, 8, 18]], [.25, [92, 16, 48]], [.5, [224, 68, 60]], [.75, [255, 176, 112]], [1, [255, 240, 216]]]);
+const SCOPE = "#0b0b20";
 const wf = $("wf"), wfx = wf.getContext("2d"), over = $("wf-over"), ox = over.getContext("2d");
+wfx.fillStyle = SCOPE;
 wfx.fillRect(0, 0, wf.width, wf.height);
-let peak = 0, clipping = false, clipLatched = false;
+let displayHz = 4000, peak = 0, clipping = false, clipLatched = false;
 
 function addRow(r) {
   const bins = atob(r.bins), map = r.tx ? TX_MAP : RX_MAP;
@@ -415,8 +487,8 @@ function drawOverlay() {
   ox.setTransform(dpr, 0, 0, dpr, 0, 0);
   ox.clearRect(0, 0, w, h);
   ox.font = "11px system-ui, sans-serif";
-  for (let hz = 500; hz < 4000; hz += 500) {  // a 500 Hz grid, labelled every kHz
-    const x = Math.round(hz * w / 4000) + .5, len = hz % 1000 ? 4 : 8;
+  for (let hz = 500; hz < displayHz; hz += 500) {  // a 500 Hz grid, labelled every kHz
+    const x = Math.round(hz * w / displayHz) + .5, len = hz % 1000 ? 4 : 8;
     ox.strokeStyle = "rgba(255,255,255,.75)";
     ox.beginPath(); ox.moveTo(x, h - len); ox.lineTo(x, h); ox.stroke();
     if (hz % 1000 === 0) {
@@ -424,15 +496,12 @@ function drawOverlay() {
       ox.fillStyle = "rgba(255,255,255,.75)"; ox.fillText(hz / 1000 + "k", x + 3, h - 4);
     }
   }
-  // dBFS bar down the right edge: enough to set the sound card's gain
-  const x0 = w - 10, db = 20 * Math.log10(Math.max(peak, 1e-6)), frac = Math.min(1, Math.max(0, (db + 60) / 60));
-  ox.fillStyle = "rgba(0,0,0,.55)"; ox.fillRect(x0, 2, 8, h - 4);
-  const filled = (h - 4) * frac;
-  ox.fillStyle = clipping ? "#f03c3c" : frac > .85 ? "#e6a01e" : "#3cb44b";
-  ox.fillRect(x0, h - 2 - filled, 8, filled);
-  if (clipLatched) {
-    ox.fillStyle = "#f03c3c"; ox.textAlign = "right"; ox.fillText("CLIP", x0 - 4, 14); ox.textAlign = "left";
-  }
+  // the level meter beside it, in dBFS: enough to set the sound card's gain
+  const db = 20 * Math.log10(Math.max(peak, 1e-3)), frac = Math.min(1, (db + 60) / 60);
+  $("level-fill").style.height = 100 * frac + "%";
+  $("level-fill").style.background = clipping ? "#f03c3c" : frac > .85 ? "#e6a01e" : "#3cb44b";
+  $("level").textContent = peak > 0 ? `${String(Math.round(db) + 0).replace("-", "\u2212")} dBFS` : "-";
+  $("clip").hidden = !clipLatched;
 }
 // Waterfall speed, as the GUI's right-click menu (1, 2, 5, 10 fps): the
 // server sends this browser the newest row once a period. Kept per browser:
@@ -463,7 +532,7 @@ function clearClip() { clipLatched = false; drawOverlay(); describeWaterfall(); 
 // For screen readers, the waterfall's description carries what an operator
 // acts on from it: the receive level (to 3 dB) and CLIP.
 function describeWaterfall() {
-  let d = "The receive spectrum, 0 to 4 kHz, newest at the top.";
+  let d = `The receive spectrum, 0 to ${displayHz / 1000} kHz, newest at the top.`;
   if (peak > 0) d += ` Receive level ${Math.round(Math.max(-60, 20 * Math.log10(peak)) / 3) * 3 + 0} dBFS.`;
   else d += " No receive audio.";
   if (clipLatched) d += " CLIP: the receive audio reached full scale.";
@@ -504,7 +573,7 @@ fpsMenu.onkeydown = e => {
 };
 addEventListener("mousedown", e => { if (!fpsMenu.contains(e.target)) closeFpsMenu(false); });
 addEventListener("blur", () => closeFpsMenu(false));
-over.onclick = e => { if (clipLatched && e.offsetX >= over.clientWidth - 30) clearClip(); };
+$("clip").onclick = () => { clearClip(); wfBox.focus(); };
 
 // ---- constellation (gui/constellation.cpp)
 const cons = $("cons"), cx = cons.getContext("2d");
@@ -513,29 +582,30 @@ function drawCons() {
   const dpr = devicePixelRatio || 1, side = cons.clientHeight;
   cons.width = cons.height = Math.max(1, Math.round(side * dpr));
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  cx.fillStyle = "#000"; cx.fillRect(0, 0, side, side);
+  cx.fillStyle = SCOPE; cx.fillRect(0, 0, side, side);
   if (!plot) return;
   const mid = side / 2, P = plot.points, S = plot.symbols;
   let reach = 0;
   for (let i = 0; i < P.length; i++) reach = Math.max(reach, Math.abs(P[i]));
   const scale = side / 2 / (reach > 0 ? 1.5 * reach : 1.5);
   const X = re => mid + re * scale, Y = im => mid - im * scale;
-  cx.strokeStyle = "#3c3c3c"; cx.lineWidth = 1;
+  cx.strokeStyle = "#4a4180"; cx.lineWidth = 1;
   cx.beginPath(); cx.moveTo(mid, 0); cx.lineTo(mid, side); cx.moveTo(0, mid); cx.lineTo(side, mid); cx.stroke();
   if (plot.tones) { cx.beginPath(); cx.arc(mid, mid, scale, 0, 2 * Math.PI); cx.stroke(); }
   const n = S.length / 2, dot = 1.5;
-  for (let i = 0; i < n; i++) {  // tones: early blue to late green, so drift and fades show by when; OFDM: faded symbols dim, a failed codeword's amber
+  for (let i = 0; i < n; i++) {  // tones: early blue to late lavender, so drift and fades show by when; OFDM: faded symbols dim, a failed codeword's amber
     const t = plot.tones && n > 1 ? i / (n - 1) : 1;
     const a = 0.15 + 0.8 * (plot.weights[i] ?? 0.5);  // RxConstellation::dot_alpha
     cx.fillStyle = plot.failed[i] ? `rgba(230,160,30,${a.toFixed(3)})`  // --busy
-                                  : `rgba(0,${Math.round(120 + 135 * t)},${Math.round(255 - 135 * t)},${a.toFixed(3)})`;
+                                  : `rgba(${Math.round(60 + 94 * t)},${Math.round(130 + 30 * t)},255,${a.toFixed(3)})`;
     cx.fillRect(X(S[2 * i]) - dot / 2, Y(S[2 * i + 1]) - dot / 2, dot, dot);
   }
-  cx.strokeStyle = "#ff5050"; cx.beginPath();
+  const dense = P.length > 128, arm = dense ? 2 : 3;  // over 64 points: fainter and smaller, or they hide the dots
+  cx.strokeStyle = dense ? "rgba(240,237,251,.5)" : "#f0edfb"; cx.beginPath();
   for (let i = 0; i < P.length; i += 2) {
     const re = P[i], im = P[i + 1];
     if (plot.tones) { cx.moveTo(X(re * 1.06), Y(im * 1.06)); cx.lineTo(X(re * 1.16), Y(im * 1.16)); }
-    else { const x = X(re), y = Y(im); cx.moveTo(x - 3, y); cx.lineTo(x + 3, y); cx.moveTo(x, y - 3); cx.lineTo(x, y + 3); }
+    else { const x = X(re), y = Y(im); cx.moveTo(x - arm, y); cx.lineTo(x + arm, y); cx.moveTo(x, y - arm); cx.lineTo(x, y + arm); }
   }
   cx.stroke();
   const decoded = `${plot.n_cw - plot.n_failed}`;
@@ -543,8 +613,8 @@ function drawCons() {
                              : plot.lost ? `The received symbols of a ${plot.mode} burst that was lost.`
                              : plot.n_failed ? `The received symbols of the last burst, ${plot.mode}. ${decoded} of ${plot.n_cw} codewords decoded.`
                                          : `The received symbols of the last burst, ${plot.mode}.`;
-  cx.fillStyle = "#888"; cx.font = "11px system-ui, sans-serif";
-  cx.fillText(plot.mode + (plot.live ? " (live)" : plot.lost ? " (lost)" : plot.n_failed ? ` (${decoded}/${plot.n_cw} decoded)` : ""), 4, 13);
+  cx.fillStyle = "#aba4d0"; cx.font = "11px system-ui, sans-serif";
+  cx.fillText(plot.mode + (plot.live ? " (live)" : plot.lost ? " (lost)" : plot.n_failed ? ` (${decoded}/${plot.n_cw} decoded)` : ""), 10, 18);
 }
 function resizeScope() { drawOverlay(); drawCons(); }
 addEventListener("resize", resizeScope);
@@ -594,6 +664,10 @@ function addBursts(list) {
     const tr = body.insertRow(0);  // newest first
     const time = new Date(b.t).toTimeString().slice(0, 8);
     for (const v of [time, b.from || "-", b.mode, b.snr === null ? "-" : b.snr.toFixed(1), b.result]) tr.insertCell().textContent = v;
+    if (b.snr !== null && (b.result === "OK" || b.result.startsWith("Incomplete"))) {
+      setNumber($("snr"), b.snr.toFixed(1), "dB");
+      $("snr-from").textContent = b.from ? "from " + b.from : "last burst";
+    }
     tr.cells[1].className = "from";
     tr.cells[1].title = b.from;  // cut short in the column: a callsign fits, "W1AW's session" may not
     tr.cells[4].className = "res-" + b.result.split(" ")[0].toLowerCase();
@@ -620,21 +694,30 @@ function addDumps(list) {
 }
 
 function show(s) {
+  $("call").textContent = s.call;
   $("station").textContent = s.station;
-  const l = s.link;
-  $("link").textContent = linkText(l);
+  displayHz = s.display_hz;
+  const l = s.link, state = linkText(l);
+  if ($("link").textContent !== (s.running ? state : "Stopped")) $("link").textContent = s.running ? state : "Stopped";
+  const more = [];  // under it: the session's bandwidth, the dial; stopped, why
+  if (state.startsWith("Connected")) more.push(l.bw);
+  if (s.dial) more.push((s.dial / 1e6).toFixed(4) + " MHz");
+  else if ("dial" in s) more.push("Dial -");
+  $("link-more").textContent = s.running ? more.join(", ") : s.station;
+  $("link-more").classList.toggle("bad", !s.running);
   $("mode").textContent = !l.mode ? "-" : l.mode_hz !== undefined ? `${l.mode}, ${l.mode_hz} Hz` : l.mode;
-  $("rx").textContent = `${bytes(l.rx_bytes)}, ${l.rx_bps ?? 0} bps`;
-  $("tx").textContent = `${bytes(l.tx_bytes)}, ${l.tx_bps ?? 0} bps`;
-  const c = s.counters;
-  $("counters").textContent = `overflows ${c.overflows}, dropped ${c.dropped}, backlog ${c.backlog_s.toFixed(1)} s (late ${c.late}), underruns ${c.underruns}, decode dropped ${c.decode_dropped}`;
-  $("counters").classList.toggle("bad", !!(c.overflows || c.dropped || c.late || c.underruns || c.decode_dropped));
-  const polled = "dial" in s;
-  $("dial-k").hidden = !polled;
-  if (polled) $("dial").textContent = s.dial === null ? "-" : (s.dial / 1e6).toFixed(4) + " MHz";
+  setNumber($("rx"), ...rate(l.rx_bps ?? 0));
+  setNumber($("tx"), ...rate(l.tx_bps ?? 0));
+  $("rx-bytes").textContent = bytes(l.rx_bytes);
+  $("tx-bytes").textContent = bytes(l.tx_bytes);
+  showLadder(s.ladder);
+  const c = s.counters, trouble = [["overflows", c.overflows], ["dropped", c.dropped], ["late", c.late],
+                                   ["underruns", c.underruns], ["decode dropped", c.decode_dropped]].filter(t => t[1]);
+  $("counters").textContent = "Audio: " + (trouble.map(t => t.join(" ")).join(", ") || "no errors") + `, backlog ${c.backlog_s.toFixed(1)} s`;
+  $("counters").classList.toggle("bad", trouble.length > 0);
   setLamp($("busy"), s.busy);
   setLamp($("ptt"), s.ptt);
-  tell({running: s.running, busy: s.busy, tx: s.ptt, link: $("link").textContent, station: s.station});
+  tell({running: s.running, busy: s.busy, tx: s.ptt, link: state, station: s.station});
   $("abort").disabled = !s.abortable;
   if (document.activeElement !== $("monitoring")) $("monitoring").checked = s.monitoring;
   $("follow-row").hidden = !("follow" in s);
@@ -648,6 +731,24 @@ function show(s) {
   if (s.rows.length) { drawOverlay(); describeWaterfall(); }
   if (s.constellation) { plot = s.constellation; drawCons(); }
   Object.assign(seq, s.seq);
+}
+
+// Every mode the station may use, slowest first; the one in use marked by colour and an outline, and in words.
+let ladderShown = "";
+function showLadder(l) {
+  const key = JSON.stringify(l);
+  if (key === ladderShown) return;
+  ladderShown = key;
+  const kbps = bps => (bps / 1000).toFixed(1), top = l.bps[l.bps.length - 1];
+  $("rungs").replaceChildren(...l.bps.map((bps, i) => {
+    const e = document.createElement("i");
+    e.style.height = 10 + 90 * bps / top + "%";
+    e.className = i === l.at ? "now" : i < l.at ? "under" : "";
+    return e;
+  }));
+  $("ladder-text").textContent = l.at < 0 ? `up to ${kbps(top)} kbps` : `${kbps(l.bps[l.at])} of ${kbps(top)} kbps`;
+  $("ladder-desc").textContent = l.at < 0 ? `${l.bps.length} modes, the fastest ${kbps(top)} kbps. None in use yet.`
+                                          : `Mode ${l.at + 1} of ${l.bps.length}, slowest first: ${kbps(l.bps[l.at])} kbps of ${kbps(top)}.`;
 }
 
 function setLamp(lamp, lit) {

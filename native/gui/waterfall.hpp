@@ -1,10 +1,10 @@
-// Scrolling spectrum of the 8 kHz RX input (and our TX audio while we transmit,
-// in its own colours), with the input level meter down
-// its right edge. Lifted from SSTVAE's gui/waterfall.{hpp,cpp}: the backing
+// Scrolling spectrum of the RX input (and our TX audio while we transmit,
+// in its own colours), with the input level meter beside
+// it, in dBFS. Lifted from SSTVAE's gui/waterfall.{hpp,cpp}: the backing
 // image is kept exactly the widget's size in device pixels so the painter
 // never rescales it (rows would shimmer), spectra are reduced to the width
 // when computed (peak-hold when shrinking), and the CLIP marker latches
-// until the meter is clicked. Changed for Data2G: 0-4 kHz (the whole 8 kHz
+// until it or the meter is clicked. Changed for Data2G: 0 to spectrum::DISPLAY_HZ (the whole
 // input), no band caption, and a row only when new audio has arrived (the
 // engine reads 0.1 s blocks), read through a callback instead of a ring.
 // It takes keyboard focus (a ring shows it): the menu key or Shift+F10 asks
@@ -35,7 +35,7 @@ public:
 
     explicit Waterfall(QWidget* parent = nullptr, int fps = 10);
 
-    QSize sizeHint() const override { return {560, 160}; }
+    QSize sizeHint() const override { return {560, 220}; }
     void set_source(Source s) { source_ = std::move(s); }
     double peak() const { return peak_; }
     bool clip_latched() const { return clip_latched_; }
@@ -54,6 +54,8 @@ protected:
     void focusOutEvent(QFocusEvent* event) override;
 
 private:
+    int scope_width() const;  // the spectrum's share of our width; the rest is the meter's
+    QRect clip_rect() const;  // the CLIP marker
     void ensure_image();
     void draw_grid(QPainter& painter);
     void draw_level_meter(QPainter& painter);

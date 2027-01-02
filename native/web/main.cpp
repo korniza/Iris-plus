@@ -138,7 +138,7 @@ bool ask_password(QSettings& store) {
 
 int main(int argc, char** argv) {
     QCoreApplication qapp(argc, argv);
-    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("Data2G")));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand_files("Data2G")));
     QCoreApplication::setApplicationName(QString::fromStdString(config::brand("data2g-web")));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));
 

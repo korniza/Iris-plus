@@ -3,26 +3,31 @@
 // its snapshots and atomics, as SSTVAE's rx_panel polls its decoder. Nothing
 // here waits on the engine.
 //
-// Shown: the RX waterfall and input level, the last OFDM burst's constellation, link state, mode and bandwidth,
-// BUSY and PTT, throughput, the received-burst log, the audio counters, and
-// the dial frequency when the rig is polled.
-// Monitor (a check box) decodes every burst heard and sent as a packet dump,
-// into the monitor window's log whether it is open or not; Monitor... opens
-// that window (and turns monitoring on).
-// Settings... opens the dialog; OK saves to QSettings and applies them:
-// live where the station can (app::LIVE_SETTINGS), else by a restart.
-// Menus: File > Settings... (the same dialog), Sounding... (HF: every mode, for a far station to record) and
-// Exit, Help > About.
+// A header (the name, the pages, the callsign, BUSY and TX) over three pages,
+// as the web page has them:
+// Modem: the link state and Abort; the RX waterfall, the input level and the
+// last burst's constellation; throughput and SNR; the mode and the mode ladder
+// (app/mode_ladder.hpp); the received-burst log.
+// Monitor: every burst heard and sent as a packet dump, while its check box is
+// on, whether the page shows or not.
+// Settings: SettingsDialog, as a page. Save writes QSettings and applies them:
+// live where the station can (app::LIVE_SETTINGS), else by a restart. Changes
+// not saved stay while another page shows.
+// The status bar has the station's ports and the audio counters.
+// The menus (File: Settings, Sounding on HF, Quit; Help) are a menu bar on
+// macOS and a button in the header elsewhere.
 #pragma once
 
 #include <QMainWindow>
 #include <QStringList>
 
+#include <array>
 #include <chrono>
 #include <deque>
 #include <memory>
 #include <vector>
 
+#include "app/mode_ladder.hpp"
 #include "app/station.hpp"
 #include "settings_dialog.hpp"  // Announce
 
@@ -32,13 +37,15 @@ class QMenu;
 class QLabel;
 class QPushButton;
 class QSettings;
+class QStackedWidget;
 class QTimer;
 class QTableWidget;
 
 namespace data2g::gui {
 
 class ConstellationPlot;
-class MonitorWindow;
+class ModeLadderView;
+class MonitorPage;
 class SoundingDialog;
 class Waterfall;
 
@@ -74,16 +81,28 @@ public Q_SLOTS:
     void poll();  // a slot so a test can drive it
     void open_settings();
     void open_sounding();  // HF: sends an over-the-air sounding (docs/sounding.md)
-    void open_monitor();  // the Monitor window: every burst heard and sent, as a packet dump
+    void open_monitor();  // turns monitoring on and shows its page
     void show_about();
     void open_log_folder();
 
 protected:
     void moveEvent(QMoveEvent* e) override;
     void resizeEvent(QResizeEvent* e) override;
+    void changeEvent(QEvent* e) override;  // the system's light or dark: the icons follow
+    void closeEvent(QCloseEvent* e) override;  // asks, with settings not saved
 
 private:
+    enum Page { MODEM, MONITOR, SETTINGS, PAGES };
+    // A number on the Modem page: what it is, its unit, and the line under it.
+    struct Stat {
+        QString title;
+        QLabel *value = nullptr, *unit = nullptr, *more = nullptr;
+    };
     void build_menu();
+    QWidget* build_header();
+    void tint_icons();
+    void show_page(Page page);
+    void close_settings();
     void set_lamp(QLabel* lamp, bool lit, const QColor& color);
     // To screen readers, politely (Qt 6.8 and later; recorded either way).
     void announce(const QString& text);
@@ -94,12 +113,21 @@ private:
     QTimer* geometry_changed_ = nullptr;  // running: the window moved or resized and that is not saved yet
     Waterfall* waterfall_;
     ConstellationPlot* constellation_;
-    QLabel *link_, *mode_, *busy_, *ptt_, *rx_, *tx_, *counters_, *status_;
+    QStackedWidget* pages_;
+    std::array<QPushButton*, PAGES> nav_{};
+    std::array<QString, PAGES> nav_text_;
+    QPushButton* menu_button_ = nullptr;  // not on macOS
+    QLabel *call_, *link_, *detail_, *mode_, *ladder_text_, *busy_, *ptt_, *counters_, *status_;
+    QLabel* dial_;  // shown only with --rig-poll-interval
+    Stat rx_, tx_, snr_;
+    app::ModeLadder ladder_;
+    ModeLadderView* ladder_view_;
     QPushButton* abort_;  // enabled while a session is under way
-    QLabel *dial_label_, *dial_;  // shown only with --rig-poll-interval
     QTableWidget* log_;
-    QCheckBox* monitoring_;
-    MonitorWindow* monitor_;  // made hidden with this window, fed while monitoring_ is checked
+    MonitorPage* monitor_;  // fed while monitoring_ is checked
+    QCheckBox* monitoring_;  // the Monitor page's
+    QWidget* settings_page_;
+    SettingsDialog* settings_ = nullptr;  // in settings_page_, while open
     SoundingDialog* sounding_;  // made hidden with this window; polled while shown
     struct Sample {
         std::chrono::steady_clock::time_point t;

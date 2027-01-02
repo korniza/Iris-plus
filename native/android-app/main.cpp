@@ -36,9 +36,9 @@ void init_bridges() {
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     // QSettings keys off these: set before anything reads one.
-    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("Data2G")));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand_files("Data2G")));
     QCoreApplication::setOrganizationDomain(QStringLiteral("cleverdomain.org"));
-    QCoreApplication::setApplicationName(config::PROFILE == "fm" ? QStringLiteral("Iris-plus") : QStringLiteral("Data2G TNC"));
+    QCoreApplication::setApplicationName(QString::fromUtf8(config::NAME.data(), qsizetype(config::NAME.size())));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));
     init_bridges();
     androidapp::Modem::instance();  // its poll timer lives on this thread

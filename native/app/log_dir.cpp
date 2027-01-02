@@ -36,13 +36,13 @@ QString own_folder() {
 
 QString system_log_dir() {
 #if defined(Q_OS_MACOS)
-    return QDir::homePath() + QString::fromStdString(config::brand("/Library/Logs/Data2G"));
+    return QDir::homePath() + QString::fromStdString(config::brand_files("/Library/Logs/Data2G"));
 #elif defined(Q_OS_WIN)
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand("/Data2G/logs"));  // beside data2g.conf
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand_files("/Data2G/logs"));  // beside data2g.conf
 #else
     QString state = qEnvironmentVariable("XDG_STATE_HOME");  // QStandardPaths has it from Qt 6.7
     if (!QDir::isAbsolutePath(state)) state = QDir::homePath() + QStringLiteral("/.local/state");
-    return state + QString::fromStdString(config::brand("/Data2G"));
+    return state + QString::fromStdString(config::brand_files("/Data2G"));
 #endif
 }
 

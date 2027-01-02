@@ -1,6 +1,6 @@
 # Data2G User's Guide
 
-For Data2G 1.0.0.
+For Data2G 1.0.0. In this fork the program is called **Iris-plus** on screen, and **Iris-plus HF** in the titles of the HF version that this guide describes. The HF programs, such as `data2g-gui`, and their settings keep their names. Iris-plus is created and maintained by SY1EKQ.
 
 Data2G is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
 
@@ -125,7 +125,7 @@ Data2G comes as three programs. All three contain the same modem and behave the 
 
 | Program | What you get | Use it when |
 |---|---|---|
-| `data2g-gui` | A desktop window: waterfall, status, burst log, monitor, settings dialog. | The radio's computer has a screen. This is the place to start. |
+| `data2g-gui` | A desktop window: waterfall, status, burst log, monitor, settings. | The radio's computer has a screen. This is the place to start. |
 | `data2g-web` | The same display and settings as a web page, protected by a password. | The radio's computer is in another room, or is a Pi with no monitor, and you want to watch from a browser or a phone. |
 | `data2g-host` | No display at all. Configured by command-line flags, reports to a log. | An unattended station, or a service that starts at boot. |
 
@@ -149,9 +149,9 @@ If a `data2g.conf` sits in the same folder as the program, Data2G uses that file
 
 ### The GUI
 
-![The Data2G main window during a contact](user-guide-img/gui-main.png)
+![The main window during a contact](user-guide-img/gui-main.png)
 
-Start it from the Start Menu, the Applications folder, or the AppImage. The first time, open **Settings…** and enter your callsign and your radio's details (section 4). Section 7 explains what is on the screen.
+Start it from the Start Menu, the Applications folder, or the AppImage. The first time, open **Settings** at the top of the window and enter your callsign and your radio's details (section 4). Section 7 explains what is on the screen.
 
 ### The web UI
 
@@ -194,9 +194,9 @@ data2g-host --mycall W1AW --input-device USB --output-device USB \
 
 ## 4. Connecting to your radio
 
-Data2G needs three connections to the radio: audio from the receiver, audio to the transmitter, and a way to switch between receive and transmit (PTT). In the GUI these are all on the **Radio** tab of the settings dialog. The web UI has the same fields on its Settings tab.
+Data2G needs three connections to the radio: audio from the receiver, audio to the transmitter, and a way to switch between receive and transmit (PTT). In the GUI these are all on the **Radio** tab of the Settings page. The web UI has the same fields on its Settings tab.
 
-![The Radio tab of the settings dialog](user-guide-img/gui-settings-rig.png)
+![The Radio tab of the Settings page](user-guide-img/gui-settings-rig.png)
 
 Start with **Radio interface**. The most common configuration is **Sound card**. **TCI** is for SDR radios whose software offers a TCI server (see below). With a sound card, the tab asks two more questions: which rig Data2G talks to over CAT, if any, and what keys the transmitter. Each shows only the fields its answer needs.
 
@@ -279,7 +279,7 @@ On the headless host, a sound card or radio flag on the command line (`--input-d
 - Both stations must be tuned to within 150 Hz of each other. The modem searches no further than that, so a station further off is not heard at all. Closer is better: an offset pushes the edge of a wide signal into the filter skirts, and a radio that drifts during a session uses up the rest of the margin.
 - Turn off speech processing, transmit equalisation, noise reduction, noise blankers and notch filters for the data input. They are built for voice and damage data signals.
 - Set the transmit level so that the radio reaches the power you want with little or no ALC action. Overdriving makes your signal wider and harder to decode, not stronger.
-- Set the receive level using the meter on the right edge of the waterfall (section 7). Band noise should sit well up the bar in the green, and **CLIP** should never appear.
+- Set the receive level using the meter beside the waterfall (section 7). Band noise should sit well up the bar in the green, and **CLIP** should never appear.
 - Data2G transmissions can be long and close to full power for their whole length. Respect your radio's duty cycle rating. Many 100 W radios are happier at 30 to 50 W on data.
 
 <!-- FM is not in releases yet (release.yml: fm: false). Remove this comment's markers when it ships.
@@ -477,32 +477,39 @@ Some licensing authorities require an identification that can be read without sp
 
 ## 7. A tour of the screen
 
-The GUI and the web UI show the same information, laid out a little differently. In the web UI everything below is on the **Modem** tab, except soundings, which have their own.
+The GUI and the web UI show the same information, laid out a little differently. In the web UI everything below is on the **Modem** tab, except the monitor and soundings, which have their own.
+
+The buttons at the top of the window switch between three pages: **Modem**, **Monitor** and **Settings** (Ctrl+1, Ctrl+2 and Ctrl+3, or Cmd on a Mac). The BUSY and TX indicators stay in view on all of them. The **Menu** button beside them has the rest: soundings (HF), the log folder, About and Exit. On a Mac these are in the menu bar. The colours follow your system's light or dark setting, and the waterfall, the constellation and the monitor are dark in both.
 
 ![The main window, with W1AW receiving a file from K2XYZ](user-guide-img/gui-main.png)
 
-The screenshots in this guide show two simulated stations, W1AW and K2XYZ, joined by a software channel with noise and fading. That is why the status bar reads `audio pipe:` where yours will name your sound devices. In the picture above, W1AW is receiving a file. The wide green bursts are K2XYZ's data, and the short pink ones are W1AW's own acknowledgments.
+The screenshots in this guide show two simulated stations, W1AW and K2XYZ, joined by a software channel with noise. That is why the bottom line reads `audio pipe:` where yours will name your sound devices. In the picture above, W1AW is receiving a file. The wide violet bursts are K2XYZ's data, and the short orange ones are W1AW's own acknowledgments.
 
 ### Waterfall
 
 The waterfall shows received audio from 0 to 4 kHz, left to right, with time running downward. The newest line is at the top. Tick marks along the bottom are every 500 Hz, labelled every 1 kHz.
 
-- Signals you receive are drawn in blue through green and yellow to white as they get stronger.
-- Your own transmissions are drawn in a purple and pink palette, so you can tell the two sides of a contact apart at a glance.
+- Signals you receive are drawn in indigo through violet and lavender to cream as they get stronger.
+- Your own transmissions are drawn in red through orange to cream, so you can tell the two sides of a contact apart at a glance.
 - A Data2G burst looks like a solid block: about 500 Hz wide around 1500 Hz for the narrow modes, and from about 350 to 2700 Hz for the widest. FSK modes show as a single tone hopping around inside its band.
 - Right-click the waterfall to change its speed (1, 2, 5 or 10 lines per second). Slower is easier on a small computer, and on a slow network link in the web UI. The same menu opens from the keyboard: Tab to the waterfall, then press the menu key or Shift+F10.
 
-**Level meter.** The thin bar on the right edge of the waterfall is the receive audio level. Green is fine. Amber means you are close to the top. Red means the input is clipping, and the word **CLIP** appears and stays until you click it, or choose **Clear CLIP** from the waterfall's menu. Clipping distorts everything you receive, so turn the receive level down (the radio's audio output, or the sound card's input gain) until it stops.
+**Level meter.** The bar beside the waterfall is the receive audio level, with its value in dBFS. Green is fine. Amber means you are close to the top. Red means the input is clipping, and the word **CLIP** appears and stays until you click it, or choose **Clear CLIP** from the waterfall's menu. Clipping distorts everything you receive, so turn the receive level down (the radio's audio output, or the sound card's input gain) until it stops.
 
 ### Constellation
 
-The square plot beside the waterfall shows the last burst as the demodulator saw it. Each dot is one received symbol. On a clean signal the dots gather into tight clusters: 4 for QPSK, 16 for 16-QAM, and so on. As the signal gets worse the clusters smear and run together. On OFDM and single-carrier modes, once the burst is in, dim dots are symbols received weakly, through a fade or noise: they scatter widely, but the decoder gives them little weight. Scattered bright dots point to something other than fading, such as distortion or a bad channel estimate. When only some of the codewords decoded ("Incomplete data" in the burst log), the symbols of the ones that failed are amber, and the caption counts those that decoded. It is a quick visual check on signal quality and on whether a signal is overdriven or distorted.
+The square plot beside the waterfall shows the last burst as the demodulator saw it. Each dot is one received symbol, and the crosses mark where the dots should be. On a clean signal the dots gather into tight clusters: 4 for QPSK, 16 for 16-QAM, and so on. As the signal gets worse the clusters smear and run together. On OFDM and single-carrier modes, once the burst is in, dim dots are symbols received weakly, through a fade or noise: they scatter widely, but the decoder gives them little weight. Scattered bright dots point to something other than fading, such as distortion or a bad channel estimate. When only some of the codewords decoded ("Incomplete data" in the burst log), the symbols of the ones that failed are amber, and the caption counts those that decoded. It is a quick visual check on signal quality and on whether a signal is overdriven or distorted.
 
-### Status lines
+### The contact
 
-- **Link**: what the connected-mode side is doing: `Listening`, `Connecting to W1AW`, `Connected to W1AW (BW2300)`, `Disconnecting from W1AW`, or `Not listening` (no application has asked Data2G to answer calls). The BW figure is the bandwidth limit agreed for the session.
+- The large line says what the connected-mode side is doing: `Listening`, `Connecting to W1AW`, `Connected to W1AW`, `Disconnecting from W1AW`, `Not listening` (no application has asked Data2G to answer calls) or `Stopped`. Below it is the bandwidth limit agreed for the session.
+- **Received** and **Sent**: the current rate in each direction, in bits per second (bps, or kbps from 1000 up), and below it the bytes delivered during this connection.
+- **SNR**: the signal-to-noise ratio of the last burst that decoded, and who sent it. It is the same number as in the burst log.
 - **Mode**: the submode of the session's most recent burst and its width.
-- **Received** and **Sent**: bytes delivered in each direction during this connection, and the current rate in bits per second.
+- **Mode ladder**: one bar for each mode the session may use, slowest on the left. The lit bar is the mode in use, and the text beside it gives its speed and the fastest mode's. The speeds are those of a long burst with nothing resent. What you get is usually lower, because the stations take turns, and can be higher when the data compresses well. Near the right end the link is about as fast as it can go. Far to the left, a stronger or cleaner signal would speed it up.
+
+The bottom line of the window has two more:
+
 - **Audio**: counters of audio problems (overflows, dropped, backlog, late, underruns, decode dropped). They should all stay at zero. If any counts up, the line turns red: the computer is failing to keep up, or the sound device is misbehaving. See Troubleshooting.
 - **Dial**: the radio's frequency. Shown only when frequency polling is on, or when using TCI.
 
@@ -514,9 +521,7 @@ The square plot beside the waterfall shows the last burst as the demodulator saw
 ### Buttons
 
 - **Abort** drops the current session immediately, with no disconnect handshake. The application is told the link is gone. The other station finds out when it stops hearing you.
-- **Monitor packets** turns packet monitoring on or off.
-- **Monitor…** opens the monitor window. In the web UI the monitor is the **Monitor** panel.
-- **Settings…** opens the settings dialog. In the web UI it is the **Settings** tab.
+- **Monitor packets**, on the **Monitor** page, turns packet monitoring on or off.
 
 ### Burst log
 
@@ -542,9 +547,9 @@ A scattering of "Incomplete data" results in a session is normal and healthy. It
 
 ### Monitor
 
-With monitoring on, Data2G decodes every burst it hears and prints what is inside: your own transmissions and sessions, and other stations' calls, CQs, IDs and broadcasts. It works like the monitor window of a packet TNC. Monitoring keeps running whether or not the monitor window is open, so the scrollback is complete when you do open it.
+With monitoring on, Data2G decodes every burst it hears and prints what is inside: your own transmissions and sessions, and other stations' calls, CQs, IDs and broadcasts. It works like the monitor window of a packet TNC. Monitoring keeps running whether or not the **Monitor** page is showing, so the scrollback is complete when you do open it.
 
-![The monitor window at the start of a session](user-guide-img/gui-monitor.png)
+![The Monitor page during a session](user-guide-img/gui-monitor.png)
 
 Each burst gets an entry: the time, mode, size and SNR, then one or more lines saying what the burst was, then any data it carried. Your own transmissions are shown in orange and marked `TX`. Section 9 explains how to read the entries.
 
@@ -556,15 +561,17 @@ Remember that connected sessions aren't private. Anyone running Data2G can read 
 
 ### Status bar
 
-The bottom line of the GUI window (the top bar in the web UI) shows your callsign, the ports Data2G is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `data2g-web`.
+The bottom line of the window shows your callsign, the ports Data2G is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `data2g-web`.
 
 ## 8. Settings reference
 
-The same settings appear in the GUI's settings dialog (tabs **Station**, **Radio**, **Modem** and **Computer**) and the web UI's **Settings** tab. Each has a matching command-line flag, listed by `data2g-host --help`. In the GUI, Station below is on the **Station** tab; Session and Decoding are on the **Modem** tab; Main window, Ports, Recording, Log and Web UI password are on the **Computer** tab. Radio settings are covered in section 4.
+The same settings appear on the GUI's **Settings** page (tabs **Station**, **Radio**, **Modem** and **Computer**) and the web UI's **Settings** tab. Each has a matching command-line flag, listed by `data2g-host --help`. In the GUI, Station below is on the **Station** tab; Session and Decoding are on the **Modem** tab; Main window, Ports, Recording, Log and Web UI password are on the **Computer** tab. Radio settings are covered in section 4.
 
-![The Station tab of the settings dialog](user-guide-img/gui-settings-station.png)
+![The Station tab of the Settings page](user-guide-img/gui-settings-station.png)
 
-Some changes restart the modem, which drops any session in progress and disconnects applications. A red warning appears beside the OK or Save button when the changes you have made will do that. Callsign, transmit level, PTT delays, build ahead, decoder effort, channel estimator, rate margin, noise rule, nods, dropping fronts, single-carrier modes, CW ID, live constellation, mid-burst BUSY and recording all apply without a restart.
+Nothing changes until you press **Save**. You can look at another page first: unsaved changes are kept, and **Cancel** (**Revert** in the web UI) drops them.
+
+Some changes restart the modem, which drops any session in progress and disconnects applications. A red warning appears beside the **Save** button when the changes you have made will do that. Callsign, transmit level, PTT delays, build ahead, decoder effort, channel estimator, rate margin, noise rule, nods, dropping fronts, single-carrier modes, CW ID, live constellation, mid-burst BUSY and recording all apply without a restart.
 
 The web UI's Settings tab has the same fields on one page, under the same four headings: Station, Radio, Modem and Computer.
 
@@ -579,7 +586,7 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 
 ### Session
 
-![The Modem tab of the settings dialog, with the Session and Decoding settings](user-guide-img/gui-settings-modem.png)
+![The Modem tab of the Settings page, with the Session and Decoding settings](user-guide-img/gui-settings-modem.png)
 
 - **Noise rule**: how cautious the gear shifter is about using parts of the passband where your receiver has recently heard interference. At 1.00, the default, a mode whose band has been noisy is treated as if the signal were weaker there. Slide it to 0 to turn the rule off. Most stations should leave it alone.
 - **Nods**: on the slowest modes, lets a station answer with a nod, a very short reply, in place of a full acknowledgment burst (section 6). Leave it on. Turn it off if the log shows nods repeatedly going unheard, which unsteady audio timing at either station can cause. Turning it off at either station stops nods in both directions. A change takes effect at the next session.
@@ -677,7 +684,7 @@ data2g-monitor --input-device USB --hex > heard.txt
 | `--hex` | Show data as a hex dump. The default is text. |
 | `--input-file` | Decode a file of raw audio (32-bit float, mono, 8000 samples per second) in place of a sound card. `-` reads standard input. |
 
-The output is the same as the monitor window's, so it can be redirected to a file or piped into another program.
+The output is the same as the Monitor page's, so it can be redirected to a file or piped into another program.
 
 ### Reading the monitor
 
@@ -906,7 +913,7 @@ Check that it is executable (`chmod +x`). Run it from a terminal to see any erro
 
 A good report includes:
 
-- The Data2G version (Help, About Data2G in the GUI) and your operating system.
+- The version (**Menu**, **About Iris-plus** in the GUI; the bottom of the settings in the web UI) and your operating system.
 - What you did, what you expected, and what happened.
 - The log file from the day it happened. In the GUI, **Help**, **Open log folder** shows the log files; section 8 says where they are. If you can make it happen again, run Data2G with `--log-level DEBUG` first for more detail.
 - For anything that happened on the air, a recording: turn on **Record every burst heard and sent**, reproduce the problem, and attach the folder it creates.
@@ -940,6 +947,7 @@ A good report includes:
 | ID frame | A short burst carrying a station's callsign, sent automatically. |
 | KISS | A simple, widely supported protocol between a packet radio program and a modem. Data2G offers it over TCP. |
 | Listen address | The network address on which Data2G accepts connections from applications. |
+| Mode ladder | The row of bars that shows every mode of the session from slowest to fastest, with the one in use lit. |
 | Modem | A device or program that turns data into a signal for a communication channel, and back. |
 | OFDM | Orthogonal frequency-division multiplexing. Many slow carriers side by side. Most Data2G modes use it. |
 | PEP | Peak envelope power. The power at the highest peaks of a signal, which is what transmitters and licence limits are rated in. |

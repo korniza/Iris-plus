@@ -49,6 +49,7 @@
 #include <memory>
 #include <set>
 
+#include "app/mode_ladder.hpp"
 #include "app/station.hpp"
 #include "monitor/monitor.hpp"
 
@@ -133,6 +134,7 @@ private:
         std::chrono::steady_clock::time_point t;
         std::int64_t rx, tx;
     };
+    app::ModeLadder ladder_;
     std::deque<Sample> samples_;  // throughput over the stats interval
 };
 
