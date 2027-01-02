@@ -57,7 +57,7 @@ public:
     // unkey it meanwhile; a burst submitted during it waits. Throws rig::RigError if one is playing or queued. The
     // future throws rig::RigError saying what failed, or std::future_error if it was dropped before it began.
     static constexpr double PTT_TEST_S = 0.5;
-    std::future<void> test_ptt();
+    std::future<void> test_ptt(double seconds = PTT_TEST_S);
     // ABORT, or the engine dying: what is playing stops (the FIFO is flushed, PTT drops) and what is queued is dropped.
     // (A card that stops pulling mid-burst, PlaybackFifo::STALL_S, ends that burst with no abort().)
     void abort();

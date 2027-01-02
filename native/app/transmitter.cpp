@@ -53,8 +53,8 @@ void Transmitter::submit(std::shared_ptr<const arq::TxBuffer> burst, double behi
     cv_.notify_one();
 }
 
-std::future<void> Transmitter::test_ptt() {
-    auto silence = std::make_shared<const arq::TxBuffer>(std::vector<double>(static_cast<std::size_t>(PTT_TEST_S * config::FS), 0.0));
+std::future<void> Transmitter::test_ptt(double seconds) {
+    auto silence = std::make_shared<const arq::TxBuffer>(std::vector<double>(static_cast<std::size_t>(seconds * config::FS), 0.0));
     std::future<void> out;
     {
         std::lock_guard lock(mu_);
