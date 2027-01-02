@@ -11,8 +11,8 @@
 namespace qrqdelta::app {
 
 Port::Port(const QHostAddress& addr, quint16 port, bool lines, std::function<void(const QByteArray&, std::uint64_t)> on_input,
-           std::function<void()> on_close, bool multi)
-    : lines_(lines), multi_(multi), on_input_(std::move(on_input)), on_close_(std::move(on_close)) {
+           std::function<void()> on_close, bool multi, std::function<void()> on_open)
+    : lines_(lines), multi_(multi), on_input_(std::move(on_input)), on_close_(std::move(on_close)), on_open_(std::move(on_open)) {
     if (!srv_.listen(addr, port))
         throw std::runtime_error("can't listen on " + addr.toString().toStdString() + ":" + std::to_string(port) + ": " +
                                  srv_.errorString().toStdString());
@@ -55,7 +55,9 @@ void Port::accept() {
                 o->deleteLater();
             }
         }
+        const bool first = clients_.empty();
         clients_[c].id = ++last_id_;
+        if (first && on_open_) on_open_();
         connect(c, &QTcpSocket::readyRead, this, [this, c] { read(c); });
         connect(c, &QTcpSocket::disconnected, this, [this, c] {
             c->deleteLater();

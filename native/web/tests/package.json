@@ -4,7 +4,8 @@
   "description": "Browser tests of qrq-delta-hf-web's page: see README.md",
   "license": "Artistic-2.0",
   "scripts": {
-    "test": "node --test web.test.js"
+    "test": "node --test web.test.js",
+    "test:files": "node --test files.test.js"
   },
   "devDependencies": {
     "playwright": "1.63.0"

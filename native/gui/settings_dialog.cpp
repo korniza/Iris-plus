@@ -41,6 +41,7 @@
 #include <utility>
 
 #include "config/brand.hpp"
+#include "app/language.hpp"
 #include "app/log_dir.hpp"
 #include "app/station.hpp"
 #include "app/web_password.hpp"
@@ -250,6 +251,11 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     mycall_ = new QLineEdit(qs(a.mycall));
     mycall_->setPlaceholderText(QStringLiteral("NOCALL"));
     station->addRow(tr("Callsign"), mycall_);
+    files_ = new QCheckBox(tr("Send and recei&ve files"));
+    files_->setObjectName(QStringLiteral("files_on"));
+    files_->setToolTip(tr("The Files page. While no other program is connected, calls from stations that send a file are answered."));
+    files_->setVisible(config::PROFILE == "fm");  // HF carries a page of text, not a photo
+    station->addRow(files_);
     worker_ = new QCheckBox(tr("Decode on a &worker thread"));
     worker_->setChecked(a.decode_worker);
     worker_->setToolTip(tr("Keeps preamble search and BUSY running during a burst's decode"));
@@ -337,6 +343,10 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     auto* tx_path_hint = hint("tx_path_hint", tr("Flat for a 9600 or data port, Mic for a microphone input. Mic keeps sessions NARROW."));
     station->addRow(QString(), tx_path_hint);
     for (QWidget* w : {static_cast<QWidget*>(tx_path_), static_cast<QWidget*>(tx_path_hint)}) set_row_visible(station, w, config::PROFILE == "fm");  // HF ignores it
+    language_ = new QComboBox;
+    language_->setObjectName(QStringLiteral("language"));
+    for (const app::Language& l : app::languages()) language_->addItem(l.name == l.english ? l.name : QStringLiteral("%1 (%2)").arg(l.name, l.english), l.code);
+    main_window->addRow(tr("Language"), language_);
     appearance_ = new QComboBox;  // theme::Appearance, in order
     appearance_->setObjectName(QStringLiteral("appearance"));
     appearance_->addItems({tr("Same as the system"), tr("Light"), tr("Dark")});
@@ -566,12 +576,26 @@ void SettingsDialog::set_appearance(theme::Appearance a) {
     given_appearance_ = a;
 }
 
+void SettingsDialog::set_language(const QString& code) {
+    language_->setCurrentIndex(std::max(0, language_->findData(code)));
+    given_language_ = language();
+}
+
+QString SettingsDialog::language() const { return language_->currentData().toString(); }
+
+void SettingsDialog::set_files(bool on) {
+    files_->setChecked(on);
+    given_files_ = on;
+}
+
+bool SettingsDialog::files() const { return files_->isChecked(); }
+
 theme::Appearance SettingsDialog::appearance() const { return static_cast<theme::Appearance>(appearance_->currentIndex()); }
 
 bool SettingsDialog::changed() const {
     app::Args now = base_;
     apply_to(now);
-    return !(now == opened_) || announce() != given_announce_ || appearance() != given_appearance_ || !web_pw_->text().isEmpty() || !web_pw2_->text().isEmpty();
+    return !(now == opened_) || announce() != given_announce_ || appearance() != given_appearance_ || language() != given_language_ || files() != given_files_ || !web_pw_->text().isEmpty() || !web_pw2_->text().isEmpty();
 }
 
 Announce SettingsDialog::announce() const { return static_cast<Announce>(announce_->currentIndex()); }

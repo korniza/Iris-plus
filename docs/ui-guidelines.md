@@ -41,6 +41,10 @@ contact, and one family of colours taken from the logo.
 - **Defaults that work.** A setting that most stations should leave alone says
   "(default)" next to its default value. Don't add settings to avoid a decision.
   Each setting is a question the operator has to understand.
+- **Simple first, on FM.** Somebody who knows nothing of modems can send a file:
+  the FM builds open on the Files page, with one button, one question at a time
+  and text a third larger. The modem's own screens are one step away (Menu, or
+  Settings on Android), and stay as dense as the rule above wants them.
 - **Same modem, same screen.** All three front ends show the same information
   in the same order, with the same names. A front end may leave something out
   (the Android app has no packet monitor). It may not rename it or move it
@@ -98,6 +102,8 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   a style sheet of its own only for one of section 5's semantic colours. When the system asks for high contrast, the theme
   isn't applied and the system's style and colours are used.
 - Restore window size and position where the user left them.
+- FM: the **Files** page comes first, alone in the header until a page is
+  chosen from Menu. The setup wizard takes the whole window.
 
 ### Web (qrq-delta-hf-web)
 
@@ -117,6 +123,7 @@ it doesn't, or where the platforms disagree and one answer serves all three.
 - System font stack. Colours only through the custom properties in `:root`. Size text in `rem` so the browser's text size setting
   applies.
 - Ask before discarding unsaved settings (a tab change, a reload, Log out).
+- FM: the **Files** tab first, the other tabs behind **Menu** until one is used.
 
 ### Android
 
@@ -124,7 +131,9 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   Controls types, so that touch, focus and TalkBack keep working. Restyle one by
   replacing its `background` (`PlainButton.qml`), not with a `Rectangle` and a
   `MouseArea`. Colours come from `Colors.qml`.
-- Back behaves as Android users expect: closes a dialog, then leaves the app.
+- FM: **Files** and **Settings** are the tabs. The modem's screen is opened from
+  Settings, **Modem screen**.
+- Back behaves as Android users expect: closes a dialog or goes a step back, then leaves the app.
   While the modem runs, Back sends the app to the background, because the
   foreground service keeps the modem on the air.
 - While the modem runs, the foreground-service notification is always shown.
@@ -276,6 +285,16 @@ release notes.
 | **application** | A program that uses QRQ-Delta over VARA or KISS (Winlink Express, Pat, Ragtime). | client, host, app (that is ours) |
 | **connection** | An application's TCP connection to QRQ-Delta. | session, link |
 | **command port**, **data port**, **KISS port**, **listen address** | As in the glossary. | |
+
+### Files (FM)
+
+| Use | Meaning | Not |
+|---|---|---|
+| **Files** | The page that sends and receives files. | transfers, file manager |
+| **Send file…**, **Receive**, **Refuse** | What is done with a file. | upload, download (but the web page downloads a received file to the browser's computer), reject |
+| **contact** | A saved station, on the Files page only. Elsewhere a contact is a session, as hams say it. | favourite, friend, address book |
+| **cable** | In the setup wizard: the interface between the radio and the computer. In Greek: interface. | dongle, adapter |
+| **received files** | Files from other stations. | inbox, downloads |
 
 ### On the screen
 
@@ -459,10 +478,16 @@ They don't know QRQ-Delta's internals.
 
 ### Translation readiness
 
-QRQ-Delta ships in English only. Write so that translation stays possible:
+The screens are in English first, and in the languages of `native/languages/`
+([translation.md](translation.md)). English is the default; the operator
+chooses at the first start or in Settings:
 
 - Every operator-visible string goes through `tr()` (C++) or `qsTr()` (QML).
-  The web page keeps its strings in one place.
+  Code that is neither uses `app::text()`, the web page `T()`.
+- After a change of texts run `tools/languages.py update` and fill in Greek.
+- In Greek, keep the technical terms operators use (modem, squelch, PTT, TX,
+  LED, interface, burst). Don't explain them away.
+- A name or a callsign can't be declined: put it after a colon.
 - Build sentences from whole templates with placeholders (`tr("Connected to
   %1")`), never by joining fragments with `+`. Use `%n` for plurals.
 - Don't put text in images.
@@ -493,7 +518,6 @@ Each is a candidate follow-up change. None is fixed by this document.
 
 Language and translation:
 
-- The Android app's status line and log lines come from C++
-  (`native/android-app/modem.cpp`) as `std::string`s, not through `tr()`.
+- Log lines, and the reasons the core gives for a failure, are in English only.
 - Mixed casing in a few labels and options. Check each one against section 6
   as you touch it.

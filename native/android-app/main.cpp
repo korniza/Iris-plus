@@ -5,13 +5,16 @@
 #include <QJniEnvironment>
 #include <QJniObject>
 #include <QQmlApplicationEngine>
+#include <QSettings>
 #include <QtCore/qcoreapplication_platform.h>
 
 #include <cstdlib>
 
 #include "audio/android/androidaudio.hpp"
+#include "app/language.hpp"
 #include "config/brand.hpp"
 #include "modem.hpp"
+#include "phone_host.hpp"
 #include "rig/android/androidrig.hpp"
 
 using namespace qrqdelta;
@@ -40,8 +43,10 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setOrganizationDomain(QStringLiteral("korniza.github.io"));
     QCoreApplication::setApplicationName(QString::fromUtf8(config::NAME.data(), qsizetype(config::NAME.size())));
     QCoreApplication::setApplicationVersion(QStringLiteral(QRQDELTA_VERSION));
+    app::set_language(QSettings());
     init_bridges();
     androidapp::Modem::instance();  // its poll timer lives on this thread
+    androidapp::fill_in_phone();
 
     QQmlApplicationEngine engine;
     engine.loadFromModule("QRQDelta", "Main");

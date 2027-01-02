@@ -30,6 +30,12 @@ button { background: var(--primary); border: 0; color: #fff; border-radius: 8px;
 </form>
 <script>
 "use strict";
+/* texts */
+const T = english => TEXTS[english] ?? english;
+for (const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); words.nextNode();) {
+  const n = words.currentNode, t = TEXTS[n.data.trim().replace(/\s+/g, " ")];
+  if (t) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0];
+}
 document.getElementById("login").onsubmit = async e => {
   e.preventDefault();
   const msg = document.getElementById("msg");
@@ -40,7 +46,7 @@ document.getElementById("login").onsubmit = async e => {
     if (r.ok) { location.reload(); return; }
     msg.textContent = (await r.json()).error;
   } catch (err) {
-    msg.textContent = "No connection to qrq-delta-hf-web.";
+    msg.textContent = T("No connection to qrq-delta-hf-web.");
   }
 };
 </script>

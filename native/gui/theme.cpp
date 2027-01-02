@@ -61,6 +61,29 @@ QPushButton[nav="true"] { background: transparent; border: 2px solid transparent
 QPushButton[nav="true"]:hover { color: @text; }
 QPushButton[nav="true"]:checked { background: @raised; color: @text; border-bottom-color: @accent; }
 QPushButton[nav="true"]:focus { border-color: @accent; }
+QPushButton[big="true"] { padding: 11px 22px; border-radius: 10px; }
+QPushButton[big="true"]:focus { padding: 10px 21px; }
+QPushButton[big="true"]:default:!disabled { background: @panel; border-color: @edge; color: @text; }
+QPushButton[primary="true"]:!disabled { background: @primary; border-color: @primary; color: white; }
+QPushButton[big="true"]:default:focus:!disabled { border-color: @accent; }
+QPushButton[primary="true"]:focus:!disabled { border-color: @text; }
+QPushButton[row="true"] { text-align: left; border: 0; border-bottom: 1px solid @line; border-radius: 0; padding: 11px 18px; }
+QPushButton[row="true"]:focus { border: 2px solid @accent; padding: 9px 16px; }
+QFrame[card="true"] { background: @panel; border: 1px solid @line; border-radius: 12px; }
+QFrame[row="true"] { background: transparent; border: 0; border-bottom: 1px solid @line; border-radius: 0; }
+QFrame[row="true"][last="true"], QPushButton[row="true"][last="true"]:!focus { border-bottom: 0; }
+QFrame[drop="true"] { border: 2px dashed @edge; border-radius: 12px; }
+QLabel[error="true"], QLabel[mark="bad"] { color: @bad; }
+QLabel[mark="ok"] { color: @good; }
+QRadioButton { spacing: 10px; }
+QRadioButton[option="true"] { background: @panel; border: 1px solid @edge; border-radius: 10px; padding: 11px 15px; spacing: 14px; }
+QRadioButton[option="true"]:checked { background: @raised; border: 2px solid @accent; padding: 10px 14px; }
+QRadioButton[option="true"]:focus { border: 2px solid @text; padding: 10px 14px; }
+QRadioButton::indicator { width: 16px; height: 16px; border: 1px solid @edge; border-radius: 9px; background: @bg; }
+QRadioButton::indicator:checked { width: 8px; height: 8px; border: 5px solid @accent; }
+QRadioButton::indicator:focus { border-color: @accent; }
+QProgressBar { background: @raised; border: 1px solid @edge; border-radius: 11px; min-height: 20px; max-height: 20px; }
+QProgressBar::chunk { background: @primary; border-radius: 10px; }
 QLineEdit, QComboBox, QAbstractSpinBox { background: @bg; color: @text; border: 1px solid @edge; border-radius: 7px; padding: 4px 8px; min-height: @rowpx; selection-background-color: @primary; selection-color: white; }
 QLineEdit:focus, QComboBox:focus, QAbstractSpinBox:focus { border: 2px solid @accent; padding: 3px 7px; }
 QLineEdit:disabled, QComboBox:disabled, QAbstractSpinBox:disabled { color: @off; border-color: @line; }
@@ -109,6 +132,8 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
         {"@titlepx", QStringLiteral("%1px").arg(fm.height() + 16)},
         {"@side", dark ? QStringLiteral("dark") : QStringLiteral("light")},
         {"@off", off.name(QColor::HexArgb)},
+        {"@bad", colors::error(dark).name()},
+        {"@good", colors::good(dark).name()},
         {"@bg", c.bg.name()},
         {"@panel", c.panel.name()},
         {"@raised", c.raised.name()},

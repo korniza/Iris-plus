@@ -68,6 +68,7 @@
 #include "theme.hpp"
 #include "mode_ladder_view.hpp"
 #include "singlecarrier/singlecarrier.hpp"
+#include "app/radio_setup.hpp"
 #include "app/settings.hpp"
 #include "app/station.hpp"
 #include "rig/controller.hpp"
@@ -897,6 +898,7 @@ void test_window(const QTemporaryDir& dir) {
     a.command_port = free_port_triple();
     a.kiss_port = a.command_port + 2;  // KISS always runs: a port of its own
     QSettings store(dir.filePath(QStringLiteral("window.ini")), QSettings::IniFormat);
+    store.setValue(QLatin1String(app::FILES_KEY), false);  // the modem's pages alone: test_files_page.cpp has the other
     // Heights: the offscreen screen is narrower than the window can be.
     const auto saved_height = [&store] {
         QWidget probe;
@@ -928,7 +930,7 @@ void test_window(const QTemporaryDir& dir) {
         const std::string exit = "&Quit";
 #endif
         check::equal(seen.join(QLatin1Char(' ')).toStdString(),
-                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About QRQ-Delta"), "File and Help menus");
+                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "&File>Set up the &radio\xE2\x80\xA6 ") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About QRQ-Delta"), "File and Help menus");
     check::equal(w.windowTitle().toStdString(), std::string(config::NAME), "the window's title");
         QString menus;
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
@@ -937,9 +939,9 @@ void test_window(const QTemporaryDir& dir) {
         if (const auto* button = w.findChild<QPushButton*>(QStringLiteral("menu"))) {
             QStringList entries;
             for (const QAction* e : button->menu()->actions())
-                if (!e->isSeparator()) entries << e->text();
+                if (!e->isSeparator() && e->isVisible()) entries << e->text();
             check::equal(entries.join(QLatin1Char(' ')).toStdString(),
-                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "") + exit + " Open &log folder " + config::brand("&About QRQ-Delta"),
+                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "Set up the &radio\xE2\x80\xA6 ") + exit + " Open &log folder " + config::brand("&About QRQ-Delta"),
                          "the Menu button: no Settings, which has its page's button beside it");
         }
         QMenu wf_menu;
@@ -1255,6 +1257,7 @@ void test_sounding(const QTemporaryDir& dir) {
     a.command_port = free_port_triple();
     a.kiss_port = a.command_port + 2;
     QSettings store(dir.filePath(QStringLiteral("sounding.ini")), QSettings::IniFormat);
+    store.setValue(QLatin1String(app::FILES_KEY), false);  // the modem's pages alone: test_files_page.cpp has the other
     gui::MainWindow w(a, store);
     w.open_sounding();
     auto* dialog = w.findChild<QDialog*>(QStringLiteral("sounding"));
@@ -1450,6 +1453,7 @@ void test_burst_log_scroll(const QTemporaryDir& dir) {
         app::Args a;
         a.sample_rate = 1;  // rejected by app::check: no audio device or ports opened
         QSettings store(dir.filePath(QStringLiteral("scroll-%1.ini").arg(QString::fromStdString(tag))), QSettings::IniFormat);
+    store.setValue(QLatin1String(app::FILES_KEY), false);  // the modem's pages alone: test_files_page.cpp has the other
         gui::MainWindow w(a, store);
         w.resize(720, 560);
         w.show();

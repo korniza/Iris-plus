@@ -52,6 +52,7 @@ before(async () => {
   const config = path.join(dir, "qrq-delta-hf.conf"), fifo = path.join(dir, "in.f32");
   const set = spawnSync(WEB, ["--config", config, "--set-password"], { input: `${PASSWORD}\n${PASSWORD}\n` });
   assert.equal(set.status, 0, `--set-password failed: ${set.stderr}`);
+  fs.appendFileSync(config, "\n[files]\non=false\n");  // FM: the modem's pages alone; files.test.js has the other
   execFileSync("mkfifo", [fifo]);
   writer = startWriter(fifo);
   commandPort = await freePort();
