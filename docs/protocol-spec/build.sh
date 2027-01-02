@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the Data2G 1.1 Wire Protocol Specification PDF:
+# Build the QRQ-Delta 1.1 Wire Protocol Specification PDF:
 #   docs/protocol-spec/build.sh [out.pdf]
 #
 # If --regenerate is passed (or data/manifest.json is missing), regenerates

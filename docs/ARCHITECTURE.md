@@ -1,4 +1,4 @@
-# Data2G architecture
+# QRQ-Delta architecture
 
 Where things are and how they fit, for someone about to change the code.
 Module docstrings (Python) and header comments (C++) carry the detail; this
@@ -224,8 +224,9 @@ python tools/gen_native_tables.py --check && python tools/check_layering.py
 ```
 
 Put `DATA2G_PROFILE=fm` before the pytest and build commands for the FM profile
-(QRQ-Delta's VHF/UHF modem); without it they run HF. The source keeps Data2G's
-names (`data2g/`, `DATA2G_*`) so that its improvements can be merged.
+(QRQ-Delta's VHF/UHF modem); without it they run HF. The source keeps the
+original project's names (`data2g/`, `DATA2G_*`) so that its improvements can
+be merged.
 
 `--extra tnc` is pyaudio (the Python host's sound card); `--extra train` is
 torch and friends (constellation training, GPU studies). Slow Monte Carlo
@@ -268,4 +269,4 @@ tests are marked `slow` and skipped unless asked for (`-m slow`).
   through the real modem (`phy_session.py`); H, the live stack
   (`arq/engine.py`, `host.py`).
 - **SSTVAE**: the sister project whose OFDM waveform and native stack
-  Data2G started from; "lifted from SSTVAE" marks code taken from it.
+  QRQ-Delta started from; "lifted from SSTVAE" marks code taken from it.

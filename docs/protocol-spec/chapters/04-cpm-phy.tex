@@ -5,10 +5,10 @@
 \section{Overview and Waveform Definition}
 \label{ch:cpm-overview}
 
-At the bottom of the SNR ladder---and on severely disturbed high-latitude or NVIS paths with large delay and Doppler spreads---Data2G transitions to single-tone, constant-envelope \textbf{Continuous-Phase M-ary Frequency-Shift Keying (CPM / CP-MFSK)} with modulation index $h = 1$ (orthogonal tone spacing equal to the sub-window rate). Because a constant-envelope waveform has near-$0\text{ dB}$ crest factor ($0.14\text{--}0.6\text{ dB}$ after SSB bandpass filtering), an amateur PEP-limited transmitter radiates $3\text{--}4.5\text{ dB}$ more average energy than clipped OFDM, yielding a $4\text{--}7\text{ dB}$ PEP-fair sensitivity advantage at the link floor.
+At the bottom of the SNR ladder---and on severely disturbed high-latitude or NVIS paths with large delay and Doppler spreads---QRQ-Delta transitions to single-tone, constant-envelope \textbf{Continuous-Phase M-ary Frequency-Shift Keying (CPM / CP-MFSK)} with modulation index $h = 1$ (orthogonal tone spacing equal to the sub-window rate). Because a constant-envelope waveform has near-$0\text{ dB}$ crest factor ($0.14\text{--}0.6\text{ dB}$ after SSB bandpass filtering), an amateur PEP-limited transmitter radiates $3\text{--}4.5\text{ dB}$ more average energy than clipped OFDM, yielding a $4\text{--}7\text{ dB}$ PEP-fair sensitivity advantage at the link floor.
 
 \subsection{Grids and Wide-Bin Sub-Windows}
-Data2G defines four CPM tone grids centered around $1500\text{ Hz}$ (Table~\ref{tab:cpm-grids}). In a standard grid ($L = 1$), the tone spacing $R$ equals the symbol baud rate, and each symbol lasts $T = \operatorname{round}(F_s / R)$ samples. In the wide-bin grid \code{c8w50} ($L = 2$), tones remain spaced by $R = 50\text{ Hz}$ (providing $50\text{ Hz}$ frequency bins tolerant of $30\text{ Hz}$ auroral Doppler spread), while each symbol lasts $L = 2$ sub-windows ($T = 2 \times 160 = 320\text{ samples} = 40\text{ ms}$, $25\text{ Bd}$), allowing a receiver to sum the energies of both $160$-sample sub-windows noncoherently.
+QRQ-Delta defines four CPM tone grids centered around $1500\text{ Hz}$ (Table~\ref{tab:cpm-grids}). In a standard grid ($L = 1$), the tone spacing $R$ equals the symbol baud rate, and each symbol lasts $T = \operatorname{round}(F_s / R)$ samples. In the wide-bin grid \code{c8w50} ($L = 2$), tones remain spaced by $R = 50\text{ Hz}$ (providing $50\text{ Hz}$ frequency bins tolerant of $30\text{ Hz}$ auroral Doppler spread), while each symbol lasts $L = 2$ sub-windows ($T = 2 \times 160 = 320\text{ samples} = 40\text{ ms}$, $25\text{ Bd}$), allowing a receiver to sum the energies of both $160$-sample sub-windows noncoherently.
 
 \begin{table}[htbp]
 \centering
@@ -186,7 +186,7 @@ Because \code{c32r62}'s native 32-FSK sync and two 16-symbol headers take only $
 Total \code{c32r62} burst duration is $0.32 + (48 + N_{\text{stream}}) \times 0.016\text{ seconds}$.
 
 \begin{infonote}{Informative Receiver Guidance: CPM Tone Likelihoods, Spill, and Coherent DD}
-Data2G's reference CPM receiver (\code{data2g/cpm.py}) extracts maximum performance from noncoherent M-FSK via four non-binding techniques:
+QRQ-Delta's reference CPM receiver (\code{data2g/cpm.py}) extracts maximum performance from noncoherent M-FSK via four non-binding techniques:
 \begin{itemize}
   \item \textbf{Outlier-Floored Bessel Log-Likelihoods:} Symbol tone energies $E_{t,m}$ (or sums of $L=2$ sub-window FFT energies on \code{c8w50}) are converted to log-likelihoods against a local median-estimated noise floor $N_0$ with a $2\%$ outlier floor (\code{LLR\_EPS = 0.02}), preventing impulsive QRN spikes or deep fades from saturating individual symbol metrics.
   \item \textbf{Adjacent-Bin Spill Compensation:} Under high Doppler spread on $L=1$ grids, when energy spilling into adjacent tones stands $\ge 2.0$ standard errors above white noise, the likelihood model accounts for inter-bin leakage.

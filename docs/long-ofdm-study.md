@@ -21,7 +21,7 @@ not replace single carrier.
 | Pilots | 1 cell in 6 | 1 in 12, moving 5 carriers a symbol |
 | Data symbols a second, 2400 / 500 Hz | 1667 / 347 | 1956 / 407 |
 
-The rest is Data2G's: LDPC codes, 3840 coded bits (3000 at 500 Hz), bursts of about 10 s, clip and filter with or without constellation
+The rest is QRQ-Delta's: LDPC codes, 3840 coded bits (3000 at 500 Hz), bursts of about 10 s, clip and filter with or without constellation
 extension. The headroom was swept for the 16- and 64-point sets, and learned together with the points for new 64- and 256-point ones.
 
 The long-symbol arm is a bench in torch. It is given the timing, the carrier frequency and the noise level, and not the channel, its delays

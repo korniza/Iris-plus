@@ -1,4 +1,4 @@
-# Data2G ARQ protocol
+# QRQ-Delta ARQ protocol
 
 Status: the spec. Approved 2026-09-24, with the state-agreement rules of §2 and §10 added at review. Written
 before the code as one step of the gear-shifter plan; the "As built" notes record where the code went
@@ -131,7 +131,7 @@ codeword and the CPM lock fail before the data does (forced fsk16r25-r1/3 sessio
 them at awgn -19, mpp/mpd -17), so the receiver uses what it knows there. Nothing on air
 changes; `DATA2G_PRIME=0` (`link.PRIME`) turns all of it off for A/B runs. Adapted from
 ion-hf's primed reception (docs/net.md "Primed reception"; its author relicensed the code
-for Data2G).
+for QRQ-Delta).
 
 - **Primed controls** (`Station.expect`, `ModemRx.decode_known`). A control codeword that
   fails blind, as an `ARQ_DUP` pair and pinned on its padding (§3), is decoded again under
@@ -1238,8 +1238,8 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
     slowest mode that fit a line.
 - **Commands:** MYCALL, LISTEN ON/OFF, CONNECT from to, DISCONNECT, ABORT,
   BW500 / BW2300 / BW2750, and CQFRAME call bw.
-  - **ACCEPT [host]:port** (Data2G) is LISTEN ON with the session's data on a
-    connection Data2G makes to host:port (default: the address the command client connected from) when it answers a call,
+  - **ACCEPT [host]:port** (QRQ-Delta) is LISTEN ON with the session's data on a
+    connection QRQ-Delta makes to host:port (default: the address the command client connected from) when it answers a call,
     instead of the data port. One session at a time, as with LISTEN.
     - If the connection fails (1 s timeout), the call is refused (CONNECT_NAK 4).
     - When the far end closes it, the session disconnects gracefully.
@@ -1252,7 +1252,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
     way.
   - Any station that hears one, listening or not, notifies its host with
     `CQFRAME call bw`.
-  - **HAND** (Data2G: the D2G net's show of hands; waveform in data2g/hand.py,
+  - **HAND** (QRQ-Delta: the D2G net's show of hands; waveform in data2g/hand.py,
     design in docs/hand-burst.md, measured on the hand-burst-sim
     branch). Like the BCAST statuses, the hand lines go only to a client that
     has sent DATA2G ON or a HAND command. A command client that leaves
@@ -1410,7 +1410,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
     and any after them in ROBUST_WIDE (fsk8w50-r1/2), for fast fading / extreme
     Doppler: nothing is measured before a session. With fewer retries the last
     goes in ROBUST_WIDE, unless it is the only one (RETRIES 1: ROBUST_CONNECT).
-  - **DATA2G ON / OFF** marks a client that knows Data2G. Off again when the
+  - **DATA2G ON / OFF** marks a client that knows QRQ-Delta. Off again when the
     command client leaves. With it on:
     - BUFFER is the plain VARA count (no next-burst credit).
     - CLEANTXBUFFER reports host byte offsets (below).
@@ -1452,7 +1452,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
       client can match them to what it wrote without BUFFER arithmetic (data
       still in the socket would skew that).
       - `CLEANTXBUFFER OK drop_from drop_to limbo_from limbo_to`. drop_to is
-        every byte Data2G has read (n, below, if that is less); later writes are
+        every byte QRQ-Delta has read (n, below, if that is less); later writes are
         kept. An empty limbo is `drop_from drop_from`. A second clean before the
         limbo settles repeats it.
       - `CLEANTXBUFFER n` drops only bytes before offset n; those from n on,
@@ -1474,7 +1474,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
   next-burst credit for VARA clients; when a session ends with bytes unacked,
   the plain count goes once before its DISCONNECTED and stands, unrepeated,
   until the next write or CONNECTED), PTT ON/OFF, BUSY ON/OFF, PENDING /
-  CANCELPENDING, and a Data2G-specific `MODE name`; to VARA clients also
+  CANCELPENDING, and a QRQ-Delta-specific `MODE name`; to VARA clients also
   `SN snr` and `BITRATE (level) bps TX|RX`, unasked (above).
 - **PENDING:** while listening, a CONNECT header (`docs/pending-header.md`,
   pseudo-submode carrying an FNV-1a callee-callsign hash: 6 bits on `w`, 5 bits

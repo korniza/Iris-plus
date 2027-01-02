@@ -2,7 +2,7 @@
 \chapter{Connected ARQ Protocol: Burst Framing, Compression, and Nods}
 \label{ch:arq-framing}
 
-Data2G's connected ARQ protocol is a symmetric, half-duplex, turn-based selective-repeat HARQ transport. Both directions---the caller (\textbf{ISS} / master, $\code{direction} = 0$) and the callee (\textbf{IRS}, $\code{direction} = 1$)---use a single unified burst slot layout, carry bidirectional stream data simultaneously when queued, and recommend the peer's next transmission mode and burst duration from real-time receiver measurements.
+QRQ-Delta's connected ARQ protocol is a symmetric, half-duplex, turn-based selective-repeat HARQ transport. Both directions---the caller (\textbf{ISS} / master, $\code{direction} = 0$) and the callee (\textbf{IRS}, $\code{direction} = 1$)---use a single unified burst slot layout, carry bidirectional stream data simultaneously when queued, and recommend the peer's next transmission mode and burst duration from real-time receiver measurements.
 
 \section{Turn-Based Burst Slot Layout}
 \label{sec:arq-burst-layout}
@@ -144,10 +144,10 @@ A station is \textbf{not required} to transmit in the peer's recommended mode or
 Nevertheless, following the peer's latest valid recommendation on fresh turns is \RECOMMENDED{} (\SHOULD{}): only the peer's receiver directly observes the forward propagation path, local QRM/QRN, and stored HARQ soft-buffer credit, and a peer employing primed control reception (Section~\ref{sec:arq-watchdog}) prioritizes its recommended reply mode when probing sub-threshold bursts. Common cases where a sender intentionally overrides a recommendation include finishing in-flight resends without re-slicing, stepping down during caller timeout escalation (Section~\ref{sec:arq-timers}), honoring local transmitter constraints, or sending an eligible codewordless Nod (Section~\ref{sec:nods}).
 
 \begin{infonote}{Design Note: Mode Recommendations in Place of Channel State Information}
-Unlike link-adaptation protocols that feed quantized Channel State Information (CSI)---such as scalar SNR or SINR reports---back to the transmitter, each Data2G station runs its own rate-selection policy on received bursts and sends a concrete \textbf{mode and burst-size recommendation} back to the peer. This division of responsibility has two deliberate architectural benefits:
+Unlike link-adaptation protocols that feed quantized Channel State Information (CSI)---such as scalar SNR or SINR reports---back to the transmitter, each QRQ-Delta station runs its own rate-selection policy on received bursts and sends a concrete \textbf{mode and burst-size recommendation} back to the peer. This division of responsibility has two deliberate architectural benefits:
 \begin{enumerate}
   \item \textbf{Richer Real-Time Context Without Feedback Overhead:} Over an HF control channel where an entire ACK or CPM control codeword holds only $4$ to $20\text{ bytes}$, feeding raw channel measurements back in real time would collapse the receiver's view to one or two coarse scalars. Making the decision at the receiving end lets the gear shifter act directly on everything it observed while demodulating the burst---pilot SNR, multipath delay spread, Doppler spread, per-constellation mutual information across carriers, narrowband tone interference, accumulated HARQ soft-buffer credit on the peer's outstanding codewords, turnaround gap, and an online per-session calibration bias---compressing that entire state into a 6-bit mode code and 2-bit size hint.
-  \item \textbf{Implementation Freedom Over Measurements and Models:} Because only the recommended mode code crosses the wire, the protocol does not standardize \emph{what} channel metrics a receiver must measure or \emph{how} it maps them to expected throughput. A lightweight implementation using a simple SNR/Doppler threshold table and Data2G's neural outcome predictor (or future improved estimators) interoperate seamlessly without wire changes.
+  \item \textbf{Implementation Freedom Over Measurements and Models:} Because only the recommended mode code crosses the wire, the protocol does not standardize \emph{what} channel metrics a receiver must measure or \emph{how} it maps them to expected throughput. A lightweight implementation using a simple SNR/Doppler threshold table and QRQ-Delta's neural outcome predictor (or future improved estimators) interoperate seamlessly without wire changes.
 \end{enumerate}
 \end{infonote}
 
@@ -181,7 +181,7 @@ Unlike link-adaptation protocols that feed quantized Channel State Information (
 \section{ARQ Control Extension TLVs}
 \label{sec:arq-tlvs}
 
-Bytes $4 \dots n_{\text{ctl}} P_{\text{ctl}} - 1$ of the control stream carry TLVs sorted by ascending \code{type} according to Section~\ref{sec:tlv-rules}. Table~\ref{tab:arq-tlvs} specifies every TLV defined in Data2G~1.1. When building a burst on a constrained control codeword (such as CPM's single 20-byte control), optional hint/request TLVs are shed in order \code{T\_BUFFER}, \code{T\_CHAT}, \code{T\_REPLY} (first shortened to empty, then omitted), and \code{T\_DUPCTL} if needed to fit mandatory state TLVs.
+Bytes $4 \dots n_{\text{ctl}} P_{\text{ctl}} - 1$ of the control stream carry TLVs sorted by ascending \code{type} according to Section~\ref{sec:tlv-rules}. Table~\ref{tab:arq-tlvs} specifies every TLV defined in QRQ-Delta~1.1. When building a burst on a constrained control codeword (such as CPM's single 20-byte control), optional hint/request TLVs are shed in order \code{T\_BUFFER}, \code{T\_CHAT}, \code{T\_REPLY} (first shortened to empty, then omitted), and \code{T\_DUPCTL} if needed to fit mandatory state TLVs.
 
 \begin{table}[htbp]
 \centering
@@ -233,7 +233,7 @@ Across \emph{all} modes (OFDM and CPM alike), a \code{CONNECT} burst is a 1-code
 \toprule
 \textbf{Field} & \textbf{Width} & \textbf{Bit Offset} & \textbf{Definition} \\
 \midrule
-\code{version}   & $4\text{ b}$  & $159..156$ & Wire major version: \code{1} for all Data2G~1.x stations. \\
+\code{version}   & $4\text{ b}$  & $159..156$ & Wire major version: \code{1} for all QRQ-Delta~1.x stations. \\
 \code{caller}    & $54\text{ b}$ & $155..102$ & Caller callsign, base-40 packed (\S\ref{sec:pack-call-b40}). \\
 \code{callee}    & $54\text{ b}$ & $101..48$  & Destination callsign, base-40 packed (\S\ref{sec:pack-call-b40}). \\
 \code{nonce}     & $16\text{ b}$ & $47..32$   & Random 16-bit session nonce selected by caller. \\
@@ -274,7 +274,7 @@ A receiver \MUST{} discard a \code{CONNECT} whose caller is empty or has a space
 
 \begin{table}[htbp]
 \centering
-\caption{Data2G 1.1 Negotiated Capability (\code{caps}) and Peer-Constraint (\code{req}) Bits}
+\caption{QRQ-Delta 1.1 Negotiated Capability (\code{caps}) and Peer-Constraint (\code{req}) Bits}
 \label{tab:caps-req}
 \small
 \begin{tabularx}{\textwidth}{@{}llrlX@{}}

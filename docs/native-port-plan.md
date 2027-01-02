@@ -26,7 +26,7 @@ Decisions (approved 2026-10-02):
 
 Same reasons as SSTVAE (`~/code/SSTVAE/docs/native-app.md`, "Audio: use
 QtMultimedia"). A Python audio callback needs the GIL on the host's realtime
-thread. Data2G already shows it:
+thread. QRQ-Delta already shows it:
 - c2cdb75: TX moved to a callback FIFO because a main thread holding the GIL
   made 1024-frame buffers late.
 - 157ca38: a blocking capture read dropped 35-51 s of input per session, with
@@ -532,7 +532,7 @@ Reference behaviour, unchanged in Python, ported as is:
 
 SSTVAE (not changed from here):
 - TSan found a race in `RigController::wait_for_shutdown` (polls
-  `weak_ptr::expired()`, a relaxed load); fixed in the Data2G copy with a
+  `weak_ptr::expired()`, a relaxed load); fixed in the QRQ-Delta copy with a
   release/acquire flag.
 - Its C++ firwin uses Hamming 0.46 where scipy uses `1 - 0.54` (1 ulp).
 
@@ -679,7 +679,7 @@ Not done:
 
 Not planned, low priority, but no choice may rule it out. In practice:
 - `core/` has no Qt Widgets, no desktop-only APIs and no filesystem paths
-  for data. Everything Data2G loads (ldpc_shifts, header codes, format
+  for data. Everything QRQ-Delta loads (ldpc_shifts, header codes, format
   perms, constellations, predictor, capacity tables, clip constants, zdict)
   is compiled into the binary as generated tables, so there is nothing to
   locate at runtime.

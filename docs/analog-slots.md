@@ -1,42 +1,42 @@
-# Analog slots: client-defined latents over Data2G
+# Analog slots: client-defined latents over QRQ-Delta
 
 Status: shelved, 2026-10-21 (drafted 2026-10-18). Part 97 rules out the
 mixed data and analog session; see Regulatory. Nothing here is decided
 beyond what "Agreed" marks.
 
-TLDR: Data2G carries bursts of real values for a client, instead of
+TLDR: QRQ-Delta carries bursts of real values for a client, instead of
 codewords. It owns sync, a digital control codeword, pilots, equalization,
 clipping and framing. The client owns the meaning (a neural codec's
 latents) and its model. Both directions carry Gaussian messages: values
 with a weight per value.
 
-- Transmit: values and importance. Importance steers what only Data2G can
+- Transmit: values and importance. Importance steers what only QRQ-Delta can
   do: where clip distortion lands, which carriers a value rides.
 - Receive: values in the sender's units and their precision (per-value SNR),
   the analog counterpart of a digital slot's LLRs.
 - Open: the header (a new analog format, told apart by keying or its own
   preamble), how the receiver learns the sender's importance profile, and
-  whether Data2G or the client combines resends.
+  whether QRQ-Delta or the client combines resends.
 
 ## Why
 
-Data2G's own traffic is lossless, long-block and has an ARQ return path.
+QRQ-Delta's own traffic is lossless, long-block and has an ARQ return path.
 Separate source and channel coding is near optimal there. A neural codec's
 latents (SSTVAE's pictures, FreeDV RADE's speech) are where a joint
 approach wins: noise adds to a latent instead of breaking a bitstream, so
 quality falls gently, and one transmission serves every receiver at its
 own SNR (broadcast groups).
 
-Putting that inside Data2G, instead of beside it, gives such a codec:
+Putting that inside QRQ-Delta, instead of beside it, gives such a codec:
 
-- Data2G's acquisition, header-less timed reception and identity. SSTVAE's
+- QRQ-Delta's acquisition, header-less timed reception and identity. SSTVAE's
   README puts its cliff at acquisition, below about -2 dB on fading.
 - A feedback channel: the receiver reports what arrived, and the sender
   refines what was weak (deep JSCC with feedback, Kurka and Gündüz).
 - Broadcast groups and sessions, for free.
 
-It keeps the model out of Data2G. A client brings its own (SSTVAE's ~40 MB
-checkpoint, RADE's), and Data2G stays a modem.
+It keeps the model out of QRQ-Delta. A client brings its own (SSTVAE's ~40 MB
+checkpoint, RADE's), and QRQ-Delta stays a modem.
 
 Example clients:
 
@@ -46,7 +46,7 @@ Example clients:
 
 ## Division of labour (agreed)
 
-| Data2G | Client |
+| QRQ-Delta | Client |
 |---|---|
 | Preamble, header, the burst's control codeword (session or group, sequence, layer) | What the values mean |
 | Pilots, channel estimate, equalization | Encoder and decoder (its model) |
@@ -66,11 +66,11 @@ client can pre-scale itself, and the receiver couldn't undo an allocation
 it doesn't know. It earns its own field only for what the client can't do:
 
 - **Clipping.** Push clip distortion onto low-importance values, as ACE
-  pushes it onto 16-QAM's outer points. The strongest reason: Data2G owns
+  pushes it onto 16-QAM's outer points. The strongest reason: QRQ-Delta owns
   the clipper and its headroom.
 - **Placement.** Important values on carriers and symbols with the best
   estimates (near pilots, mid-band).
-- **Resends.** What a repeat should favour, if Data2G does the combining.
+- **Resends.** What a repeat should favour, if QRQ-Delta does the combining.
 
 ### Receive: values and precision
 
@@ -85,7 +85,7 @@ the precision of de-emphasized values. Two ways:
 - The receiver knows the sender's importance profile: fixed per client, or
   a few bits in the control codeword. Probably enough for SSTVAE and RADE,
   whose importance is a fixed function of latent position.
-- Data2G measures clip noise per importance class and reports it, as
+- QRQ-Delta measures clip noise per importance class and reports it, as
   `clip_ratio` does per submode today.
 
 ## Burst format
@@ -106,7 +106,7 @@ the precision of de-emphasized values. Two ways:
   (per-segment SNR), and the sender decides: repeat the weakest values,
   send the next refinement layer, or stop.
 - Combining is precision-weighted averaging, precisions adding, as soft
-  bits add in `codes.combine`. Data2G could do it under the client's key
+  bits add in `codes.combine`. QRQ-Delta could do it under the client's key
   (as `ModemRx`'s store does); leaving it to the client is simpler and
   allows refinements that aren't repeats.
 
@@ -114,7 +114,7 @@ the precision of de-emphasized values. Two ways:
 
 - Interleaving spans one burst, not a whole picture or message.
 - The gear shifter's outcome model predicts decode probability, which means
-  nothing for analog. The client picks band and size; Data2G reports SNR
+  nothing for analog. The client picks band and size; QRQ-Delta reports SNR
   and spread.
 - Analog values can't be decision-directed pilots. A mostly analog burst
   gets DD from its digital slots only.
@@ -123,7 +123,7 @@ the precision of de-emphasized values. Two ways:
 ## Regulatory (US, Part 97)
 
 Analog latents are arguably "image" (SSTVAE) or "phone" (RADE), with
-Data2G's digital framing incidental. But almost nowhere in the HF bandplan
+QRQ-Delta's digital framing incidental. But almost nowhere in the HF bandplan
 allows both data and image or phone, so:
 
 - A session can't mix analog slots with ordinary data without changing
@@ -140,7 +140,7 @@ allows both data and image or phone, so:
   value count, client protocol id).
 - How the receiver learns the importance profile: fixed per client
   protocol, or signalled in control.
-- Who combines resends: Data2G or the client.
+- Who combines resends: QRQ-Delta or the client.
 - Whether the client's values must arrive bounded with stated statistics,
   or the clip headroom is part of the contract. SSTVAE's model was trained
   through its own clipper.

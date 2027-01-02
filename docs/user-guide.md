@@ -1,16 +1,16 @@
-# Data2G User's Guide
+# QRQ-Delta User's Guide
 
-For Data2G 1.0.0. In this fork the program is called **QRQ-Delta** on screen, and **QRQ-Delta HF** in the titles of the HF version that this guide describes. The HF programs, such as `data2g-gui`, and their settings keep their names. QRQ-Delta is created and maintained by SY1EKQ.
+For the HF version, 1.0.0, which has **QRQ-Delta HF** in its titles. The VHF/UHF version is called **QRQ-Delta**, and most of this guide applies to it too. The HF programs, such as `data2g-gui`, and their settings have names of their own, given here as you will find them. QRQ-Delta is created and maintained by SY1EKQ.
 
-Data2G is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
+QRQ-Delta is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
 
 This guide assumes you know your way around an HF station. It doesn't assume you have used digital modes before.
 
 ## Contents
 
-1. [What Data2G is, and what it isn't](#1-what-data2g-is-and-what-it-isnt)
+1. [What QRQ-Delta is, and what it isn't](#1-what-data2g-is-and-what-it-isnt)
 2. [Installing](#2-installing)
-3. [Running Data2G: three front ends](#3-running-data2g-three-front-ends)
+3. [Running QRQ-Delta: three front ends](#3-running-data2g-three-front-ends)
 4. [Connecting to your radio](#4-connecting-to-your-radio)
 5. [Connecting applications](#5-connecting-applications)
 6. [How the modem works](#6-how-the-modem-works)
@@ -22,46 +22,46 @@ This guide assumes you know your way around an HF station. It doesn't assume you
 12. [Getting help](#12-getting-help)
 13. [Glossary](#13-glossary)
 
-## 1. What Data2G is, and what it isn't
+## 1. What QRQ-Delta is, and what it isn't
 
-Data2G is a modem. It does one job: it carries bytes between two stations (or from one station to many), as fast as the band allows, and it makes sure they arrive intact.
+QRQ-Delta is a modem. It does one job: it carries bytes between two stations (or from one station to many), as fast as the band allows, and it makes sure they arrive intact.
 
-On its own it doesn't do anything you can see. There is no chat window and no mailbox. Those come from separate applications that connect to Data2G over your computer's network and ask it to carry their data. A typical station looks like this:
+On its own it doesn't do anything you can see. There is no chat window and no mailbox. Those come from separate applications that connect to QRQ-Delta over your computer's network and ask it to carry their data. A typical station looks like this:
 
 ```
-  chat or email app  <-- TCP -->  Data2G  <-- audio + PTT -->  radio  <-->  antenna
+  chat or email app  <-- TCP -->  QRQ-Delta  <-- audio + PTT -->  radio  <-->  antenna
 ```
 
 So getting on the air takes three things:
 
-1. Data2G installed and running (sections 2 and 3).
-2. Data2G talking to your radio: receive audio, transmit audio, and a way to key the transmitter (section 4).
-3. At least one application talking to Data2G (section 5).
+1. QRQ-Delta installed and running (sections 2 and 3).
+2. QRQ-Delta talking to your radio: receive audio, transmit audio, and a way to key the transmitter (section 4).
+3. At least one application talking to QRQ-Delta (section 5).
 
 Two things to know before you start:
 
-- Both ends of a contact need Data2G. It speaks the same application interface as the VARA HF modem, so many programs written for VARA work with it, but the signal on the air is its own. A Data2G station can't connect to a VARA station.
-- Data2G is beta-quality software, but it has proved fairly reliable. As of version 1.0 the on-air protocol is stable, and isn't expected to change for some time. Versions before 1.0 may not be able to talk to it. If you can't connect to someone, check that you are both running 1.0 or later. Don't rely on it for anything safety-related.
+- Both ends of a contact need QRQ-Delta. It speaks the same application interface as the VARA HF modem, so many programs written for VARA work with it, but the signal on the air is its own. A QRQ-Delta station can't connect to a VARA station.
+- QRQ-Delta is beta-quality software, but it has proved fairly reliable. As of version 1.0 the on-air protocol is stable, and isn't expected to change for some time. Versions before 1.0 may not be able to talk to it. If you can't connect to someone, check that you are both running 1.0 or later. Don't rely on it for anything safety-related.
 
 ### Applications known to work
 
 | Application | What it does |
 |---|---|
-| [Ragtime](https://github.com/baitisj/ragtime) | Chat written for Data2G: broadcast and connected messaging, file transfer. |
+| [Ragtime](https://github.com/baitisj/ragtime) | Chat made for this modem: broadcast and connected messaging, file transfer. |
 | [PixelQSO](https://github.com/tcarwash/pixelqso) | Collectable pixel-art QSO cards. |
-| [Pat](https://github.com/la5nta/pat) | Winlink email. Configure it as VARA HF. Peer-to-peer works. There are no Winlink gateways running Data2G yet. |
+| [Pat](https://github.com/la5nta/pat) | Winlink email. Configure it as VARA HF. Peer-to-peer works. There are no Winlink gateways running QRQ-Delta yet. |
 | [VarAC](https://www.varac-hamradio.com/) | Chat written for VARA. Works with a few glitches. Move away from its default calling frequencies so that you don't interfere with VARA users. |
 
-Anything that can use a KISS TNC over TCP, such as an APRS client, can also use Data2G's KISS port.
+Anything that can use a KISS TNC over TCP, such as an APRS client, can also use QRQ-Delta's KISS port.
 
 ## 2. Installing
 
-Downloads are on the [Releases page](https://github.com/arodland/Data2G/releases/latest). Each release has a table with one row per platform. Every download contains the same set of programs: the GUI, the web UI, the headless host, and two small tools (`data2g-monitor` and `data2g-audio-check`).
+The HF version has no published downloads yet: `tools/package_app.sh` in the source builds the packages named below. (For VHF/UHF, see the [README](../README.md).) Every package contains the same set of programs: the GUI, the web UI, the headless host, and two small tools (`data2g-monitor` and `data2g-audio-check`).
 
 ### What you need
 
 - A 64-bit computer. Most Intel or AMD PCs and every Apple Silicon Mac have plenty of power.
-- A Raspberry Pi 4 or 5 runs Data2G comfortably. A Pi 3B may be able to run it with some settings turned down (section 10). Use a 64-bit OS on the Pi if you can. A 32-bit build exists for older Pis and 32-bit installs (section 10).
+- A Raspberry Pi 4 or 5 runs QRQ-Delta comfortably. A Pi 3B may be able to run it with some settings turned down (section 10). Use a 64-bit OS on the Pi if you can. A 32-bit build exists for older Pis and 32-bit installs (section 10).
 - An SSB transceiver, a sound interface between it and the computer (built into many modern radios), and a way to key it: CAT control, a serial control line, or VOX.
 
 ### Windows
@@ -80,7 +80,7 @@ Download the `.dmg` for your Mac:
 - `data2g-1.0.0-macos-arm64.dmg` for Apple Silicon (M1 and later).
 - `data2g-1.0.0-macos-x86_64.dmg` for Intel Macs.
 
-Open it and drag Data2G to Applications. The first time Data2G opens the sound card, macOS asks for permission to use the microphone. Say yes: that is how Data2G hears your radio.
+Open it and drag `Data2G.app` to Applications. The first time QRQ-Delta opens the sound card, macOS asks for permission to use the microphone. Say yes: that is how QRQ-Delta hears your radio.
 
 The command-line programs live inside the app bundle:
 
@@ -119,9 +119,9 @@ Notes for Linux:
 - If the AppImage complains about FUSE, use the `.tar.gz`, or add `--appimage-extract-and-run` after the AppImage's name.
 - To use a serial port for CAT or PTT, your user must be allowed to open it. On most distributions that means being in the `dialout` group (`uucp` on Arch): `sudo usermod -aG dialout $USER`, then log out and back in.
 
-## 3. Running Data2G: three front ends
+## 3. Running QRQ-Delta: three front ends
 
-Data2G comes as three programs. All three contain the same modem and behave the same on the air. They differ only in how you watch and control it.
+QRQ-Delta comes as three programs. All three contain the same modem and behave the same on the air. They differ only in how you watch and control it.
 
 | Program | What you get | Use it when |
 |---|---|---|
@@ -145,7 +145,7 @@ The settings file is `data2g.conf`, in:
 | macOS | `~/Library/Preferences/Data2G` |
 | Linux | `~/.config/Data2G` |
 
-If a `data2g.conf` sits in the same folder as the program, Data2G uses that file instead. This is for a client such as RMS Trimode that starts one modem per radio and cannot pass `--config`: make one copy of the Data2G folder per radio, somewhere you can write to (not `Program Files`), and put a `data2g.conf` in each. An empty file will do. Start each copy once by hand and set its sound card, rig and KISS port, which must differ between copies. Then point each of the client's channels at its own copy.
+If a `data2g.conf` sits in the same folder as the program, QRQ-Delta uses that file instead. This is for a client such as RMS Trimode that starts one modem per radio and cannot pass `--config`: make one copy of the QRQ-Delta folder per radio, somewhere you can write to (not `Program Files`), and put a `data2g.conf` in each. An empty file will do. Start each copy once by hand and set its sound card, rig and KISS port, which must differ between copies. Then point each of the client's channels at its own copy.
 
 ### The GUI
 
@@ -179,7 +179,7 @@ About the password:
 
 ```
 data2g-host --list-audio-devices     # sound cards, by number and name
-data2g-host --list-rigs              # radio models Data2G can control
+data2g-host --list-rigs              # radio models QRQ-Delta can control
 data2g-host --list-modes             # every submode (section 6)
 ```
 
@@ -194,11 +194,11 @@ data2g-host --mycall W1AW --input-device USB --output-device USB \
 
 ## 4. Connecting to your radio
 
-Data2G needs three connections to the radio: audio from the receiver, audio to the transmitter, and a way to switch between receive and transmit (PTT). In the GUI these are all on the **Radio** tab of the Settings page. The web UI has the same fields on its Settings tab.
+QRQ-Delta needs three connections to the radio: audio from the receiver, audio to the transmitter, and a way to switch between receive and transmit (PTT). In the GUI these are all on the **Radio** tab of the Settings page. The web UI has the same fields on its Settings tab.
 
 ![The Radio tab of the Settings page](user-guide-img/gui-settings-rig.png)
 
-Start with **Radio interface**. The most common configuration is **Sound card**. **TCI** is for SDR radios whose software offers a TCI server (see below). With a sound card, the tab asks two more questions: which rig Data2G talks to over CAT, if any, and what keys the transmitter. Each shows only the fields its answer needs.
+Start with **Radio interface**. The most common configuration is **Sound card**. **TCI** is for SDR radios whose software offers a TCI server (see below). With a sound card, the tab asks two more questions: which rig QRQ-Delta talks to over CAT, if any, and what keys the transmitter. Each shows only the fields its answer needs.
 
 | Your setup | Radio | Keyed by |
 |---|---|---|
@@ -214,38 +214,38 @@ Start with **Radio interface**. The most common configuration is **Sound card**.
 - **Input**: the sound device that carries the radio's receive audio.
 - **Output**: the sound device that feeds the radio's transmit audio.
 - **Sample rate**: leave it at 48000 unless your device needs something else.
-- **Transmit level**: Data2G's transmit level in dB, at most 0. At 0 dB, a transmission's peaks are held at the sound card's full scale: the level is set before the burst is built, and a smooth limiter trims the few peaks that would go past it. A short burst can sit a little under (rarely more than 0.3 dB). Lower it to bring your radio's drive down, or if your sound card distorts when driven to full scale.
+- **Transmit level**: QRQ-Delta's transmit level in dB, at most 0. At 0 dB, a transmission's peaks are held at the sound card's full scale: the level is set before the burst is built, and a smooth limiter trims the few peaks that would go past it. A short burst can sit a little under (rarely more than 0.3 dB). Lower it to bring your radio's drive down, or if your sound card distorts when driven to full scale.
 
 For a radio with a built-in USB sound card, both devices usually have "USB Audio" in their names. Pick the radio's device for both, not your computer's speakers and microphone.
 
 ### Rig control and PTT
 
-Data2G uses the Hamlib library, which is built in, to control the radio. You don't need to install anything else.
+QRQ-Delta uses the Hamlib library, which is built in, to control the radio. You don't need to install anything else.
 
 **Rig control (CAT)**
 
-- **Radio**: your radio model. Start typing the model number ("7300") to search the list. **None** means no CAT: Data2G only keys the transmitter, or doesn't key at all. Picking a radio makes CAT the PTT if PTT was None; picking None does the reverse.
+- **Radio**: your radio model. Start typing the model number ("7300") to search the list. **None** means no CAT: QRQ-Delta only keys the transmitter, or doesn't key at all. Picking a radio makes CAT the PTT if PTT was None; picking None does the reverse.
 - **Device**: the serial port the radio's CAT interface appears as (`COM5`, `/dev/ttyUSB0`), or `host:port` for a networked rig.
 - **Serial**: baud rate and line settings. "Default" uses the usual values for the model. If CAT doesn't respond, set the baud rate to match the radio's menu.
-- **Frequency poll**: if set above zero, Data2G reads the dial frequency this often and shows it in the main window. It is only for display.
+- **Frequency poll**: if set above zero, QRQ-Delta reads the dial frequency this often and shows it in the main window. It is only for display.
 
 **PTT**
 
 - **Keyed by**: how to key the transmitter.
-  - **None (VOX or the application)**: Data2G never keys. Either the radio (or an interface such as a SignaLink) keys itself when it hears transmit audio, or the application keys it, following the `PTT ON` and `PTT OFF` messages Data2G sends on the command port. With the radio also None, Data2G uses no rig control at all. That also suits a receive-only monitoring station.
+  - **None (VOX or the application)**: QRQ-Delta never keys. Either the radio (or an interface such as a SignaLink) keys itself when it hears transmit audio, or the application keys it, following the `PTT ON` and `PTT OFF` messages QRQ-Delta sends on the command port. With the radio also None, QRQ-Delta uses no rig control at all. That also suits a receive-only monitoring station.
   - **CAT**: a command over the CAT link. The usual choice for modern radios. Offered only when a rig is chosen.
   - **DTR** or **RTS**: a serial control line, as used by many interface boxes. **Port** is the serial port whose line keys. Leave it empty to use the CAT rig's own port.
-  - **CM108**: a pin of the USB sound chip in a CM108-based interface, such as the TOADs Digital Interface and its daughterboards, the DRA series, the AIOC, or a home-built CM108 board. **Interface** lists the ones plugged in, by product name, sound card and USB port. Data2G remembers the USB port, so keep the interface in the same socket. "(the only one plugged in)" works whenever there is just one. **Refresh** lists them again after you plug one in. **Pin** is the GPIO that keys: 3 on almost every interface. On Linux, see "CM108 interfaces on Linux" below for the one-time permission setup. Windows and macOS need no setup.
+  - **CM108**: a pin of the USB sound chip in a CM108-based interface, such as the TOADs Digital Interface and its daughterboards, the DRA series, the AIOC, or a home-built CM108 board. **Interface** lists the ones plugged in, by product name, sound card and USB port. QRQ-Delta remembers the USB port, so keep the interface in the same socket. "(the only one plugged in)" works whenever there is just one. **Refresh** lists them again after you plug one in. **Pin** is the GPIO that keys: 3 on almost every interface. On Linux, see "CM108 interfaces on Linux" below for the one-time permission setup. Windows and macOS need no setup.
 - **Hold**: a control line held high or low for the whole session, for an interface powered from it. With DTR or RTS PTT it is the other line on the PTT port. Otherwise both lines on a serial CAT port. "Neither" leaves the line as the system opened the port.
 - **Transmit audio**: on radios with both a microphone input and a rear data input, which one a CAT key-up selects.
 
-If another program already controls the radio, there are two ways to share it. Run `rigctld` (Hamlib's network daemon) and choose the rig **Hamlib NET rigctl** (model 2) in Data2G, with the device left empty for `localhost:4532`. This is the default rig on a fresh install. Or let the other program own the radio and set Data2G's PTT to VOX.
+If another program already controls the radio, there are two ways to share it. Run `rigctld` (Hamlib's network daemon) and choose the rig **Hamlib NET rigctl** (model 2) in QRQ-Delta, with the device left empty for `localhost:4532`. This is the default rig on a fresh install. Or let the other program own the radio and set QRQ-Delta's PTT to VOX.
 
 The **Test CAT** button connects to the radio and reports its dial frequency. **Test PTT** keys the transmitter for half a second. Both act on the real radio at once, so have it on a dummy load or a clear frequency. While the modem is running with the settings shown, the tests use its connection to the radio. Test PTT is then refused during a transmission, a session or a sounding. If you have changed the rig settings but still use the same serial port, the test may report that the port is busy. Press **OK** to apply the new settings, then test again.
 
 ### CM108 interfaces on Linux
 
-Data2G keys a CM108 interface through its HID device, `/dev/hidrawN`, which most distributions let only root write to. Add a udev rule once that gives it to the `dialout` group, the one section 2 already puts you in for serial ports (`uucp` on Arch: change `GROUP` to match):
+QRQ-Delta keys a CM108 interface through its HID device, `/dev/hidrawN`, which most distributions let only root write to. Add a udev rule once that gives it to the `dialout` group, the one section 2 already puts you in for serial ports (`uucp` on Arch: change `GROUP` to match):
 
 ```
 echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0d8c", GROUP="dialout", MODE="0660"' | \
@@ -262,9 +262,9 @@ data2g-host --mycall W1AW --input-device "USB Audio" --output-device "USB Audio"
 
 ### Transmit options
 
-- **Mode on connect**: Data2G can put the radio in USB or its data mode (USB-D, DIGU, PKT) when it starts. "None" leaves the radio as you set it.
+- **Mode on connect**: QRQ-Delta can put the radio in USB or its data mode (USB-D, DIGU, PKT) when it starts. "None" leaves the radio as you set it.
 - **PTT delays**: how long to wait after keying before sending audio (**On**, 100 ms by default) and how long to hold the key after the audio ends (**Off**, 50 ms). Raise the On delay if your radio or amplifier is slow to switch and the start of each transmission is cut off.
-- **Build ahead**: how much of a long transmission Data2G prepares before keying (1000 ms by default; `--tx-prebuffer-ms` on the command line). The rest is prepared while it plays, so a long burst goes on the air sooner on a slow computer such as a Raspberry Pi. Raise it if the log reports "build behind the air"; 0 prepares every transmission completely before keying.
+- **Build ahead**: how much of a long transmission QRQ-Delta prepares before keying (1000 ms by default; `--tx-prebuffer-ms` on the command line). The rest is prepared while it plays, so a long burst goes on the air sooner on a slow computer such as a Raspberry Pi. Raise it if the log reports "build behind the air"; 0 prepares every transmission completely before keying.
 
 ### TCI
 
@@ -280,15 +280,15 @@ On the headless host, a sound card or radio flag on the command line (`--input-d
 - Turn off speech processing, transmit equalisation, noise reduction, noise blankers and notch filters for the data input. They are built for voice and damage data signals.
 - Set the transmit level so that the radio reaches the power you want with little or no ALC action. Overdriving makes your signal wider and harder to decode, not stronger.
 - Set the receive level using the meter beside the waterfall (section 7). Band noise should sit well up the bar in the green, and **CLIP** should never appear.
-- Data2G transmissions can be long and close to full power for their whole length. Respect your radio's duty cycle rating. Many 100 W radios are happier at 30 to 50 W on data.
+- QRQ-Delta transmissions can be long and close to full power for their whole length. Respect your radio's duty cycle rating. Many 100 W radios are happier at 30 to 50 W on data.
 
 <!-- FM is not in releases yet (release.yml: fm: false). Remove this comment's markers when it ships.
 
 ### FM radios (VHF/UHF)
 
-These notes apply to the FM build of Data2G.
+These notes apply to the FM build of QRQ-Delta.
 
-- **Where it is.** The same download holds both. Start **Data2G FM** from its own shortcut (Windows), app (macOS) or desktop entry (Linux; from the AppImage, `Data2G.AppImage fm`). Its programs are `data2g-fm`, `data2g-host-fm` and `data2g-web-fm`. It keeps its own settings, in `Data2G/data2g-fm.conf` beside the HF profile's `data2g.conf`. Both use the same default ports, which client applications expect, so to run HF and FM at once, change the ports of one of them (and in the client that uses it).
+- **Where it is.** The same download holds both. Start **QRQ-Delta** from its own shortcut (Windows), app (macOS) or desktop entry (Linux; from the AppImage, `data2g-1.0.0-linux-x86_64.AppImage fm`). Its programs are `qrq-delta`, `qrq-delta-host` and `qrq-delta-web`. It keeps its own settings, in `QRQ-Delta/qrq-delta.conf`, apart from the HF version's `data2g.conf`. Both use the same default ports, which client applications expect, so to run HF and FM at once, change the ports of one of them (and in the client that uses it).
 
 - **TX path.** Set **TX path** to **flat** for a radio's 9600 or data port (no pre-emphasis), and to **mic** for a microphone or speaker-mic input. A ping says when this looks wrong.
 - **Ping.** Ping another station before a session (`PING call` on the host's command port). One exchange measures both directions, and reports how much audio band the path carries (NARROW or WIDE) and whether your transmit level suits your radio. Follow its advice on the level.
@@ -302,26 +302,26 @@ These notes apply to the FM build of Data2G.
 
 ### Your callsign
 
-Enter it under Settings, Station, **Callsign**. Most applications also send their own callsign to Data2G when they connect, and that takes over while they are connected.
+Enter it under Settings, Station, **Callsign**. Most applications also send their own callsign to QRQ-Delta when they connect, and that takes over while they are connected.
 
 ## 5. Connecting applications
 
-Applications talk to Data2G over TCP. There are two interfaces.
+Applications talk to QRQ-Delta over TCP. There are two interfaces.
 
 | Interface | Default port | For |
 |---|---|---|
 | Command and data (VARA-compatible) | 8300 and 8301 | Connected sessions: one station to one station, with guaranteed delivery. Email, file transfer, keyboard chat. |
 | KISS | 8100 | Broadcast: unconnected packets that anyone can hear. APRS, nets, group chat. |
 
-These are the same port numbers the VARA HF modem uses. An application set up for "VARA HF" on the same computer will normally find Data2G with no changes. Data2G reports itself as a registered copy, so applications that reduce their features for unregistered VARA don't.
+These are the same port numbers the VARA HF modem uses. An application set up for "VARA HF" on the same computer will normally find QRQ-Delta with no changes. QRQ-Delta reports itself as a registered copy, so applications that reduce their features for unregistered VARA don't.
 
 In the application's VARA or modem settings:
 
 - Host: `127.0.0.1` or `localhost`.
 - Command port: `8300`. The data port is always the command port plus one, so `8301`.
 - KISS port, if the application uses it: `8100`.
-- PTT: let Data2G key the radio. If the application has its own "PTT via modem" or "key the rig myself" choice, turn its own keying off unless you have set Data2G to not control the rig.
-- Bandwidth: the application chooses 500 Hz or 2300/2750 Hz for each session. Choose 500 Hz when you are in a narrow-band segment of the band plan. Data2G then stays inside 500 Hz for that session. This also covers calls you answer: a station that calls you with a wider setting is held to 500 Hz as soon as it hears your answer, but its first call goes out at its own width.
+- PTT: let QRQ-Delta key the radio. If the application has its own "PTT via modem" or "key the rig myself" choice, turn its own keying off unless you have set QRQ-Delta to not control the rig.
+- Bandwidth: the application chooses 500 Hz or 2300/2750 Hz for each session. Choose 500 Hz when you are in a narrow-band segment of the band plan. QRQ-Delta then stays inside 500 Hz for that session. This also covers calls you answer: a station that calls you with a wider setting is held to 500 Hz as soon as it hears your answer, but its first call goes out at its own width.
 
 As an example, Pat's `varahf` section looks like this at the time of writing:
 
@@ -336,17 +336,17 @@ As an example, Pat's `varahf` section looks like this at the time of writing:
 
 ### Using different ports
 
-If something else on the computer already uses these ports (VARA itself, for example), change Data2G's under Settings, Computer, **Ports**, or with `--command-port` and `--kiss-port`. Then enter the same numbers in the application. Remember that the data port follows the command port: command port 8500 means data on 8501.
+If something else on the computer already uses these ports (VARA itself, for example), change QRQ-Delta's under Settings, Computer, **Ports**, or with `--command-port` and `--kiss-port`. Then enter the same numbers in the application. Remember that the data port follows the command port: command port 8500 means data on 8501.
 
-RMS Trimode starts the modem itself: give it `data2g-gui.exe` as its Vara program. It passes its own address and command port (`TCPIP 127.0.0.1 8300`), which Data2G uses for that run in place of the saved ones.
+RMS Trimode starts the modem itself: give it `data2g-gui.exe` as its Vara program. It passes its own address and command port (`TCPIP 127.0.0.1 8300`), which QRQ-Delta uses for that run in place of the saved ones.
 
 ### Running the application on another computer
 
-By default Data2G only accepts connections from the computer it runs on. To let an application on a laptop reach Data2G on the shack PC:
+By default QRQ-Delta only accepts connections from the computer it runs on. To let an application on a laptop reach QRQ-Delta on the shack PC:
 
-1. On the Data2G machine, set **Listen address** (Settings, Computer, Ports) to `0.0.0.0`, which means "any network interface". From the command line this is `--listen 0.0.0.0`. You can also enter one specific address of the machine to listen on that network only.
+1. On the QRQ-Delta machine, set **Listen address** (Settings, Computer, Ports) to `0.0.0.0`, which means "any network interface". From the command line this is `--listen 0.0.0.0`. You can also enter one specific address of the machine to listen on that network only.
 2. If the machine has a firewall, allow incoming TCP on 8300, 8301 and 8100.
-3. In the application, replace `127.0.0.1` with the Data2G machine's address, for example `192.168.1.40`.
+3. In the application, replace `127.0.0.1` with the QRQ-Delta machine's address, for example `192.168.1.40`.
 
 The command, data and KISS ports have no password. Anyone who can reach them can transmit with your station. Open them only on a network you trust.
 
@@ -358,7 +358,7 @@ You don't need this section to operate, but it explains what you will see and he
 
 ### Bursts and turns
 
-Data2G is half duplex: stations take turns. Each transmission is a burst, lasting from under a second to about 12 seconds on most modes, and up to about 24 seconds on the slow FSK modes. A burst begins with a short preamble and header that tell the receiver which submode follows, then one or more codewords. A codeword is a block of data with its own error correction and its own checksum, so the receiver knows exactly which blocks arrived and which didn't.
+QRQ-Delta is half duplex: stations take turns. Each transmission is a burst, lasting from under a second to about 12 seconds on most modes, and up to about 24 seconds on the slow FSK modes. A burst begins with a short preamble and header that tell the receiver which submode follows, then one or more codewords. A codeword is a block of data with its own error correction and its own checksum, so the receiver knows exactly which blocks arrived and which didn't.
 
 ### Connected operation
 
@@ -377,23 +377,23 @@ Every burst acknowledges the previous one, codeword by codeword. Only the codewo
 
 A resend is not a plain copy. It carries different error-correction bits from the first attempt, and the receiver combines both attempts. Two damaged copies will often decode together when neither would alone. This is called hybrid ARQ, and it is the reason a "failed" burst is rarely wasted airtime.
 
-On the slowest FSK modes even a minimal acknowledgment burst takes about five seconds. When a reply has nothing new to say beyond "got it, carry on", Data2G can send a nod instead: a short sequence of tones that only the two stations in the session can recognise. A nod takes about half the airtime of the shortest FSK reply. Nods are on by default.
+On the slowest FSK modes even a minimal acknowledgment burst takes about five seconds. When a reply has nothing new to say beyond "got it, carry on", QRQ-Delta can send a nod instead: a short sequence of tones that only the two stations in the session can recognise. A nod takes about half the airtime of the shortest FSK reply. Nods are on by default.
 
 If a whole burst goes unanswered, the sender repeats it, then falls back to smaller bursts and tougher modes, and finally to short probes every 10 seconds. If nothing is heard for 90 seconds, the link is declared lost.
 
 ### Broadcast operation
 
-Broadcast packets go out once, to anyone listening. Data2G itself provides no acknowledgments and no resends for them, so delivery isn't guaranteed. Error correction still applies, and a packet that arrives damaged beyond repair is thrown away, never delivered wrong.
+Broadcast packets go out once, to anyone listening. QRQ-Delta itself provides no acknowledgments and no resends for them, so delivery isn't guaranteed. Error correction still applies, and a packet that arrives damaged beyond repair is thrown away, never delivered wrong.
 
 An application is free to build its own acknowledgments and repeats on top of broadcast, and some do. Ragtime, for example, can ask for the missing pieces of a broadcast file. If you know networking, connected mode is to broadcast as TCP is to UDP.
 
 Applications use broadcast for things that are naturally one-to-many: calling CQ, position beacons, net traffic, group chat. An application can keep its traffic separate from other applications' by opening a named broadcast group. It can also choose which submode its packets use. The default is a slow, robust one.
 
-Before a broadcast transmission, Data2G waits for the frequency to be clear. Broadcasts are held while a connected session is in progress.
+Before a broadcast transmission, QRQ-Delta waits for the frequency to be clear. Broadcasts are held while a connected session is in progress.
 
 ### The gear shifter
 
-HF conditions change by the minute. A mode that flies at noon may not get a single bit through at dusk. Data2G therefore picks a mode for every burst.
+HF conditions change by the minute. A mode that flies at noon may not get a single bit through at dusk. QRQ-Delta therefore picks a mode for every burst.
 
 The choice is made by the receiving station, because it is the one that knows how well it is hearing. After each burst it measures the signal: how strong, how noisy, how fast it is fading. A small neural network, trained on thousands of simulated contacts, estimates how likely each submode is to get through under those conditions. The receiver recommends the mode that should deliver the most data, and the sender uses it for its next burst.
 
@@ -407,7 +407,7 @@ Things worth knowing:
 
 ### Reading a mode name
 
-Data2G has 79 submodes. You never choose one yourself in a connected session, but their names appear in the burst log and the monitor, and they are easier to follow once you can read them. A name has up to three parts:
+QRQ-Delta has 79 submodes. You never choose one yourself in a connected session, but their names appear in the burst log and the monitor, and they are easier to follow once you can read them. A name has up to three parts:
 
 ```
    w48 - 16qam - r3/4
@@ -471,7 +471,7 @@ Why so many? Most modems have a ladder of a dozen or so modes ordered from slow 
 
 ### Identification
 
-Data2G identifies your station for you. In a session it sends a short ID burst carrying your callsign at least every ten minutes and once more when the session ends. Any Data2G station listening can decode it. If you also want an ID that people without Data2G can copy, turn on **CW ID** in the settings to add your callsign in Morse.
+QRQ-Delta identifies your station for you. In a session it sends a short ID burst carrying your callsign at least every ten minutes and once more when the session ends. Any QRQ-Delta station listening can decode it. If you also want an ID that people without QRQ-Delta can copy, turn on **CW ID** in the settings to add your callsign in Morse.
 
 Some licensing authorities require an identification that can be read without special software, such as CW. Knowing your own rules is your responsibility. If they require a CW ID, turn it on. It is off by default.
 
@@ -491,7 +491,7 @@ The waterfall shows received audio from 0 to 4 kHz, left to right, with time run
 
 - Signals you receive are drawn in indigo through violet and lavender to cream as they get stronger.
 - Your own transmissions are drawn in red through orange to cream, so you can tell the two sides of a contact apart at a glance.
-- A Data2G burst looks like a solid block: about 500 Hz wide around 1500 Hz for the narrow modes, and from about 350 to 2700 Hz for the widest. FSK modes show as a single tone hopping around inside its band.
+- A QRQ-Delta burst looks like a solid block: about 500 Hz wide around 1500 Hz for the narrow modes, and from about 350 to 2700 Hz for the widest. FSK modes show as a single tone hopping around inside its band.
 - Right-click the waterfall to change its speed (1, 2, 5 or 10 lines per second). Slower is easier on a small computer, and on a slow network link in the web UI. The same menu opens from the keyboard: Tab to the waterfall, then press the menu key or Shift+F10.
 
 **Level meter.** The bar beside the waterfall is the receive audio level, with its value in dBFS. Green is fine. Amber means you are close to the top. Red means the input is clipping, and the word **CLIP** appears and stays until you click it, or choose **Clear CLIP** from the waterfall's menu. Clipping distorts everything you receive, so turn the receive level down (the radio's audio output, or the sound card's input gain) until it stops.
@@ -502,7 +502,7 @@ The square plot beside the waterfall shows the last burst as the demodulator saw
 
 ### The contact
 
-- The large line says what the connected-mode side is doing: `Listening`, `Connecting to W1AW`, `Connected to W1AW`, `Disconnecting from W1AW`, `Not listening` (no application has asked Data2G to answer calls) or `Stopped`. Below it is the bandwidth limit agreed for the session.
+- The large line says what the connected-mode side is doing: `Listening`, `Connecting to W1AW`, `Connected to W1AW`, `Disconnecting from W1AW`, `Not listening` (no application has asked QRQ-Delta to answer calls) or `Stopped`. Below it is the bandwidth limit agreed for the session.
 - **Received** and **Sent**: the current rate in each direction, in bits per second (bps, or kbps from 1000 up), and below it the bytes delivered during this connection.
 - **SNR**: the signal-to-noise ratio of the last burst that decoded, and who sent it. It is the same number as in the burst log.
 - **Mode**: the submode of the session's most recent burst and its width.
@@ -515,8 +515,8 @@ The bottom line of the window has two more:
 
 ### BUSY and TX indicators
 
-- **BUSY** lights amber while Data2G hears a signal on the frequency, including a Data2G transmission whose start it missed. It can also stay lit for up to two minutes with nothing audible: a newer version's transmission that this version can't decode has asked for the frequency until then. Data2G holds back new calls and broadcasts while it is lit, so that it doesn't transmit over someone. Connected applications see it too, and many refuse to start a call while the channel is busy.
-- **TX** lights red while Data2G is transmitting, whether Data2G or the radio's VOX or the application keys the radio.
+- **BUSY** lights amber while QRQ-Delta hears a signal on the frequency, including a QRQ-Delta transmission whose start it missed. It can also stay lit for up to two minutes with nothing audible: a newer version's transmission that this version can't decode has asked for the frequency until then. QRQ-Delta holds back new calls and broadcasts while it is lit, so that it doesn't transmit over someone. Connected applications see it too, and many refuse to start a call while the channel is busy.
+- **TX** lights red while QRQ-Delta is transmitting, whether QRQ-Delta or the radio's VOX or the application keys the radio.
 
 ### Buttons
 
@@ -525,12 +525,12 @@ The bottom line of the window has two more:
 
 ### Burst log
 
-The table at the bottom lists every burst Data2G detects, newest first, whether or not it was meant for you.
+The table at the bottom lists every burst QRQ-Delta detects, newest first, whether or not it was meant for you.
 
 | Column | Meaning |
 |---|---|
 | Time | When the burst was heard, local time. |
-| From | The station that sent it. In a session, Data2G knows this if it heard the session's start, or an ID from either station since. An ID from an older version (1.0) doesn't say which of the two sent it, so the bursts then show as that station's session, for example `W1AW's session`. A dash means it can't tell, as with a broadcast that doesn't name its sender. |
+| From | The station that sent it. In a session, QRQ-Delta knows this if it heard the session's start, or an ID from either station since. An ID from an older version (1.0) doesn't say which of the two sent it, so the bursts then show as that station's session, for example `W1AW's session`. A dash means it can't tell, as with a broadcast that doesn't name its sender. |
 | Mode | The submode and the number of codewords, for example `w48-16qam-r1/2 x8`. |
 | SNR (dB) | The measured signal-to-noise ratio: peak envelope power over the noise in a 2500 Hz bandwidth. Negative numbers are normal for the slow modes. |
 | Result | What became of it (below). |
@@ -540,28 +540,28 @@ The table at the bottom lists every burst Data2G detects, newest first, whether 
 | OK | Every codeword decoded. |
 | Incomplete data (5/8) | Some codewords decoded, here 5 of 8. In a session the missing ones are resent and combined with what was received. |
 | Another session | The burst belongs to a session between other stations. Turn on **Monitor packets** to read it. |
-| Undecoded | The burst was received, but nothing in it could be read. Either it was too damaged, or it belongs to a session whose start Data2G didn't hear. |
+| Undecoded | The burst was received, but nothing in it could be read. Either it was too damaged, or it belongs to a session whose start QRQ-Delta didn't hear. |
 | Lost | The start of a burst was detected, but the rest couldn't be received. |
 
 A scattering of "Incomplete data" results in a session is normal and healthy. It means the gear shifter is running close to the limit of what the channel can carry, which is where the best throughput is. Rows of "Another session" or "Undecoded" while you are just listening are usually other people's contacts.
 
 ### Monitor
 
-With monitoring on, Data2G decodes every burst it hears and prints what is inside: your own transmissions and sessions, and other stations' calls, CQs, IDs and broadcasts. It works like the monitor window of a packet TNC. Monitoring keeps running whether or not the **Monitor** page is showing, so the scrollback is complete when you do open it.
+With monitoring on, QRQ-Delta decodes every burst it hears and prints what is inside: your own transmissions and sessions, and other stations' calls, CQs, IDs and broadcasts. It works like the monitor window of a packet TNC. Monitoring keeps running whether or not the **Monitor** page is showing, so the scrollback is complete when you do open it.
 
 ![The Monitor page during a session](user-guide-img/gui-monitor.png)
 
 Each burst gets an entry: the time, mode, size and SNR, then one or more lines saying what the burst was, then any data it carried. Your own transmissions are shown in orange and marked `TX`. Section 9 explains how to read the entries.
 
-**Follow other stations' sessions** shows the rest of what other stations send each other. Stations in a session leave out the start signal of most bursts to save time, and finding those takes a much wider search. Without this setting you see other sessions only in part. With it, BUSY also lights for those bursts, and the burst log lists them, as "Another session" once Data2G knows the session. It works while **Monitor packets** is on. During a session of your own, or a call, it pauses, and **Drop fronts in sessions** (section 8) decides what Data2G searches for. It uses much more CPU: about two thirds of one core on a Raspberry Pi CM4. It is off by default.
+**Follow other stations' sessions** shows the rest of what other stations send each other. Stations in a session leave out the start signal of most bursts to save time, and finding those takes a much wider search. Without this setting you see other sessions only in part. With it, BUSY also lights for those bursts, and the burst log lists them, as "Another session" once QRQ-Delta knows the session. It works while **Monitor packets** is on. During a session of your own, or a call, it pauses, and **Drop fronts in sessions** (section 8) decides what QRQ-Delta searches for. It uses much more CPU: about two thirds of one core on a Raspberry Pi CM4. It is off by default.
 
 **Payloads** switches between showing data as text or as a hex dump. **Clear** empties the display.
 
-Remember that connected sessions aren't private. Anyone running Data2G can read them, as the rules of amateur radio require.
+Remember that connected sessions aren't private. Anyone running QRQ-Delta can read them, as the rules of amateur radio require.
 
 ### Status bar
 
-The bottom line of the window shows your callsign, the ports Data2G is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `data2g-web`.
+The bottom line of the window shows your callsign, the ports QRQ-Delta is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `data2g-web`.
 
 ## 8. Settings reference
 
@@ -580,7 +580,7 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 ### Station
 
 - **Callsign**: your station's callsign.
-- **Mid-burst BUSY**: detects ongoing Data2G transmissions whose start was missed, lights BUSY and holds KISS broadcasts. Leave on; turn it off if passband interference keeps BUSY stuck on.<!-- FM, unhide when it ships: It is off by default on FM, where it hasn't been tested yet. -->
+- **Mid-burst BUSY**: detects ongoing QRQ-Delta transmissions whose start was missed, lights BUSY and holds KISS broadcasts. Leave on; turn it off if passband interference keeps BUSY stuck on.<!-- FM, unhide when it ships: It is off by default on FM, where it hasn't been tested yet. -->
 <!-- FM, unhide when it ships: - **TX audio path**: Mic for a microphone input, Flat for a 9600 or data port. -->
 - **CW ID**: adds a Morse ID (`DE` and your callsign, on 1500 Hz) to the normal ID bursts, or sends it in their place. The box beside it sets the speed, from 15 to 40 words per minute.
 
@@ -596,10 +596,10 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 
 ### Decoding
 
-- **Decode on a worker thread**: leave on. It lets Data2G keep listening for new signals while it decodes a long burst.
+- **Decode on a worker thread**: leave on. It lets QRQ-Delta keep listening for new signals while it decodes a long burst.
 - **Decoder effort**: how hard the error-correction decoder works on each burst before giving up. Higher values recover slightly more in deep fades and take longer on bursts that fail anyway. The default is 25. On a slow machine such as a Raspberry Pi 3B, try 15 or 20.
-- **Channel estimator**: a small neural network that corrects Data2G's estimate of the path for each burst, so that more of it decodes. It helps most when the signal fades fast, as on polar and near-vertical paths, and does little on a steady path. It changes only how your station receives, so the other station doesn't need it. HF only. A change applies from the next burst.
-  - **Off**: Data2G's ordinary estimate.
+- **Channel estimator**: a small neural network that corrects QRQ-Delta's estimate of the path for each burst, so that more of it decodes. It helps most when the signal fades fast, as on polar and near-vertical paths, and does little on a steady path. It changes only how your station receives, so the other station doesn't need it. HF only. A change applies from the next burst.
+  - **Off**: QRQ-Delta's ordinary estimate.
   - **Lite**, the default: the small network. It suits a Raspberry Pi 4 or better, where it adds about 0.25 s to the decode of a long burst.
   - **Full**: a larger network that does a little more. It needs a desktop computer. On a Raspberry Pi 4 it takes seconds per burst, too long to reply in time, and the link will stall.
 - **Rate margin** (`--rate-margin`): controls how much extra headroom your receiver asks for before recommending the faster modes (16QAM and above, and single-carrier). Without a margin, the gear shifter will pick a fast mode right at its threshold where a fraction of codewords fail on the first try and have to be recovered with extra LDPC iterations and decision-directed or turbo passes. Those passes cost far more CPU than a clean decode and can push a slower computer past its reply deadline. Adding margin steers the other station one step down the ladder until the faster mode has comfortable headroom, cutting receive CPU substantially for little or no loss in throughput (and often higher throughput on a slow computer, where fewer bursts overrun the decode budget). It leaves the slow QPSK and CPM modes untouched so weak-signal range isn't affected, changes only how your station receives, and takes effect immediately.
@@ -628,10 +628,10 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 - **Size limit**: the most space the log files may use, 1024 KB by default and 64 KB at least. The oldest files are deleted to stay under it. With two programs logging to one folder, it can go somewhat over.
 - **Folder**: where they go. In the GUI, **Help**, **Open log folder** opens it. Empty means the usual place:
 
-| Copy of Data2G | Folder |
+| Copy of QRQ-Delta | Folder |
 |---|---|
 | Windows, installed | `%LOCALAPPDATA%\Data2G\logs` |
-| Windows portable `.zip`, Linux `.tar.gz` | `logs` in the Data2G folder |
+| Windows portable `.zip`, Linux `.tar.gz` | `logs` in the QRQ-Delta folder |
 | macOS | `~/Library/Logs/Data2G` |
 | Linux AppImage | `~/.local/state/Data2G` |
 | Any copy but macOS's with its own `data2g.conf` beside the program (section 3) | `logs` beside the program |
@@ -660,7 +660,7 @@ A few options have no place in the dialogs. The ones an operator might want:
 
 ## 9. Monitoring the band
 
-Data2G's protocol is open, and any station can follow the traffic it hears. This is useful for seeing who is active, for checking how your own signal is being received at a second station, and for learning how the protocol behaves.
+QRQ-Delta's protocol is open, and any station can follow the traffic it hears. This is useful for seeing who is active, for checking how your own signal is being received at a second station, and for learning how the protocol behaves.
 
 There are two ways to monitor.
 
@@ -725,7 +725,7 @@ The first line of each entry is the time, the submode, the number of codewords, 
 | `HAND channel n` | One station's reply in a show of hands. The 16 hex digits are its contents, whose meaning belongs to the net application. |
 | `no Hands heard` | A show of hands got no reply that could be read here. |
 | `BCAST "group"` | Broadcast packets, with the group they were sent to and how many arrived. |
-| `BCAST "group": a newer format, not read` | Broadcast packets for that group from a newer version of Data2G than this one. This version can tell who they are for, but not read them. |
+| `BCAST "group": a newer format, not read` | Broadcast packets for that group from a newer version of QRQ-Delta than this one. This version can tell who they are for, but not read them. |
 | `unidentified` | Nothing in the burst could be checked. Either none of it decoded, or it belongs to a session whose start the monitor didn't hear. |
 | `header only: burst lost` | The start of a burst was detected and the rest was not received. |
 
@@ -768,20 +768,20 @@ A sounding sends every mode of the bands you choose, usually twice each, with yo
 3. Choose the bands. **Narrow** is the modes up to 500 Hz wide, about 6 minutes. **Wide** is the wider ones, about 4 minutes. **All** is both, about 10 minutes. Change **Repeats** to send each mode more or fewer times than 2. The exact duration is shown below.
 4. Find a clear frequency and click **Send**. The button becomes **Cancel**, which stops the transmission at once.
 
-The radio stays keyed the whole time, unless you turn on **Unkey between bursts**, which lets it drop to receive for a moment after each one. Use that if the radio has a time-out timer or won't stay keyed for long. It adds no time. It does need short PTT delays: Data2G says so if yours are too long. Either way the radio works hard, so check its duty cycle rating and reduce power if in doubt. Closing the dialog or the browser doesn't stop a sounding.
+The radio stays keyed the whole time, unless you turn on **Unkey between bursts**, which lets it drop to receive for a moment after each one. Use that if the radio has a time-out timer or won't stay keyed for long. It adds no time. It does need short PTT delays: QRQ-Delta says so if yours are too long. Either way the radio works hard, so check its duty cycle rating and reduce power if in doubt. Closing the dialog or the browser doesn't stop a sounding.
 
-Data2G won't start a sounding while BUSY is lit, during a session, or without a callsign. It says why, and doesn't try again by itself. Applications have to wait until a sounding is over.
+QRQ-Delta won't start a sounding while BUSY is lit, during a session, or without a callsign. It says why, and doesn't try again by itself. Applications have to wait until a sounding is over.
 
-Analyzing the recording takes a script from the Data2G source code. [docs/sounding.md](https://github.com/arodland/Data2G/blob/master/docs/sounding.md) explains how.
+Analyzing the recording takes a script from the QRQ-Delta source code. [docs/sounding.md](sounding.md) explains how.
 
 ## 10. Raspberry Pi
 
-A Raspberry Pi makes a good small station computer, and a Pi at the radio with the display in a browser somewhere else is one of the setups Data2G is built for.
+A Raspberry Pi makes a good small station computer, and a Pi at the radio with the display in a browser somewhere else is one of the setups QRQ-Delta is built for.
 
 ### What to expect
 
-- **Pi 4 and Pi 5**: run Data2G comfortably. The Pi 4 is the slowest machine Data2G is regularly tested on.
-- **Pi 3B**: may be able to run Data2G with a lower decoder effort, a lower DD budget, and with **Drop fronts in sessions**, **Single-carrier modes** and **Channel estimator** turned off (see "Tuning a Pi 3B" below). It isn't regularly tested. Use a 64-bit OS on it.
+- **Pi 4 and Pi 5**: run QRQ-Delta comfortably. The Pi 4 is the slowest machine QRQ-Delta is regularly tested on.
+- **Pi 3B**: may be able to run QRQ-Delta with a lower decoder effort, a lower DD budget, and with **Drop fronts in sessions**, **Single-carrier modes** and **Channel estimator** turned off (see "Tuning a Pi 3B" below). It isn't regularly tested. Use a 64-bit OS on it.
 
 Listening is not the problem. On a Pi 4, searching for signals takes a few percent of one of its four cores. The hard part is decoding. When a long burst in one of the fastest modes ends, the Pi has about a second to decode it and start its reply. On a slower board the largest bursts can take longer than that. When the reply is late the other station asks again, and throughput suffers.
 
@@ -807,12 +807,12 @@ To let applications on other computers use the Pi's modem, also set the listen a
 
 Start with the first four changes. If the audio counters still climb or fast links stall, go on to the others. A Pi 4 or 5 shouldn't need any of them.
 
-1. **Turn off Drop fronts in sessions** (Settings, Modem), or start Data2G with `--no-drop-fronts`. With it on, the Pi searches every band for the whole of a session, which costs far more CPU than listening does otherwise. With it off, the other station's bursts are 0.32 s longer.
-2. **Turn off Single-carrier modes and set Channel estimator to Off** (Settings, Modem), or start Data2G with `--no-single-carrier --channel-estimator off`. Both make each burst more work to decode. You give up some speed on most paths.
+1. **Turn off Drop fronts in sessions** (Settings, Modem), or start QRQ-Delta with `--no-drop-fronts`. With it on, the Pi searches every band for the whole of a session, which costs far more CPU than listening does otherwise. With it off, the other station's bursts are 0.32 s longer.
+2. **Turn off Single-carrier modes and set Channel estimator to Off** (Settings, Modem), or start QRQ-Delta with `--no-single-carrier --channel-estimator off`. Both make each burst more work to decode. You give up some speed on most paths.
 3. **Set Rate margin to More** (Settings, Modem, or `--rate-margin 2`) and **lower Decoder effort** to 20, then 15. Rate margin keeps fast modes away from their threshold so fewer bursts need expensive fallback decoding; lowering decoder effort gives up a little sensitivity in deep fades.
-4. **Lower the DD budget.** Start Data2G with `--dd-budget 0.5`, then `--dd-budget 0` if that isn't enough. This limits an extra decoding pass that helps in fast fading. In a session the pass already stops when your reply is due, so a lower budget helps most with broadcast (KISS) traffic. At 0 you give up a decibel or two of sensitivity on fading signals.
+4. **Lower the DD budget.** Start QRQ-Delta with `--dd-budget 0.5`, then `--dd-budget 0` if that isn't enough. This limits an extra decoding pass that helps in fast fading. In a session the pass already stops when your reply is due, so a lower budget helps most with broadcast (KISS) traffic. At 0 you give up a decibel or two of sensitivity on fading signals.
 5. **Run headless.** Use `web` or `host` instead of the GUI. If you do run the GUI, right-click the waterfall and choose 1 or 2 fps, and turn off **Live constellation**.
-6. **Try fewer threads.** Data2G decodes on all four cores. If the Pi also runs other programs, `--threads 2` leaves them room, at the cost of slower decodes.
+6. **Try fewer threads.** QRQ-Delta decodes on all four cores. If the Pi also runs other programs, `--threads 2` leaves them room, at the cost of slower decodes.
 
 Other things that matter on a Pi:
 
@@ -823,23 +823,23 @@ Other things that matter on a Pi:
 
 ## 11. Troubleshooting
 
-### Data2G says "stopped" or won't start
+### QRQ-Delta says "stopped" or won't start
 
 The status bar (or the host's log) gives the reason.
 
-- **A port is already in use.** Another copy of Data2G is running, or VARA is. Close it, or change Data2G's ports (section 5).
+- **A port is already in use.** Another copy of QRQ-Delta is running, or VARA is. Close it, or change QRQ-Delta's ports (section 5).
 - **An audio device wasn't found.** The device was unplugged or renamed. Choose it again in the settings. Saved devices that are missing are marked "(not found)".
 
-A radio that can't be reached doesn't stop the modem. Data2G runs, receives, and logs the rig error, but can't key. See "The radio doesn't key" below.
+A radio that can't be reached doesn't stop the modem. QRQ-Delta runs, receives, and logs the rig error, but can't key. See "The radio doesn't key" below.
 
 ### "Audio input stopped, reopening" (or output)
 
-The sound device went away while Data2G was running: unplugged, reset by its driver, or the computer's sound system restarted. Data2G keeps trying to open the same device and picks up where it left off when it comes back. Meanwhile it hears nothing, and doesn't transmit if the output is gone. If it happens when you transmit, RF is probably getting into the USB cable: try ferrites, a shorter cable or less power.
+The sound device went away while QRQ-Delta was running: unplugged, reset by its driver, or the computer's sound system restarted. QRQ-Delta keeps trying to open the same device and picks up where it left off when it comes back. Meanwhile it hears nothing, and doesn't transmit if the output is gone. If it happens when you transmit, RF is probably getting into the USB cable: try ferrites, a shorter cable or less power.
 
 ### The waterfall is black, or the level meter doesn't move
 
 - The wrong input device is selected. Pick the radio's sound device.
-- The operating system is blocking audio capture. On macOS, allow Data2G under System Settings, Privacy & Security, Microphone. On Windows, check Settings, Privacy & security, Microphone, and allow desktop apps.
+- The operating system is blocking audio capture. On macOS, allow QRQ-Delta under System Settings, Privacy & Security, Microphone. On Windows, check Settings, Privacy & security, Microphone, and allow desktop apps.
 - The radio isn't sending audio to its USB or data output. Check the radio's menu for the data output level and source.
 
 ### CLIP keeps appearing
@@ -850,28 +850,28 @@ The receive audio is too hot. Lower the radio's data output level or the sound c
 
 - Use **Test CAT** first. If it fails, the model, serial port or baud rate is wrong, or another program has the serial port open. Only one program can use a serial port at a time.
 - If Test CAT works but **Test PTT** doesn't key, the PTT method is wrong for your setup. Try CAT, then RTS or DTR.
-- With **CM108** on Linux, "IO error" when the rig opens means the `/dev/hidrawN` device can't be written: add the udev rule in section 4. On macOS, "not permitted" means the system refused access to the interface: check **Privacy & Security** in System Settings for a request from Data2G. "Not plugged in" names the USB port Data2G remembered: plug the interface back into that socket, or choose it again under **Interface**. "No CM108 sound interface found" means the interface isn't plugged in, or its chip isn't one Hamlib knows. With more than one CM108 plugged in, Data2G names them all and asks you to choose one.
+- With **CM108** on Linux, "IO error" when the rig opens means the `/dev/hidrawN` device can't be written: add the udev rule in section 4. On macOS, "not permitted" means the system refused access to the interface: check **Privacy & Security** in System Settings for a request from QRQ-Delta. "Not plugged in" names the USB port QRQ-Delta remembered: plug the interface back into that socket, or choose it again under **Interface**. "No CM108 sound interface found" means the interface isn't plugged in, or its chip isn't one Hamlib knows. With more than one CM108 plugged in, QRQ-Delta names them all and asks you to choose one.
 - With **DTR** or **RTS** on a port of its own, "could not set DTR" (or RTS) means the port has no control lines, such as a Bluetooth or virtual port.
 - On Linux, "permission denied" on the serial port means your user isn't in the `dialout` group (section 2).
-- If the rig is still set to **Hamlib NET rigctl**, the default, Data2G expects `rigctld` to be running. Choose your actual radio instead.
+- If the rig is still set to **Hamlib NET rigctl**, the default, QRQ-Delta expects `rigctld` to be running. Choose your actual radio instead.
 - Rig errors are written to the log as lines starting `rig:`. They are in the log files (section 8). Ticking **Hamlib's trace in the log** adds the full conversation with the radio.
 
 ### The radio keys but puts out little or no power
 
 - The wrong output device is selected, and the audio is going to your speakers.
-- The transmit audio level is too low. Raise the radio's data input gain, the sound card's output level, or Data2G's **Transmit level**.
+- The transmit audio level is too low. Raise the radio's data input gain, the sound card's output level, or QRQ-Delta's **Transmit level**.
 - On a radio with separate microphone and data inputs, **Transmit audio** is selecting the wrong one.
 
-### Applications can't connect to Data2G
+### Applications can't connect to QRQ-Delta
 
-- Check that Data2G is running and not "stopped".
+- Check that QRQ-Delta is running and not "stopped".
 - Check that the port numbers match on both sides, and that the application's data port is the command port plus one.
 - From another computer: the listen address must be `0.0.0.0` (or that machine's own address), and the firewall must allow the ports (section 5).
 
 ### Nobody answers my calls
 
-- The other station must be running Data2G, be listening, and be on the same dial frequency in USB.
-- Check that both stations run the same Data2G version.
+- The other station must be running QRQ-Delta, be listening, and be on the same dial frequency in USB.
+- Check that both stations run the same QRQ-Delta version.
 - Watch the waterfall while you call. If the frequency is in use, BUSY holds your call back.
 - Check your own signal: listen on a second receiver or a web SDR, or ask the other station to turn on monitoring and tell you what they see.
 
@@ -879,7 +879,7 @@ The receive audio is too hot. Lower the radio's data output level or the sound c
 
 Look at the burst log first. The SNR column and the modes being chosen tell you most of what you need.
 
-- **Low SNR, robust modes.** That is simply the band. Data2G is already doing what it can.
+- **Low SNR, robust modes.** That is simply the band. QRQ-Delta is already doing what it can.
 - **Only 500 Hz modes.** The session was opened at 500 Hz. Change the bandwidth in the application if the band plan allows a wide signal.
 - **Wide modes never appear, or always fail.** A filter is cutting the edges of the signal at one end or the other. Open receive and transmit filters to at least 2.7 kHz.
 - **A strong signal that won't climb.** If the other station's SNR is high on the FSK and ack modes but the fast modes fail, their transmit audio is probably overdriven. Ask them to turn it down until the ALC is quiet. Check yours as well.
@@ -908,29 +908,28 @@ Check that it is executable (`chmod +x`). Run it from a terminal to see any erro
 
 ## 12. Getting help
 
-- Chat with other users and the author on the [Digital Oddballs Radio Club Discord](https://discord.gg/JJgNszRMce).
-- Report bugs on [GitHub](https://github.com/arodland/Data2G/issues).
+- Report problems to SY1EKQ on [GitHub](https://github.com/korniza/Iris-plus).
 
 A good report includes:
 
 - The version (**Menu**, **About QRQ-Delta** in the GUI; the bottom of the settings in the web UI) and your operating system.
 - What you did, what you expected, and what happened.
-- The log file from the day it happened. In the GUI, **Help**, **Open log folder** shows the log files; section 8 says where they are. If you can make it happen again, run Data2G with `--log-level DEBUG` first for more detail.
+- The log file from the day it happened. In the GUI, **Help**, **Open log folder** shows the log files; section 8 says where they are. If you can make it happen again, run QRQ-Delta with `--log-level DEBUG` first for more detail.
 - For anything that happened on the air, a recording: turn on **Record every burst heard and sent**, reproduce the problem, and attach the folder it creates.
 
 ## 13. Glossary
 
 | Term | Meaning |
 |---|---|
-| ACK | Acknowledgment. The receiving station's report of which codewords arrived. In Data2G every burst carries one. |
-| ARQ | Automatic repeat request. The general name for protocols that resend whatever wasn't acknowledged. Data2G's connected mode is an ARQ protocol. |
+| ACK | Acknowledgment. The receiving station's report of which codewords arrived. In QRQ-Delta every burst carries one. |
+| ARQ | Automatic repeat request. The general name for protocols that resend whatever wasn't acknowledged. QRQ-Delta's connected mode is an ARQ protocol. |
 | Bandwidth cap | The widest signal a session may use: 500, 1200 or 2400 Hz. The application sets it when it opens the session. |
 | Broadcast | A transmission addressed to anyone listening, with no acknowledgment. |
 | Broadcast group | A name that an application gives its broadcast traffic so that other applications can ignore it. |
 | Burst | One transmission by one station, from key-down to key-up. |
-| BUSY | Data2G's indication that it hears a signal on the frequency. |
+| BUSY | QRQ-Delta's indication that it hears a signal on the frequency. |
 | CAT | Computer control of a transceiver over a serial, USB or network link: frequency, mode, and usually PTT. |
-| Channel estimator | The part of the receiver that works out how the path has changed each carrier of a burst. Data2G can correct its estimate with a neural network (Settings, Modem). |
+| Channel estimator | The part of the receiver that works out how the path has changed each carrier of a burst. QRQ-Delta can correct its estimate with a neural network (Settings, Modem). |
 | Code rate | The fraction of transmitted bits that are data, the rest being error correction. Written `r1/2`, `r3/4` and so on. |
 | Codeword | A block of data with its own error correction and checksum. The unit that is acknowledged and resent. |
 | Command port, data port | The two TCP ports of the VARA-compatible interface. Commands and status go over one, the session's data over the other. |
@@ -939,30 +938,30 @@ A good report includes:
 | CW ID | Station identification sent in Morse code. |
 | FEC | Forward error correction. Extra bits sent with the data that let the receiver repair errors without asking for a resend. |
 | Front | The short tone sequence at the start of a burst that lets a listening station spot it cheaply. Sessions can drop it (Settings, Modem). |
-| FSK | Frequency-shift keying. One tone at a time, chosen from a set. Data2G's most robust modes. |
-| Gear shifter | The part of Data2G that chooses the submode for each burst from measured conditions. |
+| FSK | Frequency-shift keying. One tone at a time, chosen from a set. QRQ-Delta's most robust modes. |
+| Gear shifter | The part of QRQ-Delta that chooses the submode for each burst from measured conditions. |
 | Half duplex | Stations take turns transmitting. Neither can hear while it sends. |
-| Hamlib | The open-source rig control library built into Data2G. |
+| Hamlib | The open-source rig control library built into QRQ-Delta. |
 | Hybrid ARQ | ARQ in which a resend carries new error-correction bits and is combined with the earlier attempt. |
 | ID frame | A short burst carrying a station's callsign, sent automatically. |
-| KISS | A simple, widely supported protocol between a packet radio program and a modem. Data2G offers it over TCP. |
-| Listen address | The network address on which Data2G accepts connections from applications. |
+| KISS | A simple, widely supported protocol between a packet radio program and a modem. QRQ-Delta offers it over TCP. |
+| Listen address | The network address on which QRQ-Delta accepts connections from applications. |
 | Mode ladder | The row of bars that shows every mode of the session from slowest to fastest, with the one in use lit. |
 | Modem | A device or program that turns data into a signal for a communication channel, and back. |
-| OFDM | Orthogonal frequency-division multiplexing. Many slow carriers side by side. Most Data2G modes use it. |
+| OFDM | Orthogonal frequency-division multiplexing. Many slow carriers side by side. Most QRQ-Delta modes use it. |
 | PEP | Peak envelope power. The power at the highest peaks of a signal, which is what transmitters and licence limits are rated in. |
 | PTT | Push to talk. Switching the radio from receive to transmit. |
 | QAM, QPSK | Modulations that encode bits in the phase and amplitude of a carrier. QPSK carries 2 bits per symbol, 16-QAM carries 4. |
 | rigctld | Hamlib's network daemon. It lets several programs share control of one radio. |
 | Session | One connected-mode contact, from connect to disconnect. |
-| Single carrier | One fast stream of symbols that fills the channel, in place of many slow carriers. Data2G's `sc24` and `sc5` modes. |
-| SNR | Signal-to-noise ratio, in decibels. Data2G reports peak signal power against the noise in 2500 Hz. |
+| Single carrier | One fast stream of symbols that fills the channel, in place of many slow carriers. QRQ-Delta's `sc24` and `sc5` modes. |
+| SNR | Signal-to-noise ratio, in decibels. QRQ-Delta reports peak signal power against the noise in 2500 Hz. |
 | Sounding | A long sequence of bursts in many modes, recorded by another station to see which get through. |
-| Submode | One of Data2G's 65 combinations of width, modulation and code rate. Usually just "mode". |
+| Submode | One of QRQ-Delta's 65 combinations of width, modulation and code rate. Usually just "mode". |
 | TCI | A network protocol offered by some SDR software that carries audio, PTT and frequency over one connection. |
 | TNC | Terminal node controller. The traditional name for a packet radio modem. |
 | Turn | One station's burst in a session. Turns alternate. |
 | USB | Upper sideband, when talking about the radio's mode. Also the computer connector, as in "USB sound card". |
-| VARA | A widely used proprietary HF modem. Data2G is compatible with its application interface, not with its signal. |
+| VARA | A widely used proprietary HF modem. QRQ-Delta is compatible with its application interface, not with its signal. |
 | VOX | Voice-operated transmit. The radio keys itself when it hears audio. |
 | Waterfall | A scrolling display of signal strength against frequency and time. |
