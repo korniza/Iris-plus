@@ -3,7 +3,7 @@
 `web.test.js` drives data2g-web's page (`native/web/index.html`) in Chromium
 through [Playwright](https://playwright.dev). It holds the page to
 `docs/ui-guidelines.md`:
-- Iris-plus's name and logo, in either profile
+- QRQ-Delta's name and logo, in either profile
 - the settings in four parts, with visible help
 - the tabs and the waterfall menu from the keyboard
 - names and announcements for screen readers

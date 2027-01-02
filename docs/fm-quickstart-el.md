@@ -1,12 +1,12 @@
-# Iris-plus στα V/U: γρήγορο ξεκίνημα
+# QRQ-Delta στα V/U: γρήγορο ξεκίνημα
 
-Και οι δύο σταθμοί χρειάζονται το Iris-plus. Δεν συνεργάζεται με modem HF.
+Και οι δύο σταθμοί χρειάζονται το QRQ-Delta. Δεν συνεργάζεται με modem HF.
 
-Δημιουργός και υπεύθυνος του Iris-plus: SY1EKQ.
+Δημιουργός και υπεύθυνος του QRQ-Delta: SY1EKQ.
 
 ## Linux και Raspberry Pi
 
-Αποσυμπίεσε το πακέτο και τρέξε `./iris-plus --config profiles/vasi-9600.conf`, με το προφίλ του σταθμού σου. Χωρίς οθόνη: `./iris-plus-web --config profiles/vasi-9600.conf --set-password` μία φορά και μετά `./iris-plus-web --config profiles/vasi-9600.conf --web-listen 0.0.0.0`. Το ανοίγεις από browser στη θύρα 8400.
+Αποσυμπίεσε το πακέτο και τρέξε `./qrq-delta --config profiles/vasi-9600.conf`, με το προφίλ του σταθμού σου. Χωρίς οθόνη: `./qrq-delta-web --config profiles/vasi-9600.conf --set-password` μία φορά και μετά `./qrq-delta-web --config profiles/vasi-9600.conf --web-listen 0.0.0.0`. Το ανοίγεις από browser στη θύρα 8400.
 
 ## Ποιο προφίλ
 

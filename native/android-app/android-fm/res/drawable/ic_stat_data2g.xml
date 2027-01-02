@@ -1,28 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Iris-plus's notification icon: its flower (packaging/iris-plus.svg) as the
-     white silhouette Android requires. The name is the one TncService looks up. -->
+<!-- QRQ-Delta's notification icon: its Q with a delta for a tail
+     (packaging/qrq-delta.svg) as the white silhouette Android requires. The
+     name is the one TncService looks up. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <group android:pivotX="12" android:pivotY="12" android:rotation="0">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <group android:pivotX="12" android:pivotY="12" android:rotation="60">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <group android:pivotX="12" android:pivotY="12" android:rotation="120">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <group android:pivotX="12" android:pivotY="12" android:rotation="180">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <group android:pivotX="12" android:pivotY="12" android:rotation="240">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <group android:pivotX="12" android:pivotY="12" android:rotation="300">
-        <path android:fillColor="#FFFFFFFF" android:pathData="M12,9 C8.6,6.6 9,1.5 12,1.5 C15,1.5 15.4,6.6 12,9 Z" />
-    </group>
-    <path android:fillColor="#FFFFFFFF" android:pathData="M12,12 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M10.37,17.67 A7.2,7.2 0 1,1 17.95,12.36" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M16.5,14 L21.5,21.5 L11.5,21.5 Z" />
 </vector>

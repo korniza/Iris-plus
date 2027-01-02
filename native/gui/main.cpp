@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
     QCoreApplication::setApplicationName(QString::fromStdString(config::brand("data2g-gui")));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));  // read back by the About box
     // Wayland's app_id: the compositor finds the icon through the .desktop file
-    QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.irisplus") : QStringLiteral("org.cleverdomain.data2g"));
+    QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.qrqdelta") : QStringLiteral("org.cleverdomain.data2g"));
     QIcon icon;  // packaging/icons-fm.qrc
     icon.addFile(QStringLiteral(":/data2g-48.png"));
     icon.addFile(QStringLiteral(":/data2g-256.png"));

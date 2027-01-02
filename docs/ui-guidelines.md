@@ -1,4 +1,4 @@
-# Iris-plus UI guidelines
+# QRQ-Delta UI guidelines
 
 Status: **draft**. These are rules for the operator-facing text and screens of
 data2g-gui (Qt Widgets, `native/gui/`), data2g-web (`native/web/`) and the
@@ -6,10 +6,10 @@ Android app (Qt Quick, `native/android-app/`). They describe how the front ends
 *should* look and read. The last section lists where today's code doesn't match
 yet. Those are follow-up changes, not part of adopting this document.
 
-Sections 1, 2 and 5 are Iris-plus's own: Data2G, the project it is built on,
+Sections 1, 2 and 5 are QRQ-Delta's own: Data2G, the project it is built on,
 asks for the platform's plain widgets and no styling. The accessibility rules,
 the vocabulary and the language rules are Data2G's and still hold. On screen
-the program is called Iris-plus, and Iris-plus HF in the HF build's titles
+the program is called QRQ-Delta, and QRQ-Delta HF in the HF build's titles
 (`config::brand`, `config::NAME`). Data2G appears only as the credit in About and
 in the names of HF's programs and files. This document writes Data2G for both, as
 the rest of `docs/` does.
@@ -261,7 +261,7 @@ release notes.
 
 | Use | Meaning | Not |
 |---|---|---|
-| **Iris-plus** | The program, on screen, in that spelling. **Iris-plus HF** in the HF build's titles. | IrisPlus, Iris plus, Iris+ |
+| **QRQ-Delta** | The program, on screen, in that spelling. **QRQ-Delta HF** in the HF build's titles. | Iris-plus (its name until January 2027), QRQ Delta, QRQDelta, QRQ |
 | **Data2G** | The project it is a fork of, and the modem in `docs/`, in that spelling. | DATA2G, data2G, D2G |
 | `data2g-gui`, `data2g-web`, `data2g-host` | The programs, only where the executable matters (in monospace). Otherwise **the GUI**, **the web UI**, **the Android app**. | |
 | **modem** | The running Data2G engine: "Start the modem", "The modem stopped". | station (for the program), TNC (except in the Android app's name), engine, service |

@@ -1,4 +1,4 @@
-# Iris-plus, the FM profile (VHF/UHF), for Windows and Android, as artifacts. Upstream's releases
+# QRQ-Delta, the FM profile (VHF/UHF), for Windows and Android, as artifacts. Upstream's releases
 # leave FM out (release.yml: fm: false) and its Android app is HF only.
 name: FM build
 
@@ -50,17 +50,17 @@ jobs:
         shell: bash
         run: |
           tools/package_app.sh native/build dist native/build-fm
-          tools/iris_stage.sh dist
-          dist/Iris-plus/iris-plus-host.exe --help > /dev/null
-          dist/Iris-plus/iris-plus-web.exe --help > /dev/null
-          for c in profiles/*.conf; do dist/Iris-plus/iris-plus-host.exe --config "$c" --list-modes > /dev/null; done
+          tools/qrq_delta_stage.sh dist
+          dist/QRQ-Delta/qrq-delta-host.exe --help > /dev/null
+          dist/QRQ-Delta/qrq-delta-web.exe --help > /dev/null
+          for c in profiles/*.conf; do dist/QRQ-Delta/qrq-delta-host.exe --config "$c" --list-modes > /dev/null; done
       - uses: actions/upload-artifact@v7
         with:
-          name: iris-plus-windows-x64
+          name: qrq-delta-windows-x64
           path: dist
           if-no-files-found: error
 
-  # A tarball each: unpack it and run ./iris-plus (or iris-plus-host, iris-plus-web).
+  # A tarball each: unpack it and run ./qrq-delta (or qrq-delta-host, qrq-delta-web).
   linux:
     name: Linux (${{ matrix.label }})
     strategy:
@@ -104,14 +104,14 @@ jobs:
       - name: Package
         run: |
           tools/package_app.sh native/build dist native/build-fm
-          tools/iris_stage.sh dist
-          for c in profiles/*.conf; do dist/Iris-plus/iris-plus-host --config "$c" --list-modes > /dev/null; done
-          dist/Iris-plus/iris-plus-web --help > /dev/null
-          QT_QPA_PLATFORM=offscreen timeout 8 dist/Iris-plus/iris-plus --no-log || [ $? -eq 124 ]
-          tar czf "iris-plus-${{ matrix.label }}.tar.gz" -C dist Iris-plus
+          tools/qrq_delta_stage.sh dist
+          for c in profiles/*.conf; do dist/QRQ-Delta/qrq-delta-host --config "$c" --list-modes > /dev/null; done
+          dist/QRQ-Delta/qrq-delta-web --help > /dev/null
+          QT_QPA_PLATFORM=offscreen timeout 8 dist/QRQ-Delta/qrq-delta --no-log || [ $? -eq 124 ]
+          tar czf "qrq-delta-${{ matrix.label }}.tar.gz" -C dist QRQ-Delta
       - uses: actions/upload-artifact@v7
         with:
-          path: iris-plus-${{ matrix.label }}.tar.gz
+          path: qrq-delta-${{ matrix.label }}.tar.gz
           archive: false
           if-no-files-found: error
 
@@ -161,9 +161,9 @@ jobs:
           BUILD_DIR="$PWD/native/build-android-fm" JOBS="$(nproc)" \
           ANDROID_DEBUG_KEYSTORE=native/android-app/ci-debug.keystore \
             tools/build_android.sh --abi arm64-v8a -- -DDATA2G_PROFILE=fm -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
-          mv native/build-android-fm/data2g-tnc.apk iris-plus-android-arm64.apk
+          mv native/build-android-fm/data2g-tnc.apk qrq-delta-android-arm64.apk
       - uses: actions/upload-artifact@v7
         with:
-          path: iris-plus-android-arm64.apk
+          path: qrq-delta-android-arm64.apk
           archive: false
           if-no-files-found: error
