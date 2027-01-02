@@ -10,6 +10,7 @@ Standalone, multi-chapter wire protocol specification for QRQ-Delta 1.1 (HF prof
 - `chapters/C-revision-history.tex`: What each version of the protocol changed.
 - `export_spec_data.py`: Deterministically exports `data/*` and vector illustrations `figures/*.pdf` directly from the normative Python package (`data2g/`).
 - `data/`: Standalone JSON reference tables (header generator matrices, constellations, Bussgang/regrowth/front levels, single-carrier bands and header code, QC-LDPC shifts, non-binary GF($M$) LDPC matrices, frozen BICM interleavers & Polar info sets, Hand formats, golden test vectors) plus `zdict.bin`.
+- `export_fm_data.py`, `data-fm/fm_profile.json`: The FM profile's tables and test vectors. Its text is [../fm-protocol.md](../fm-protocol.md), not this PDF.
 - `figures/`: Vector PDF figures incorporated into the compiled specification.
 - `build.sh`: Reproducible offline PDF build script (`pdflatex`).
 

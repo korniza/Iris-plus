@@ -16,6 +16,7 @@ at the time, with names that may since have moved.
 | [releasing.md](releasing.md) | Recipe | Release chores: speed sweep, the user's guide (survey, version, screenshots, text), then the Release workflow. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Map | Pipelines, layers, Python and native, the parity contract, where to start. |
 | [protocol-spec/](protocol-spec/README.md) | Spec | Standalone QRQ-Delta 1.1 HF wire protocol specification: per-chapter LaTeX sources (`build.sh` compiles the PDF), vector illustrations, and machine-readable JSON/binary reference tables (`data/`). |
+| [fm-protocol.md](fm-protocol.md) | Spec (draft) | The FM profile on the air: timing, bands, headers, modes, codes, ping, and what differs from HF in a session. Tables and test vectors in `protocol-spec/data-fm/`. |
 | [arq.md](arq.md) | Spec | The connected ARQ protocol: burst layout, control word, sessions, the gear shifter, state agreement. |
 | [bulk.md](bulk.md) | Experiment | data2g-bulk: one-way text transfer with RV 1 copies and timed bursts, and its studies. Not finished, no native port; may be reworked or dropped. |
 | [files.md](files.md) | Spec | Sending files from one station to another without another program (FM): the messages, what isn't trusted, the first start. |
