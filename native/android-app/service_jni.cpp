@@ -3,6 +3,7 @@
 // Android guarantees. Called on Android's main thread: everything here
 // returns at once (modem.hpp).
 
+#include <QString>
 #include <jni.h>
 
 #include "modem.hpp"
@@ -29,7 +30,9 @@ JNIEXPORT jint JNICALL Java_org_cleverdomain_data2g_TncService_nativeState(JNIEn
 }
 
 JNIEXPORT jstring JNICALL Java_org_cleverdomain_data2g_TncService_nativeStatusLine(JNIEnv* env, jclass) {
-    return env->NewStringUTF(Modem::instance().status_line().c_str());
+    // UTF-16: NewStringUTF() wants its own sort of UTF-8, and a contact can be called anything
+    const QString line = QString::fromStdString(Modem::instance().notification_line());
+    return env->NewString(reinterpret_cast<const jchar*>(line.utf16()), static_cast<jsize>(line.size()));
 }
 
 }  // extern "C"

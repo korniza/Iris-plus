@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- All that the FileProvider can hand to another app: the copy of the log Share makes (Tnc::shareLog). -->
+<!-- All that the FileProvider can hand to another app: the copy of the log Share makes (Tnc::shareLog), the photo the
+     camera app is asked for, and the files received from other stations. -->
 <paths>
     <cache-path name="shared" path="shared/" />
+    <files-path name="received" path="received/" />
 </paths>

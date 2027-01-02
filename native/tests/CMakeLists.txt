@@ -104,3 +104,11 @@ if(TARGET data2g_gui)
   add_test(NAME files_page COMMAND test_files_page)
   set_tests_properties(files_page PROPERTIES TIMEOUT 120 RESOURCE_LOCK station_ports ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
+
+# The Android app's screens, on a desktop that has Qt Quick
+if(DATA2G_PROFILE STREQUAL "fm" AND TARGET data2g_station)
+  find_package(Qt6 QUIET COMPONENTS Gui Quick QuickControls2)
+  if(Qt6Quick_FOUND AND Qt6QuickControls2_FOUND)
+    add_subdirectory(${PROJECT_SOURCE_DIR}/android-app/tests android-app)
+  endif()
+endif()

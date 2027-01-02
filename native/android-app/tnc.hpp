@@ -43,7 +43,7 @@ class Tnc : public QObject {
     // mode name, or "" for the host's own. broadcastModes: {text, value} rows,
     // "" first, then the data modes within the KISS bandwidth, narrowest first.
     Q_PROPERTY(QString broadcastMode READ broadcastMode WRITE setBroadcastMode NOTIFY settingsChanged)
-    Q_PROPERTY(QVariantList broadcastModes READ broadcastModes CONSTANT)
+    Q_PROPERTY(QVariantList broadcastModes READ broadcastModes NOTIFY settingsChanged)
     // This phone's IPv4 addresses, for a client elsewhere on the network.
     Q_PROPERTY(QStringList addresses READ addresses NOTIFY settingsChanged)
 
