@@ -1,4 +1,4 @@
-"""data2g.decoders_torch against the numpy decoders (ldpc, polar) it
+"""qrqdelta.decoders_torch against the numpy decoders (ldpc, polar) it
 mirrors for GPU studies."""
 
 import numpy as np
@@ -6,7 +6,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data2g import decoders_torch, ldpc, polar  # noqa: E402
+from qrqdelta import decoders_torch, ldpc, polar  # noqa: E402
 
 
 @pytest.mark.parametrize("alpha", [None, 0.8])

@@ -52,7 +52,7 @@ def main():
     if a.what == "run":
         for v in VARIANTS:  # one process each: the harness reads its switches at import
             subprocess.run([sys.executable, __file__, "variant", "--variant", v, "--trials", str(a.trials),
-                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "DATA2G_PROFILE": "fm"},
+                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "QRQDELTA_PROFILE": "fm"},
                            check=True)
     S.report_db(OUT, list(VARIANTS))
 

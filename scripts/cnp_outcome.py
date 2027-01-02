@@ -20,11 +20,11 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import torch
 
-from data2g import codes, constellation, cpm
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
-from data2g.arq.modes import SINGLE
-from data2g.config import BANDS, SUBMODES
+from qrqdelta import codes, constellation, cpm
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
+from qrqdelta.arq.modes import SINGLE
+from qrqdelta.config import BANDS, SUBMODES
 
 from . import train_outcome as T
 
@@ -342,7 +342,7 @@ def main():
     x_t = legacy_cpm_spread(x, rows) if a.legacy_cpm_spread else x  # what the teachers see
     if a.legacy_cpm_spread:
         print(f"legacy CPM spread: {np.mean(np.any(x_t != x, axis=1)):.1%} of rows changed for the teachers")
-    # (DATA2G_OUTCOME_LCB applies.) TEACHER_THREADS at once, each with its own BLAS threads (OPENBLAS_NUM_THREADS=1)
+    # (QRQDELTA_OUTCOME_LCB applies.) TEACHER_THREADS at once, each with its own BLAS threads (OPENBLAS_NUM_THREADS=1)
     with ThreadPoolExecutor(TEACHER_THREADS) as ex:
         z_t = np.concatenate(list(ex.map(teach, (x_t[i:i + 4096] for i in range(0, len(x), 4096)))))
     n = len(T.MODES)

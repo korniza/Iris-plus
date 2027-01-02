@@ -11,7 +11,7 @@ In directed HF nets and multicast file/chat distributions (e.g., FLAMP-style blo
 \section{Hand Call Opening Burst (Floor Mode 14)}
 \label{sec:hand-call}
 
-A Hand Call (\code{data2g/handcall.py}) announces a Show-of-Hands round in $3.24\text{--}6.44\text{ s}$ without requiring a full $14.8\text{--}20.0\text{ s}$ floor broadcast burst. It is transmitted entirely on \code{c16r25} ($16$ tones, $25\text{ Hz}$ spacing, $T = 320\text{ samples} = 40\text{ ms}$) using a Floor Head with $\code{version} = 0$, $\code{mode} = 14$ (\code{MODE\_CALL}), and one of three self-identifying forms (Table~\ref{tab:handcall-forms}).
+A Hand Call (\code{qrqdelta/handcall.py}) announces a Show-of-Hands round in $3.24\text{--}6.44\text{ s}$ without requiring a full $14.8\text{--}20.0\text{ s}$ floor broadcast burst. It is transmitted entirely on \code{c16r25} ($16$ tones, $25\text{ Hz}$ spacing, $T = 320\text{ samples} = 40\text{ ms}$) using a Floor Head with $\code{version} = 0$, $\code{mode} = 14$ (\code{MODE\_CALL}), and one of three self-identifying forms (Table~\ref{tab:handcall-forms}).
 
 \begin{table}[htbp]
 \centering
@@ -86,7 +86,7 @@ For \code{FAST} ($E = 162$), two zero bits are appended to reach $164 = 41 \time
 \section{Hand Response Bursts (Narrow 40-Channel and Wide 20-Channel)}
 \label{sec:hand-burst}
 
-A Hand response (\code{data2g/hand.py}) is a $10.56\text{ s}$ ($84480$-sample) continuous-phase 8-FSK burst ($M = 8$, $3$ bits/symbol) available in two forms selected per round by net control (Table~\ref{tab:hand-forms} and Figure~\ref{fig:hand-channels}):
+A Hand response (\code{qrqdelta/hand.py}) is a $10.56\text{ s}$ ($84480$-sample) continuous-phase 8-FSK burst ($M = 8$, $3$ bits/symbol) available in two forms selected per round by net control (Table~\ref{tab:hand-forms} and Figure~\ref{fig:hand-channels}):
 \begin{itemize}
   \item \textbf{Narrow Hand (40 channels, $60\text{ Hz}$ pitch, $6.25\text{ Bd}$ / $6.25\text{ Hz}$ spacing):} $T = 1280\text{ samples}$ ($160\text{ ms}$), $E = 162$ coded bits ($54$ data symbols), $2$ blocks of $[\text{Costas-6} + \text{Data-27}] = 66$ symbols. Reaches $-19.3\text{ dB}$ on AWGN and $-16.4\text{ dB}$ on CCIR poor fading.
   \item \textbf{Wide Hand (20 channels, $120\text{ Hz}$ pitch, $12.5\text{ Bd}$ / $12.5\text{ Hz}$ spacing):} $T = 640\text{ samples}$ ($80\text{ ms}$), $E = 324$ coded bits ($108$ data symbols), $4$ blocks of $[\text{Costas-6} + \text{Data-27}] = 132$ symbols. Tolerates $10\text{--}30\text{ Hz}$ Doppler spread ($-15.4\text{ dB}$ on $10\text{ Hz}$, $-7.7\text{ dB}$ on $30\text{ Hz}$ auroral channels where $6.25\text{ Hz}$ tones fail completely).

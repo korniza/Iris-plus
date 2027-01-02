@@ -1,5 +1,5 @@
 {
-  "format": "Data2G 1.1 Binary Quasi-Cyclic LDPC Base Graphs and Shift Tables",
+  "format": "QRQ-Delta 1.1 Binary Quasi-Cyclic LDPC Base Graphs and Shift Tables",
   "circulant_convention": "Entry s >= 0 at base (r, c) connects check (r*Z + i) to variable (c*Z + ((i + s) mod Z)) for i in 0..Z-1; s == -1 is an all-zero ZxZ block.",
   "rate_matching": "Information bits u[0..k-1] occupy columns 0..k-1; columns k..kb*Z-1 are known zero fillers (never transmitted); columns 0..2*Z-1 are punctured (never transmitted). Transmitted bits at RV r are indices ((r*n + j) mod mother_n) of the mother code's sent vector.",
   "submode_parameters": {

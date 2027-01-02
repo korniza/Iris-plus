@@ -1,12 +1,12 @@
 """The user's guide screenshot scene (docs/releasing.md): W1AW receiving a
 file from K2XYZ over a simulated channel, kept going until interrupted.
 
-K2XYZ is a data2g-host; W1AW is whichever front end is given (data2g-gui or
-data2g-web), with its own settings file. Audio runs on named pipes through
+K2XYZ is a qrq-delta-hf-host; W1AW is whichever front end is given (qrq-delta-hf-gui or
+qrq-delta-hf-web), with its own settings file. Audio runs on named pipes through
 scripts/channel_relay.py. Both act as VARA clients would: W1AW listens,
 K2XYZ connects and sends docs/user-guide.md over and over.
 
-    python -m scripts.guide_scene DIR -- native/build/data2g-gui --config DIR/w1aw.conf
+    python -m scripts.guide_scene DIR -- native/build/qrq-delta-hf-gui --config DIR/w1aw.conf
 
 The front-end command gets --mycall W1AW --audio-io pipe:... --no-rig added.
 Take the screenshots once the log shows data arriving; Ctrl+C stops it all.
@@ -68,7 +68,7 @@ def main():
         subprocess.Popen([sys.executable, "-m", "scripts.channel_relay", *(str(d / p) for p in
                           ("a_out", "b_in", "b_out", "a_in")), "--snr", args.snr, "--fading", args.fading],
                          cwd=ROOT),
-        subprocess.Popen([str(ROOT / "native/build/data2g-host"), "--config", str(d / "k2xyz.conf"),
+        subprocess.Popen([str(ROOT / "native/build/qrq-delta-hf-host"), "--config", str(d / "k2xyz.conf"),
                           "--mycall", "K2XYZ", "--command-port", str(K_PORT), "--kiss-port", str(K_KISS),
                           "--audio-io", f"pipe:{d / 'b_in'},{d / 'b_out'}", "--no-rig"],
                          stdout=subprocess.DEVNULL, stderr=open(d / "k2xyz.log", "w")),

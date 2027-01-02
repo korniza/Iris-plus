@@ -1,8 +1,8 @@
-// data2g-gui's window, offscreen, over a real Station with pipe audio: a CQ
+// qrq-delta-hf-gui's window, offscreen, over a real Station with pipe audio: a CQ
 // burst synthesized by a second Engine is fed in as the input file, and the
 // burst log, mode, BUSY and link-state labels must follow. Also: settings
 // round-trip through QSettings (a temp ini) and through the dialog.
-// Saves a screenshot to DATA2G_GUI_SHOT.
+// Saves a screenshot to QRQDELTA_GUI_SHOT.
 
 #include <QApplication>
 #include <QCheckBox>
@@ -73,8 +73,8 @@
 #include "app/station.hpp"
 #include "rig/controller.hpp"
 
-using namespace data2g;
-namespace check = data2g::check;
+using namespace qrqdelta;
+namespace check = qrqdelta::check;
 
 namespace {
 
@@ -498,7 +498,7 @@ void test_restart_warning() {
     check::is_true(stopped.findChild<QLabel*>(QStringLiteral("restart_warning"))->isHidden(), "a stopped station: no warning");
 }
 
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 // #567: while the station holds the PTT port, Test PTT keys through it; Windows won't open a serial port twice. The
 // port here doesn't exist, so a test that opens it itself fails on any system.
 void test_ptt_while_running(const QTemporaryDir& dir) {
@@ -521,7 +521,7 @@ void test_ptt_while_running(const QTemporaryDir& dir) {
     a.rig_model = rig::MODEL_NONE;
     a.rig_device.clear();
     a.ptt_method = "rts";
-    a.ptt_device = "/nonexistent/data2g-ptt";
+    a.ptt_device = "/nonexistent/qrq-delta-ptt";
     a.command_port = free_port_triple();
     a.kiss_port = a.command_port + 2;
     app::Station st(a);
@@ -787,18 +787,18 @@ void test_settings(const QTemporaryDir& dir) {
     check::is_true(!legacy.contains("rigctld_port") && !legacy.contains("host"), "...and saving drops the old keys");
 }
 
-// The profile's settings file name (app/settings.cpp): data2g.conf, FM's qrq-delta.conf.
+// The profile's settings file name (app/settings.cpp): qrq-delta-hf.conf, FM's qrq-delta.conf.
 QString conf_name() {
-    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf") : QStringLiteral("qrq-delta.conf");
+    return config::PROFILE == "hf" ? QStringLiteral("qrq-delta-hf.conf") : QStringLiteral("qrq-delta.conf");
 }
 
-// open_config: a data2g.conf beside the program before the config dir's, and
+// open_config: a qrq-delta-hf.conf beside the program before the config dir's, and
 // --config's before both.
 void test_config_beside_program(const QTemporaryDir& dir) {
     check::current_step = "config file beside the program";
     const QString beside = QCoreApplication::applicationDirPath() + QStringLiteral("/") + conf_name();
     if (QFile::exists(beside)) {
-        check::is_true(false, "no data2g.conf beside the test before it runs");
+        check::is_true(false, "no qrq-delta-hf.conf beside the test before it runs");
         return;
     }
     struct Remove {
@@ -808,17 +808,17 @@ void test_config_beside_program(const QTemporaryDir& dir) {
     QFile made(beside);
     check::is_true(made.open(QIODevice::WriteOnly), "the test can write beside itself");
     made.close();
-    char prog[] = "data2g-gui";
+    char prog[] = "qrq-delta-hf-gui";
     char* bare[] = {prog};
     const QString other = dir.filePath(QStringLiteral("beside-other.conf"));
     QByteArray other_arg = ("--config=" + other).toLocal8Bit();
     char* with[] = {prog, other_arg.data()};
-    check::is_true(QFileInfo(app::open_config(1, bare)->fileName()) == QFileInfo(beside), "a data2g.conf beside the program is the one used");
+    check::is_true(QFileInfo(app::open_config(1, bare)->fileName()) == QFileInfo(beside), "a qrq-delta-hf.conf beside the program is the one used");
     check::is_true(QFileInfo(app::settings_store()->fileName()) == QFileInfo(beside), "...by settings_store() too");
     check::is_true(QFileInfo(app::open_config(2, with)->fileName()) == QFileInfo(other), "--config over it");
 }
 
-// open_config: data2g.conf in the config dir, the old store moved to it once;
+// open_config: qrq-delta-hf.conf in the config dir, the old store moved to it once;
 // --config's file instead, with nothing moved.
 void test_config_file(const QTemporaryDir& dir) {
 #ifdef Q_OS_LINUX  // the old store an ini file renamed; XDG_CONFIG_HOME the config dir
@@ -831,8 +831,8 @@ void test_config_file(const QTemporaryDir& dir) {
         old.setValue("mycall", QStringLiteral("OLD1"));
         old_file = old.fileName();
     }
-    const QString conf = dir.filePath(QString::fromStdString(config::brand_files("new/Data2G/")) + conf_name());
-    char prog[] = "data2g-gui";
+    const QString conf = dir.filePath(QString::fromStdString(config::brand("new/QRQ-Delta HF/")) + conf_name());
+    char prog[] = "qrq-delta-hf-gui";
     char* bare[] = {prog};
     const QString other = dir.filePath(QStringLiteral("other.conf"));
     QByteArray other_arg = ("--config=" + other).toLocal8Bit();
@@ -842,29 +842,27 @@ void test_config_file(const QTemporaryDir& dir) {
     const auto s = app::open_config(1, bare);
     if (config::PROFILE == "hf")
         check::is_true(s->fileName() == conf && s->value("mycall").toString() == "OLD1" && !QFile::exists(old_file),
-                       "data2g-gui.conf moved to data2g.conf");
+                       "the oldest store moved to qrq-delta-hf.conf");
     else  // the old store was HF's: FM starts its own file and leaves it be
         check::is_true(s->fileName() == conf && !s->contains("mycall") && QFile::exists(old_file),
                        "FM: its own file, the old HF store left alone");
     check::is_true(app::settings_store()->fileName() == conf, "settings_store() opens the same file");
-    if (config::PROFILE == "fm") {
-        check::current_step = "settings from before the rename";
-        const QString before = dir.filePath(QStringLiteral("new/Iris-plus/iris-plus.conf"));
-        QFile::remove(conf);
-        {
-            QSettings iris(before, QSettings::IniFormat);
-            iris.setValue("mycall", QStringLiteral("IRIS1"));
-        }
-        check::is_true(app::open_config(1, bare)->value("mycall").toString() == "IRIS1" && QFile::exists(before),
-                       "Iris-plus's settings are copied, its file left");
-        {
-            QSettings iris(before, QSettings::IniFormat);
-            iris.setValue("mycall", QStringLiteral("IRIS2"));
-        }
-        check::is_true(app::open_config(1, bare)->value("mycall").toString() == "IRIS1", "...once only");
-        QFile::remove(conf);
-        QFile::remove(before);
+    check::current_step = "settings from before the rename";
+    const QString before = dir.filePath(config::PROFILE == "hf" ? QStringLiteral("new/Data2G/data2g.conf") : QStringLiteral("new/Iris-plus/iris-plus.conf"));
+    QFile::remove(conf);
+    {
+        QSettings renamed(before, QSettings::IniFormat);
+        renamed.setValue("mycall", QStringLiteral("OLDNAME1"));
     }
+    check::is_true(app::open_config(1, bare)->value("mycall").toString() == "OLDNAME1" && QFile::exists(before),
+                   "the old name's settings are copied, its file left");
+    {
+        QSettings renamed(before, QSettings::IniFormat);
+        renamed.setValue("mycall", QStringLiteral("OLDNAME2"));
+    }
+    check::is_true(app::open_config(1, bare)->value("mycall").toString() == "OLDNAME1", "...once only");
+    QFile::remove(conf);
+    QFile::remove(before);
 #else
     (void)dir;
 #endif
@@ -932,7 +930,7 @@ void test_window(const QTemporaryDir& dir) {
         const std::string exit = "&Quit";
 #endif
         check::equal(seen.join(QLatin1Char(' ')).toStdString(),
-                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "&File>Set up the &radio\xE2\x80\xA6 ") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About Data2G"), "File and Help menus");
+                     std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "&File>Set up the &radio\xE2\x80\xA6 ") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About QRQ-Delta"), "File and Help menus");
     check::equal(w.windowTitle().toStdString(), std::string(config::NAME), "the window's title");
         QString menus;
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
@@ -943,7 +941,7 @@ void test_window(const QTemporaryDir& dir) {
             for (const QAction* e : button->menu()->actions())
                 if (!e->isSeparator() && e->isVisible()) entries << e->text();
             check::equal(entries.join(QLatin1Char(' ')).toStdString(),
-                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "Set up the &radio\xE2\x80\xA6 ") + exit + " Open &log folder " + config::brand("&About Data2G"),
+                         (config::PROFILE == "hf" ? "S&ounding\xE2\x80\xA6 " : "Set up the &radio\xE2\x80\xA6 ") + exit + " Open &log folder " + config::brand("&About QRQ-Delta"),
                          "the Menu button: no Settings, which has its page's button beside it");
         }
         QMenu wf_menu;
@@ -1112,7 +1110,7 @@ void test_window(const QTemporaryDir& dir) {
     }
 
     check::current_step = "window: screenshot";
-    check::is_true(w.grab().save(QStringLiteral(DATA2G_GUI_SHOT)), "screenshot saved");
+    check::is_true(w.grab().save(QStringLiteral(QRQDELTA_GUI_SHOT)), "screenshot saved");
 
     // a restart on new settings listens again on the same ports
     check::current_step = "window: restart";
@@ -1151,7 +1149,7 @@ void test_window(const QTemporaryDir& dir) {
     live.record = false;
     live.log_dir = dir.filePath(QStringLiteral("live-log")).toStdString();
     w.apply_settings(live);
-    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("data2g*.log"), QStringLiteral("qrq-delta*.log")}).size(); };
+    const auto log_files = [&] { return QDir(QString::fromStdString(live.log_dir)).entryList({QStringLiteral("qrq-delta*.log")}).size(); };
     check::equal(static_cast<int>(log_files()), 1, "a log folder set live: a file in it");
     check::is_true(again.state() == QAbstractSocket::ConnectedState, "the command client kept through that too");
     {
@@ -1186,11 +1184,11 @@ void test_window(const QTemporaryDir& dir) {
     w.resize(w.width(), 620);
     check::is_true(wait_for([&] { return saved_height() == 620; }, 3000), "a resize is saved without closing the window");
     check::current_step = "window: settings with no working audio";
-    qputenv("DATA2G_AUDIO_BACKEND", "no-such-backend");  // miniaudio's device list throws (the Qt backend ignores it)
+    qputenv("QRQDELTA_AUDIO_BACKEND", "no-such-backend");  // miniaudio's device list throws (the Qt backend ignores it)
     const auto open_settings = [&w] { w.menuBar()->actions().first()->menu()->actions().first()->trigger(); };  // File > Settings...
     const auto settings = [&w] { return w.findChild<gui::SettingsDialog*>(); };
     open_settings();
-    qunsetenv("DATA2G_AUDIO_BACKEND");
+    qunsetenv("QRQDELTA_AUDIO_BACKEND");
     check::is_true(settings() && settings()->isVisible(), "the settings open when the audio devices can't be listed");
     if (!settings()) return;
 
@@ -1243,7 +1241,7 @@ void test_window(const QTemporaryDir& dir) {
     check::equal(settings()->findChild<QComboBox*>(QStringLiteral("appearance"))->currentIndex(), 2, "the settings show the choice");
     settings()->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Cancel)->click();
     check::is_true(gone(), "closed");
-    w.grab().save(QStringLiteral(DATA2G_GUI_SHOT));
+    w.grab().save(QStringLiteral(QRQDELTA_GUI_SHOT));
     check::current_step = "window: close";
 }
 
@@ -1298,7 +1296,7 @@ void test_sounding(const QTemporaryDir& dir) {
     check::is_true(wait_for([&] { return w.station().ptt() && state->text().startsWith(QStringLiteral("Sending")); }, 10000), "sending");
     check_mnemonics(dialog, QString(), "sounding dialog, sending");
     check::is_true(send->text().remove(QLatin1Char('&')) == QStringLiteral("Cancel") && !bands->isEnabled() && !repeats->isEnabled() && !unkey->isEnabled(), "the button cancels now");
-    const QString shot = qEnvironmentVariable("DATA2G_GUI_SOUNDING_SHOT");
+    const QString shot = qEnvironmentVariable("QRQDELTA_GUI_SOUNDING_SHOT");
     if (!shot.isEmpty()) dialog->grab().save(shot);
     send->click();
     check::is_true(wait_for([&] { return !w.station().ptt() && state->text() == QStringLiteral("Not sending"); }, 5000), "cancelled");
@@ -1563,7 +1561,7 @@ int main(int argc, char** argv) {
     test_tx_path_fm_only();
     test_waterfall_tx();
     test_sounding(dir);
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     test_ptt_while_running(dir);
 #endif
     test_constellation_plot();

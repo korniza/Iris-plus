@@ -28,11 +28,11 @@
 #include "arq/tx_buffer.hpp"
 #include "rig/keyer.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 class PlaybackFifo;
 }
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 class Transmitter {
 public:
@@ -100,4 +100,4 @@ private:
     std::thread thread_;  // last: everything above is ready
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

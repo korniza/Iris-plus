@@ -16,7 +16,7 @@
 #include "arq/burst.hpp"
 #include "arq/tx_buffer.hpp"
 
-namespace data2g::arq::sounding {
+namespace qrqdelta::arq::sounding {
 
 inline constexpr int KEY = 0x50DA;            // SOUND_KEY: every slot's CRC mask key
 inline constexpr std::uint8_t MAGIC = 0xD2;   // a payload's first byte; then the burst number (2) and the slot
@@ -41,4 +41,4 @@ std::vector<std::pair<std::size_t, std::size_t>> sounds(const std::string& call,
 // buffer's thread as it plays.
 std::shared_ptr<TxBuffer> audio(const std::string& call, std::string_view set, int rounds = ROUNDS, std::size_t lead = 0);
 
-}  // namespace data2g::arq::sounding
+}  // namespace qrqdelta::arq::sounding

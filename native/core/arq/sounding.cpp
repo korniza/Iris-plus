@@ -15,7 +15,7 @@
 #include "tables/cpm.hpp"
 #include "tables/predictor.hpp"
 
-namespace data2g::arq::sounding {
+namespace qrqdelta::arq::sounding {
 
 namespace {
 
@@ -234,4 +234,4 @@ std::shared_ptr<TxBuffer> audio(const std::string& call, std::string_view set, i
     });
 }
 
-}  // namespace data2g::arq::sounding
+}  // namespace qrqdelta::arq::sounding

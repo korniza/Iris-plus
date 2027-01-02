@@ -16,7 +16,7 @@ loss, but cost 2.7-4x cpm.receive (48-60 ms in Python against refine's
 12-20): dropped.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -45,8 +45,8 @@ ARMS = (("coh", True), ("sq", False))
 
 
 def arm(coherent: bool):
-    from data2g import cpm
-    from data2g.arq import phy as PHY
+    from qrqdelta import cpm
+    from qrqdelta.arq import phy as PHY
 
     PHY.CPM_DD = coherent
     cpm.COH_CTL = coherent
@@ -61,8 +61,8 @@ def trial(args):
     import outcome_data as O
     import phy_session as PS
     from cpm_floor_study import CHANS, receive_traced
-    from data2g import hfchannel
-    from data2g.arq import phy as PHY
+    from qrqdelta import hfchannel
+    from qrqdelta.arq import phy as PHY
 
     mode, n, chan, snr, ppm, seed = args
     rng = np.random.default_rng(seed)

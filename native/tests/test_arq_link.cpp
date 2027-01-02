@@ -1,5 +1,5 @@
 // Known answers and a Python-free run of two stations and two sessions
-// through a lossy fake channel. Parity with data2g/arq is
+// through a lossy fake channel. Parity with qrqdelta/arq is
 // tests/test_native_arq_link.py's job.
 
 #include <algorithm>
@@ -13,8 +13,8 @@
 #include "arq/session.hpp"
 #include "check.hpp"
 
-using namespace data2g;
-using namespace data2g::arq;
+using namespace qrqdelta;
+using namespace qrqdelta::arq;
 
 namespace {
 

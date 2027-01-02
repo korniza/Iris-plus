@@ -1,16 +1,16 @@
-"""Scattered pilots (DATA2G_PILOTS=k3d2, config.SC_BANDS) apart from the gear
+"""Scattered pilots (QRQDELTA_PILOTS=k3d2, config.SC_BANDS) apart from the gear
 shifter: fixed bursts of one mode through phy_session's channel (PEP-referenced
 cells), received as a session's bursts are (receive_any, arq.phy.ModemRx with
 its decision-directed passes). Per mode, channel and cell: bursts whose header
 read right, and codewords decoded, of those sent. Run once per arm on the same
 seeds and compare:
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.sc_phy_study --out runs/sc_phy_off.csv
-    DATA2G_PEP_REF_DB=5 DATA2G_PILOTS=k3d2 python -m scripts.sc_phy_study --out runs/sc_phy_on.csv
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.sc_phy_study --out runs/sc_phy_off.csv
+    QRQDELTA_PEP_REF_DB=5 QRQDELTA_PILOTS=k3d2 python -m scripts.sc_phy_study --out runs/sc_phy_on.csv
     python -m scripts.sc_phy_study --compare runs/sc_phy_off.csv runs/sc_phy_on.csv
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -22,9 +22,9 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS, SUBMODES  # noqa: E402
+from qrqdelta import codes, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS, SUBMODES  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import phy_session as G  # noqa: E402
@@ -106,7 +106,7 @@ def main():
     if a.points:
         return points(a.points)
     if G.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB=5")
+        ap.error("set QRQDELTA_PEP_REF_DB=5")
     jobs = [(m, c, float(s), seed) for m in a.modes.split(",") for c in a.chans.split(",") for s in a.snrs.split(",")
             for seed in range(a.bursts)]
     with Pool(a.jobs) as pool, open(a.out, "w", newline="") as f:

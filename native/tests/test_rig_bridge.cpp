@@ -1,7 +1,7 @@
 // The loopback bridge: a serial transport presented to Hamlib as a
 // socket.
 //
-// No libhamlib here on purpose -- this is `data2g_core` only, so the
+// No libhamlib here on purpose -- this is `qrqdelta_core` only, so the
 // whole mechanism is covered in a `--no-rig` build. What is under test
 // is the plumbing that Hamlib will sit on top of: that bytes cross in
 // both directions unmodified, that a shutdown does not wait out a read
@@ -47,7 +47,7 @@
 #include "rig/bridge.hpp"
 #include "rig/trace.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

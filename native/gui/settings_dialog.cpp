@@ -50,11 +50,11 @@
 #include "rig/cm108.hpp"
 #include "rig/controller.hpp"
 
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"
 #endif
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 namespace {
 
@@ -218,7 +218,7 @@ constexpr int EFFORT_MIN = 15, EFFORT_MAX = 40, EFFORT_DEFAULT = 25;  // decoder
 
 SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, const QStringList& outputs, bool running, QWidget* parent)
     : QDialog(parent), base_(a) {
-    setWindowTitle(QString::fromStdString(config::brand("Data2G settings")));
+    setWindowTitle(QString::fromStdString(config::brand("QRQ-Delta settings")));
     auto* outer = new QVBoxLayout(this);
     outer->setContentsMargins(20, 16, 20, 14);
     auto* tabs = new SideTabWidget;
@@ -268,7 +268,7 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     busy_sense_ = new QCheckBox(tr("Mid-burst &BUSY"));
     busy_sense_->setObjectName(QStringLiteral("busy_sense"));
     busy_sense_->setChecked(a.busy_sense);
-    busy_sense_->setToolTip(QString::fromStdString(config::brand("Detect ongoing Data2G transmissions whose start was missed: light BUSY and hold KISS broadcasts. "
+    busy_sense_->setToolTip(QString::fromStdString(config::brand("Detect ongoing QRQ-Delta transmissions whose start was missed: light BUSY and hold KISS broadcasts. "
                                "Turn off if interference keeps BUSY stuck on.")));
     station->addRow(busy_sense_);
     // Decoder effort, the LDPC iteration cap: 15-40 in steps of 5 (the slider counts steps).
@@ -493,14 +493,14 @@ SettingsDialog::SettingsDialog(const app::Args& a, const QStringList& inputs, co
     sync_log(a.log_max_kb != 0);
     connect(log_files_, &QCheckBox::toggled, this, sync_log);
 
-    // data2g-web's password, in its store (app/web_password.hpp): not an Arg,
+    // qrq-delta-hf-web's password, in its store (app/web_password.hpp): not an Arg,
     // so saved here on OK, and only when typed. Nothing shows the old one.
-    auto* web = group(machine_top, QString::fromStdString(config::brand("Web UI password (data2g-web)")));
+    auto* web = group(machine_top, QString::fromStdString(config::brand("Web UI password (qrq-delta-hf-web)")));
     web_pw_ = new QLineEdit;
     web_pw_->setObjectName(QStringLiteral("web_password"));
     web_pw_->setEchoMode(QLineEdit::Password);
     web_pw_->setPlaceholderText(app::has_web_password(*app::settings_store()) ? tr("(set; type to change)") : tr("(not set)"));
-    web_pw_->setToolTip(QString::fromStdString(config::brand("The password data2g-web's page asks for. Setting a new one logs every browser out.")));
+    web_pw_->setToolTip(QString::fromStdString(config::brand("The password qrq-delta-hf-web's page asks for. Setting a new one logs every browser out.")));
     web_pw_->setAccessibleName(tr("New password"));
     web_pw2_ = new QLineEdit;
     web_pw2_->setObjectName(QStringLiteral("web_password_again"));
@@ -667,7 +667,7 @@ QWidget* SettingsDialog::rig_tab(const app::Args& a, const QStringList& inputs, 
     rig_model_->setEditable(true);
     rig_model_->setInsertPolicy(QComboBox::NoInsert);
     rig_model_->addItem(tr("None (no CAT)"), rig::MODEL_NONE);
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     for (const rig::RigModel& m : rig::list_models())
         rig_model_->addItem(tr("%1 (%2)").arg(qs(m.label())).arg(m.model), m.model);
 #endif
@@ -729,7 +729,7 @@ QWidget* SettingsDialog::rig_tab(const app::Args& a, const QStringList& inputs, 
     auto* pf = ptt_form_ = new QFormLayout(ptt_box_);
     ptt_method_ = choice("ptt_method", a.rig ? a.ptt_method : "vox", {tr("None (VOX or the application)"), tr("CAT"), tr("DTR"), tr("RTS"), tr("CM108")});
     ptt_method_->setObjectName(QStringLiteral("ptt_method"));
-    ptt_method_->setToolTip(QString::fromStdString(config::brand("None: Data2G never keys. The radio keys itself on the audio (VOX), or the application keys it on "
+    ptt_method_->setToolTip(QString::fromStdString(config::brand("None: QRQ-Delta never keys. The radio keys itself on the audio (VOX), or the application keys it on "
                                "PTT ON and PTT OFF. CAT: a command to the radio above. "
                                "DTR, RTS: a serial port's control line. CM108: a GPIO pin of a CM108 USB sound "
                                "interface (DRA, AIOC, TOADs DI...)")));
@@ -768,7 +768,7 @@ QWidget* SettingsDialog::rig_tab(const app::Args& a, const QStringList& inputs, 
     test_ptt_ = new QPushButton(tr("Test &PTT (0.5 s)"));
     connect(test_ptt_, &QPushButton::clicked, this, [this] { test_rig(true); });
     pf->addRow(test_ptt_);
-#ifndef DATA2G_HAVE_RIG
+#ifndef QRQDELTA_HAVE_RIG
     test_cat_->setEnabled(false);
     test_ptt_->setEnabled(false);
 #endif
@@ -881,7 +881,7 @@ void SettingsDialog::sync_rig() {
     // Without Hamlib to ask: model 2 is a network client, anything else may be serial.
     rig::PortType port = model == rig::MODEL_NET_RIGCTL ? rig::PortType::Network : rig::PortType::Serial;
     bool micdata = false;
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     if (const auto info = rig::model_info(model)) port = info->port;
     micdata = rig::supports_ptt_audio_source(model);
 #endif
@@ -932,7 +932,7 @@ void SettingsDialog::fill_cm108(const QString& current) {
     cm108_->setCurrentIndex(cm108_->findData(current));
 }
 
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 namespace {
 
 // The serial ports `c` opens: the CAT rig's and the DTR/RTS line's.
@@ -957,7 +957,7 @@ bool share_a_port(const rig::HamlibConfig& a, const rig::HamlibConfig& b) {
 #endif
 
 void SettingsDialog::test_rig(bool key_ptt) {
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     app::Args a = base_;
     apply_to(a);
     a.rig = true;
@@ -1104,4 +1104,4 @@ void SettingsDialog::apply_to(app::Args& a) const {
     a.noise_rule = noise_rule_->value() == shown ? base_.noise_rule : noise_rule_->value() / 100.0;
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

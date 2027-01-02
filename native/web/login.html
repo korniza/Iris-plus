@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data2G: log in</title>
-<!-- data2g-web's login (web/web_ui.hpp): the password, then the page. -->
+<title>QRQ-Delta: log in</title>
+<!-- qrq-delta-hf-web's login (web/web_ui.hpp): the password, then the page. -->
 <style>
 :root { --bg: #120f26; --panel: #1b1736; --line: #332c5c; --edge: #8a82b4; --text: #f0edfb; --dim: #aba4d0; --accent: #a78bfa; --primary: #7150dc; --code: #2a2452; --bad: #ff7a7a; color-scheme: dark; }
 @media (prefers-color-scheme: light) { :root { --bg: #f3f1fa; --panel: #fff; --line: #d9d3ec; --edge: #7a729c; --text: #1d1838; --dim: #5f5884; --accent: #6544d0; --primary: #6544d0; --code: #e9e4fa; --bad: #c03030; color-scheme: light; } }
@@ -22,7 +22,7 @@ button { background: var(--primary); border: 0; color: #fff; border-radius: 8px;
 <body>
 <form id="login">
   <!-- logo -->
-  <h1>Data2G</h1>
+  <h1>QRQ-Delta</h1>
   <label for="password">Password</label>
   <input type="password" id="password" autocomplete="current-password" autofocus required>
   <button type="submit">Log in</button>
@@ -46,7 +46,7 @@ document.getElementById("login").onsubmit = async e => {
     if (r.ok) { location.reload(); return; }
     msg.textContent = (await r.json()).error;
   } catch (err) {
-    msg.textContent = T("No connection to data2g-web.");
+    msg.textContent = T("No connection to qrq-delta-hf-web.");
   }
 };
 </script>

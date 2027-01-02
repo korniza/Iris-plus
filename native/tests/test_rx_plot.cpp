@@ -20,7 +20,7 @@
 #include "modem/modem.hpp"
 #include "receiver/receiver.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

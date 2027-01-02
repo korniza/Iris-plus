@@ -1,4 +1,4 @@
-// data2g/arq/burst.py: what a burst is to the PHY (docs/arq.md §2, §3): its
+// qrqdelta/arq/burst.py: what a burst is to the PHY (docs/arq.md §2, §3): its
 // slots, each a payload at an RV under a codeword identity (MaskId), and
 // the received side's interface. Shared by the ARQ (link, session, engine)
 // and KISS, which has no Station; phy.hpp turns a MaskId into the CRC mask
@@ -18,7 +18,7 @@
 #include "arq/frames.hpp"
 #include "arq/measured.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 // (session key, direction, 7-bit seq or SEQ_MOD + control index)
 struct MaskId {
@@ -137,4 +137,4 @@ public:
     virtual std::optional<Measured> measure_data(const Measured&) { return std::nullopt; }
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

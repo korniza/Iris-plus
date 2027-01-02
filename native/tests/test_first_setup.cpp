@@ -22,7 +22,7 @@
 #include "check.hpp"
 #include "rig/serial_ports.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

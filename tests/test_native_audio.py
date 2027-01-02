@@ -1,4 +1,4 @@
-"""native.audio (Decimator, Interpolator, Blanker) against data2g.audio,
+"""native.audio (Decimator, Interpolator, Blanker) against qrqdelta.audio,
 chunk by chunk, so carried state is compared too. The filters
 agree to rounding, not bits: scipy's lfilter with a = 1 is np.convolve,
 summed by BLAS."""
@@ -6,8 +6,8 @@ summed by BLAS."""
 import numpy as np
 import pytest
 
-from data2g import audio, hfchannel
-from data2g.config import FS
+from qrqdelta import audio, hfchannel
+from qrqdelta.config import FS
 
 
 def chunks(n, rng):

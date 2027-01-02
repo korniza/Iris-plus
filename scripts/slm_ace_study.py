@@ -11,7 +11,7 @@ with paired seeds and real LDPC decoding, reporting avg-power threshold + peak_d
     uv run --no-sync python tools/with_native.py scripts/slm_ace_study.py --stage 2 --bursts 200
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(4)
 
@@ -21,11 +21,11 @@ import time
 import numpy as np
 import torch
 
-from data2g import codes, config, constellation, modem
-from data2g.channel_torch import CHANNELS, BurstChannel, _analytic
-from data2g.channel_torch import llr as torch_llr
-from data2g.config import DATA_SYMS_PER_FRAME, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NSYM, SUBMODES, SYMS_PER_FRAME
-from data2g.waveform import ofdm
+from qrqdelta import codes, config, constellation, modem
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, _analytic
+from qrqdelta.channel_torch import llr as torch_llr
+from qrqdelta.config import DATA_SYMS_PER_FRAME, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NSYM, SUBMODES, SYMS_PER_FRAME
+from qrqdelta.waveform import ofdm
 
 N_F = 8  # 8 frames per burst (clip_constants length)
 

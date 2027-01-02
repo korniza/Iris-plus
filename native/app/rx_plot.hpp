@@ -14,13 +14,13 @@
 #include <string>
 #include <vector>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 struct BurstHeard;
 struct BurstPreview;
 class ModemRx;
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 // The newest burst's data symbols, for a constellation plot. OFDM and single carrier: equalized
 // IQ. CPM (tones): a tone wheel, tone k at exp(2 pi i k / M) and each symbol
@@ -66,4 +66,4 @@ bool plot_visible(const RxConstellation& c);
 inline constexpr std::size_t SPECTRUM_N = 1024;
 std::vector<double> spectrum_db(std::span<const double> block);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

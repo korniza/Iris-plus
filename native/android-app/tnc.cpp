@@ -24,8 +24,8 @@
 #include "audio/card.hpp"
 #include "modem.hpp"
 
-using data2g::androidapp::Modem;
-using data2g::androidapp::State;
+using qrqdelta::androidapp::Modem;
+using qrqdelta::androidapp::State;
 
 namespace {
 
@@ -47,18 +47,18 @@ void call_static(const char* cls, const char* method) {
 // the rest wait for its next start.
 template <typename F>
 void edit(F f) {
-    data2g::app::Args a = data2g::androidapp::load_args();
+    qrqdelta::app::Args a = qrqdelta::androidapp::load_args();
     f(a);
     QSettings s;
-    data2g::app::save_settings(s, a);
+    qrqdelta::app::save_settings(s, a);
     if (auto* st = Modem::instance().station()) {
-        QVariantMap live = data2g::app::settings_map(a);
-        for (auto it = live.begin(); it != live.end();) it = data2g::app::LIVE_SETTINGS.contains(it.key()) ? std::next(it) : live.erase(it);
-        st->update(data2g::app::from_settings(live, st->args()));
+        QVariantMap live = qrqdelta::app::settings_map(a);
+        for (auto it = live.begin(); it != live.end();) it = qrqdelta::app::LIVE_SETTINGS.contains(it.key()) ? std::next(it) : live.erase(it);
+        st->update(qrqdelta::app::from_settings(live, st->args()));
     }
 }
 
-QStringList with_default(const std::vector<data2g::audio::DeviceInfo>& devices) {
+QStringList with_default(const std::vector<qrqdelta::audio::DeviceInfo>& devices) {
     QStringList out{SYSTEM_DEFAULT};
     for (const auto& d : devices) out << qs(d.name);
     return out;
@@ -119,58 +119,58 @@ QString Tnc::counters() const {
 
 // --- settings
 
-QString Tnc::callsign() const { return qs(data2g::androidapp::load_args().mycall.value_or("")); }
+QString Tnc::callsign() const { return qs(qrqdelta::androidapp::load_args().mycall.value_or("")); }
 void Tnc::setCallsign(const QString& c) {
     const QString call = c.trimmed().toUpper();
     edit([&](auto& a) { a.mycall = call.isEmpty() ? std::nullopt : std::optional(call.toStdString()); });
     Q_EMIT settingsChanged();
 }
 
-QString Tnc::inputDevice() const { return qs(data2g::androidapp::load_args().input_device.value_or(SYSTEM_DEFAULT.toStdString())); }
+QString Tnc::inputDevice() const { return qs(qrqdelta::androidapp::load_args().input_device.value_or(SYSTEM_DEFAULT.toStdString())); }
 void Tnc::setInputDevice(const QString& d) {
     edit([&](auto& a) { a.input_device = d == SYSTEM_DEFAULT ? std::nullopt : std::optional(d.toStdString()); });
     Q_EMIT settingsChanged();
 }
-QString Tnc::outputDevice() const { return qs(data2g::androidapp::load_args().output_device.value_or(SYSTEM_DEFAULT.toStdString())); }
+QString Tnc::outputDevice() const { return qs(qrqdelta::androidapp::load_args().output_device.value_or(SYSTEM_DEFAULT.toStdString())); }
 void Tnc::setOutputDevice(const QString& d) {
     edit([&](auto& a) { a.output_device = d == SYSTEM_DEFAULT ? std::nullopt : std::optional(d.toStdString()); });
     Q_EMIT settingsChanged();
 }
 
-double Tnc::txLevelDb() const { return data2g::androidapp::load_args().output_volume; }
+double Tnc::txLevelDb() const { return qrqdelta::androidapp::load_args().output_volume; }
 void Tnc::setTxLevelDb(double db) {
     edit([&](auto& a) { a.output_volume = std::clamp(std::round(db), -30.0, 0.0); });
     Q_EMIT settingsChanged();
 }
 
-int Tnc::kissPort() const { return data2g::androidapp::load_args().kiss_port; }
-int Tnc::varaPort() const { return data2g::androidapp::load_args().command_port; }
+int Tnc::kissPort() const { return qrqdelta::androidapp::load_args().kiss_port; }
+int Tnc::varaPort() const { return qrqdelta::androidapp::load_args().command_port; }
 
-bool Tnc::listenAll() const { return data2g::androidapp::load_args().listen == "0.0.0.0"; }
+bool Tnc::listenAll() const { return qrqdelta::androidapp::load_args().listen == "0.0.0.0"; }
 void Tnc::setListenAll(bool on) {
     edit([&](auto& a) { a.listen = on ? "0.0.0.0" : "127.0.0.1"; });
     Q_EMIT settingsChanged();
 }
 
-QString Tnc::broadcastMode() const { return qs(data2g::androidapp::load_args().broadcast_mode.value_or("")); }
+QString Tnc::broadcastMode() const { return qs(qrqdelta::androidapp::load_args().broadcast_mode.value_or("")); }
 void Tnc::setBroadcastMode(const QString& mode) {
     edit([&](auto& a) { a.broadcast_mode = mode.isEmpty() ? std::nullopt : std::optional(mode.toStdString()); });
     Q_EMIT settingsChanged();
 }
 
 QVariantList Tnc::broadcastModes() const {
-    const int cap = data2g::app::kiss_cap(data2g::androidapp::load_args().kiss_bw);
-    QVariantList out{QVariantMap{{QStringLiteral("text"), tr("Default (%1)").arg(qs(std::string(data2g::kisslink::broadcast_mode(cap))))},
+    const int cap = qrqdelta::app::kiss_cap(qrqdelta::androidapp::load_args().kiss_bw);
+    QVariantList out{QVariantMap{{QStringLiteral("text"), tr("Default (%1)").arg(qs(std::string(qrqdelta::kisslink::broadcast_mode(cap))))},
                                  {QStringLiteral("value"), QString()}}};
     // Narrowest first, as the host's MODES list has them.
-    auto modes = data2g::arq::allowed(cap);
+    auto modes = qrqdelta::arq::allowed(cap);
     std::stable_sort(modes.begin(), modes.end(),
-                     [](const auto* x, const auto* y) { return data2g::arq::width_hz(*x) < data2g::arq::width_hz(*y); });
-    for (const data2g::arq::Mode* m : modes) {
+                     [](const auto* x, const auto* y) { return qrqdelta::arq::width_hz(*x) < qrqdelta::arq::width_hz(*y); });
+    for (const qrqdelta::arq::Mode* m : modes) {
         // ACK modes carry a session's acknowledgements, not data.
         if (m->name.find("ack-") != std::string_view::npos) continue;
         const QString name = qs(std::string(m->name));
-        out << QVariantMap{{QStringLiteral("text"), tr("%1 · %2 Hz").arg(name).arg(data2g::arq::width_hz(*m), 0, 'f', 0)},
+        out << QVariantMap{{QStringLiteral("text"), tr("%1 · %2 Hz").arg(name).arg(qrqdelta::arq::width_hz(*m), 0, 'f', 0)},
                            {QStringLiteral("value"), name}};
     }
     return out;
@@ -185,8 +185,8 @@ QStringList Tnc::addresses() const {
 
 void Tnc::refreshDevices() {
     try {
-        inputs_ = with_default(data2g::audio::card::input_devices());
-        outputs_ = with_default(data2g::audio::card::output_devices());
+        inputs_ = with_default(qrqdelta::audio::card::input_devices());
+        outputs_ = with_default(qrqdelta::audio::card::output_devices());
     } catch (const std::exception& e) {
         Q_EMIT error(qs(e.what()));
     }
@@ -202,17 +202,17 @@ void Tnc::clearLog() {
 void Tnc::shareLog() {
     // One copy, replaced each time: res/xml/shared_paths.xml lends out this directory.
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/shared");
-    const QString file = dir + QString::fromStdString(data2g::config::brand("/data2g-log.txt"));
+    const QString file = dir + QString::fromStdString(qrqdelta::config::brand("/qrq-delta-log.txt"));
     QDir().mkpath(dir);  // if it can't be, join_logs says so
     try {
-        data2g::app::join_logs(data2g::androidapp::log_dir(), file.toStdString());
+        qrqdelta::app::join_logs(qrqdelta::androidapp::log_dir(), file.toStdString());
     } catch (const std::exception& e) {
-        data2g::app::log_line(data2g::app::ERROR, std::string("log not shared: ") + e.what());
+        qrqdelta::app::log_line(qrqdelta::app::ERROR, std::string("log not shared: ") + e.what());
         Q_EMIT error(tr("The log couldn't be copied for sharing. Check that the phone has free storage."));
         return;
     }
     const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
-    const bool shown = QJniObject::callStaticMethod<jboolean>("org/cleverdomain/data2g/Share", "textFile",
+    const bool shown = QJniObject::callStaticMethod<jboolean>("io/github/korniza/qrqdelta/Share", "textFile",
                                                               "(Landroid/content/Context;Ljava/lang/String;)Z", ctx.object(),
                                                               QJniObject::fromString(file).object<jstring>());
     if (QJniEnvironment().checkAndClearExceptions() || !shown) Q_EMIT error(tr("Android couldn't open its share sheet."));
@@ -241,13 +241,13 @@ void Tnc::start() {
 
 void Tnc::start_service() {
     // Not awaited: without it the modem runs, only the notification is missing.
-    call_static("org/cleverdomain/data2g/Permissions", "requestNotifications");
-    call_static("org/cleverdomain/data2g/TncService", "startModem");
+    call_static("io/github/korniza/qrqdelta/Permissions", "requestNotifications");
+    call_static("io/github/korniza/qrqdelta/TncService", "startModem");
 }
 
-void Tnc::stop() { call_static("org/cleverdomain/data2g/TncService", "stopModem"); }
+void Tnc::stop() { call_static("io/github/korniza/qrqdelta/TncService", "stopModem"); }
 
-void Tnc::moveToBackground() { call_static("org/cleverdomain/data2g/Background", "moveToBack"); }
+void Tnc::moveToBackground() { call_static("io/github/korniza/qrqdelta/Background", "moveToBack"); }
 
 double Tnc::fontScale() const {
     constexpr double MIN_SCALE = 0.5, MAX_SCALE = 3.0;  // Android offers 0.85 to 2.0; anything else is a bad read

@@ -1,4 +1,4 @@
-// data2g/arq/phy.py: the ARQ layer on the real modem. A TxBurst -> audio;
+// qrqdelta/arq/phy.py: the ARQ layer on the real modem. A TxBurst -> audio;
 // a received burst -> an RxBurst (masked CRCs, soft-bit combining across
 // resends under a SoftKey), decision-directed re-estimation (DD), and the
 // gear shifter's measurements.
@@ -29,20 +29,20 @@
 #include "modem/modem.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
-// DATA2G_DD (default 1; 0 turns it off), read once: when a slot fails, its
+// QRQDELTA_DD (default 1; 0 turns it off), read once: when a slot fails, its
 // decoder's a-posteriori LLRs and every decoded codeword of the burst
 // become soft pilots (equalizer::refine) and it decodes again, up to
 // DD_ITERS times.
 bool dd_default();
-// DATA2G_DAR (default 1; 0 turns it off), read once: single-pass baseband
+// QRQDELTA_DAR (default 1; 0 turns it off), read once: single-pass baseband
 // decision-aided clipping-noise cancellation inside OFDM DD (issue #566).
 bool dar_default();
 inline constexpr int DD_ITERS = 2;
 // CPM data slots (GF(M)): DD makes the metric coherent (cpm::dd_metric, a
 // channel per row from the decoder's soft decisions), up to CPM_DD_ITERS
-// re-decodes. DATA2G_CPM_DD (default 1), read once, turns it off alone.
+// re-decodes. QRQDELTA_CPM_DD (default 1), read once, turns it off alone.
 bool cpm_dd_default();
 inline constexpr int CPM_DD_ITERS = 4;
 // phy.cpm_pass: a CPM data slot's mask-free decode, the same whenever it is
@@ -59,7 +59,7 @@ inline constexpr double DD_BUDGET_S = 1.0;
 inline constexpr double SINGLE_LATE_S = 0.7;  // phy.py: how far past the budget a single-carrier pass begun may run
 // A control slot that fails is decoded again with the control stream past
 // each of these byte counts in turn known zero (codes::decode_raw_pinned;
-// phy.PIN_CUTS, POLAR_PIN_CUTS). LDPC (phy.PIN_EST; DATA2G_PIN_EST=0, read
+// phy.PIN_CUTS, POLAR_PIN_CUTS). LDPC (phy.PIN_EST; QRQDELTA_PIN_EST=0, read
 // once, turns it off): once, leaning toward the padding its soft bits show
 // (codes::pad_prior), offset EST in place of the cuts.
 bool pin_est_default();
@@ -380,4 +380,4 @@ private:
     DdState cur_{nullptr, std::make_shared<std::map<int, std::vector<double>>>(), nullptr};
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

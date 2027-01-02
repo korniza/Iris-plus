@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
         --install) INSTALL=1; shift ;;
         --aab) AAB=1; shift ;;
         --abi) ALL_ABIS=OFF; ABI=$2; EXTRA+=("-DANDROID_ABI=$2"); shift 2 ;;
-        --version-code) EXTRA+=("-DDATA2G_ANDROID_VERSION_CODE=$2"); shift 2 ;;
+        --version-code) EXTRA+=("-DQRQDELTA_ANDROID_VERSION_CODE=$2"); shift 2 ;;
         --) shift; EXTRA+=("$@"); break ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
@@ -49,12 +49,12 @@ cmake -S "$ROOT/native/android-app" -B "$BUILD_DIR" -G Ninja \
 cmake --build "$BUILD_DIR" --target apk --parallel "${JOBS:-8}"  # shared machine: cap it
 if [[ $AAB == 1 ]]; then
     cmake --build "$BUILD_DIR" --target aab --parallel "${JOBS:-8}"
-    cp "$(echo "$BUILD_DIR"/android-build/build/outputs/bundle/release/*.aab)" "$BUILD_DIR/data2g-tnc-unsigned.aab"
-    echo "built: $BUILD_DIR/data2g-tnc-unsigned.aab"
+    cp "$(echo "$BUILD_DIR"/android-build/build/outputs/bundle/release/*.aab)" "$BUILD_DIR/qrq-delta-tnc-unsigned.aab"
+    echo "built: $BUILD_DIR/qrq-delta-tnc-unsigned.aab"
 fi
 
 # The release APK is unsigned; sign it with the debug key so it installs.
-OUT="$BUILD_DIR/data2g-tnc.apk"
+OUT="$BUILD_DIR/qrq-delta-tnc.apk"
 UNSIGNED=$(echo "$BUILD_DIR"/android-build/build/outputs/apk/release/*-unsigned.apk)
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
 KS=${ANDROID_DEBUG_KEYSTORE:-$HOME/.android/debug.keystore}

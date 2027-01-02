@@ -42,11 +42,11 @@ import random
 import numpy as np
 import pytest
 
-from data2g.arq import engine as E
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import session as S
-from data2g.config import SNR_REF_BW_HZ
+from qrqdelta.arq import engine as E
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import session as S
+from qrqdelta.config import SNR_REF_BW_HZ
 
 from test_arq import (FakeRx, RandomPolicy, Script, clean, clean_not_settled_by_a_repeat, clean_settles_at_the_ack,
                       clean_settles_limbo, clean_then_session_end, clean_upto,

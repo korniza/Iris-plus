@@ -1,6 +1,6 @@
 // TCI (ExpertSDR3's Transceiver Control Interface, github.com/ExpertSDR3/TCI,
 // protocol 2.1): the radio's audio, PTT and dial over one WebSocket, in place
-// of a sound card and Hamlib (data2g-host --tci HOST:PORT).
+// of a sound card and Hamlib (qrq-delta-hf-host --tci HOST:PORT).
 //
 // Its own QThread and event loop, as a sound card stream has (qtaudio.hpp):
 // the server's TX_CHRONO frames ask for transmit audio and are answered at
@@ -28,12 +28,12 @@
 #include <optional>
 #include <string>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 class CaptureFifo;
 class PlaybackFifo;
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 class Tci {
 public:
@@ -60,4 +60,4 @@ private:
     Worker* w_;  // lives on thread_
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

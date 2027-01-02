@@ -1,12 +1,12 @@
 // The settings (a page of the main window), and the QSettings store behind it. The values are
-// data2g-host's options (app::Args): what is saved is overridden by the
-// same flags on data2g-gui's command line. The dialog edits a copy and
+// qrq-delta-hf-host's options (app::Args): what is saved is overridden by the
+// same flags on qrq-delta-hf-gui's command line. The dialog edits a copy and
 // writes back only through apply_to (on Save), so Cancel cancels.
 //
 // Devices are stored by name, which select_device() matches as a
 // substring: indices renumber when a USB card comes or goes.
 //
-// The Computer tab also sets data2g-web's password (app/web_password.hpp),
+// The Computer tab also sets qrq-delta-hf-web's password (app/web_password.hpp),
 // saved on Save when one is typed, and the GUI's own appearance
 // (theme::Appearance) and screen reader announcements (Announce), which the
 // main window saves: not Args.
@@ -40,11 +40,11 @@ class QSettings;
 class QSlider;
 class QSpinBox;
 
-namespace data2g::app {
+namespace qrqdelta::app {
 class Station;
 }
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 // How much the main window tells screen readers unprompted
 // (docs/ui-guidelines.md section 3). Screen readers have no switch for one
@@ -126,7 +126,7 @@ private:
     QDoubleSpinBox* poll_;
     QPushButton *test_cat_ = nullptr, *test_ptt_ = nullptr;
     QLineEdit* listen_;
-    QLineEdit *web_pw_, *web_pw2_;  // data2g-web's password: saved on Save when typed
+    QLineEdit *web_pw_, *web_pw2_;  // qrq-delta-hf-web's password: saved on Save when typed
     QSpinBox *cmd_port_, *kiss_port_;
     QCheckBox* record_;
     QLineEdit* record_dir_;
@@ -150,4 +150,4 @@ private:
     QLabel* restart_note_;  // shown while Save would restart a running station
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

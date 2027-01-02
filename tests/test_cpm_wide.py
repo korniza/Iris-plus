@@ -6,15 +6,15 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from data2g import codes, cpm
-from data2g.config import FS
+from qrqdelta import codes, cpm
+from qrqdelta.config import FS
 
 
 def test_c8w50_is_on_air():
     """c8w50 is on air and in policy.allowed()."""
-    from data2g.arq import policy
-    from data2g.arq.modes import MODES
-    from data2g.config import PROFILE
+    from qrqdelta.arq import policy
+    from qrqdelta.arq.modes import MODES
+    from qrqdelta.config import PROFILE
 
     assert set(cpm.GRIDS) == {"c16r25", "c8r50", "c32r62", "c8w50"} and len(cpm.CTL) == 4
     assert len(cpm.SPECS) == 9
@@ -54,7 +54,7 @@ def test_round_trip(name):
                             + 2 * cpm.hdr_len(g), g.L, g.m)  # sub-window bins: the coherent control and DD
     c = cpm.coh_read_header(g, y, lock["start"], lock["cfo"], 1)
     assert c[0] == spec and c[3] > cpm.COH_LOCK[g.name][0] and c[3] - c[4] > cpm.HDR_MARGIN[0]
-    from data2g.arq import phy as PHY
+    from qrqdelta.arq import phy as PHY
 
     p = codes.decode_posterior(spec, r["soft"][1])[2]
     dd = cpm.dd_soft(r, cpm.dd_metric(r, {1: p}, 1), 1)
@@ -136,7 +136,7 @@ def test_carrier_in_the_grid_gets_its_own_floor():
 
 def test_band_span_of_a_wide_grid():
     """predictor.band_span_hz knows the wide grid."""
-    from data2g.arq import predictor
+    from qrqdelta.arq import predictor
 
     g = cpm.GRIDS["c8w50"]
     assert predictor.band_span_hz(g.name) == (g.f0 - g.bp, g.f0 + (g.m - 1) * g.rate + g.bp)

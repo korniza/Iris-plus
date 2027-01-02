@@ -7,7 +7,7 @@
 #include "check.hpp"
 #include "tnc/tnc.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     check::report_crashes_instead_of_prompting();

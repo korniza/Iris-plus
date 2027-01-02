@@ -3,12 +3,12 @@ its KissLink), all on one shared RF channel at complex baseband, so collisions,
 capture, hidden stations, voice over data and half duplex come out of the
 physics instead of a model of them. scripts/emcomm_study.py runs it.
 
-Per station and block (BLOCK_S): engine audio -> the TX radio (data2g.fmchannel's
+Per station and block (BLOCK_S): engine audio -> the TX radio (qrqdelta.fmchannel's
 mic or flat path, here with filter state) -> FM at a fixed drive -> every other
 station sums the carriers it hears, each at its path's gain, plus its own noise
 -> IF filter, discriminator, RX audio path -> its engine, one block later.
 
-What is simplified against data2g.fmchannel:
+What is simplified against qrqdelta.fmchannel:
 - a path's taps are summed into one flat gain (delays under 7 us at 15 kHz are
   flat; the 15 us echoes of knife-edge and mobile-hilly are not, so those
   conditions are refused);
@@ -16,7 +16,7 @@ What is simplified against data2g.fmchannel:
 - a station hears nothing while it transmits (zeros).
 
 CNR: a path's mean carrier over noise in 15 kHz, as fmchannel's; None: no path.
-Simulation only. Needs DATA2G_PROFILE=fm and the native module (native/build-fm).
+Simulation only. Needs QRQDELTA_PROFILE=fm and the native module (native/build-fm).
 """
 
 import sys
@@ -28,12 +28,12 @@ from scipy import signal
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "native" / "build-fm" / "python"))
 
-import data2g_native as N  # noqa: E402
+import qrqdelta_native as N  # noqa: E402
 
-from data2g import fmchannel as FC  # noqa: E402
-from data2g.config import FM_TX_PEAK, FS, PROFILE  # noqa: E402
+from qrqdelta import fmchannel as FC  # noqa: E402
+from qrqdelta.config import FM_TX_PEAK, FS, PROFILE  # noqa: E402
 
-assert PROFILE == "fm" and N.__profile__ == "fm", "DATA2G_PROFILE=fm and a build-fm module"
+assert PROFILE == "fm" and N.__profile__ == "fm", "QRQDELTA_PROFILE=fm and a build-fm module"
 
 BLOCK_S = 0.05  # also the audio latency from one station to the next
 UP = 3
@@ -47,12 +47,12 @@ REFUSED = ("knife-edge", "mobile-hilly")
 
 def drive(path: str) -> float:
     if DRIVE_HZ[path] is None:
-        from data2g.arq import phy as PHY
-        from data2g.arq.burst import Slot, TxBurst, ctl_mask
+        from qrqdelta.arq import phy as PHY
+        from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask
 
         rng = np.random.default_rng(0)
-        from data2g import codes
-        from data2g.arq.modes import MODES
+        from qrqdelta import codes
+        from qrqdelta.arq.modes import MODES
 
         pb = codes.payload_bytes(MODES["qpsk-r1/5"])
         x = PHY.tx_audio(TxBurst("qpsk-r1/5", [Slot(ctl_mask(0, i, 1), 0, rng.bytes(pb)) for i in range(4)], 1, 1), path)

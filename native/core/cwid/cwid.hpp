@@ -1,7 +1,7 @@
-// data2g/cwid.py: the CW (Morse) station ID's audio, and CwSense, which
+// qrqdelta/cwid.py: the CW (Morse) station ID's audio, and CwSense, which
 // hears one on air so a waiting station holds instead of keying over it.
 // Adapted from ion-hf (crates/ion-dsp/src/cw.rs, crates/ion/src/link/node.rs),
-// relicensed for Data2G by its author.
+// relicensed for QRQ-Delta by its author.
 #pragma once
 
 #include <array>
@@ -16,7 +16,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::cwid {
+namespace qrqdelta::cwid {
 
 inline constexpr double WPM = 20.0;
 inline constexpr double MIN_WPM = 15.0, MAX_WPM = 40.0;
@@ -74,4 +74,4 @@ private:
     std::deque<double> tones_;
 };
 
-}  // namespace data2g::cwid
+}  // namespace qrqdelta::cwid

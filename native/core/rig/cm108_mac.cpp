@@ -29,7 +29,7 @@
 
 #include "rig/backend.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace {
 
@@ -131,6 +131,6 @@ void Cm108Gpio::set(bool on) {
     if (r != kIOReturnSuccess) throw RigError("PTT by CM108: could not write to " + path_ + ": " + iokit_error(r));
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif  // __APPLE__

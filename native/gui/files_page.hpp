@@ -20,7 +20,7 @@ class QProgressBar;
 class QPushButton;
 class QVBoxLayout;
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class FilesPage : public QStackedWidget {
     Q_OBJECT
@@ -86,4 +86,4 @@ private:
     QPushButton *t_stop_, *t_refuse_, *t_receive_, *t_another_, *t_done_, *t_open_, *t_folder_, *t_test_, *t_close_, *t_again_;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

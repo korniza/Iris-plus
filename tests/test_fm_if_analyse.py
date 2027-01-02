@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 from scipy import signal
 
-from data2g import fmchannel, modem
-from data2g.config import FS, PROFILE
+from qrqdelta import fmchannel, modem
+from qrqdelta.config import FS, PROFILE
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import fm_if_analyse as A  # noqa: E402

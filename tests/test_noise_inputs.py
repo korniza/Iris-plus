@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g.arq import predictor as P
+from qrqdelta.arq import predictor as P
 
 NOISE = {"noise_db": [10.0, 0.0, 0.0, 0.0, 13.0], "noise_tail_db": [1.0, 1.5, 2.0, 2.5, 9.0], "impulses_per_min": 99.0}
 

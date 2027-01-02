@@ -1,7 +1,7 @@
 {
-  "name": "data2g-web-tests",
+  "name": "qrq-delta-hf-web-tests",
   "private": true,
-  "description": "Browser tests of data2g-web's page: see README.md",
+  "description": "Browser tests of qrq-delta-hf-web's page: see README.md",
   "license": "Artistic-2.0",
   "scripts": {
     "test": "node --test web.test.js",

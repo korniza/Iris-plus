@@ -14,7 +14,7 @@
 
 #include "app/rx_plot.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class ConstellationPlot : public QWidget {
     Q_OBJECT
@@ -38,4 +38,4 @@ private:
     app::RxConstellation c_;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

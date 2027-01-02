@@ -1,4 +1,4 @@
-// data2g/constellation.py: point sets, mapping, bit LLRs, ACE projection.
+// qrqdelta/constellation.py: point sets, mapping, bit LLRs, ACE projection.
 // Point i carries i's bits, MSB first. Constellations are frozen tables
 // (tables::CONSTELLATIONS), looked up by name.
 #pragma once
@@ -11,7 +11,7 @@
 
 #include "tables/constellation.hpp"
 
-namespace data2g::constellation {
+namespace qrqdelta::constellation {
 
 using cd = std::complex<double>;
 using Constellation = tables::Constellation;
@@ -32,11 +32,11 @@ std::vector<double> llr(std::span<const cd> y, std::span<const cd> h, std::span<
 // On targets without AVX2/AVX-512 SIMD clones (e.g. aarch64 NEON), general
 // constellations default to an 8-lane float32 fast_exp demapper (~2.2x faster
 // on Pi CM4, identical decode rate). Exact uses double std::exp and matches
-// Python to 1e-12; DATA2G_EXACT_LLR in the environment starts it on.
+// Python to 1e-12; QRQDELTA_EXACT_LLR in the environment starts it on.
 bool set_exact_llr(bool exact);
 
 // ACE's projection of got onto the region around want that dirs (2 per cell,
 // row-major (n, 2), unit or zero) allow.
 std::vector<cd> ace_project(std::span<const cd> got, std::span<const cd> want, std::span<const cd> dirs);
 
-}  // namespace data2g::constellation
+}  // namespace qrqdelta::constellation

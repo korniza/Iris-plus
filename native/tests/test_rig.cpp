@@ -37,7 +37,7 @@
 #include "rig/controller.hpp"
 #include "rig/keyer.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -588,7 +588,7 @@ void test_destruction_stops_a_running_controller() {
 }
 
 void test_poll_interval_zero_only_keys() {
-    // Data2G's host: PTT only, as tnc.Rigctld was. No frequency reads.
+    // QRQ-Delta's host: PTT only, as tnc.Rigctld was. No frequency reads.
     auto probe = std::make_shared<Probe>();
     probe->open_gate();
     rig::RigController controller;

@@ -1,4 +1,4 @@
-// The gear shifter's models and tables (data2g/arq/predictor.py, policy.py,
+// The gear shifter's models and tables (qrqdelta/arq/predictor.py, policy.py,
 // phy.py peak_db), compiled in: generated/predictor.cpp. Not on air.
 #pragma once
 
@@ -8,7 +8,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
 // The outcome model: bootstrap members, each an MLP (x - mean) / std ->
 // tanh layers -> logits, W row-major (in, out), float32 (inputs scaled in
@@ -60,7 +60,7 @@ extern const std::span<const ModePeak> MODE_PEAK_DB;
 // config.tx_regrowth_db and tx_front_db by bandwidth cap, dB (generated/mode_peaks.cpp; empty on FM)
 extern const std::span<const ModePeak> TX_REGROWTH_DB, TX_FRONT_DB;
 extern const std::span<const std::string_view> OUTCOME_MODES, OUTCOME_BANDS;
-// The data ladder's robustness order (data2g/arq/policy.py MODE_THRESHOLDS):
+// The data ladder's robustness order (qrqdelta/arq/policy.py MODE_THRESHOLDS):
 // per mode, its 10% codeword failure SNR (dB) on awgn, mpg, mpp, mpd.
 struct ModeThreshold {
     std::string_view name;
@@ -81,4 +81,4 @@ struct CapacityTable {
 extern const std::span<const double> CAPACITY_GRID;
 extern const std::span<const CapacityTable> CAPACITY;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

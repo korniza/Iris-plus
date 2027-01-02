@@ -1,4 +1,4 @@
-// FM sounding probe (data2g/arq/probe.py, normative): known multitones behind a ping's identity burst, measured
+// FM sounding probe (qrqdelta/arq/probe.py, normative): known multitones behind a ping's identity burst, measured
 // without decoding: a sounding of every tone (passband, noise, band edges) and a level staircase in the data band
 // (SINAD per step: the drive that suits the path).
 #pragma once
@@ -9,7 +9,7 @@
 #include <vector>
 #include "arq/frames.hpp"
 #include "arq/ping.hpp"
-namespace data2g::arq::probe {
+namespace qrqdelta::arq::probe {
 inline constexpr double TONE_LO_HZ = 100.0, TONE_HI_HZ = 7000.0;
 inline constexpr int SETTLE = 2, MEAS = 10, SOUND_MEAS = 20, GUARD = 1;
 inline constexpr double SOUND_DB = -12.0, GAP_S = 0.05;
@@ -40,4 +40,4 @@ Report unpack_report(ByteView b);  // throws std::invalid_argument if short
 std::string fmt(const Report& m);
 double best_step(const Report& m);
 std::vector<std::string> verdict(const Report& m, std::string_view tx_path);
-}  // namespace data2g::arq::probe
+}  // namespace qrqdelta::arq::probe

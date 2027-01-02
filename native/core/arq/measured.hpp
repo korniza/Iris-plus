@@ -1,5 +1,5 @@
 // The receiver's measurements of a burst, as plain data: what phy::measure
-// (data2g/arq/phy.py measure's dict) and cpm measure produce, the predictor
+// (qrqdelta/arq/phy.py measure's dict) and cpm measure produce, the predictor
 // reads and a Policy observes. Apart from predictor.hpp so the link layer
 // (link.hpp's Policy::observe) needs no outcome model.
 #pragma once
@@ -8,7 +8,7 @@
 #include <optional>
 #include <string_view>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 inline constexpr std::array<std::string_view, 4> CONSTS = {"gray-qam4", "gray-qam16", "c64-snr18", "c256-snr26"};
 
@@ -36,4 +36,4 @@ struct Measured {
     std::optional<std::array<double, 3>> energy;
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

@@ -18,7 +18,7 @@
 #include <cstring>
 #endif
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace fs = std::filesystem;
 
@@ -187,4 +187,4 @@ void Cm108Gpio::set(bool on) {
 }
 #endif
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

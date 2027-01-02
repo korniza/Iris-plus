@@ -1,5 +1,5 @@
 // The waterfall's rows: a block of the 8 kHz input as one row of colour, and
-// the level meter's peak. Shared by data2g-gui's waterfall (gui/waterfall.cpp)
+// the level meter's peak. Shared by qrq-delta-hf-gui's waterfall (gui/waterfall.cpp)
 // and the Android app's; no Qt. Lifted from SSTVAE's dsp::spectrum_db and
 // dsp::reduce_to_width.
 #pragma once
@@ -12,7 +12,7 @@
 #include "app/rx_plot.hpp"
 #include "generated/config.hpp"
 
-namespace data2g::app::spectrum {
+namespace qrqdelta::app::spectrum {
 
 constexpr int NFFT = static_cast<int>(SPECTRUM_N);  // samples per row (rx_plot's)
 constexpr int BINS = NFFT / 2;       // 0 .. FS/2
@@ -31,4 +31,4 @@ std::vector<Rgb> rgb_row(const std::vector<double>& block, bool tx, int width);
 // The largest |sample| among the newest `n` of `block`.
 double peak(const std::vector<double>& block, std::size_t n);
 
-}  // namespace data2g::app::spectrum
+}  // namespace qrqdelta::app::spectrum

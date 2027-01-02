@@ -24,7 +24,7 @@
 # keeping the hand-written notes; that is how a release that half-failed
 # is retried.
 #
-# A release requires signing (native-build.yml sets DATA2G_REQUIRE_SIGNING
+# A release requires signing (native-build.yml sets QRQDELTA_REQUIRE_SIGNING
 # when release-tag is set), so it fails until the signing secrets exist.
 
 name: Release
@@ -113,7 +113,7 @@ jobs:
           # would ship a download named one version reporting another.
           # bump_version.sh reads with these same expressions.
           read_versions() {
-            CMAKE_V="$(sed -n 's/^set(DATA2G_VERSION "\([^"]*\)").*/\1/p' native/CMakeLists.txt | head -1)"
+            CMAKE_V="$(sed -n 's/^set(QRQDELTA_VERSION "\([^"]*\)").*/\1/p' native/CMakeLists.txt | head -1)"
             PY_V="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' pyproject.toml | head -1)"
           }
           read_versions
@@ -182,8 +182,8 @@ jobs:
           set -euo pipefail
           sudo apt-get update -q
           sudo apt-get install -y -q pandoc fonts-noto-core fonts-inter fonts-dejavu-core
-          docs/user-guide-pdf.sh data2g-user-guide.pdf
-          gh release upload "$TAG" data2g-user-guide.pdf --clobber --repo "$GITHUB_REPOSITORY"
+          docs/user-guide-pdf.sh qrq-delta-user-guide.pdf
+          gh release upload "$TAG" qrq-delta-user-guide.pdf --clobber --repo "$GITHUB_REPOSITORY"
       - name: Append the downloads and, unless told not to, publish
         env:
           GH_TOKEN: ${{ github.token }}

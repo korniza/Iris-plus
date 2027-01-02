@@ -9,7 +9,7 @@
 #include "arq/policy.hpp"
 #include "arq/predictor.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     std::mt19937 rng(1);

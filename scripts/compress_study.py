@@ -15,7 +15,7 @@ from pathlib import Path
 from compression import zstd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from data2g.arq.frames import ZDICT  # noqa: E402
+from qrqdelta.arq.frames import ZDICT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 P = zstd.CompressionParameter
@@ -53,7 +53,7 @@ def run(data, pb, comp, hist):
 
 def main():
     srcs = {"text docs/arq.md": (ROOT / "docs/arq.md").read_bytes(),
-            "code link.py": (ROOT / "data2g/arq/link.py").read_bytes()}
+            "code link.py": (ROOT / "qrqdelta/arq/link.py").read_bytes()}
     srcs["gzipped text"] = gzip.compress(srcs["text docs/arq.md"])
     for f in sys.argv[1:]:  # past a Gutenberg header
         srcs[Path(f).name] = Path(f).read_bytes()[50000:]

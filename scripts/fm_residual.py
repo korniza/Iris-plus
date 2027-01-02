@@ -1,4 +1,4 @@
-"""What the FM chain (data2g.fmchannel) does to OFDM audio, measured on a
+"""What the FM chain (qrqdelta.fmchannel) does to OFDM audio, measured on a
 known burst through the real receiver (modem.receive): per radio path and
 CNR, the effective SNR of the data cells, its spread across carriers, and
 how impulsive it is (clicks). The residual of a cell is y - h x, x what the
@@ -8,7 +8,7 @@ the signal, not the residual) and h the genie: the noiseless FM run's
 response against it (static path). What is left is the FM chain's noise and
 distortion, not estimation error or clipping.
 
-    DATA2G_PROFILE=fm python scripts/fm_residual.py
+    QRQDELTA_PROFILE=fm python scripts/fm_residual.py
 
 Columns: SNR (dB, mean signal over mean residual power, data cells); low/high
 (dB, the same on the lowest and highest 8 carriers); clicks (the share of
@@ -28,8 +28,8 @@ symbols on static at CNR 8, 3-4% on flutter at 8-10, 2-30% on mobile-urban.
 
 import numpy as np
 
-from data2g import config, constellation, fmchannel, modem
-from data2g.config import DATA_SYMS_PER_FRAME, SUBMODES
+from qrqdelta import config, constellation, fmchannel, modem
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SUBMODES
 
 SPEC = SUBMODES["w48-16qam-r1/2"]
 N_F = 16

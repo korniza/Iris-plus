@@ -22,7 +22,7 @@ no sync, header or control. What it measures is the rate a code could carry
   sub-windows' energies summed (the tone's bin is S wide, the symbol L/S
   long), `subg` the same without the first sub-window (delay guard).
 
-SNR is PEP-referenced as DATA2G_PEP_REF_DB=5 loss-study cells (noise against
+SNR is PEP-referenced as QRQDELTA_PEP_REF_DB=5 loss-study cells (noise against
 the waveform's envelope peak - 5 dB, in 2500 Hz), so a lower peak-to-average
 is worth its dB. Each soft value's scale is fitted (one scalar per run): a
 receiver that knows its average SINR. OFDM rows also carry the unscaled GMI.
@@ -35,7 +35,7 @@ today's grids (fsk16-s25-L1, fsk8-s50-L1, fsk32-s62.5-L1), not with session bps.
     python -m scripts.fast_fading_study --check
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -49,9 +49,9 @@ import numpy as np  # noqa: E402
 from scipy import signal  # noqa: E402
 from scipy.special import logsumexp  # noqa: E402
 
-from data2g import constellation, hfchannel  # noqa: E402
-from data2g.config import CLIP_OVERSHOOT, FS, SNR_REF_BW_HZ  # noqa: E402
-from data2g.waveform.dsp import tx_condition  # noqa: E402
+from qrqdelta import constellation, hfchannel  # noqa: E402
+from qrqdelta.config import CLIP_OVERSHOOT, FS, SNR_REF_BW_HZ  # noqa: E402
+from qrqdelta.waveform.dsp import tx_condition  # noqa: E402
 
 PEP_REF_DB = 5.0
 CHANNELS = {**hfchannel.FADING_PRESETS, **hfchannel.ITU_PRESETS}

@@ -20,7 +20,7 @@ cumulative ACK unknown (7 bits) or wholly known:
            decodes' scores, against PRIMED_SCORE)
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -32,10 +32,10 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, cpm
-from data2g.arq import frames as F
-from data2g.arq import phy as PHY
-from data2g.arq.burst import ctl_mask
+from qrqdelta import codes, cpm
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import ctl_mask
 
 GRID = "c16r25"
 SPEC = cpm.CTL[GRID]

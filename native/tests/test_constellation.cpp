@@ -1,5 +1,5 @@
 // Known answers and self-consistency that need no Python. Parity with
-// data2g/constellation.py is tests/test_native_constellation.py's job.
+// qrqdelta/constellation.py is tests/test_native_constellation.py's job.
 
 #include <algorithm>
 #include <cmath>
@@ -11,7 +11,7 @@
 #include "check.hpp"
 #include "constellation/constellation.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using constellation::cd;
 
 int main() {

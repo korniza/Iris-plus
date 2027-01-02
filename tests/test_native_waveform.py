@@ -1,4 +1,4 @@
-"""data2g.waveform: C++ (native/core/waveform) against the Python reference,
+"""qrqdelta.waveform: C++ (native/core/waveform) against the Python reference,
 every band. Skips if the module isn't built; `pytest --native` errors instead.
 
 Tolerances. Phasor tables are exact turns through the same sin/cos: equal
@@ -12,9 +12,9 @@ import numpy as np
 import pytest
 from scipy import fft, signal
 
-from data2g import codes, config, modem
-from data2g.hfchannel import freq_shift
-from data2g.waveform import dsp, ofdm, sync
+from qrqdelta import codes, config, modem
+from qrqdelta.hfchannel import freq_shift
+from qrqdelta.waveform import dsp, ofdm, sync
 
 BANDS = list(config.BANDS)
 PHASOR_TOL = 1e-15

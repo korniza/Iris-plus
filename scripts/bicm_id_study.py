@@ -41,7 +41,7 @@ prior-aware demapper costs m * 2^m per symbol and bit, so the 256l
 experiment took about 2.5x the control's CPU.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -50,8 +50,8 @@ import time
 
 import numpy as np
 
-from data2g import codes, constellation, ldpc
-from data2g.config import SUBMODES
+from qrqdelta import codes, constellation, ldpc
+from qrqdelta.config import SUBMODES
 
 
 def demap(y, h, var, points, la=None):

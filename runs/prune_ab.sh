@@ -1,7 +1,7 @@
 #!/bin/bash
 # Pruned-set theory, A/B, on retrain-v10: v10's own data
 # (session_data_v10.csv + outcome_data_v10.csv, generated on this code), A
-# trained on all 48 modes and B on a pruned set (DATA2G_DROP_MODES), 5
+# trained on all 48 modes and B on a pruned set (QRQDELTA_DROP_MODES), 5
 # bootstrap members each (seeds 1-5, same settings), then a paired loss
 # study; the installed v10 (with its logit offsets) runs alongside as a
 # reference.
@@ -17,7 +17,7 @@ DATA=$SRC/session_data_v10.csv,$SRC/outcome_data_v10.csv
 CELLS=awgn:0,mpg:0,mpg:8,mpp:-4,mpp:0,mpp:8,mpd:-4,mpd:0,mpd:8
 
 train() {  # arm, drop list ("" for none)
-  export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 DATA2G_DROP_MODES="$2"
+  export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 QRQDELTA_DROP_MODES="$2"
   local pids=() members=()
   for k in 1 2 3 4 5; do
     $PY -m scripts.train_outcome $DATA --seed $k --out runs/outcome_$1_m$k.npz > runs/train_$1_m$k.log 2>&1 &
@@ -28,8 +28,8 @@ train() {  # arm, drop list ("" for none)
 }
 
 loss() {  # out, model ("" = installed), drop list
-  env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_PEP_REF_DB=5 \
-    DATA2G_OUTCOME_MODEL="$2" DATA2G_DROP_MODES="$3" \
+  env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_PEP_REF_DB=5 \
+    QRQDELTA_OUTCOME_MODEL="$2" QRQDELTA_DROP_MODES="$3" \
     $PY -m scripts.loss_study --out runs/$1.csv --seeds 12 --horizon 600 --jobs 16 --policy shift+cpm --cells $CELLS \
     > runs/$1.log 2>&1
 }

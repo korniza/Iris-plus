@@ -1,9 +1,9 @@
-"""data2g.constellation: Gray-labelled QAM and the bit LLRs' fast paths."""
+"""qrqdelta.constellation: Gray-labelled QAM and the bit LLRs' fast paths."""
 
 import numpy as np
 import pytest
 
-from data2g import constellation as C
+from qrqdelta import constellation as C
 
 
 @pytest.mark.parametrize("m", [2, 4, 6, 8])
@@ -42,7 +42,7 @@ def test_llr_signs_at_high_snr(m):
 
 
 def test_qpsk_fast_llr_is_the_exact_llr(monkeypatch):
-    from data2g import constellation as C
+    from qrqdelta import constellation as C
 
     rng = np.random.default_rng(0)
     y, h = (rng.normal(size=(2, 500)) + 1j * rng.normal(size=(2, 500)))
@@ -54,7 +54,7 @@ def test_qpsk_fast_llr_is_the_exact_llr(monkeypatch):
 
 @pytest.mark.parametrize("m", [4, 6])
 def test_square_qam_axis_llr_is_the_exact_llr(m, monkeypatch):
-    from data2g import constellation as C
+    from qrqdelta import constellation as C
 
     rng = np.random.default_rng(m)
     y, h = (rng.normal(size=(2, 500)) + 1j * rng.normal(size=(2, 500)))

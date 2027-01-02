@@ -7,7 +7,7 @@
 #include <span>
 #include <string_view>
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
 struct NeuralTensor {
     std::string_view name;     // codes_data/neural_*.npz's
@@ -20,4 +20,4 @@ struct NeuralNet {
 };
 extern const NeuralNet NEURAL_LITE, NEURAL_FULL;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

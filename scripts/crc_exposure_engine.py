@@ -1,4 +1,4 @@
-"""crc_exposure.py's count through two whole engines (data2g.arq.engine,
+"""crc_exposure.py's count through two whole engines (qrqdelta.arq.engine,
 the KISS personality on both): the streaming receiver, KISS's key probes
 on every burst it hears, CQ checks, then the session. AWGN on the sample
 clock; engines send every burst at a full-scale peak (PEP-referenced).
@@ -8,7 +8,7 @@ sessions.
     uv run --no-sync python scripts/crc_exposure_engine.py
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -23,10 +23,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "tests"))
 from test_engine import link  # noqa: E402
 from test_kiss import frame  # noqa: E402
 
-from data2g import codes  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.engine import Engine  # noqa: E402
-from data2g.kisslink import KissLink  # noqa: E402
+from qrqdelta import codes  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.engine import Engine  # noqa: E402
+from qrqdelta.kisslink import KissLink  # noqa: E402
 
 counts = Counter()
 _start, _init, _decode = Engine._start_tx, PHY.ModemRx.__init__, PHY.ModemRx.decode

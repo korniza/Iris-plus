@@ -1,10 +1,10 @@
-// data2g.codes over native/core/codes. Specs cross by name (a submode, a
+// qrqdelta.codes over native/core/codes. Specs cross by name (a submode, a
 // CPM mode or a CPM control codeword); per-row arguments may be scalars;
 // bits and soft bits are numpy arrays, payloads bytes.
 #include "convert.hpp"
 #include <optional>
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -324,4 +324,4 @@ void bind_codes(py::module_& m) {
     bind_codec(c);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

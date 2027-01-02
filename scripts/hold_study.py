@@ -22,7 +22,7 @@ Found (2026-12-16, native):
   points (awgn / mpg / mpp / mpd, 600 trials; -15.7 / -8.2 / -11.9 / -13.1 with it).
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -32,11 +32,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import data2g
-from data2g import codes, cpm, front, hfchannel, modem, receiver
-from data2g.arq import phy as PHY
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
-from data2g.config import FS, SUBMODES
+import qrqdelta
+from qrqdelta import codes, cpm, front, hfchannel, modem, receiver
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.config import FS, SUBMODES
 from scripts import front_false as FF
 
 SEED = 507000
@@ -150,7 +150,7 @@ def main():
     ap.add_argument("--rec-hours", type=float, default=300.0)
     ap.add_argument("--i0", type=int, default=0)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, "Receiver:", receiver.Receiver.__module__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, "Receiver:", receiver.Receiver.__module__, flush=True)
     dict(false=false, misread=misread)[a.what](a)
 
 

@@ -30,11 +30,11 @@
 #include "arq/sounding.hpp"
 #include "generated/config.hpp"
 #include "rig/cm108.hpp"
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"
 #endif
 
-namespace data2g::web {
+namespace qrqdelta::web {
 
 namespace {
 
@@ -70,7 +70,7 @@ const char* reason(int code) {
     }
 }
 
-constexpr const char* COOKIE = "data2g_session";
+constexpr const char* COOKIE = "qrqdelta_session";
 constexpr std::size_t MAX_SESSIONS = 64;  // ponytail: past this, all are dropped; an LRU if anyone ever has that many browsers
 
 WebUi::Reply page(int code, const char* name) {
@@ -78,9 +78,9 @@ WebUi::Reply page(int code, const char* name) {
     if (!f.open(QIODevice::ReadOnly)) return error(500, QStringLiteral("the page is missing from the build"));
     QByteArray html = f.readAll();
     const QByteArray product = QByteArray::fromStdString(std::string(config::NAME));
-    html.replace("<title>Data2G", "<title>" + product);
-    html.replace("<h1>Data2G<", "<h1>" + product + "<");
-    html.replace("<!-- credit -->", product + " " DATA2G_VERSION ". Created and maintained by " + QByteArray::fromStdString(std::string(config::MAINTAINER)) + ".");
+    html.replace("<title>QRQ-Delta", "<title>" + product);
+    html.replace("<h1>QRQ-Delta<", "<h1>" + product + "<");
+    html.replace("<!-- credit -->", product + " " QRQDELTA_VERSION ". Created and maintained by " + QByteArray::fromStdString(std::string(config::MAINTAINER)) + ".");
     // the words in the station's language, for the page's T(): escaped, so that no text ends the script
     QByteArray words = json(app::texts());
     words.replace('<', "\\u003c");
@@ -175,7 +175,7 @@ void WebUi::restart(const app::Args& args) {
 }
 
 bool WebUi::refresh_password() {
-    store_.sync();  // set by data2g-gui or --set-password: in the file, not yet in our QSettings
+    store_.sync();  // set by qrq-delta-hf-gui or --set-password: in the file, not yet in our QSettings
     const QString hash = app::web_password_hash(store_);
     if (hash != password_hash_) {
         if (!password_hash_.isEmpty()) app::log_line(app::INFO, "web UI: the password changed; every session ended");
@@ -433,7 +433,7 @@ QJsonObject WebUi::settings() const {
     }
     o["choices"] = choices;
     QJsonArray inputs, outputs;
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
     try {
         const auto devices = app::audio_devices();
         for (const auto& d : devices.inputs) inputs.append(qs(d.name));
@@ -446,7 +446,7 @@ QJsonObject WebUi::settings() const {
     o["outputs"] = outputs;
     // [number, label, port type, has mic/data audio]; "None" first: PTT only
     QJsonArray models{QJsonArray{rig::MODEL_NONE, QStringLiteral("None (no CAT)"), int(rig::PortType::None), false}};
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     for (const rig::RigModel& m : rig::list_models())
         models.append(QJsonArray{m.model, qs(m.label()), int(m.port), rig::supports_ptt_audio_source(m.model)});
 #endif
@@ -461,7 +461,7 @@ WebUi::Reply WebUi::handle(const QByteArray& method, const QByteArray& target, c
     const QByteArray path = qmark < 0 ? target : target.left(qmark);
     const bool api = path.startsWith("/api/");
     if (!refresh_password())
-        return api ? error(503, QString::fromStdString(config::brand("no web password set: data2g-web --set-password"))) : page(503, "setup.html");
+        return api ? error(503, QString::fromStdString(config::brand("no web password set: qrq-delta-hf-web --set-password"))) : page(503, "setup.html");
     const bool authed = logged_in(cookie);
     if (method == "GET") {
         if (path == "/" || path == "/index.html") return authed ? page(200, "index.html") : page(200, "login.html");
@@ -738,4 +738,4 @@ void WebUi::read(QTcpSocket* s) {
     answer(handle(request[0], request[1], type, cookie, buf.mid(end + 4, length)));
 }
 
-}  // namespace data2g::web
+}  // namespace qrqdelta::web

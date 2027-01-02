@@ -9,7 +9,7 @@
 
 #include <stdexcept>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -35,7 +35,7 @@ void set_web_password(QSettings& s, const QString& pw) {
     s.setValue(KEY, QStringLiteral("pbkdf2-sha256$%1$%2$%3")
                         .arg(ITERATIONS)
                         .arg(QString::fromLatin1(salt.toBase64()), QString::fromLatin1(derive(pw, salt, ITERATIONS).toBase64())));
-    s.sync();  // a running data2g-web reads it from the file
+    s.sync();  // a running qrq-delta-hf-web reads it from the file
 }
 
 bool check_web_password(QSettings& s, const QString& pw) {
@@ -51,4 +51,4 @@ bool check_web_password(QSettings& s, const QString& pw) {
     return diff == 0;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

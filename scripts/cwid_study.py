@@ -15,7 +15,7 @@
     python -m scripts.cwid_study sense|locks|sessions [--out runs/cwid-sounding]
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -27,14 +27,14 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, cwid  # noqa: E402
-from data2g import hfchannel as H  # noqa: E402
-from data2g.arq import engine as E  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
-from data2g.arq.modes import MODES, ctl_spec  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import Receiver  # noqa: E402
+from qrqdelta import codes, cpm, cwid  # noqa: E402
+from qrqdelta import hfchannel as H  # noqa: E402
+from qrqdelta.arq import engine as E  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
+from qrqdelta.arq.modes import MODES, ctl_spec  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import Receiver  # noqa: E402
 
 B = 80  # 10 ms blocks
 CALLS = ["W1AW", "K2XYZ", "VK2ABC/P", "G4ABC", "JA1XYZ", "N0CALL", "DL1ABC", "W6ABC"]
@@ -92,7 +92,7 @@ def burst_cell(name):
 
 
 def hand_like(freq: float, seed: int) -> np.ndarray:
-    """A Hand's audio, uncoded (data2g/hand.py on its branch): 66 random 8-FSK
+    """A Hand's audio, uncoded (qrqdelta/hand.py on its branch): 66 random 8-FSK
     symbols at 6.25 Hz, continuous phase, centred on `freq`."""
     g = cpm.Grid(f"hand{freq:g}", 8, 6.25, center=freq)
     return cpm.tones(g, np.random.default_rng(seed).integers(0, 8, 66))

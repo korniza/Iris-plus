@@ -1,9 +1,9 @@
-"""`pytest --native` substitutions for data2g.tnc's KISS byte codec. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.tnc's KISS byte codec. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.tnc: the KISS byte codec."""
-    from data2g import tnc
+    """qrqdelta.tnc: the KISS byte codec."""
+    from qrqdelta import tnc
 
     T = native.tnc
     return {

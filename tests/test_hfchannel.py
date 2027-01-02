@@ -1,11 +1,11 @@
-"""data2g.hfchannel: the fading simulator's Doppler spread."""
+"""qrqdelta.hfchannel: the fading simulator's Doppler spread."""
 
 import numpy as np
 import pytest
 from scipy import signal
 
-from data2g.config import FS
-from data2g.hfchannel import FADING_PRESETS, _gaussian_taps, fading
+from qrqdelta.config import FS
+from qrqdelta.hfchannel import FADING_PRESETS, _gaussian_taps, fading
 
 
 @pytest.mark.parametrize("spread", [0.1, 1.0, 2.0])
@@ -57,7 +57,7 @@ def test_four_ray_presets_render():
     import sys
     from pathlib import Path
 
-    from data2g.hfchannel import RAY_PRESETS
+    from qrqdelta.hfchannel import RAY_PRESETS
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import phy_session as PS

@@ -29,7 +29,7 @@
 #include "app/radio_setup.hpp"
 #include "app/station.hpp"
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 struct Phone {
     std::function<app::Files*()> files;     // null: turned off, or an HF build
@@ -44,7 +44,7 @@ struct Phone {
 };
 Phone& phone();
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp
 
 class PhoneFiles : public QObject {
     Q_OBJECT
@@ -151,7 +151,7 @@ Q_SIGNALS:
 private:
     void poll();
 
-    std::optional<data2g::app::Cable> cable_;
+    std::optional<qrqdelta::app::Cable> cable_;
     QTimer timer_;
     QVariantMap test_;
     std::deque<std::pair<std::chrono::steady_clock::time_point, double>> peaks_;

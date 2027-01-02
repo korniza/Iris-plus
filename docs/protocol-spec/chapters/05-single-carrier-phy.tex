@@ -135,7 +135,7 @@ The value is coded with the $13 \times 192$ binary matrix $\mathbf{G}_{\text{sc}
 \end{equation}
 This is \code{gray-qam4} (Table~\ref{tab:gray-constellations}), as on the QPSK data symbols.
 
-$\mathbf{G}_{\text{sc}}$ is the first $312$ bytes of SHAKE-256 over the ASCII string \code{data2g single-carrier header}, unpacked MSB first and filled in row by row.
+$\mathbf{G}_{\text{sc}}$ is the first $312$ bytes of SHAKE-256 over the ASCII string \code{qrqdelta single-carrier header}, unpacked MSB first and filled in row by row.
 
 \paragraph{Second copy.} When $B > N_C$, the header is sent again after the first $N_C$ data blocks, multiplied by $-1$. A receiver that missed the opening therefore knows the second copy for what it is, and knows when the burst started.
 
@@ -329,7 +329,7 @@ The choice is the sender's, burst by burst, and needs no signal. A receiver that
 \code{F5} and \code{F6} were reserved in 1.0. A 1.0 station, or a 1.1 station with these modes switched off, reports an unknown waveform when it hears one. These fronts state no duration, so it cannot hold the channel for the burst's length, as it would for a Floor Header's \code{HOLD\_S}. A 1.0 station ignores \code{CAP\_SINGLE} in \code{CONNECT} and does not set it in its answer, so it is never sent a single-carrier burst.
 
 \begin{infonote}{Informative Receiver Guidance: Turbo Equalization}
-QRQ-Delta's reference receiver (\code{data2g/singlecarrier.py}, \code{native/core/singlecarrier/}) works on complex baseband at two samples a symbol:
+QRQ-Delta's reference receiver (\code{qrqdelta/singlecarrier.py}, \code{native/core/singlecarrier/}) works on complex baseband at two samples a symbol:
 \begin{enumerate}
   \item \textbf{Finding the burst.} After a front, it reads the header at delays of $-8$ to $+18\text{ ms}$ about the place the front gives. Without one, it looks for the opening UW and its repeat $N_U + N_H$ symbols later, near the peer's last CFO, and then requires a good header score. The UW's other repeats are $N_U + N_D$ symbols apart, so they do not pass for the opening pair. A second header copy, found by its sign, dates a burst whose opening was missed.
   \item \textbf{Channel.} Each tap, half a symbol apart, is a Gaussian process in time. Its power and the Doppler spread come from expectation maximization, from the UWs first and from all symbols once some are believed.

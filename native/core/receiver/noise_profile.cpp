@@ -7,7 +7,7 @@
 #include "dsp/dsp.hpp"
 #include "dsp/fft.hpp"
 
-namespace data2g::receiver {
+namespace qrqdelta::receiver {
 
 NoiseProfile::NoiseProfile() : win_(BLOCK) {
     for (int n = 0; n < BLOCK; ++n) win_[n] = 0.5 - 0.5 * std::cos(2 * std::numbers::pi * n / (BLOCK - 1));  // np.hanning
@@ -199,4 +199,4 @@ std::optional<NoiseSnapshot> NoiseProfile::snapshot() const {
     return out;
 }
 
-}  // namespace data2g::receiver
+}  // namespace qrqdelta::receiver

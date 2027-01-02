@@ -1,4 +1,4 @@
-// data2g/modem.py's burst timing: header layout, frames on air, burst
+// qrqdelta/modem.py's burst timing: header layout, frames on air, burst
 // length. Pure arithmetic on config; the rest of modem.py builds on it.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::modem {
+namespace qrqdelta::modem {
 
 bool hosts(std::string_view band);  // _hosts: other bands' frames follow its header, or it is a scattered-pilot band
 std::vector<bool> header_layout(std::string_view band);     // per header symbol: true = pilot
@@ -22,4 +22,4 @@ int head_samples(std::string_view band);
 int receive_head(std::string_view band);  // receive(head=...)'s audio from a found preamble's first sample
 double burst_seconds(const config::Submode& spec, int n_cw);
 
-}  // namespace data2g::modem
+}  // namespace qrqdelta::modem

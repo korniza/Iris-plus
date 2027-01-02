@@ -54,7 +54,7 @@
 #include "arq/session.hpp"
 #include "arq/sounding.hpp"
 #include "monitor/monitor.hpp"
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"  // hamlib_version
 #endif
 #include "colors.hpp"
@@ -66,7 +66,7 @@
 #include "waterfall.hpp"
 #include "widgets.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 namespace {
 constexpr const char* SETTINGS_ACTION = "settings";  // the object name of File > Settings
@@ -764,7 +764,7 @@ void MainWindow::build_menu() {
     logs->setMenuRole(QAction::NoRole);
     connect(logs, &QAction::triggered, this, &MainWindow::open_log_folder);
     connect(help, &QMenu::aboutToShow, logs, [this, logs] { logs->setEnabled(station_->args().log_max_kb != 0); });
-    QAction* about = help->addAction(QString::fromStdString(config::brand("&About Data2G")));
+    QAction* about = help->addAction(QString::fromStdString(config::brand("&About QRQ-Delta")));
     about->setMenuRole(QAction::NoRole);
     connect(about, &QAction::triggered, this, &MainWindow::show_about);
 }
@@ -783,14 +783,14 @@ void MainWindow::show_about() {
                       "%3<br>"
                       "Created and maintained by %4<br><br>"
                       "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
-                      "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
+                      "<a href=\"https://github.com/korniza/QRQ-Delta\">GitHub</a><br><br>")
                        .arg(QString::fromStdString(std::string(config::NAME)), QCoreApplication::applicationVersion(),
                             config::PROFILE == "fm" ? tr("A data modem for VHF/UHF FM.") : tr("An HF data modem."), QString::fromStdString(std::string(config::MAINTAINER)));
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     text += tr("Hamlib %1<br>").arg(qs(rig::hamlib_version()));
 #endif
     text += tr("Qt %1").arg(QString::fromLatin1(qVersion()));
-    QMessageBox::about(this, QString::fromStdString(config::brand("About Data2G")), text);
+    QMessageBox::about(this, QString::fromStdString(config::brand("About QRQ-Delta")), text);
 }
 
 void MainWindow::restart(const app::Args& args) {
@@ -1069,4 +1069,4 @@ void MainWindow::apply_settings(const app::Args& a) {
     restart(a);
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

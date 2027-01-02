@@ -13,7 +13,7 @@ runs/*
 !runs/sync_floor.csv
 !runs/ladder_10pct.csv
 
-# live-stack session recordings (data2g-host --record-dir)
+# live-stack session recordings (qrq-delta-hf-host --record-dir)
 recordings/
 
 # Claude Code worktrees (forked sessions)
@@ -25,4 +25,4 @@ native/build-*/
 # pinned downloads (FetchContent, appimagetool, NSIS) and staged packages
 native/.deps/
 /dist/
-/data2g-*.AppImage
+/qrq-delta-hf-*.AppImage

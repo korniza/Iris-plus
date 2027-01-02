@@ -19,7 +19,7 @@ set). Reported: real bursts' windows over it (AWGN/MPP/MPD/MPG at
     uv run python scripts/pilot_metric_study.py [--jobs 6] [--n 40]
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -29,10 +29,10 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, cwid, hfchannel, modem  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import FRAME_SAMPLES, FS, NCP, M  # noqa: E402
-from data2g.waveform import dsp, ofdm  # noqa: E402
+from qrqdelta import codes, cpm, cwid, hfchannel, modem  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import FRAME_SAMPLES, FS, NCP, M  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm  # noqa: E402
 
 SPECS = {"w": "qpsk-r1/2", "w48": "w48-qpsk-r1/2", "n10": "n10-qpsk-r1/2", "n4": "n4-qpsk-r1/3"}
 METRICS = ("cur", "patp")

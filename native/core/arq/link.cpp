@@ -10,13 +10,13 @@
 #include <tuple>
 #include <utility>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 // --- logging ------------------------------------------------------------------------
 
 namespace {
 LogSink g_sink;
-constexpr const char* LOG = "data2g.link";
+constexpr const char* LOG = "qrqdelta.link";
 constexpr int INFO = 20, WARNING = 30;
 
 std::string join(const std::vector<std::string>& parts, const char* sep) {
@@ -309,26 +309,26 @@ int ctl_size(const Ext& e, int pb, int k, bool has_new, int zk = 0) {
 Station::Station(int direction_, std::shared_ptr<Policy> policy_, bool master_, int key_, std::optional<int> max_misses_,
                  int cap_, bool chat_)
     : direction(direction_), policy(std::move(policy_)), master(master_), key(key_), max_misses(max_misses_), cap(cap_),
-      chat(chat_), compress(env_on("DATA2G_COMPRESS")), inline_data(env_on("DATA2G_INLINE")), prime(env_on("DATA2G_PRIME")) {}
+      chat(chat_), compress(env_on("QRQDELTA_COMPRESS")), inline_data(env_on("QRQDELTA_INLINE")), prime(env_on("QRQDELTA_PRIME")) {}
 
 bool repeat_default() {
-    static const bool on = env_on("DATA2G_REPEAT");
+    static const bool on = env_on("QRQDELTA_REPEAT");
     return on;
 }
 
 bool nod_default() {
-    static const bool on = env_on("DATA2G_NOD");
+    static const bool on = env_on("QRQDELTA_NOD");
     return on;
 }
 
 bool prime_default() {
-    static const bool on = env_on("DATA2G_PRIME");
+    static const bool on = env_on("QRQDELTA_PRIME");
     return on;
 }
 
 int prime_tries() {
     static const int n = [] {
-        const char* v = std::getenv("DATA2G_PRIME_TRIES");
+        const char* v = std::getenv("QRQDELTA_PRIME_TRIES");
         return v ? std::atoi(v) : 6;
     }();
     return n;
@@ -1566,4 +1566,4 @@ void Station::watchdog(bool progress) {
     }
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

@@ -7,7 +7,7 @@
 
 #include "theme.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 ModeLadderView::ModeLadderView(QWidget* parent) : QWidget(parent) {
     setMinimumSize(160, 40);
@@ -55,4 +55,4 @@ void ModeLadderView::paintEvent(QPaintEvent*) {
     }
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

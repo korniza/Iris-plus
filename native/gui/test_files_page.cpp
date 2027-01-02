@@ -32,7 +32,7 @@
 #include "setup_wizard.hpp"
 #include "theme.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -287,7 +287,7 @@ int main(int argc, char** argv) {
     check::Watchdog dog(100, "files_page");
     QApplication app(argc, argv);
     if (argc > 1) pictures = QString::fromLocal8Bit(argv[1]);
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/data2g-256.png")));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/qrq-delta-hf-256.png")));
     gui::theme::apply(app);
     QTemporaryDir dir;
     for (const bool greek : {false, true}) {

@@ -20,7 +20,7 @@
 #include <arm_neon.h>
 #endif
 
-namespace data2g::neural {
+namespace qrqdelta::neural {
 namespace {
 
 using config::DATA_SYMS_PER_FRAME;
@@ -110,7 +110,7 @@ void panel(const float* const* in, size_t taps, size_t ci, const float* w, const
         for (size_t i = 0; i < ci; i += 4) {
             const float32x4_t x0 = vld1q_f32(in[0] + i), x1 = vld1q_f32(in[1] + i), x2 = vld1q_f32(in[2] + i),
                               x3 = vld1q_f32(in[3] + i);
-#define DATA2G_LANE(l)                                                                  \
+#define QRQDELTA_LANE(l)                                                                  \
     {                                                                                   \
         const float32x4_t u = vld1q_f32(w), v = vld1q_f32(w + 4);                       \
         w += LANES;                                                                     \
@@ -119,14 +119,14 @@ void panel(const float* const* in, size_t taps, size_t ci, const float* w, const
         a2 = vfmaq_laneq_f32(a2, u, x2, l), b2 = vfmaq_laneq_f32(b2, v, x2, l);         \
         a3 = vfmaq_laneq_f32(a3, u, x3, l), b3 = vfmaq_laneq_f32(b3, v, x3, l);         \
     }
-            DATA2G_LANE(0) DATA2G_LANE(1) DATA2G_LANE(2) DATA2G_LANE(3)
-#undef DATA2G_LANE
+            QRQDELTA_LANE(0) QRQDELTA_LANE(1) QRQDELTA_LANE(2) QRQDELTA_LANE(3)
+#undef QRQDELTA_LANE
         }
     vst1q_f32(out, a0), vst1q_f32(out + 4, b0), vst1q_f32(out + 8, a1), vst1q_f32(out + 12, b1);
     vst1q_f32(out + 16, a2), vst1q_f32(out + 20, b2), vst1q_f32(out + 24, a3), vst1q_f32(out + 28, b3);
 }
 #elif defined(__GNUC__)
-DATA2G_SIMD_CLONES void panel(const float* const* in, size_t taps, size_t ci, const float* w, const float* b, float* out) {
+QRQDELTA_SIMD_CLONES void panel(const float* const* in, size_t taps, size_t ci, const float* w, const float* b, float* out) {
     typedef float v8 __attribute__((vector_size(32)));
     v8 a0, u;
     std::memcpy(&a0, b, sizeof a0);
@@ -435,4 +435,4 @@ std::shared_ptr<const modem::Received> refine(const modem::Received& r, std::spa
     return out;
 }
 
-}  // namespace data2g::neural
+}  // namespace qrqdelta::neural

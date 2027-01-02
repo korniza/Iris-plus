@@ -11,7 +11,7 @@ lock); the same seeds give every arm the same audio.
     python -m scripts.light_mid_study false --kind ofdm
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -22,14 +22,14 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 
 sys.path.insert(0, "native/build/python")
-import data2g_native as N  # noqa: E402
+import qrqdelta_native as N  # noqa: E402
 
-from data2g import codes, cpm, cwid, front, hfchannel  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.modes import MODES, ctl_spec, is_cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, cpm, cwid, front, hfchannel  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.modes import MODES, ctl_spec, is_cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 PRE_S = 12.0  # noise ahead of a burst: the sense gate's floor needs 5 s
 FEED = FS // 50  # the sound card's 20 ms

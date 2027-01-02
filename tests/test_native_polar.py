@@ -1,11 +1,11 @@
-"""native/core/polar against data2g/polar.py over every polar submode and
+"""native/core/polar against qrqdelta/polar.py over every polar submode and
 the CPM control codeword: codes and encodings bitwise, SCL decisions, path
 order and float32 metrics exactly."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, config, cpm, polar
+from qrqdelta import codes, config, cpm, polar
 
 SPECS = [s for s in config.SUBMODES.values() if s.code == "polar"] + [next(iter(cpm.CTL.values()))]
 

@@ -1,4 +1,4 @@
-// data2g/polar.py: CRC-aided polar code with quasi-uniform puncturing, and
+// qrqdelta/polar.py: CRC-aided polar code with quasi-uniform puncturing, and
 // its successive-cancellation list decoder.
 //
 // The Gaussian-approximation design (polar.ga_reliability) is not ported:
@@ -13,7 +13,7 @@
 
 #include "util/mat.hpp"
 
-namespace data2g::polar {
+namespace qrqdelta::polar {
 
 // x <- x G mod 2 in place, G = F^(kron n), natural order; x.size() a power of 2.
 void transform(std::span<std::uint8_t> x);
@@ -55,4 +55,4 @@ private:
     int L_;
 };
 
-}  // namespace data2g::polar
+}  // namespace qrqdelta::polar

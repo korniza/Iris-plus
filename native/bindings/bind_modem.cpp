@@ -1,4 +1,4 @@
-// data2g.modem, dict-shaped as in Python. Submodes go out by name (native_subs
+// qrqdelta.modem, dict-shaped as in Python. Submodes go out by name (native_subs
 // maps them back to SubmodeSpec); going in, "spec" may be a name or any
 // object with .name. `accept` is None or anything with .max_cw ((name, cw)
 // pairs) and .min_score (modem.Accept).
@@ -10,7 +10,7 @@
 #include "convert.hpp"
 #include "modem/modem.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -313,7 +313,7 @@ std::shared_ptr<const modem::ScInfo> modem_sc_of(const py::dict& r) { return sc_
 
 void bind_modem(py::module_& m) {
     namespace mo = modem;
-    auto d = m.def_submodule("modem", "data2g.modem");
+    auto d = m.def_submodule("modem", "qrqdelta.modem");
     d.def("crc6", &mo::crc6);
     d.def("codeword", [](int word, const std::string& band) { return np(mo::codeword(word, band)); });
     d.def("header_bits", [](int submode, int n_cw, const std::string& band) {
@@ -625,4 +625,4 @@ void bind_modem(py::module_& m) {
     }, py::arg("x"), py::arg("bands") = py::none(), py::arg("accept") = py::none());
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

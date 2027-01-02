@@ -1,9 +1,9 @@
-"""Rate conversion and impulse blanking (data2g.audio)."""
+"""Rate conversion and impulse blanking (qrqdelta.audio)."""
 
 import numpy as np
 
-from data2g import audio, hfchannel
-from data2g.config import FS
+from qrqdelta import audio, hfchannel
+from qrqdelta.config import FS
 
 
 def test_decimator_is_seamless_across_chunks():

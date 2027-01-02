@@ -4,7 +4,7 @@
 # From the worktree's root. Restartable: session_data skips the seeds its file has.
 set -euo pipefail
 PY=/home/andrew/code/Data2G/.venv/bin/python; O=runs/sc_outcome; J=${J:-14}
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_THREADS=1 DATA2G_PEP_REF_DB=5 DATA2G_SINGLE_CARRIER=1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_THREADS=1 QRQDELTA_PEP_REF_DB=5 QRQDELTA_SINGLE_CARRIER=1
 git rev-parse HEAD | tee -a $O/round1.commit
 run() {  # name, sessions, first seed, limit (4: as shipped), kind's flags
   local name=$1 n=$2 f=$3 lim=$4; shift 4

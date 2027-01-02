@@ -35,7 +35,7 @@ mono or stereo (the first channel is used), 8/16/24/32-bit integer or float.
 
 ## On air, from the GUI or the web UI
 
-On HF, `data2g-gui` (File, Sounding…) and `data2g-web` (the Sounding tab) send
+On HF, `qrq-delta-hf-gui` (File, Sounding…) and `qrq-delta-hf-web` (the Sounding tab) send
 the sequence live, through the running station's radio, PTT, transmit level and
 callsign (`native/core/arq/sounding.hpp`). It is what `make` writes with the
 default seed, sample for sample. To decode a recording, give `--bands` as
@@ -246,7 +246,7 @@ threshold on all four channels.
 
 ## Why no host or native mode
 
-A `data2g-host` command that keys the rig and plays the sequence is not
+A `qrq-delta-hf-host` command that keys the rig and plays the sequence is not
 built. The WAV played with any player while the rig is keyed (PTT held,
 VOX, or rigctl) is the same audio the engine would send, so a host mode
 would add CAT/PTT handling and nothing on air. If it becomes worth having

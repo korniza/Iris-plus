@@ -1,4 +1,4 @@
-// data2g.arq.engine over the C++ Engine. Two ways to make one:
+// qrqdelta.arq.engine over the C++ Engine. Two ways to make one:
 // - pure C++ (policy, rng, tx_audio None): GearPolicy, DefaultRng, C++ TX
 //   audio; step() releases the GIL, and `worker` is allowed.
 // - Python-compatible (tests/native_subs/engine.py's substitution): `rng` a
@@ -13,11 +13,11 @@
 #include "arq_convert.hpp"
 #include "neural/neural.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
-using namespace data2g::arq;
+using namespace qrqdelta::arq;
 
 class PyEngine : public Engine {
 public:
@@ -45,8 +45,8 @@ protected:
     bool receiver_channel_busy() override {
         return receiver.is_none() ? Engine::receiver_channel_busy() : receiver.attr("channel_busy").cast<bool>();
     }
-    bool receiver_data2g_on_air() override {
-        return receiver.is_none() ? Engine::receiver_data2g_on_air() : receiver.attr("data2g_on_air").cast<bool>();
+    bool receiver_qrqdelta_on_air() override {
+        return receiver.is_none() ? Engine::receiver_qrqdelta_on_air() : receiver.attr("qrqdelta_on_air").cast<bool>();
     }
     std::vector<receiver::Receiver::Unknown> receiver_take_unknown() override {
         if (receiver.is_none()) return Engine::receiver_take_unknown();
@@ -83,7 +83,7 @@ auto unlocked(PyEngine& e, F f) {
 arq::Engine& engine_of(const py::handle& h) { return h.cast<PyEngine&>(); }
 
 void bind_engine(py::module_& m) {
-    auto e = m.def_submodule("engine", "data2g.arq.engine");
+    auto e = m.def_submodule("engine", "qrqdelta.arq.engine");
     e.attr("MAX_BURST_S") = MAX_BURST_S;
     e.def("receive_accept", [](double min_header_score) {  // its max_cw: ((submode, codewords), ...)
         py::list out;
@@ -243,4 +243,4 @@ void bind_engine(py::module_& m) {
                       });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

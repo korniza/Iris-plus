@@ -17,7 +17,7 @@
 #include <utility>
 #endif
 
-namespace data2g::pool {
+namespace qrqdelta::pool {
 namespace {
 
 thread_local bool in_task = false;
@@ -161,7 +161,7 @@ Pool& pool() {
 }  // namespace
 
 int default_threads() {
-    if (const char* env = std::getenv("DATA2G_THREADS"); env && std::atoi(env) > 0) return std::atoi(env);
+    if (const char* env = std::getenv("QRQDELTA_THREADS"); env && std::atoi(env) > 0) return std::atoi(env);
     const int n = std::max(1, static_cast<int>(std::thread::hardware_concurrency()));
     return n <= 4 ? n : n <= 8 ? 4 : n / 2;  // every core of a Pi; never more than half a big machine's
 }
@@ -171,4 +171,4 @@ int threads() { return pool().size(); }
 
 void parallel_for(std::size_t n, const std::function<void(std::size_t)>& fn) { pool().run(n, fn); }
 
-}  // namespace data2g::pool
+}  // namespace qrqdelta::pool

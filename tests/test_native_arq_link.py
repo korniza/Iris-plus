@@ -1,4 +1,4 @@
-"""native arq (native/core/arq) against data2g/arq/{frames,link,session}.py.
+"""native arq (native/core/arq) against qrqdelta/arq/{frames,link,session}.py.
 
 The C++ is a line-for-line port, so the test is equality, not tolerance:
 the same frames (and log lines) for the same inputs. Codecs are compared value for value;
@@ -16,9 +16,9 @@ import zlib
 import pytest
 
 import native_subs
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import session as S
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import session as S
 
 from test_arq import MODES, FakeRx, RandomPolicy, payload, short_writes, text
 from test_arq_session import Policy as SessionPolicy
@@ -26,10 +26,10 @@ from test_arq_session import run as session_run
 
 
 def logged(caplog, fn, *args, **kw):
-    """fn's result and the data2g.link / data2g.session lines it logged."""
+    """fn's result and the qrqdelta.link / qrqdelta.session lines it logged."""
     caplog.clear()
     out = fn(*args, **kw)
-    return out, [(r.name, r.levelno, r.getMessage()) for r in caplog.records if r.name.startswith("data2g.")]
+    return out, [(r.name, r.levelno, r.getMessage()) for r in caplog.records if r.name.startswith("qrqdelta.")]
 
 
 # --- codecs ---------------------------------------------------------------------------

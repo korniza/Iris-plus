@@ -39,9 +39,9 @@ jobs:
         run: |
           for p in hf fm; do
             dir=native/build; [ "$p" = hf ] || dir=native/build-$p
-            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_PROFILE=$p \
-              -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON \
-              -DDATA2G_BUILD_RIG=ON -DDATA2G_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_PROFILE=$p \
+              -DQRQDELTA_BUILD_PYMODULE=OFF -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON \
+              -DQRQDELTA_BUILD_RIG=ON -DQRQDELTA_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
             cmake --build "$dir" --parallel
           done
       - name: C++ tests (FM)
@@ -94,9 +94,9 @@ jobs:
         run: |
           for p in hf fm; do
             dir=native/build; [ "$p" = hf ] || dir=native/build-$p
-            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_PROFILE=$p \
-              -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON \
-              -DDATA2G_BUILD_RIG=ON -DDATA2G_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+            cmake -S native -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_PROFILE=$p \
+              -DQRQDELTA_BUILD_PYMODULE=OFF -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON \
+              -DQRQDELTA_BUILD_RIG=ON -DQRQDELTA_BUILD_GUI=ON -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
             cmake --build "$dir" --parallel
           done
       - name: C++ tests (FM)
@@ -160,8 +160,8 @@ jobs:
           QT_HOST="$RUNNER_TEMP/Qt/$QT_VERSION/gcc_64" \
           BUILD_DIR="$PWD/native/build-android-fm" JOBS="$(nproc)" \
           ANDROID_DEBUG_KEYSTORE=native/android-app/ci-debug.keystore \
-            tools/build_android.sh --abi arm64-v8a -- -DDATA2G_PROFILE=fm -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
-          mv native/build-android-fm/data2g-tnc.apk qrq-delta-android-arm64.apk
+            tools/build_android.sh --abi arm64-v8a -- -DQRQDELTA_PROFILE=fm -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
+          mv native/build-android-fm/qrq-delta-tnc.apk qrq-delta-android-arm64.apk
       - uses: actions/upload-artifact@v7
         with:
           path: qrq-delta-android-arm64.apk

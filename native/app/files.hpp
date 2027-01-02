@@ -21,7 +21,7 @@
 
 class QSettings;
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 class Station;
 
@@ -116,4 +116,4 @@ QString default_files_dir(const QSettings& s);     // beside the settings
 QString default_received_dir(const QSettings& s);
 inline constexpr const char* RECEIVED_DIR_KEY = "files/received_dir";
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

@@ -5,7 +5,7 @@
 #include <thread>
 #include <utility>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 Keyer::Keyer(Ptt ptt, audio::PlaybackFifo& out, double off_delay_s, Report on_error, MustRelease must_release)
     : ptt_(std::move(ptt)), out_(out), off_delay_s_(off_delay_s), report_(std::move(on_error)),
@@ -51,4 +51,4 @@ bool Keyer::ptt(bool on) {
     }
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

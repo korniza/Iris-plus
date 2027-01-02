@@ -1,5 +1,5 @@
 import QtQuick
-import Data2G
+import QRQDelta
 
 // tnc.hpp's Tnc as Main.qml uses it, over the test's own station.
 QtObject {

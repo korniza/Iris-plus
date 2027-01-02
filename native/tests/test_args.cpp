@@ -1,4 +1,4 @@
-// data2g-host's options (app/options.*): what the flags set, the mapping
+// qrq-delta-hf-host's options (app/options.*): what the flags set, the mapping
 // to HamlibConfig, and check()'s messages. The usage errors (which exit)
 // are tested on the binary, in tests/test_native_host_e2e.py.
 
@@ -13,12 +13,12 @@
 #include "codes/codes.hpp"
 #include "check.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
 app::Args parse(std::vector<std::string> args, app::Args base = {}) {
-    args.insert(args.begin(), "data2g-host");
+    args.insert(args.begin(), "qrq-delta-hf-host");
     std::vector<char*> argv;
     for (auto& s : args) argv.push_back(s.data());
     return app::parse(static_cast<int>(argv.size()), argv.data(), base);
@@ -63,10 +63,10 @@ void test_vara_launch() {
     check::equal(parse({"TCPIP", "127.0.0.1", "8320", "--command-port", "8400"}).command_port, 8400, "a flag after it wins");
 
 #ifdef _WIN32
-    // "C:\Program Files\Data2G\data2g-gui.exe TCPIP 127.0.0.1 8320", unquoted
-    const auto dir = std::filesystem::temp_directory_path() / "data2g test args";
+    // "C:\Program Files\QRQ-Delta HF\qrq-delta-hf-gui.exe TCPIP 127.0.0.1 8320", unquoted
+    const auto dir = std::filesystem::temp_directory_path() / "qrqdelta test args";
     std::filesystem::create_directories(dir);
-    const auto program = dir / "data2g-gui.exe";
+    const auto program = dir / "qrq-delta-hf-gui.exe";
     std::fclose(std::fopen(program.string().c_str(), "w"));
     const std::string path = program.string();
     const auto space = path.rfind(' ');
@@ -198,7 +198,7 @@ void test_check() {
     a = {};
     a.rig_timeout_ms = 0;
     check::is_true(app::check(a).has_value(), "timeout 0 refused");
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     a = parse({"--rig-model", "999999"});
     check::is_true(app::check(a).value_or("").find("not a model this Hamlib knows") != std::string::npos, "unknown model refused");
     a.rig = false;

@@ -23,7 +23,7 @@
 #include "arq/frames.hpp"
 #include "config/brand.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -337,4 +337,4 @@ void Files::save_received() {
     write_list(dir_ + QStringLiteral("/received.json"), a);
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

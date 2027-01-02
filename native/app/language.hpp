@@ -18,7 +18,7 @@
 
 class QSettings;
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 struct Language {
     QString code;     // "el"
@@ -42,4 +42,4 @@ QString text(const char* english, int n = -1);
 // CLDR's plural category of a count (integers only): "one", "two", "few", "many", "zero" or "other".
 const char* plural(const QString& code, int n);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

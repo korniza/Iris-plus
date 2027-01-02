@@ -6,7 +6,7 @@
 take the same path). --dd-budget overrides arq.phy.DD_BUDGET_S on both
 sides: the budget is wall-clock, so a faster decoder finishes more DD
 passes; `inf` makes paired runs comparable. Pool workers inherit the
-substitutions through fork. --threads N also sizes the C++ pool (DATA2G_THREADS,
+substitutions through fork. --threads N also sizes the C++ pool (QRQDELTA_THREADS,
 default 1 here, so forked workers do not oversubscribe).
 """
 
@@ -16,7 +16,7 @@ import runpy
 import sys
 from pathlib import Path
 
-# The caps must be in place before numpy loads (data2g/threads.py), and this
+# The caps must be in place before numpy loads (qrqdelta/threads.py), and this
 # wrapper loads it before the script does. --threads N overrides 1.
 # Only before the script path: after it, --threads belongs to the script.
 _end = next((j for j, x in enumerate(sys.argv[1:], 1) if x.endswith(".py")), len(sys.argv))
@@ -26,7 +26,7 @@ if "--threads" in sys.argv[:_end - 1] and sys.argv.index("--threads") + 1 < _end
     sys.argv.pop(i)
 else:
     _n = "1"
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "DATA2G_THREADS"):
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "QRQDELTA_THREADS"):
     os.environ.setdefault(_v, _n)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +44,7 @@ def main():
     a, rest = ap.parse_known_args()
 
     if a.dd_budget is not None:
-        from data2g.arq import phy
+        from qrqdelta.arq import phy
 
         phy.DD_BUDGET_S = a.dd_budget
     if not a.python:
@@ -52,7 +52,7 @@ def main():
 
         native, why = native_subs.import_native()
         if native is None:
-            sys.exit(f"data2g_native: {why} (tools/build_native.sh builds it)")
+            sys.exit(f"qrqdelta_native: {why} (tools/build_native.sh builds it)")
         try:
             subs = native_subs.build(native, skip={s for s in a.skip.split(",") if s})
         except KeyError as e:

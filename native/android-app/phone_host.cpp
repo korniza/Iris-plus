@@ -23,7 +23,7 @@
 #include "phone_screens.hpp"
 #include "rig/android/androidrig.hpp"
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 namespace {
 
@@ -68,7 +68,7 @@ QString take_photo() {
     const QString path = dir + QStringLiteral("/photo.jpg");
     QDir().mkpath(dir);
     QFile::remove(path);
-    return call_java("org/cleverdomain/data2g/Share", "takePhoto", "(Landroid/content/Context;Ljava/lang/String;)Z", path) ? path : QString();
+    return call_java("io/github/korniza/qrqdelta/Share", "takePhoto", "(Landroid/content/Context;Ljava/lang/String;)Z", path) ? path : QString();
 }
 
 }  // namespace
@@ -86,9 +86,9 @@ void fill_in_phone() {
     p.save_args = save_args;
     p.find_cable = find_cable;
     p.hand_over = [](const QString& path, bool open) {
-        return call_java("org/cleverdomain/data2g/Share", "file", "(Landroid/content/Context;Ljava/lang/String;Z)Z", path, static_cast<jboolean>(open));
+        return call_java("io/github/korniza/qrqdelta/Share", "file", "(Landroid/content/Context;Ljava/lang/String;Z)Z", path, static_cast<jboolean>(open));
     };
     p.take_photo = take_photo;
 }
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp

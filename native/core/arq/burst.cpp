@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 bool dup_ctl(const TxBurst& b) {
     return std::any_of(b.slots.begin(), b.slots.end(), [](const Slot& s) { return s.rv && s.mask_id.seq >= SEQ_MOD; });
@@ -18,4 +18,4 @@ Bytes inline_check(const MaskId& m, ByteView payload) {
     return Bytes{static_cast<std::uint8_t>(c >> 8 & 255), static_cast<std::uint8_t>(c & 255)};
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

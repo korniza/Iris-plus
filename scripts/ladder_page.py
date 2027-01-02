@@ -1,6 +1,6 @@
 """The ladder artifact (HTML) from the ladder study's CSVs.
 
-    uv run python scripts/ladder_page.py data2g/codes_data/mode_thresholds.json --p1 runs/ladder_dd_1pct.csv --out <page.html>
+    uv run python scripts/ladder_page.py qrqdelta/codes_data/mode_thresholds.json --p1 runs/ladder_dd_1pct.csv --out <page.html>
 
 Both columns: scripts/ladder_study.py (the smallest ARQ data burst through
 the ARQ's receiver, seeded: the same trials at every SNR); the 10% one may
@@ -19,10 +19,10 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from data2g import codes, cpm, singlecarrier
-from data2g.arq import policy as G
-from data2g.arq.modes import MODES, is_cpm, is_single
-from data2g.config import FRAME_SAMPLES, FS
+from qrqdelta import codes, cpm, singlecarrier
+from qrqdelta.arq import policy as G
+from qrqdelta.arq.modes import MODES, is_cpm, is_single
+from qrqdelta.config import FRAME_SAMPLES, FS
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ir_study as I  # noqa: E402
@@ -124,7 +124,7 @@ def page(p10: dict, p1: dict, p1_measured: bool = False, shipped: bool = False) 
         "{DONE}", "" if n10 == 4 * len(MODES) else f'<p class="pending">10% points measured so far: {n10} of {4 * len(MODES)} cells; the rest show “—”.</p>')
 
 
-TEMPLATE = """<title>Data2G Submode Ladder</title>
+TEMPLATE = """<title>QRQ-Delta Submode Ladder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -165,7 +165,7 @@ tr.covered .bw{opacity:.55}
 .pending{color:var(--muted);font-size:13px;margin-bottom:10px}
 </style>
 <main>
-<h1>Data2G Submode Ladder</h1>
+<h1>QRQ-Delta Submode Ladder</h1>
 <p class="lede">All {N} modes the gear shifter can choose from (OFDM, and constant-envelope CPM), by payload rate. Each threshold is the SNR where bursts fail at most the stated fraction of the time; lower is more robust.</p>
 <div class="key"><span><span class="sw"></span>Greyed: the shifter rarely picks it (under 1% of data codewords at every bandwidth cap that allows it, in simulated sessions from −12 to 30 dB)</span><span><span class="tag" style="margin:0 6px 0 0">reply</span>role besides data</span></div>
 {DONE}

@@ -5,8 +5,8 @@ TLDR: #134 is free on the Pi. #135's retries are free; its expected slot pushes 
 Setup: Raspberry Pi 4 (`minstrel`, schedutil, syncthing running), RelWithDebInfo, pool 2 threads, DD budget 1 s, best of 3.
 Trees: master (6a99cce) and #135 + #134 merged locally (primed-rx 96bcf2c + cwid-sounding c1d1838; conflicts were additions on both sides, kept both).
 Each PR's measured path is the same code in the merged tree: #135's decode, receive and refine paths only gain functions; `--no-cwsense` drops #134's detector from the listen loop.
-Bursts: master's data2g (all trees protocol 15, same modulation), `runs/pi-bench-primed/pbp_gen.sh`.
-Tools: `data2g-bench-rx` gains `--primed` (`cpm::prime_lock` over TOL_S either side of the true start; 6 `decode_known` on slot 0, 12 core bits unknown, the first 5 hypotheses wrong), `--listen S --expect G` (an expected slot every 8 s in G grids), `--no-cwsense`, `--cwid`; `pi_genburst.py` makes ARQ_DUP control pairs (`:dup`).
+Bursts: master's qrqdelta (all trees protocol 15, same modulation), `runs/pi-bench-primed/pbp_gen.sh`.
+Tools: `qrq-delta-bench-rx` gains `--primed` (`cpm::prime_lock` over TOL_S either side of the true start; 6 `decode_known` on slot 0, 12 core bits unknown, the first 5 hypotheses wrong), `--listen S --expect G` (an expected slot every 8 s in G grids), `--no-cwsense`, `--cwid`; `pi_genburst.py` makes ARQ_DUP control pairs (`:dup`).
 
 ## #135 receive path (ms, Pi)
 

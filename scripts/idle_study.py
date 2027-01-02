@@ -1,7 +1,7 @@
 """Idle-turn rules on the real modem (scripts/phy_session.py's RealPhy),
 paired seeds: v1 (only the caller starts turns, polls 2 s doubling to
 16 s) against the callee's wake bursts plus a 15-60 s jittered keepalive
-(data2g/arq/session.py). Carrier sense as on air (linksim.CS_S): a burst
+(qrqdelta/arq/session.py). Carrier sense as on air (linksim.CS_S): a burst
 whose header was missed, or that started under CS_S earlier, is keyed
 over, and an overlap loses both bursts.
 
@@ -9,10 +9,10 @@ Per session: each direction's mean step latency (write to delivery, an
 undelivered step counted to the horizon), completion time, each
 station's airtime, collisions.
 
-    DATA2G_PEP_REF_DB=5 uv run python scripts/idle_study.py --out runs/idle_study.csv
+    QRQDELTA_PEP_REF_DB=5 uv run python scripts/idle_study.py --out runs/idle_study.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -26,7 +26,7 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g.arq import session as S  # noqa: E402
+from qrqdelta.arq import session as S  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     if G.PEP_REF_DB is None:
-        ap.error("DATA2G_PEP_REF_DB is unset (5: noise against each burst's peak, as data2g-host transmits)")
+        ap.error("QRQDELTA_PEP_REF_DB is unset (5: noise against each burst's peak, as qrq-delta-hf-host transmits)")
     jobs = [(v, w, c, s, seed, p) for w, p in WORKLOADS for c, s in CELLS for seed in range(a.seeds) for v in VARIANTS]
     # one task per worker: a variant patches session's constants for the process
     with Pool(a.jobs, maxtasksperchild=1) as pool, open(a.out, "w", newline="") as f:

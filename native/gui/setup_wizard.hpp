@@ -23,11 +23,11 @@ class QSettings;
 class QTimer;
 class QVBoxLayout;
 
-namespace data2g::app {
+namespace qrqdelta::app {
 class Station;
 }
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class SetupWizard : public QWidget {
     Q_OBJECT
@@ -79,4 +79,4 @@ private:
     QPushButton *yes_ = nullptr, *no_ = nullptr, *again_ = nullptr;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

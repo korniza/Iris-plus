@@ -60,7 +60,7 @@ code. z7:0, the first draw, taken unselected; front200_gate's p7x24+z7 arm
 checks it on the whole head.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -71,7 +71,7 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm, front  # noqa: E402
+from qrqdelta import cpm, front  # noqa: E402
 from scripts import front200_gate as GT  # noqa: E402
 
 K = GT.K  # 20

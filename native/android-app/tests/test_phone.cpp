@@ -31,7 +31,7 @@
 #include "phone_screens.hpp"
 #include "test_phone.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -377,7 +377,7 @@ int main(int argc, char** argv) {
         QObject::connect(&engine, &QQmlApplicationEngine::warnings, [](const QList<QQmlError>& all) {
             for (const auto& w : all) warnings << w.toString();
         });
-        engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Data2G/Main.qml")));
+        engine.load(QUrl(QStringLiteral("qrc:/qt/qml/QRQDelta/Main.qml")));
         check::is_true(!engine.rootObjects().isEmpty(), "Main.qml loads");
         if (engine.rootObjects().isEmpty()) return check::report("phone");
         window = qobject_cast<QQuickWindow*>(engine.rootObjects().front());

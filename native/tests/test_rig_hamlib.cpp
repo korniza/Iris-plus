@@ -32,7 +32,7 @@
 
 extern char** environ;
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -120,14 +120,14 @@ void test_serial_model_without_a_device() {
     check::current_step = "serial model";
     rig::HamlibConfig cfg;
     cfg.model = 3073;  // IC-7300
-    cfg.device = "/nonexistent/data2g-tty";
+    cfg.device = "/nonexistent/qrq-delta-tty";
     cfg.baud = 19200;
     cfg.data_bits = rig::DataBits::Eight;
     cfg.stop_bits = rig::StopBits::Two;
     cfg.parity = rig::Parity::Even;
     cfg.handshake = rig::Handshake::Hardware;
     cfg.ptt_method = rig::PttMethod::Rts;
-    cfg.ptt_device = "/nonexistent/data2g-ptt";
+    cfg.ptt_device = "/nonexistent/qrq-delta-ptt";
     cfg.timeout_ms = 200;
     cfg.retries = 0;
     auto rig = rig::make_hamlib_backend(cfg);
@@ -153,7 +153,7 @@ void test_cm108() {
     cfg.model = rig::MODEL_DUMMY;
     cfg.device = "";
     cfg.ptt_method = rig::PttMethod::Cm108;
-    cfg.cm108_device = "/nonexistent/data2g-hidraw";
+    cfg.cm108_device = "/nonexistent/qrq-delta-hidraw";
     cfg.ptt_gpio = 3;
     const auto open_error = [&] {
         auto rig = rig::make_hamlib_backend(cfg);
@@ -166,13 +166,13 @@ void test_cm108() {
     };
     const std::string missing = open_error();
     check::is_true(!missing.empty(), "cm108: a missing hidraw device fails the open");
-    check::is_true(missing.find("/nonexistent/data2g-hidraw") != std::string::npos && missing.find("not plugged in") != std::string::npos,
+    check::is_true(missing.find("/nonexistent/qrq-delta-hidraw") != std::string::npos && missing.find("not plugged in") != std::string::npos,
                    "cm108: the error names the device: " + missing);
     check::is_true(missing.find('\n') == std::string::npos, "cm108: one line");
 #ifdef __linux__
     // A file that opens but is no hidraw device: Hamlib's CM108 check (a
     // Linux hidraw ioctl; elsewhere it opens any path) refuses it.
-    const std::string plain = (std::filesystem::temp_directory_path() / "data2g-test-not-hidraw").string();
+    const std::string plain = (std::filesystem::temp_directory_path() / "qrq-delta-test-not-hidraw").string();
     std::fclose(std::fopen(plain.c_str(), "w"));
     cfg.cm108_device = plain;
     const std::string refused = open_error();
@@ -232,7 +232,7 @@ void test_cm108_keeps_cat_baud() {
     cfg.timeout_ms = 200;
     cfg.retries = 0;
     cfg.ptt_method = rig::PttMethod::Cm108;
-    const std::string plain = (std::filesystem::temp_directory_path() / "data2g-hidraw").string();
+    const std::string plain = (std::filesystem::temp_directory_path() / "qrq-delta-hidraw").string();
     std::fclose(std::fopen(plain.c_str(), "w"));
     cfg.cm108_device = plain;
     for (const int gpio : {3, 4}) {  // the default pin, and one that moves ptt_bitnum
@@ -243,7 +243,7 @@ void test_cm108_keeps_cat_baud() {
         } catch (const rig::RigError& e) {
             error = e.what();
         }
-        check::is_true(error.find("Invalid configuration") == std::string::npos && error.find("data2g-hidraw") != std::string::npos,
+        check::is_true(error.find("Invalid configuration") == std::string::npos && error.find("qrq-delta-hidraw") != std::string::npos,
                        "GPIO" + std::to_string(gpio) + ": the serial port opens, then the missing CM108 fails: " + error);
     }
     close(master);
@@ -289,7 +289,7 @@ void test_unreachable_rigctld_exit() {
 
 void test_net_rigctl() {
     check::current_step = "rigctld";
-    const std::string rigctld = DATA2G_RIGCTLD;
+    const std::string rigctld = QRQDELTA_RIGCTLD;
     if (rigctld.empty() || rigctld.find("NOTFOUND") != std::string::npos) {
         check::fail("rigctld", "not found at configure time");
         return;

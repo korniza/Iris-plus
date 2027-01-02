@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import ladder_page as LP  # noqa: E402
 import prune as P  # noqa: E402
 
-from data2g.arq.modes import MODES, is_cpm  # noqa: E402
-from data2g.config import clip_peak_db  # noqa: E402
+from qrqdelta.arq.modes import MODES, is_cpm  # noqa: E402
+from qrqdelta.config import clip_peak_db  # noqa: E402
 
 CH = ("awgn", "mpg", "mpp", "mpd")
 INF = float("inf")

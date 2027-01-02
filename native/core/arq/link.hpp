@@ -1,4 +1,4 @@
-// data2g/arq/link.py: one station's data transfer state for both
+// qrqdelta/arq/link.py: one station's data transfer state for both
 // directions, independent of the PHY (docs/arq.md §3-§6, §9a, §10).
 //
 // A line-for-line port: the same frames for the same inputs, the same calls
@@ -26,7 +26,7 @@
 #include "arq/measured.hpp"
 #include "arq/nod.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 inline constexpr int NO_PROGRESS_TURNS = 8;
 inline constexpr int RESYNCS_BEFORE_FAIL = 3;
@@ -36,20 +36,20 @@ inline constexpr int FLOOR_DECAY_TURNS = 4;  // clean turns (no escalation) that
 inline constexpr int LINK_LOST_MISSES = 12;
 // link.HARQ_MAX_TX: cap per-seq HARQ history at the watchdog's resync window (bounds growth when tx is idle)
 inline constexpr std::size_t HARQ_MAX_TX = NO_PROGRESS_TURNS;
-// Primed retries of a failed control codeword at most (link.PRIME_TRIES; DATA2G_PRIME_TRIES, read once).
+// Primed retries of a failed control codeword at most (link.PRIME_TRIES; QRQDELTA_PRIME_TRIES, read once).
 int prime_tries();
-// link.PRIME: DATA2G_PRIME=0 turns primed reception off (read once).
+// link.PRIME: QRQDELTA_PRIME=0 turns primed reception off (read once).
 bool prime_default();
-// link.REPEAT: DATA2G_REPEAT=0 turns the combining of repeated controls off (read once).
+// link.REPEAT: QRQDELTA_REPEAT=0 turns the combining of repeated controls off (read once).
 bool repeat_default();
-// link.NOD: DATA2G_NOD=0 turns nods off (docs/arq.md §3b; read once).
+// link.NOD: QRQDELTA_NOD=0 turns nods off (docs/arq.md §3b; read once).
 bool nod_default();
 inline constexpr int REPLY_UNKNOWN = -1, REPLY_NONE = -2;  // link._UNKNOWN, None: what the peer holds of T_REPLY
 inline constexpr const char* NOD_MODE = "fsk16r25-r1/3";  // the mode a nod's control is packed and named in
 // After a lost nod, full replies for 2^(n-1) of my bursts (n lost in a row), at most NOD_HOLD_MAX (link.NOD_HOLD_MAX)
 inline constexpr int NOD_HOLD_MAX = 8;
 
-// Python's logging, by logger name ("data2g.link", "data2g.session") and
+// Python's logging, by logger name ("qrqdelta.link", "qrqdelta.session") and
 // level (20 info, 30 warning). Unset: silent. Set once, before any use.
 struct LogSink {
     std::function<bool(const char* logger, int level)> enabled;
@@ -287,9 +287,9 @@ public:
     int no_progress = 0;
     int resyncs = 0;
     bool resync_due = false;
-    // link.COMPRESS (DATA2G_COMPRESS=0 turns it off at construction)
+    // link.COMPRESS (QRQDELTA_COMPRESS=0 turns it off at construction)
     bool compress;
-    // link.INLINE (DATA2G_INLINE=0 turns it off at construction)
+    // link.INLINE (QRQDELTA_INLINE=0 turns it off at construction)
     bool inline_data;
 
     std::map<std::int64_t, std::pair<std::int64_t, std::set<std::int64_t>>> snapshots;
@@ -301,7 +301,7 @@ public:
     int abandon_epoch = 0, peer_epoch = 0;
     bool answered_ = false;
     bool stale_ = false;  // the peer may have received more of my data than the last burst handled ACKs (§4)
-    // link.PRIME (DATA2G_PRIME=0 turns it off at construction): a peer control that fails blind is retried
+    // link.PRIME (QRQDELTA_PRIME=0 turns it off at construction): a peer control that fails blind is retried
     // primed (docs/arq.md §3a)
     bool prime;
     // primed reception: the peer's last control stream per kind (true: with data), its last one with its
@@ -480,4 +480,4 @@ private:
     void note_harq(const std::string& submode, bool has_data);
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

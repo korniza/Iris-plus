@@ -1,9 +1,9 @@
-"""Constellations for the single-carrier modes (data2g.singlecarrier.MODES), learned through their own clipper: points
+"""Constellations for the single-carrier modes (qrqdelta.singlecarrier.MODES), learned through their own clipper: points
 and labels start from a classical set and climb the bit-metric rate (BICM mutual information) after clip and filter,
 noise at a fixed PEP SNR, and the matched filter. The points are in units of the clip threshold, so the headroom is
 learned with them: it is printed, and goes in the mode's Spec. Needs torch; a minute or two each on a GPU.
 
-    python scripts/single_carrier_constellation.py 4 13.2 data2g/constellations/c16-sc-r34.npy
+    python scripts/single_carrier_constellation.py 4 13.2 qrqdelta/constellations/c16-sc-r34.npy
 
 2026-12-27, bits a symbol at the PEP SNR trained for, best classical set (its best headroom) -> learned:
 16 points at 13.2 dB 3.08 -> 3.14; 32 at 16.3 dB 3.79 (2 rings of 16) -> 3.90; 64 at 19.2 dB 4.58 -> 4.69. That is
@@ -15,8 +15,8 @@ import math
 import numpy as np
 import torch
 
-from data2g import constellation
-from data2g import singlecarrier as sc
+from qrqdelta import constellation
+from qrqdelta import singlecarrier as sc
 
 N, OS, BATCH = 2048, 4, 12
 CLIP_ITERS = 8

@@ -1,4 +1,4 @@
-// data2g/kisslink.py: broadcast over KISS (docs/broadcast.md). Named groups,
+// qrqdelta/kisslink.py: broadcast over KISS (docs/broadcast.md). Named groups,
 // each a KISS port (port 0 always open, on "KISS 0"); every codeword of a
 // group's bursts is CRC-masked with the group's key, and the control names
 // its group, so a receiver reads the control from the mask-free decode and
@@ -22,7 +22,7 @@
 #include "arq/phy.hpp"
 #include "arq/policy.hpp"
 
-namespace data2g::kisslink {
+namespace qrqdelta::kisslink {
 
 using arq::Bytes;
 using arq::ByteView;
@@ -238,4 +238,4 @@ private:
     std::vector<std::pair<int, std::int64_t>> inflight_acks_;
 };
 
-}  // namespace data2g::kisslink
+}  // namespace qrqdelta::kisslink

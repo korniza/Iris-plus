@@ -9,7 +9,7 @@
 
 #include "tables/tables.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 std::uint8_t at(ByteView b, std::size_t i) {
     if (i >= b.size()) throw std::out_of_range("index out of range");
@@ -505,4 +505,4 @@ Bytes RecordReader::feed(ByteView b) {
     return out;
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

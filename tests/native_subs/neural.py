@@ -1,9 +1,9 @@
-"""`pytest --native` substitutions for data2g.neural. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.neural. See __init__.py."""
 
 
 def substitutions(native):
     """neural.estimate in C++ (single precision, as Python's nets). refine() stays Python and calls it."""
-    from data2g import config, neural
+    from qrqdelta import config, neural
 
     py = neural.estimate
 

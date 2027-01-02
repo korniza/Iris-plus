@@ -1,4 +1,4 @@
-// Polar round trips that need no Python. Parity with data2g/polar.py is
+// Polar round trips that need no Python. Parity with qrqdelta/polar.py is
 // tests/test_native_polar.py's job.
 
 #include <algorithm>
@@ -11,7 +11,7 @@
 #include "codes/codes.hpp"
 #include "polar/polar.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

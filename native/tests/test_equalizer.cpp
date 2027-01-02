@@ -1,4 +1,4 @@
-// Python-free checks of the equalizer port. Parity with data2g/equalizer.py
+// Python-free checks of the equalizer port. Parity with qrqdelta/equalizer.py
 // is tests/test_native_equalizer.py's job.
 
 #include <algorithm>
@@ -12,7 +12,7 @@
 #include "equalizer/equalizer.hpp"
 #include "util/linalg.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using cd = std::complex<double>;
 
 namespace {

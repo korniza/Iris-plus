@@ -12,15 +12,15 @@ CNR is the mean carrier over the noise in 15 kHz (fmchannel.CNR_REF_BW_HZ).
 Simulation only. Trial k has the same seed at every CNR and in every arm.
 Results: docs/fm-noise-study.md.
 
-    DATA2G_PROFILE=fm python tools/with_native.py --dd-budget inf scripts/fm_noise_study.py level [--seeds 12]
-    DATA2G_PROFILE=fm python tools/with_native.py --dd-budget inf scripts/fm_noise_study.py drop
-    DATA2G_PROFILE=fm python scripts/fm_noise_study.py sinad
-    DATA2G_PROFILE=fm python scripts/fm_noise_study.py report
+    QRQDELTA_PROFILE=fm python tools/with_native.py --dd-budget inf scripts/fm_noise_study.py level [--seeds 12]
+    QRQDELTA_PROFILE=fm python tools/with_native.py --dd-budget inf scripts/fm_noise_study.py drop
+    QRQDELTA_PROFILE=fm python scripts/fm_noise_study.py sinad
+    QRQDELTA_PROFILE=fm python scripts/fm_noise_study.py report
 """
 
 import os
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -55,7 +55,7 @@ NARROW_DRIVE = {"mic-narrow": 0.5}
 
 def set_drive(ch, scale: float):
     """`ch`'s drive: the 25 kHz mic radio's for its first burst, times `scale`."""
-    from data2g import fmchannel
+    from qrqdelta import fmchannel
 
     send = ch.apply
 
@@ -74,7 +74,7 @@ def one(job):
     import linksim as L
     import phy_session as PS
 
-    from data2g import modem
+    from qrqdelta import modem
 
     modem.TX_PATH = "flat" if radio.startswith("flat") else "mic"
     horizon = HORIZON[what]
@@ -98,8 +98,8 @@ def sinad_db(radio: str, cnr: float, seed: int = 0) -> float:
     """SINAD of a 1 kHz tone at 60% of the radio's peak deviation (its sensitivity test), voice band."""
     from scipy import signal
 
-    from data2g import fmchannel as F
-    from data2g.config import FS
+    from qrqdelta import fmchannel as F
+    from qrqdelta.config import FS
 
     n = 4 * FS
     x = np.sqrt(2) * np.sin(2 * np.pi * 1000 * np.arange(n) / FS)

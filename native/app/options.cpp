@@ -18,7 +18,7 @@
 
 #include "config/brand.hpp"
 #include "app/log.hpp"
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"  // list_models, model_info
 #endif
 #include "arq/modes.hpp"
@@ -27,11 +27,11 @@
 #include "neural/neural.hpp"
 #include "util/pool.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
-// After "usage: PROG ", PROG padded to data2g-host's width so the columns line up.
+// After "usage: PROG ", PROG padded to qrq-delta-hf-host's width so the columns line up.
 const char* USAGE =
     "[-h] [TCPIP HOST PORT] [--config FILE] [--mycall MYCALL] [--listen ADDRESS] [--command-port COMMAND_PORT]\n"
     "                   [--kiss-port KISS_PORT] [--kiss-busy-limit S] [--kiss-bw {2400,500}] [--broadcast-mode MODE]\n"
@@ -67,12 +67,12 @@ const char* USAGE_TAIL =
     "                   [--rig-poll-interval S] [--rig-debug | --no-rig-debug]\n";
 
 const char* HELP =
-    "\nData2G server: VARA-style ARQ sessions and KISS broadcast on one radio\n\n"
+    "\nQRQ-Delta server: VARA-style ARQ sessions and KISS broadcast on one radio\n\n"
     "options:\n"
     "  -h, --help            show this help message and exit\n"
-    "  --config FILE         settings saved by data2g-gui/data2g-web, under these flags\n"
-    "                        (default: data2g.conf beside the program if there is\n"
-    "                        one, else the config dir's Data2G/data2g.conf; FM: data2g-fm.conf)\n"
+    "  --config FILE         settings saved by qrq-delta-hf-gui/qrq-delta-hf-web, under these flags\n"
+    "                        (default: qrq-delta-hf.conf beside the program if there is\n"
+    "                        one, else the config dir's QRQ-Delta HF/qrq-delta-hf.conf)\n"
     "  TCPIP HOST PORT       how RMS Trimode starts VARA: --listen HOST --command-port PORT\n"
     "  --mycall MYCALL\n"
     "  --listen ADDRESS      the VARA and KISS ports' address (default 127.0.0.1)\n"
@@ -105,7 +105,7 @@ const char* HELP =
     "  --record-dir RECORD_DIR       where: each run in its own RECORD_DIR/YYYYmmdd-HHMMSS; implies --record\n"
     "                                (default recordings)\n"
     "  --log-level LOG_LEVEL         (default INFO)\n"
-    "  --log-dir DIR         where the log files go (default: logs beside the program if its data2g.conf is\n"
+    "  --log-dir DIR         where the log files go (default: logs beside the program if its qrq-delta-hf.conf is\n"
     "                        there or it is a portable copy; else the system's place for logs)\n"
     "  --log-max-kb N        the log files' total size, at least 64; the oldest are deleted (default 1024)\n"
     "  --no-log              no log files: the same as --log-max-kb 0\n"
@@ -137,11 +137,11 @@ const char* HELP =
     "                        doesn't leave holes in a transmission. The decode threads are left alone.\n"
     "                        (default: on)\n"
     "  --live-constellation, --no-live-constellation\n"
-    "                        data2g-gui's constellation plot fills in as a burst arrives (a frame's FFTs\n"
+    "                        qrq-delta-hf-gui's constellation plot fills in as a burst arrives (a frame's FFTs\n"
     "                        per block on the receive thread), not only once it is decoded. Unused by\n"
-    "                        data2g-host. (default: on)\n"
+    "                        qrq-delta-hf-host. (default: on)\n"
     "  --busy-sense, --no-busy-sense\n"
-    "                        detect ongoing Data2G transmissions whose start was missed and light BUSY.\n"
+    "                        detect ongoing QRQ-Delta transmissions whose start was missed and light BUSY.\n"
     "                        Turn off if interference keeps BUSY stuck on. (default: on)\n"
     "  --nods, --no-nods     nods: short replies used in the slowest modes (docs/arq.md §3b). Turn off if\n"
     "                        they keep going unheard. Unsteady audio timing at either station can cause\n"
@@ -165,7 +165,7 @@ const char* HELP =
     "                        abandoned when it runs out. In a session DD also stops when the reply is\n"
     "                        due (this station's t_turn after the burst), so a slow machine gets less of it\n"
     "                        by itself. 0: none (default 1)\n"
-    "  --decoder-effort N    the LDPC decoder's iteration cap (data2g-gui offers 15-40). More decodes a little\n"
+    "  --decoder-effort N    the LDPC decoder's iteration cap (qrq-delta-hf-gui offers 15-40). More decodes a little\n"
     "                        further into a fade (about 0.1 dB from 20 to 25) and spends longer on a burst\n"
     "                        that fails. Lower it on a slow machine (default 25)\n"
     "  --rate-margin {0,1,2} extra headroom on 16QAM+ and single-carrier mode recommendations so fewer bursts\n"
@@ -500,7 +500,7 @@ rig::HamlibConfig hamlib_config(const Args& a) {
 }
 
 bool list_rigs() {
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     for (const auto& m : rig::list_models())
         std::printf("%6d  %-22s %-28s %s\n", m.model, m.manufacturer.c_str(), m.name.c_str(), m.status.c_str());
     return true;
@@ -554,7 +554,7 @@ std::optional<std::string> check(const Args& a) {
         const bool cat = a.rig_model != rig::MODEL_NONE;
         if (!cat && a.ptt_method == "cat") return "--ptt-method cat needs a CAT rig (--rig-model), not 0 (none)";
         bool cat_serial = false;
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
         if (cat && !rig::model_info(a.rig_model))
             return "--rig-model " + std::to_string(a.rig_model) + ": not a model this Hamlib knows (see --list-rigs)";
         cat_serial = rig::cat_serial(a.rig_model);
@@ -579,4 +579,4 @@ void list_modes(int kiss_bw, bool single) {
     for (const auto& l : host::mode_lines(kiss_cap(kiss_bw), single)) std::printf("%s\n", l.c_str());
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

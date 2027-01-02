@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from data2g import config, modem
+from qrqdelta import config, modem
 
 pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM profile only")
 

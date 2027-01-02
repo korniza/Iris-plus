@@ -14,11 +14,11 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::audio::android {
+namespace qrqdelta::audio::android {
 
 namespace {
 
-constexpr const char* BRIDGE = "org/cleverdomain/data2g/AudioBridge";
+constexpr const char* BRIDGE = "io/github/korniza/qrqdelta/AudioBridge";
 
 JavaVM* g_vm = nullptr;
 // Resolved on the UI thread in set_java_vm: FindClass from a thread we made
@@ -161,7 +161,7 @@ Capture::Capture(std::optional<std::size_t> device, int rate, CaptureFifo& fifo,
         g_captures[impl_->token] = impl_.get();
     }
     const jint got = env->CallStaticIntMethod(g_bridge, env.method("openInput", "(ILjava/lang/String;II)I"), impl_->token, jname,
-                                              rate, data2g::config::FS);
+                                              rate, qrqdelta::config::FS);
     env->DeleteLocalRef(jname);
     try {
         env.check("openInput");
@@ -243,14 +243,14 @@ void Playback::stop() {
 
 std::string Playback::device_name() const { return impl_->name.empty() ? "(default)" : impl_->name; }
 
-}  // namespace data2g::audio::android
+}  // namespace qrqdelta::audio::android
 
 // --- the data path, Java -> C++: on each stream's own Java thread
 
 extern "C" {
 
-JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_AudioBridge_nativePush(JNIEnv* env, jclass, jint token, jobject buf, jint length) {
-    using namespace data2g::audio::android;
+JNIEXPORT void JNICALL Java_io_github_korniza_qrqdelta_AudioBridge_nativePush(JNIEnv* env, jclass, jint token, jobject buf, jint length) {
+    using namespace qrqdelta::audio::android;
     auto* data = static_cast<std::byte*>(env->GetDirectBufferAddress(buf));
     if (data == nullptr || length <= 0) return;
     std::lock_guard lock(g_mu);
@@ -260,8 +260,8 @@ JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_AudioBridge_nativePush(JNIEn
 }
 
 // Fills `frames` int16 mono samples into `buf` (silence past the FIFO's end).
-JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_AudioBridge_nativePull(JNIEnv* env, jclass, jint token, jobject buf, jint frames) {
-    using namespace data2g::audio;
+JNIEXPORT void JNICALL Java_io_github_korniza_qrqdelta_AudioBridge_nativePull(JNIEnv* env, jclass, jint token, jobject buf, jint frames) {
+    using namespace qrqdelta::audio;
     auto* data = static_cast<std::byte*>(env->GetDirectBufferAddress(buf));
     if (data == nullptr || frames <= 0) return;
     std::lock_guard lock(android::g_mu);
@@ -277,8 +277,8 @@ JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_AudioBridge_nativePull(JNIEn
     std::memcpy(data, p.bytes.data(), p.bytes.size());
 }
 
-JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_AudioBridge_nativeError(JNIEnv* env, jclass, jint token, jstring jmsg) {
-    using namespace data2g::audio::android;
+JNIEXPORT void JNICALL Java_io_github_korniza_qrqdelta_AudioBridge_nativeError(JNIEnv* env, jclass, jint token, jstring jmsg) {
+    using namespace qrqdelta::audio::android;
     const std::string msg = to_std(env, jmsg);
     Report report;
     const char* dir = "in";

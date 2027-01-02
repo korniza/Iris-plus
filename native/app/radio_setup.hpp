@@ -18,7 +18,7 @@
 
 class QSettings;
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 inline constexpr const char* RADIO_KEY = "setup/radio";  // in the settings: the id picked
 inline constexpr const char* SETUP_KEY = "setup/done";   // true once the wizard was finished or closed
@@ -58,4 +58,4 @@ QJsonObject sound_view(double peak);
 // Nobody has told this station its callsign or been through the wizard: start with it. FM only.
 bool first_start(const Args& a, const QSettings& store);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

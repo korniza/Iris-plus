@@ -1,5 +1,5 @@
 // The running modem, and the only thing that owns one: an app::Station (the
-// same runtime data2g-host and data2g-gui run) built from the saved settings.
+// same runtime qrq-delta-hf-host and qrq-delta-hf-gui run) built from the saved settings.
 //
 // SSTVAE's ownership inversion (its android-app/session.hpp): the modem is
 // process-wide, TncService keeps the process alive around it, and every
@@ -29,7 +29,7 @@
 #include "app/files.hpp"
 #include "app/station.hpp"
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 enum class State { Stopped, Starting, Running };
 
@@ -96,4 +96,4 @@ private:
     std::uint64_t log_seq_ = 0;  // of log_.back()
 };
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp

@@ -17,7 +17,7 @@
 
 static void init_images() { Q_INIT_RESOURCE(theme); }  // a static library's: nothing else links them in
 
-namespace data2g::gui::theme {
+namespace qrqdelta::gui::theme {
 
 namespace {
 
@@ -213,7 +213,7 @@ void apply(QApplication& app, Appearance a) {
 
 void choose(Appearance a) {
     if (!themed) return;
-    const QString forced = qEnvironmentVariable("DATA2G_GUI_THEME");
+    const QString forced = qEnvironmentVariable("QRQDELTA_GUI_THEME");
     chosen = forced.isEmpty() ? a : appearance_from(forced);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
     // the parts the system draws (the title bar, file dialogs) too; Unknown is the system's own again
@@ -239,4 +239,4 @@ QIcon icon(const QString& name, const Colors& c) {
     return i;
 }
 
-}  // namespace data2g::gui::theme
+}  // namespace qrqdelta::gui::theme

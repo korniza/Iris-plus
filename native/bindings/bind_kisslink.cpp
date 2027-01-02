@@ -1,4 +1,4 @@
-// data2g.kisslink over the C++ core (native/core/kisslink): KissLink, AX.25
+// qrqdelta.kisslink over the C++ core (native/core/kisslink): KissLink, AX.25
 // parsing, group keys and data framing. A heard burst crosses as
 // bind_arq_phy.cpp's does (heard_of, cached_soft); acks are Python objects
 // kept on the KissLink's Python side, the C++ link carrying an id.
@@ -8,12 +8,12 @@
 #include "arq_convert.hpp"
 #include "kisslink/kisslink.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_kisslink(py::module_& m) {
     using kisslink::KissLink;
 
-    auto k = m.def_submodule("kisslink", "data2g.kisslink");
+    auto k = m.def_submodule("kisslink", "qrqdelta.kisslink");
     k.def("parse_ax25", [](const py::bytes& f) -> py::object {
         const auto a = kisslink::parse_ax25(bytes_view(f));
         if (!a) return py::none();
@@ -182,7 +182,7 @@ void bind_kisslink(py::module_& m) {
             auto h = heard_of(r);
             auto soft = cached_soft(r, h);
             // Python's PHY.DD_BUDGET_S as it stands, so a test patching it applies here too
-            const auto budget = py::module_::import("data2g.arq.phy").attr("DD_BUDGET_S").cast<double>();
+            const auto budget = py::module_::import("qrqdelta.arq.phy").attr("DD_BUDGET_S").cast<double>();
             std::optional<std::vector<kisslink::RxFrame>> frames;
             {
                 py::gil_scoped_release nogil;  // the clock takes the GIL back if it is Python's
@@ -195,4 +195,4 @@ void bind_kisslink(py::module_& m) {
         }, py::arg("r"), py::arg("rx") = py::none());
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

@@ -16,7 +16,7 @@
 #include "generated/config.hpp"
 #include "rig/config.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -48,12 +48,11 @@ const char* const OLD_KEYS[] = {"host", "kiss_address", "rigctld_host", "rigctld
 
 // One settings file per profile: an HF and an FM station are different radios.
 QString config_name() {
-    return config::PROFILE == "hf" ? QStringLiteral("data2g.conf")
-                                   : QString::fromStdString(config::brand_files("data2g-" + std::string(config::PROFILE) + ".conf"));
+    return QString::fromStdString(config::brand("qrq-delta-hf.conf"));
 }
 
 QString default_config() {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand_files("/Data2G/")) + config_name();
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand("/QRQ-Delta HF/")) + config_name();
 }
 QString g_config;  // open_config's choice
 
@@ -78,13 +77,16 @@ void migrate_old(const QString& to) {
     for (const QString& k : old.allKeys()) neu.setValue(k, old.value(k));
 }
 
-// FM's settings from before the program was renamed from Iris-plus, copied to
-// `to`; the old file stays, so the old program still starts with it.
-void copy_renamed(const QString& to) {
-    const QString old = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/Iris-plus/iris-plus.conf");
-    if (!QFile::exists(old)) return;
+// The settings from before the program was renamed (HF from Data2G, FM from
+// Iris-plus), copied to `to`; the old file stays, so the old program still
+// starts with it. False: there were none.
+bool copy_renamed(const QString& to) {
+    const QString old = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) +
+                        (config::PROFILE == "hf" ? QStringLiteral("/Data2G/data2g.conf") : QStringLiteral("/Iris-plus/iris-plus.conf"));
+    if (!QFile::exists(old)) return false;
     QDir().mkpath(QFileInfo(to).absolutePath());
     if (!QFile::copy(old, to)) qWarning("could not copy the settings in %s to %s", qPrintable(old), qPrintable(to));
+    return true;
 }
 
 }  // namespace
@@ -99,10 +101,7 @@ std::unique_ptr<QSettings> open_config(int argc, char** argv) {
     if (path.isEmpty()) path = beside_program();
     if (path.isEmpty()) {
         path = default_config();
-        if (!QFile::exists(path)) {
-            if (config::PROFILE == "hf") migrate_old(path);  // the old store was HF's
-            else copy_renamed(path);
-        }
+        if (!QFile::exists(path) && !copy_renamed(path) && config::PROFILE == "hf") migrate_old(path);  // the old store was HF's
     }
     g_config = path;
     return settings_store();
@@ -237,4 +236,4 @@ void save_settings(QSettings& s, const Args& a) {
     for (const char* old : OLD_KEYS) s.remove(old);
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

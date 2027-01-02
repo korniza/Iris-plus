@@ -20,16 +20,16 @@
 #include <thread>
 #include <utility>
 
-namespace data2g::audio::qt {
+namespace qrqdelta::audio::qt {
 
 namespace {
 
 using Clock = std::chrono::steady_clock;
 
 // The capture device's buffer. Some backends (PulseAudio on a Raspberry Pi) deliver a whole buffer at a time, so
-// this is also the latency of the received audio: keep it short. DATA2G_CAPTURE_BUFFER_MS overrides it.
+// this is also the latency of the received audio: keep it short. QRQDELTA_CAPTURE_BUFFER_MS overrides it.
 double capture_buffer_s() {
-    const char* e = std::getenv("DATA2G_CAPTURE_BUFFER_MS");
+    const char* e = std::getenv("QRQDELTA_CAPTURE_BUFFER_MS");
     const double ms = e ? std::atof(e) : 0;
     return ms > 0 ? ms / 1000 : 0.5;
 }
@@ -307,4 +307,4 @@ void Playback::stop() { impl_->t.stop(); }
 std::string Playback::device_name() const { return impl_->t.worker->name(); }
 int Playback::channels() const { return impl_->t.worker->channels(); }
 
-}  // namespace data2g::audio::qt
+}  // namespace qrqdelta::audio::qt

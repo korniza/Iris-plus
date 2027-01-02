@@ -4,9 +4,9 @@ input (arq.phy.n0_spread_db): what they do, and native parity (FM profile)."""
 import numpy as np
 import pytest
 
-from data2g import codes, config, fmchannel, modem
-from data2g.arq import phy as PHY
-from data2g.arq import predictor as P
+from qrqdelta import codes, config, fmchannel, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import predictor as P
 
 pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM profile only")
 

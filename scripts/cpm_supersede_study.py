@@ -19,7 +19,7 @@ its control codeword decode. Per header: true or false, family, lock kind
     uv run python scripts/cpm_supersede_study.py --jobs 24 --workers 12 --minutes 20 --out runs/cpm_supersede
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -34,12 +34,12 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402
 
-from data2g import cpm, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.modes import MODES, is_cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import _shift  # noqa: E402
+from qrqdelta import cpm, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.modes import MODES, is_cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import _shift  # noqa: E402
 
 BLK = FS // 50
 OFDM = [n for n in MODES if not is_cpm(MODES[n]) and "ack" not in n]

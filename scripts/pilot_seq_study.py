@@ -21,7 +21,7 @@ wrapping: every cell is a pilot once every cells / gcd(n, cells) frames).
     python -m scripts.pilot_seq_study --out runs/sc4_screen.csv   # the screen (w band, QPSK, PEP 5 cells)
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -34,10 +34,10 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import constellation  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.waveform import ofdm  # noqa: E402
-from data2g.waveform.dsp import tx_condition  # noqa: E402
+from qrqdelta import constellation  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.waveform import ofdm  # noqa: E402
+from qrqdelta.waveform.dsp import tx_condition  # noqa: E402
 from scripts.fast_fading_study import (  # noqa: E402
     BACKOFF, BLOCK_S, CHANNELS, PAD, Tally, bit_info, cnoise, delay_corr, fade, peak_db, sigma)
 

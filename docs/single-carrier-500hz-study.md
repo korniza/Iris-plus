@@ -208,7 +208,7 @@ Streamed through `receiver.Receiver` in Python, seeds 993000 on, fronts and open
 
 ## The design
 
-The study ran behind a switch, `DATA2G_SC500`, in Python alone. Since then the band `s5` and its ten modes are in `data2g/singlecarrier.py`
+The study ran behind a switch, `QRQDELTA_SC500`, in Python alone. Since then the band `s5` and its ten modes are in `qrqdelta/singlecarrier.py`
 and its C++ for good, and in the ARQ's tables; a session picks them once the installed outcome model knows them.
 A band's lengths are fields of `singlecarrier.Band` now, with the wide bands' as defaults.
 

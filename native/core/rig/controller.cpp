@@ -13,7 +13,7 @@
 #include <thread>
 #include <utility>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace {
 
@@ -442,4 +442,4 @@ void RigController::resume_polling() {
     s->cv.notify_all();
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

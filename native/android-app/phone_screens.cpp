@@ -18,17 +18,17 @@
 #include "app/photo.hpp"
 #include "generated/config.hpp"
 
-namespace app = data2g::app;
-using data2g::androidapp::phone;
+namespace app = qrqdelta::app;
+using qrqdelta::androidapp::phone;
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 Phone& phone() {
     static Phone* const p = new Phone;  // left to the process, as the modem is (modem.cpp)
     return *p;
 }
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp
 
 namespace {
 
@@ -62,7 +62,7 @@ void PhoneFiles::watch() {
     refresh();
 }
 
-bool PhoneFiles::available() const { return data2g::config::PROFILE == "fm"; }
+bool PhoneFiles::available() const { return qrqdelta::config::PROFILE == "fm"; }
 bool PhoneFiles::on() const { return phone().files() != nullptr; }
 void PhoneFiles::setOn(bool on) {
     if (on == this->on()) return;
@@ -278,7 +278,7 @@ void PhoneSetup::poll() {
         std::uint64_t total = 0;
         bool tx = false;
         double peak = 0;
-        for (const double x : s->input_tail(data2g::config::FS / 10, &total, &tx)) peak = std::max(peak, std::abs(x));
+        for (const double x : s->input_tail(qrqdelta::config::FS / 10, &total, &tx)) peak = std::max(peak, std::abs(x));
         if (!tx) peaks_.push_back({now, peak});
     }
     while (!peaks_.empty() && now - peaks_.front().first > LISTEN) peaks_.pop_front();

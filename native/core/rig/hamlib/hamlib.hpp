@@ -1,11 +1,11 @@
-// The radio through libhamlib, linked in-process (data2g_rig, built with
-// DATA2G_BUILD_RIG). Lifted from SSTVAE's core/rig/hamlib.hpp, which has
+// The radio through libhamlib, linked in-process (qrqdelta_rig, built with
+// QRQDELTA_BUILD_RIG). Lifted from SSTVAE's core/rig/hamlib.hpp, which has
 // the longer reasoning; its settings surface is WSJT-X's Radio tab. Model 2
 // (NET rigctl) is a rigctld client: device "host:port", empty for
 // localhost:4532.
 //
 // The settings themselves (HamlibConfig, its enums, RigModel) are
-// rig/config.hpp, in data2g_core: only the functions here need libhamlib.
+// rig/config.hpp, in qrqdelta_core: only the functions here need libhamlib.
 #pragma once
 
 #include <functional>
@@ -18,7 +18,7 @@
 #include "rig/config.hpp"
 #include "rig/transport.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // Every model this Hamlib knows, sorted by manufacturer then name. Read from
 // struct rig_caps (no pthread members, so safe under the MSVC shim), not by
@@ -52,8 +52,8 @@ std::string hamlib_version();
 
 // Hamlib's own trace, a line at a time (newline removed), from whichever
 // thread is in Hamlib. Must not block or call Hamlib. Empty: off (and
-// DATA2G_HAMLIB_DEBUG's stderr trace back on, if set).
+// QRQDELTA_HAMLIB_DEBUG's stderr trace back on, if set).
 using DebugSink = std::function<void(const std::string& line)>;
 void set_debug_sink(DebugSink sink);
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

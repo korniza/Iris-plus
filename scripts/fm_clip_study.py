@@ -5,7 +5,7 @@ is 15 kHz occupied 26 dB down; a mic path pre-emphasises (750 us) and the
 radio hard-limits at 5 kHz peak deviation. The tilt study found today's
 clipper floors the best carriers near 21-24 dB SNR even at 6 dB headroom.
 
-Through data2g.fmtorch.FmBurstChannel (BMI within 0.01 bit/cell of the
+Through qrqdelta.fmtorch.FmBurstChannel (BMI within 0.01 bit/cell of the
 receiver), static (flutter at 440 MHz as a check), drive re-picked per
 variant so the RF signal meets 15 kHz 26 dB down. Paths: f108 on flat and
 f55 on flat (both with the +3 dB/octave TX tilt, fm_tilt_study), f55 on
@@ -27,8 +27,8 @@ Score: per-carrier BMI (true symbols) summed over the band, as dB of CNR
 at equal throughput against the family's provisional headroom (16-QAM 3,
 64- and 256-point 6 dB), and the clean per-carrier SNR (CNR 60).
 
-    DATA2G_PROFILE=fm python scripts/fm_clip_study.py run [--workers 4]
-    DATA2G_PROFILE=fm python scripts/fm_clip_study.py report
+    QRQDELTA_PROFILE=fm python scripts/fm_clip_study.py run [--workers 4]
+    QRQDELTA_PROFILE=fm python scripts/fm_clip_study.py report
 """
 
 import argparse
@@ -82,10 +82,10 @@ def job(args):
     import torch
 
     torch.set_num_threads(1)
-    from data2g import config, constellation, fmchannel
-    from data2g.channel_torch import llr
-    from data2g.config import DATA_SYMS_PER_FRAME, SubmodeSpec
-    from data2g.fmtorch import FmBurstChannel
+    from qrqdelta import config, constellation, fmchannel
+    from qrqdelta.channel_torch import llr
+    from qrqdelta.config import DATA_SYMS_PER_FRAME, SubmodeSpec
+    from qrqdelta.fmtorch import FmBurstChannel
 
     band, radio, tilt, const, var, cond, cnrs = args
     head = int(var[3:]) if var.startswith("env") else 40

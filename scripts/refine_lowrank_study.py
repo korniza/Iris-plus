@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-from data2g import equalizer as EQ
+from qrqdelta import equalizer as EQ
 
 
 def windows(h_pilot, t_pilot, z, w, t_rows, support, est, bb=EQ.BB_FREQS):

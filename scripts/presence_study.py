@@ -1,4 +1,4 @@
-"""Data2G-on-the-air detectors without a header (Receiver.data2g_on_air):
+"""QRQ-Delta-on-the-air detectors without a header (Receiver.qrqdelta_on_air):
 how often each reads present on bursts joined partway through, and on
 noise, tones, CW, Hands, interference.PRESETS and narrow SSB passbands.
 Thresholds are picked from these numbers.
@@ -12,7 +12,7 @@ median-whitened active-noise-scale tone transitions with top tones trimmed.
     uv run --no-sync python scripts/presence_study.py --curve --jobs 12 --noise 400
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -24,10 +24,10 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import signal as sps  # noqa: E402
 
-from data2g import audio, codes, cpm, cwid, hfchannel, interference, modem  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.waveform import dsp, ofdm, sync  # noqa: E402
+from qrqdelta import audio, codes, cpm, cwid, hfchannel, interference, modem  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm, sync  # noqa: E402
 
 SPECS = {"w": "qpsk-r1/2", "w48": "w48-qpsk-r1/2", "n10": "n10-qpsk-r1/2", "n4": "n4-qpsk-r1/3"}
 SYNC_BANDS = ("w", "w48", "n10")

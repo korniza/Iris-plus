@@ -1,29 +1,31 @@
 #!/usr/bin/env bash
 # What QRQ-Delta ships, from tools/package_app.sh's staging directory (HF and FM
-# together): STAGE/data2g becomes STAGE/QRQ-Delta with the FM programs alone,
+# together): STAGE/qrq-delta-hf becomes STAGE/QRQ-Delta with the FM programs alone,
 # the station profiles and the quick start.
 #   tools/qrq_delta_stage.sh [staging-dir]
 set -euo pipefail
 STAGE="${1:-dist}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 app="$STAGE/QRQ-Delta"
-mv "$STAGE/data2g" "$app"
-mv "$app/data2g-portable" "$app/qrq-delta-portable"
+mv "$STAGE/qrq-delta-hf" "$app"
+mv "$app/qrq-delta-hf-portable" "$app/qrq-delta-portable"
 mkdir "$app/profiles"
 cp "$ROOT"/profiles/*.conf "$app/profiles/"
 cp "$ROOT/docs/fm-quickstart-el.md" "$ROOT/LICENSE" "$ROOT/LICENSE_exception" "$ROOT/LICENSE_ion" "$app/"
 if [ -f "$app/qrq-delta.exe" ]; then
-    rm "$app"/data2g-*.exe
+    rm "$app"/qrq-delta-hf-*.exe
+    rm -f "$app"/qrq-delta-{monitor,audio-check}.exe  # HF builds of the tools
     cp "$ROOT"/profiles/*.bat "$app/"
     exit 0
 fi
 # Linux: the programs are in bin/, behind launchers that point at the bundled Qt.
-rm "$app"/bin/data2g-* "$app/data2g"
+rm "$app"/bin/qrq-delta-hf-* "$app/qrq-delta-hf"
+rm -f "$app"/bin/qrq-delta-{monitor,audio-check}  # HF builds of the tools
 desktop="$app/share/applications"
-rm "$desktop/org.cleverdomain.data2g.desktop"
-rm -r "$app/share/metainfo"  # upstream's store entry
+rm "$desktop/io.github.korniza.qrqdelta.hf.desktop"
+rm -r "$app/share/metainfo"  # the HF app's store entry
 icons="$app/share/icons/hicolor"
-rm "$icons"/*/apps/org.cleverdomain.data2g.*
+rm "$icons"/*/apps/io.github.korniza.qrqdelta.hf.*
 for png in "$ROOT"/native/packaging/icons/qrq-delta-*.png; do
     size="${png##*-}"; size="${size%.png}"
     cp "$png" "$icons/${size}x${size}/apps/io.github.korniza.qrqdelta.png"

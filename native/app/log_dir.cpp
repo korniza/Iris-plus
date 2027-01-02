@@ -12,14 +12,14 @@
 #include "app/log.hpp"
 #include "app/settings.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
 #ifndef Q_OS_MACOS
 // Tried, not asked: on Windows Qt's isWritable() ignores the ACLs (Program Files).
 bool can_write(const QString& dir) {
-    return QDir().mkpath(dir) && QTemporaryFile(dir + QStringLiteral("/data2g-XXXXXX.tmp")).open();
+    return QDir().mkpath(dir) && QTemporaryFile(dir + QStringLiteral("/qrq-delta-XXXXXX.tmp")).open();
 }
 
 // The folder the program's own logs would go beside; empty: an install.
@@ -29,27 +29,27 @@ QString own_folder() {
     if (QDir(QFileInfo(settings_store()->fileName()).absolutePath()) == QDir(app)) return app;
     // tools/package_app.sh puts the marker at the package's top: beside the program on Windows, above bin/ on Linux
     for (const QString& d : {app, QDir::cleanPath(app + QStringLiteral("/.."))})
-        if (QFile::exists(d + QStringLiteral("/data2g-portable")) || QFile::exists(d + QStringLiteral("/qrq-delta-portable"))) return d;
+        if (QFile::exists(d + QStringLiteral("/qrq-delta-hf-portable")) || QFile::exists(d + QStringLiteral("/qrq-delta-portable"))) return d;
     return {};
 }
 #endif
 
 QString system_log_dir() {
 #if defined(Q_OS_MACOS)
-    return QDir::homePath() + QString::fromStdString(config::brand_files("/Library/Logs/Data2G"));
+    return QDir::homePath() + QString::fromStdString(config::brand("/Library/Logs/QRQ-Delta HF"));
 #elif defined(Q_OS_WIN)
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand_files("/Data2G/logs"));  // beside data2g.conf
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QString::fromStdString(config::brand("/QRQ-Delta HF/logs"));  // beside qrq-delta-hf.conf
 #else
     QString state = qEnvironmentVariable("XDG_STATE_HOME");  // QStandardPaths has it from Qt 6.7
     if (!QDir::isAbsolutePath(state)) state = QDir::homePath() + QStringLiteral("/.local/state");
-    return state + QString::fromStdString(config::brand_files("/Data2G"));
+    return state + QString::fromStdString(config::brand("/QRQ-Delta HF"));
 #endif
 }
 
 // The settings file's name, so two radios' logs (--config) can be told apart in one directory.
 std::string log_stem() {
     const QString name = QFileInfo(settings_store()->fileName()).completeBaseName();
-    const QString ours = config::PROFILE == "fm" ? QStringLiteral("qrq-delta") : QStringLiteral("data2g");
+    const QString ours = QString::fromStdString(config::brand("qrq-delta-hf"));
     return (name.startsWith(ours) ? name : ours + QStringLiteral("-") + name).toStdString();
 }
 
@@ -88,4 +88,4 @@ void update_log(const Args& from, const Args& to) {
     if (from.log_dir != to.log_dir || from.log_max_kb != to.log_max_kb) open_log(to);
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

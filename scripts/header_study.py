@@ -14,7 +14,7 @@ can gain without air time:
     uv run python scripts/header_study.py --at w:awgn:-6 n4:mpd:2 --variants base fs fs+valid
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -24,11 +24,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, constellation, equalizer, hfchannel, modem
-from data2g.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, PREAMBLE_CP, SUBMODES
-from data2g.modem import HEADER_BACKOFF, QPSK, crc6, header_code, header_layout, header_samples
-from data2g.waveform import ofdm
-from data2g.waveform.dsp import freq_correct, to_baseband
+from qrqdelta import codes, constellation, equalizer, hfchannel, modem
+from qrqdelta.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, PREAMBLE_CP, SUBMODES
+from qrqdelta.modem import HEADER_BACKOFF, QPSK, crc6, header_code, header_layout, header_samples
+from qrqdelta.waveform import ofdm
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
 
 BURST = {"w": "ack-1f", "n10": "n10-ack-4f", "n4": "n4-ack-2f", "w48": "w48-qpsk-r1/2"}
 

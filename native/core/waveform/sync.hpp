@@ -1,4 +1,4 @@
-// data2g/waveform/sync.py: preamble detection, timing and CFO.
+// qrqdelta/waveform/sync.py: preamble detection, timing and CFO.
 //
 // Each preamble repeat is matched-filtered against the band's template on
 // a grid of CFO hypotheses, and neighbouring repeats' outputs correlated:
@@ -19,7 +19,7 @@
 #include "util/mat.hpp"
 #include "waveform/ofdm.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 
 inline constexpr double STEP_HZ = 12.5;
 inline constexpr double NOISE_QUANTILE = 0.2;
@@ -181,4 +181,4 @@ private:
     void extend_products(int F, int P);
 };
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

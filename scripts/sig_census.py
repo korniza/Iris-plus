@@ -17,7 +17,7 @@ both stations' state at that moment:
     python -m scripts.sig_census report runs/sigc/census.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -29,9 +29,9 @@ from collections import Counter  # noqa: E402
 from multiprocessing import Pool  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from data2g.arq import frames as F  # noqa: E402
-from data2g.arq import link as LK  # noqa: E402
-from data2g.arq.modes import MODES, is_cpm  # noqa: E402
+from qrqdelta.arq import frames as F  # noqa: E402
+from qrqdelta.arq import link as LK  # noqa: E402
+from qrqdelta.arq.modes import MODES, is_cpm  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -124,8 +124,8 @@ FIELDS = ["channel", "snr", "seed", "workload", "station", "submode", "kind", "c
 def ladders(key: str) -> dict:
     """Per cap code, the allowed modes in a robustness order: key 'mean' (mean
     of policy.MODE_THRESHOLDS over its channels) or 'awgn' (its first)."""
-    from data2g.arq import modes as MD
-    from data2g.arq import policy as PO
+    from qrqdelta.arq import modes as MD
+    from qrqdelta.arq import policy as PO
 
     f = (lambda m: sum(PO.MODE_THRESHOLDS[m]) / len(PO.MODE_THRESHOLDS[m])) if key == "mean" else \
         (lambda m: PO.MODE_THRESHOLDS[m][0])
@@ -134,7 +134,7 @@ def ladders(key: str) -> dict:
 
 def steps(path):
     """|step| <= 2 coverage of the recommendation, per ordering and reference."""
-    from data2g.arq import modes as MD
+    from qrqdelta.arq import modes as MD
 
     rows = [r for r in csv.DictReader(open(path)) if r["kind"] in ("reply", "poll") and r["others"] == ""
             and r["last_rec_code"] != "" and r["acked_mode"]]
@@ -196,7 +196,7 @@ def main():
     ap.add_argument("--caps", nargs="+", type=int, default=[2], help="bandwidth cap codes")
     a = ap.parse_args()
     if G.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB=5")
+        ap.error("set QRQDELTA_PEP_REF_DB=5")
     jobs = [(c, float(s), seed, wl, cap) for c, s in CELLS for seed in range(a.seeds) for wl in ("bulk", "chat")
             for cap in a.caps]
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

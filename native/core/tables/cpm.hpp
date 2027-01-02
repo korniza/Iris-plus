@@ -1,4 +1,4 @@
-// The CPM modes' grids, specs and parameters (data2g/cpm.py), compiled in:
+// The CPM modes' grids, specs and parameters (qrqdelta/cpm.py), compiled in:
 // generated/cpm.cpp. Other areas read them through cpm::.
 #pragma once
 
@@ -6,7 +6,7 @@
 #include <span>
 #include <string_view>
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
 // Grid row i owns CPM_CTL[i]. header_tones: 1024 rows of hdr_len, row v =
 // (mode index + 2 x dup) << 6 | n_data (the header word before its CRC-6),
@@ -24,7 +24,7 @@ struct CpmGrid {
     int T, bits;
     // sync_threshold, mid_threshold: detect's floors (front, mid block); lock_llr1/2:
     // find's and late_lock's tone_llr score floors, wait_llr: a waiting front's; mid_llr: find_mid's;
-    // presence_a/b: cpm.PRESENCE's a + b / sqrt(n) floor for data2g_on_air.
+    // presence_a/b: cpm.PRESENCE's a + b / sqrt(n) floor for qrqdelta_on_air.
     double f0, sync_threshold, mid_threshold, lock_llr1, lock_llr2, wait_llr, mid_llr, presence_a, presence_b;
     int hdr_len;
     std::span<const std::uint8_t> preamble, mid_block, header_tones;
@@ -36,7 +36,7 @@ struct CpmGrid {
     double noise_median = 0.6931471805599453, median_se = 1.44;  // ln 2: an exponential's median over its mean
 };
 
-// A GF(M) data code's mother code (codes.gf_code, data2g.gfldpc.GFCode): n
+// A GF(M) data code's mother code (codes.gf_code, qrqdelta.gfldpc.GFCode): n
 // symbols, the codeword its first n0, rows of dmax slots (var -1: padding).
 struct GfTable {
     int n = 0, n0 = 0, dmax = 0;
@@ -64,4 +64,4 @@ extern const std::span<const CpmGrid> CPM_GRIDS;
 extern const std::span<const CpmSpec> CPM_SPECS, CPM_CTL;
 extern const CpmParams CPM;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

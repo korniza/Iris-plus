@@ -1,12 +1,12 @@
-// data2g.modem's burst timing (native/core/modem/timing.hpp) as
-// data2g_native.timing: bands and submodes by name.
+// qrqdelta.modem's burst timing (native/core/modem/timing.hpp) as
+// qrqdelta_native.timing: bands and submodes by name.
 #include "convert.hpp"
 #include "modem/timing.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_timing(py::module_& m) {
-    auto t = m.def_submodule("timing", "data2g.modem's burst timing");
+    auto t = m.def_submodule("timing", "qrqdelta.modem's burst timing");
     t.def("hosts", [](const std::string& band) { return modem::hosts(band); });
     t.def("header_layout", [](const std::string& band) {
         const auto v = modem::header_layout(band);
@@ -23,4 +23,4 @@ void bind_timing(py::module_& m) {
     t.def("burst_seconds", [](const std::string& name, int n_cw) { return modem::burst_seconds(spec(name), n_cw); });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

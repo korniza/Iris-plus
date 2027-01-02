@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
 REC=/home/andrew/code/Data2G/recordings
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 SD="$PY tools/with_native.py scripts/session_data.py --jobs 16 --interference mild --wander 1.0"
 C9=awgn:0,mpg:0,mpg:8,mpp:-4,mpp:0,mpp:8,mpd:-4,mpd:0,mpd:8
@@ -21,11 +21,11 @@ for ch in mpg:0 mpg:8 mpp:0 mpp:-4 mpd:0 awgn:0; do
 done
 
 date
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0  # the installed model drives the sessions, as before
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0  # the installed model drives the sessions, as before
 $T1 $SD --sessions 2900 --first 3000000 --out runs/session_data_ir_mild.csv > runs/session_data_ir_mild.log 2>&1
 $T1 $SD --slow --sessions 800 --first 3100000 --out runs/session_data_ir_mild_slow.csv > runs/session_data_ir_mild_slow.log 2>&1
 $T1 $SD --high --sessions 1200 --first 3200000 --out runs/session_data_ir_mild_high.csv > runs/session_data_ir_mild_high.log 2>&1
-unset DATA2G_LOGIT_OFFSETS
+unset QRQDELTA_LOGIT_OFFSETS
 date
 
 DATA=runs/session_data_ir_clean.csv,runs/session_data_ir_clean_slow.csv,runs/session_data_ir_clean_high.csv
@@ -45,7 +45,7 @@ train E3 ""
 date
 
 study() {  # model, set name, cells
-  DATA2G_LOGIT_OFFSETS= DATA2G_OUTCOME_MODEL=runs/outcome_ir$1.npz $T1 $PY tools/with_native.py scripts/loss_study.py \
+  QRQDELTA_LOGIT_OFFSETS= QRQDELTA_OUTCOME_MODEL=runs/outcome_ir$1.npz $T1 $PY tools/with_native.py scripts/loss_study.py \
     --out runs/loss_ir$1_$2.csv --seeds 12 --horizon 600 --jobs 16 --policy shift+cpm --cells $3 \
     --recordings $REC > runs/loss_ir$1_$2.log 2>&1
   date

@@ -1,8 +1,8 @@
 # Universal front (#375): wire proposal for 1.0
 
 Status: approved 2026-11-29, implemented. Every HF burst has a front
-(`data2g/front.py`, `native/core/front`, the receivers, CAP_NOFRONT); FM
-keeps today's format. The study switch (`DATA2G_FRONT`) is gone (the user,
+(`qrqdelta/front.py`, `native/core/front`, the receivers, CAP_NOFRONT); FM
+keeps today's format. The study switch (`QRQDELTA_FRONT`) is gone (the user,
 2026-11-30). CAP_NOFRONT (advertised
 unless `Session.nofront` is off: the host's "Drop fronts in sessions",
 `--no-drop-fronts`, `Engine::set_nofront`) and the c32r62 light front are part of it
@@ -175,7 +175,7 @@ each. HF stations set it by default.
   repeat 60 ms on, near the CFO of the peer's last burst
   (`singlecarrier.find_words`, `Receiver.words_cfo`).
 - A station told to follow other stations' sessions (a choice in the monitor),
-  out of a session or call of its own, and `data2g-monitor` always, look for all of these too: they follow sessions they are not in. No CFO is
+  out of a session or call of its own, and `qrq-delta-monitor` always, look for all of these too: they follow sessions they are not in. No CFO is
   known then, so both widths' words are looked for over the front's +-150 Hz
   (`Receiver.words_wide`, `Engine::set_follow`), whatever the station's own
   single-carrier setting. In a session of its own a station listens as above.
@@ -210,7 +210,7 @@ Floor header, 12 info bits + CRC-8 on 24 symbols of the 16-tone grid:
 | 1 | dup: duplicated control and the second header copy |
 | 1 | reserved, 0 |
 
-- Mode 14 is a Hand call (#504, `data2g/handcall.py`): no CPM mode's burst.
+- Mode 14 is a Hand call (#504, `qrqdelta/handcall.py`): no CPM mode's burst.
   A payload of `front.CALL_SYMS[n_data]` symbols on the same 16 tones follows
   (81 for format 0, 41 for 1, the rest reserved), and `dup` puts `C'` and the
   header inside it where a dup burst has them.
@@ -304,7 +304,7 @@ Measured (2026-12-16, `scripts/front200_rx.py`):
 - False accepts, counted, not estimated: 4.5e-6/s on 6.25 Hz FSK at 20 dB
   (5 in 1105920 s), none on random data on the head's own tones (1117440
   s), noise (558720 s) or 815094 s of recordings. The target is 1e-5/s.
-- Pi (minstrel: Raspberry Pi Compute Module 4 Rev 1.1, `data2g-bench-rx
+- Pi (minstrel: Raspberry Pi Compute Module 4 Rev 1.1, `qrq-delta-bench-rx
   --threads 2`, without and with the 200 Hz head, both with section 7a's
   read):
   - Listening on noise, all bands, 25 alternating runs of 60 s: median 1.82%
@@ -407,7 +407,7 @@ Measured:
 - Sessions (paired loss study, PEP 5, `shift+cpm`, 64 seeds x 600 s, seeds 2700..2763, with looser gates than these: 2 for the front's LLR, 27.5 for the lock): floor bursts missed 1016 -> 819 of about 11000. Throughput: mpg -16 +3.4% (SE 8.3), -14 -5.2 (2.5), -12 +1.1 (1.9), -10 +0.3 (0.4), mpp -16 +0.1 (1.3), mps -16 +1.3 (3.4). Replies already have a primed slot, and short ones go as nods.
 - Headroom left: a coherent score on top gained another 0 to 0.6 dB of lock. The control codeword has to improve before any of this shows.
 
-- Raspberry Pi Compute Module 4 Rev 1.1 (2026-12-16, schedutil, generic aarch64 build). Reads are the best of 3 runs on 1 thread; listening is the median of 10 alternating rounds of 60 s of noise (`data2g-bench-rx --threads 4 --listen 60 --engine`, and `--expect 1`: a reply expected every 8 s):
+- Raspberry Pi Compute Module 4 Rev 1.1 (2026-12-16, schedutil, generic aarch64 build). Reads are the best of 3 runs on 1 thread; listening is the median of 10 alternating rounds of 60 s of noise (`qrq-delta-bench-rx --threads 4 --listen 60 --engine`, and `--expect 1`: a reply expected every 8 s):
 
   | | Before | Now |
   |---|---|---|
@@ -474,7 +474,7 @@ Measured:
     model has not been retrained for it.
 
 - Current configuration (2026-11-29): the front with CAP_NOFRONT, the c32r62
-  light front (DATA2G_FRONT_LIGHT=c32r62: a family pattern, then c32r62's own
+  light front (QRQDELTA_FRONT_LIGHT=c32r62: a family pattern, then c32r62's own
   burst less its front block), the OFDM rescues (a failed front read tries the
   band's header search and copy lock; a suspect header stands, as in
   receive_any), and priming for floor and light grids. Paired against today,
@@ -507,7 +507,7 @@ Measured:
   0.0% in most cells; the rest (nvis-d 0 / +6, lowlat-d +8, up to 5%) move
   with the arm, the native single-precision phi.
 - Pi (2026-11-29, minstrel: Raspberry Pi Compute Module 4 Rev 1.1, 1.8 GB;
-  `data2g-bench-rx` at e6d86b0, 3 alternating rounds, front off and on):
+  `qrq-delta-bench-rx` at e6d86b0, 3 alternating rounds, front off and on):
   - Idle listening (`--listen 60`, the engine's set and all modes): 3.8-5.3%
     of a core with the front, against 34-44% today. p99 per 20 ms feed
     9-13 ms against 94-144 ms, max 32-45 ms against 131-218 ms.
@@ -538,10 +538,10 @@ Measured:
     are fed in real time; the readings fold what has come in since, from
     `PRESENCE_MIN_M` frames up to `PRESENCE_S` (#384). Streamed
     `scripts/front_sense_study.py` (10 seeds from 375, bursts joined 3 s in):
-    OFDM data2g_on_air unchanged within noise; c16r25 matches today (awgn
+    OFDM qrqdelta_on_air unchanged within noise; c16r25 matches today (awgn
     -12: 0.94 / 0.94); noise alone 0.002 / 0.002.
   - Sensing CPU, CM4 (minstrel, Raspberry Pi Compute Module 4 Rev 1.1;
-    `data2g-bench-rx --listen 60 --sense`, 6 alternating rounds, engine
+    `qrq-delta-bench-rx --listen 60 --sense`, 6 alternating rounds, engine
     bands and all bands): 3.1-3.4% of a core (one round 4.9%), p99 feed
     7-8 ms, max 23-25 ms; today 60-63%, p99 162-172 ms, max 198-279 ms. Sense
     off with the front: 3.2-3.5%. A first gate (floor from single blocks, no
@@ -576,8 +576,8 @@ Measured:
   mpg +10 -3%. Codeword failure as run 10.0% against 10.7%.
 
 - After the switch's removal (2026-11-30, `runs/front_measure/`; today is
-  061bd8f with `DATA2G_FRONT=0`):
-  - PEP-fair floors (`front_rx_study valid`, `DATA2G_PEP_REF_DB=5`, 100 a
+  061bd8f with `QRQDELTA_FRONT=0`):
+  - PEP-fair floors (`front_rx_study valid`, `QRQDELTA_PEP_REF_DB=5`, 100 a
     cell), decoded 10% points today -> front: within 0.7 dB on awgn, mpp and
     mpd for fsk16r25-r1/2, fsk8w50-r1/2 and fsk32r62-r1/2; mpg behind,
     fsk16r25 -11.0 -> -10.4, fsk8w50 -12.3 -> -10.0 (received 3-4 dB later on
@@ -590,7 +590,7 @@ Measured:
     front up to 2 s in (1.00, today 0.80-1.00), and lost at 3 s (today
     0.59-0.79).
   - CAP_NOFRONT in 500 Hz sessions (`--cap 0`, `fronts_lcb05`, 24 seeds from
-    8000, `DATA2G_STUDY_NOFRONT=0` for off): dropping the fronts gains +4% to
+    8000, `QRQDELTA_STUDY_NOFRONT=0` for off): dropping the fronts gains +4% to
     +16% in every cell (awgn +10 +16.4%, mpd 0 +9.6%, mpp 0 +10.7%), despite
     the in-session band search's n10/n4 MPD loss (#383).
   - FM: `fm_rx_study base` at HEAD and at the branch's base (ee34886) wrote

@@ -34,11 +34,11 @@ OUT = ROOT / "runs" / "hf_window"
 SECONDS = 11.5
 VARIANTS = {  # frames; a frame is 144 ms
     "all": {},
-    "w48": {"DATA2G_SPREAD_WINDOW": "48"},  # 6.9 s
-    "w32": {"DATA2G_SPREAD_WINDOW": "32"},  # 4.6 s
-    "w16": {"DATA2G_SPREAD_WINDOW": "16"},  # 2.3 s
-    "e32": {"DATA2G_EST_WINDOW": "32"},     # the estimate per window alone (receiver-only)
-    "we16": {"DATA2G_SPREAD_WINDOW": "16", "DATA2G_EST_WINDOW": "16"},  # what a window-by-window receiver sees
+    "w48": {"QRQDELTA_SPREAD_WINDOW": "48"},  # 6.9 s
+    "w32": {"QRQDELTA_SPREAD_WINDOW": "32"},  # 4.6 s
+    "w16": {"QRQDELTA_SPREAD_WINDOW": "16"},  # 2.3 s
+    "e32": {"QRQDELTA_EST_WINDOW": "32"},     # the estimate per window alone (receiver-only)
+    "we16": {"QRQDELTA_SPREAD_WINDOW": "16", "QRQDELTA_EST_WINDOW": "16"},  # what a window-by-window receiver sees
 }
 # 10% centre per mode (runs/ladder_10pct.csv, 2-codeword bursts: a rough centre only); mps from mpg
 MODES = {"n4-qpsk-r1/3": (-9.75, -0.06, -2.0, 3.69), "n10-qpsk-r1/2": (-3.06, 5.94, 1.63, 3.94),
@@ -63,9 +63,9 @@ def trial(args):
     import numpy as np
 
     import outcome_data as O
-    from data2g import hfchannel, modem
-    from data2g.arq import phy as PHY
-    from data2g.config import FS
+    from qrqdelta import hfchannel, modem
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.config import FS
 
     rng = np.random.default_rng(seed)
     b = O.burst(mode, O.n_for(mode, SECONDS), rng)
@@ -88,10 +88,10 @@ def trial(args):
 def run_variant(name, seeds, jobs):
     from multiprocessing import Pool
 
-    from data2g import codes, config
-    from data2g.arq.modes import MODES as M
+    from qrqdelta import codes, config
+    from qrqdelta.arq.modes import MODES as M
 
-    assert config.SPREAD_WINDOW == int(VARIANTS[name].get("DATA2G_SPREAD_WINDOW", 0)), "env not applied"
+    assert config.SPREAD_WINDOW == int(VARIANTS[name].get("QRQDELTA_SPREAD_WINDOW", 0)), "env not applied"
     print(f"{name}: SPREAD_WINDOW {config.SPREAD_WINDOW} EST_WINDOW {config.EST_WINDOW} "
           f"groups {[codes.spread_group(M[m]) for m in MODES]} ({config.__file__})", flush=True)
     path = OUT / f"{name}.csv"
@@ -161,7 +161,7 @@ def main():
     if a.what == "variant":
         return run_variant(a.variant, a.seeds, a.jobs)
     if a.what == "run":
-        caps = {v: "1" for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "DATA2G_THREADS")}
+        caps = {v: "1" for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "QRQDELTA_THREADS")}
         for v in a.only or VARIANTS:  # one process each: config reads its overrides at import
             subprocess.run([sys.executable, str(ROOT / "tools" / "with_native.py"), "--python", "--dd-budget", "1e9",
                             __file__, "variant", "--variant", v, "--seeds", str(a.seeds), "--jobs", str(a.jobs)],

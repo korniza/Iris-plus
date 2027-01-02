@@ -1,4 +1,4 @@
-// data2g.arq.phy over the C++ core (native/core/arq/phy). A received burst
+// qrqdelta.arq.phy over the C++ core (native/core/arq/phy). A received burst
 // crosses as modem.receive's / cpm.receive's dict; its per-slot soft bits
 // are cached in r["_soft"] in Python's format, so Python and C++ decoders of
 // one burst share them. ModemRx's store stays the caller's Python dict,
@@ -11,11 +11,11 @@
 #include "arq/ping.hpp"
 #include "arq/probe.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
-using namespace data2g::arq;
+using namespace qrqdelta::arq;
 using cd = std::complex<double>;
 
 std::string name_of(const py::handle& spec) {
@@ -307,7 +307,7 @@ arq::ping::Level level_of(const py::dict& d) {
 void bind_arq_ping(py::module_& m) {
     namespace pg = arq::ping;
     namespace pr = arq::probe;
-    auto g = m.def_submodule("ping", "data2g.arq.ping");
+    auto g = m.def_submodule("ping", "qrqdelta.arq.ping");
     g.def("tx_level", [](const std::string& path) { return pg::tx_level(path); });
     g.def("ping_body", [](const std::string& frm, const std::string& to, const py::object& report) {
         return pyb(pg::ping_body(frm, to, report.is_none() ? std::nullopt : std::optional<Bytes>(bytes_of(report))));
@@ -329,7 +329,7 @@ void bind_arq_ping(py::module_& m) {
         d["clip_permille"] = l.clip_permille;
         return d;
     });
-    auto q = m.def_submodule("probe", "data2g.arq.probe");
+    auto q = m.def_submodule("probe", "qrqdelta.arq.probe");
     q.def("n_samples", [] { return pr::n_samples(); });
     q.def("tones", [] { return pr::tones(); });
     q.def("holes", [] { return pr::holes(); });
@@ -359,7 +359,7 @@ void bind_arq_ping(py::module_& m) {
 
 void bind_arq_phy(py::module_& m) {
     bind_arq_ping(m);
-    auto p = m.def_submodule("phy", "data2g.arq.phy");
+    auto p = m.def_submodule("phy", "qrqdelta.arq.phy");
     p.attr("DD_ITERS") = DD_ITERS;
     p.attr("DD_BUDGET_S") = DD_BUDGET_S;
     p.def("dd_default", &dd_default);
@@ -431,4 +431,4 @@ void bind_arq_phy(py::module_& m) {
         .def_property_readonly("n_cw", &PyModemRx::n_cw);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

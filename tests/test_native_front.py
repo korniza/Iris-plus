@@ -1,4 +1,4 @@
-"""native/core/front against data2g/front.py (#375): the floor header (every
+"""native/core/front against qrqdelta/front.py (#375): the floor header (every
 12-bit value's CRC and tones, reads of one and both copies), the
 detector's stages (lam, refine) and scan over fronts at fractional starts and
 CFOs in noise, and the primed floor score."""
@@ -6,10 +6,10 @@ CFOs in noise, and the primed floor score."""
 import numpy as np
 import pytest
 
-from data2g import codes, cpm, front, hfchannel, modem
-from data2g import config
+from qrqdelta import codes, cpm, front, hfchannel, modem
+from qrqdelta import config
 
-pytestmark = pytest.mark.skipif(config.PROFILE != "hf", reason="FM omits the universal front (data2g.front)")
+pytestmark = pytest.mark.skipif(config.PROFILE != "hf", reason="FM omits the universal front (qrqdelta.front)")
 
 F = front
 
@@ -74,7 +74,7 @@ def test_hold_s(native):
 
 
 def test_unknown_head(native, reference):
-    from data2g import receiver
+    from qrqdelta import receiver
 
     Py = reference(receiver, "Receiver")
     held = 0
@@ -100,7 +100,7 @@ def test_unknown_head(native, reference):
 
 def test_c32r62_mid_block_lock_matches(native, reference):
     """#598: a c32r62 burst whose front faded, streamed through both receivers and offline: the same locks."""
-    from data2g import receiver
+    from qrqdelta import receiver
 
     Py, spec, locks = reference(receiver, "Receiver"), cpm.SPECS["fsk32r62-r1/3"], 0
     ctl = cpm.CTL[spec.grid]
@@ -135,7 +135,7 @@ def _same_narrow(a, b):
 
 
 def test_narrow_head(native, reference):
-    from data2g import receiver
+    from qrqdelta import receiver
 
     Py = reference(receiver, "Receiver")
     read = 0
@@ -217,7 +217,7 @@ def _coded(spec, n_data, dup, rng):
 
 
 def test_front_layouts_and_lengths(native, reference):
-    from data2g import config
+    from qrqdelta import config
 
     layout = reference(cpm, "layout")
     for g in cpm.GRIDS:
@@ -236,7 +236,7 @@ def test_front_layouts_and_lengths(native, reference):
 
 
 def test_front_tx_audio(native, reference):
-    from data2g import config
+    from qrqdelta import config
 
     rng = np.random.default_rng(21)
     for s in cpm.SPECS.values():
@@ -257,7 +257,7 @@ def test_front_tx_audio(native, reference):
 
 
 def _payload(spec):
-    from data2g import codes
+    from qrqdelta import codes
 
     return codes.payload_bytes(spec)
 
@@ -317,9 +317,9 @@ def test_front_receive_any(native, reference):
     import outcome_data as O
     from test_native_receiver import same
 
-    from data2g import config, receiver
-    from data2g.arq import phy as PHY
-    from data2g.waveform import sync
+    from qrqdelta import config, receiver
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.waveform import sync
 
     py_any = reference(receiver, "receive_any")
     FS = cpm.FS

@@ -6,10 +6,10 @@ profile only."""
 import numpy as np
 import pytest
 
-from data2g import codes, config, constellation, fmchannel, modem
-from data2g.config import FS, SUBMODES
+from qrqdelta import codes, config, constellation, fmchannel, modem
+from qrqdelta.config import FS, SUBMODES
 
-pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM's bands exist under DATA2G_PROFILE=fm only")
+pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM's bands exist under QRQDELTA_PROFILE=fm only")
 NAMES = [n for n, s in SUBMODES.items() if s.band in ("f55", "f108")]
 
 

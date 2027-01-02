@@ -17,13 +17,13 @@ import argparse
 
 import numpy as np
 
-from data2g import codes, hfchannel, modem
-from data2g.config import (
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import (
     LEADIN_SAMPLES, LEADOUT_SAMPLES, NSYM, SUBMODES, SYMS_PER_FRAME, clip_consts,
 )
-from data2g.waveform import ofdm
-from data2g.waveform.dsp import freq_correct, to_baseband
-from data2g.hfchannel import FadingPreset
+from qrqdelta.waveform import ofdm
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
+from qrqdelta.hfchannel import FadingPreset
 
 CHANNELS = {
     "awgn": None,

@@ -7,7 +7,7 @@ engine.receive_accept on the same audio. Pure noise reaches no header test
     uv run python scripts/accept_false_locks.py 12 60   # jobs, audio minutes each
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -18,13 +18,13 @@ from multiprocessing import Pool
 import numpy as np
 
 sys.path.insert(0, "native/build/python")
-import data2g_native as N
+import qrqdelta_native as N
 
-from data2g import codes, cpm, hfchannel, modem
-from data2g.arq.engine import receive_accept
-from data2g.arq.policy import slots_for
-from data2g.config import BANDS, FS, LEADIN_SAMPLES
-from data2g.modem import header_samples
+from qrqdelta import codes, cpm, hfchannel, modem
+from qrqdelta.arq.engine import receive_accept
+from qrqdelta.arq.policy import slots_for
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES
+from qrqdelta.modem import header_samples
 
 BLK = FS // 50
 NAMES = [n for n in modem.SUBMODES if "ack" not in n]

@@ -1,6 +1,6 @@
 // The station's options, the rig (Hamlib) settings among them. parse() reads a command line over
 // defaults or a front end's saved settings; check() is what main() checks
-// once parsed; hamlib_config() is the one mapping to Hamlib's. data2g-gui's
+// once parsed; hamlib_config() is the one mapping to Hamlib's. qrq-delta-hf-gui's
 // settings dialog edits an Args and needs nothing else of the station.
 #pragma once
 
@@ -14,7 +14,7 @@
 #include "config/brand.hpp"
 #include "rig/config.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 constexpr int DEFAULT_LOG_MAX_KB = 1024;
 // The least a nonzero limit may be: a file is half of it, and must hold more than a few MAX_LOG_LINE lines.
@@ -76,7 +76,7 @@ struct Args {
     int rx_stall_ms = 0;   // testing: the receive loop sleeps this long after every block (a busy machine)
     bool realtime = true;  // real-time scheduling for the audio and transmit threads, where available
     bool live_constellation = true;  // fill the constellation plot in as a burst arrives, once a front end polls it
-    // arq::Engine::set_sense: detect ongoing Data2G transmissions without a header. Off on FM until its
+    // arq::Engine::set_sense: detect ongoing QRQ-Delta transmissions without a header. Off on FM until its
     // presence thresholds are measured there (host.BUSY_SENSE_DEFAULT, #332).
     bool busy_sense = config::PROFILE != "fm";
     std::string audio_io;  // "pipe:IN,OUT"; empty: the sound card
@@ -90,7 +90,7 @@ struct Args {
 // argparse does on -h and on a bad flag. `prog` names the binary in errors;
 // `extra_help` (the front end's own flags) follows the shared help text.
 // This profile's host program, as its usage line names it.
-inline const char* const HOST_PROG = config::PROFILE == "fm" ? "qrq-delta-host" : "data2g-host";
+inline const char* const HOST_PROG = config::PROFILE == "fm" ? "qrq-delta-host" : "qrq-delta-hf-host";
 Args parse(int argc, char** argv, Args a = {}, const char* prog = HOST_PROG, const char* extra_help = "");
 [[noreturn]] void usage_error(const std::string& msg, const char* prog = HOST_PROG);
 // What main() checks once parsed; the message, or nullopt when fine.
@@ -115,4 +115,4 @@ rig::HamlibConfig hamlib_config(const Args& a);
 bool list_rigs();
 void list_modes(int kiss_bw, bool single);  // single: the single-carrier ones too (Args::single_carrier)
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

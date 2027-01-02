@@ -8,7 +8,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 namespace {
 
@@ -222,4 +222,4 @@ void Keeper<Gate>::run() {
 template class Keeper<CaptureGate>;
 template class Keeper<PlaybackGate>;
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

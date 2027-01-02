@@ -14,7 +14,7 @@
 #include <QColor>
 #include <QPalette>
 
-namespace data2g::gui::colors {
+namespace qrqdelta::gui::colors {
 
 inline bool dark_background(const QPalette& p) { return p.color(QPalette::Window).lightness() < 128; }
 
@@ -26,4 +26,4 @@ inline QColor error(bool dark) { return dark ? QColor(0xff, 0x7a, 0x7a) : QColor
 inline QColor good(bool dark) { return dark ? QColor(0x3c, 0xb4, 0x4b) : QColor(0x2e, 0x7d, 0x32); }  // a level in range
 inline QColor lamp_off() { return QColor(0x80, 0x80, 0x80); }
 
-}  // namespace data2g::gui::colors
+}  // namespace qrqdelta::gui::colors

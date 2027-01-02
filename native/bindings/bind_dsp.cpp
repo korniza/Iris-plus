@@ -1,10 +1,10 @@
 // native/core/dsp (numpy / scipy primitives, no Python module of its own)
-// as data2g_native.dsp, for tests/test_native_waveform.py to check against
+// as qrqdelta_native.dsp, for tests/test_native_waveform.py to check against
 // numpy and scipy themselves.
 #include "convert.hpp"
 #include "dsp/dsp.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 using cdouble = std::complex<double>;
 
@@ -22,4 +22,4 @@ void bind_dsp(py::module_& m) {
     });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

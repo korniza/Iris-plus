@@ -51,7 +51,7 @@
 #pragma GCC diagnostic pop
 #endif
 
-namespace data2g::dsp {
+namespace qrqdelta::dsp {
 
 using cdouble = std::complex<double>;
 
@@ -200,4 +200,4 @@ inline std::pair<std::vector<cdouble>, std::vector<cdouble>> r2c_pair(
     return result;
 }
 
-}  // namespace data2g::dsp
+}  // namespace qrqdelta::dsp

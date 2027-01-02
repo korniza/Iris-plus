@@ -22,7 +22,7 @@
 
 #include "app/files.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 QJsonObject files_view(const Files& f, const QString& stopped_why = {});
 
@@ -34,4 +34,4 @@ QString size_text(std::int64_t bytes);     // "150 kB", "4.2 MB"
 QString duration_text(double seconds);     // "about 3 minutes"
 QString when_text(std::int64_t ms, std::int64_t now_ms);  // "12:52", "yesterday", "30 December"
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

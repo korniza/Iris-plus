@@ -1,6 +1,6 @@
-// data2g-gui: the station of data2g-host with a status window and a
+// qrq-delta-hf-gui: the station of qrq-delta-hf-host with a status window and a
 // settings dialog. Settings come from the config file (app::open_config),
-// then data2g-host's flags on the command line override them for this run.
+// then qrq-delta-hf-host's flags on the command line override them for this run.
 
 #include <QApplication>
 #include <QIcon>
@@ -23,25 +23,25 @@
 #include "settings_dialog.hpp"
 #include "theme.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main(int argc, char** argv) {
     QApplication qapp(argc, argv);  // takes Qt's own flags out of argv first
     std::setlocale(LC_NUMERIC, "C");  // Qt set it from the environment; the protocol's numbers use "." (#164)
-    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand_files("Data2G")));
-    QCoreApplication::setApplicationName(QString::fromStdString(config::brand("data2g-gui")));
-    QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));  // read back by the About box
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("QRQ-Delta HF")));
+    QCoreApplication::setApplicationName(QString::fromStdString(config::brand("qrq-delta-hf-gui")));
+    QCoreApplication::setApplicationVersion(QStringLiteral(QRQDELTA_VERSION));  // read back by the About box
     // Wayland's app_id: the compositor finds the icon through the .desktop file
-    QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.qrqdelta") : QStringLiteral("org.cleverdomain.data2g"));
-    QIcon icon;  // packaging/icons-fm.qrc
-    icon.addFile(QStringLiteral(":/data2g-48.png"));
-    icon.addFile(QStringLiteral(":/data2g-256.png"));
+    QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.qrqdelta") : QStringLiteral("io.github.korniza.qrqdelta.hf"));
+    QIcon icon;  // packaging/icons.qrc
+    icon.addFile(QStringLiteral(":/qrq-delta-48.png"));
+    icon.addFile(QStringLiteral(":/qrq-delta-256.png"));
     QApplication::setWindowIcon(icon);
-    const auto store = app::open_config(argc, argv);  // shared with data2g-web and data2g-host
-    const std::string prog = config::brand("data2g-gui");
+    const auto store = app::open_config(argc, argv);  // shared with qrq-delta-hf-web and qrq-delta-hf-host
+    const std::string prog = config::brand("qrq-delta-hf-gui");
     const app::Args a = app::parse(argc, argv, gui::load_settings(*store), prog.c_str());
     if (a.list_modes || a.list_audio_devices || a.list_rigs)
-        app::usage_error(config::brand("--list-modes, --list-audio-devices and --list-rigs are data2g-host's"), prog.c_str());
+        app::usage_error(config::brand("--list-modes, --list-audio-devices and --list-rigs are qrq-delta-hf-host's"), prog.c_str());
     const auto level = app::parse_level(a.log_level);
     if (!level) {
         std::fprintf(stderr, "%s: Unknown level: '%s'\n", prog.c_str(), a.log_level.c_str());

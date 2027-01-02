@@ -21,9 +21,9 @@
 #include "monitor/monitor.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 
-using namespace data2g;
-using namespace data2g::arq;
-using data2g::monitor::Dump;
+using namespace qrqdelta;
+using namespace qrqdelta::arq;
+using qrqdelta::monitor::Dump;
 
 namespace {
 
@@ -686,7 +686,7 @@ std::vector<double> frontless_audio(const std::string& mode) {
     return x;
 }
 
-// Bursts of a session never heard before, sent without their fronts (CAP_NOFRONT): data2g-monitor's receiver takes
+// Bursts of a session never heard before, sent without their fronts (CAP_NOFRONT): qrq-delta-monitor's receiver takes
 // them, and so does a station that follows others' sessions, out of one of its own and whatever its single-carrier setting; one that doesn't, not.
 void frontless() {
     check::current_step = "frontless";
@@ -705,7 +705,7 @@ void frontless() {
             e.step(block);
             for (const auto& d : m.feed(block, [](double) { return std::string("t"); })) cli += d.head;
         }
-        check::is_true(cli.find(mode) != std::string::npos, mode + ": data2g-monitor: " + cli);
+        check::is_true(cli.find(mode) != std::string::npos, mode + ": qrq-delta-monitor: " + cli);
         return station;
     };
     for (const std::string mode : {"sc24-8-r2/3", "sc5-8-r2/3", "n10-qpsk-r1/2"}) {

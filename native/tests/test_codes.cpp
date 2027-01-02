@@ -1,4 +1,4 @@
-// Known answers that need no Python. Parity with data2g/codes.py is
+// Known answers that need no Python. Parity with qrqdelta/codes.py is
 // tests/test_native_parity.py's job.
 
 #include <algorithm>
@@ -9,7 +9,7 @@
 #include "check.hpp"
 #include "codes/codes.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     check::report_crashes_instead_of_prompting();

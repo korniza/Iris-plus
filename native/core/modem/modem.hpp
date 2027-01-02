@@ -1,4 +1,4 @@
-// data2g/modem.py: the burst modem (header codes and ML decode, burst
+// qrqdelta/modem.py: the burst modem (header codes and ML decode, burst
 // modulation, preamble/header search, the header-copy search, receive up
 // to soft bits, decode). Timing arithmetic is in modem/timing.hpp.
 //
@@ -30,7 +30,7 @@
 #include "waveform/ofdm.hpp"
 #include "waveform/sync.hpp"
 
-namespace data2g::modem {
+namespace qrqdelta::modem {
 
 using cd = std::complex<double>;
 using waveform::SyncError;
@@ -210,12 +210,12 @@ struct HeaderRead {
     double n0_pre = 0.0;
     std::vector<double> n0_pre_k;
 };
-// modem.HEADER_WIENER: on by default on HF, off on FM; DATA2G_HEADER_WIENER=0/1 overrides, read once;
+// modem.HEADER_WIENER: on by default on HF, off on FM; QRQDELTA_HEADER_WIENER=0/1 overrides, read once;
 // set_header_wiener is for tests. The header symbols' channel by a time Wiener filter over every preamble repeat
 // and the header's pilots (modem._header_wiener).
 bool header_wiener();
 void set_header_wiener(bool on);
-// modem.SC_VAR_SCALE: on by default on HF, off on FM; DATA2G_SC_VAR_SCALE=0/1 overrides, read once; set_sc_var_scale is
+// modem.SC_VAR_SCALE: on by default on HF, off on FM; QRQDELTA_SC_VAR_SCALE=0/1 overrides, read once; set_sc_var_scale is
 // for tests. A wide band's soft-bit variance scaled down by the pilots' leave-one-out error over its prediction, where
 // that is under 1 by more than SC_VAR_SIGMAS / sqrt(pilots) (modem._sc_estimate).
 bool sc_var_scale();
@@ -354,7 +354,7 @@ private:
     int n_ = 0;
 };
 // modem.presence_window / fold_presence / presence_verdict / pilot_presence / fold_verify / pilot_present:
-// Receiver.data2g_on_air's OFDM reading (Stage 1 running fold + Stage 2 known-pilot verification).
+// Receiver.qrqdelta_on_air's OFDM reading (Stage 1 running fold + Stage 2 known-pilot verification).
 inline constexpr double PRESENCE_CONTRAST_N4_SCALE = 0.75;
 std::vector<double> copy_row_weights(std::span<const double> row_level, int n_combs);
 std::pair<std::int64_t, int> presence_window(std::size_t dcols, std::int64_t window, int decim = 1,
@@ -440,7 +440,7 @@ void sc_clear_weights();
 // x must hold head_samples(band) from the preamble. Throws SyncError if the header fails.
 Lock find_front(std::span<const double> x, std::int64_t start, double cfo, std::string_view band,
                 const Accept* accept = nullptr);
-// receive(known=...): a burst whose start, CFO, submode and length the receiver knows (data2g.bulk, _sc_cal): no
+// receive(known=...): a burst whose start, CFO, submode and length the receiver knows (qrqdelta.bulk, _sc_cal): no
 // search, the header not read for its word. Throws SyncError past the buffer.
 Received receive_known(std::span<const double> x, std::int64_t start, double cfo, const Spec& spec, int n_cw);
 Received receive_front(std::span<const double> x, std::int64_t start, double cfo, std::string_view band,
@@ -448,7 +448,7 @@ Received receive_front(std::span<const double> x, std::int64_t start, double cfo
 
 // var (rows, nc): n0_k (n0 if empty) per carrier + clip_ratio |h|^2.
 Mat<double> noise_var(const Mat<cd>& h, const DataEstimate& est);
-// Per data symbol (h's rows), factors >= 1 for var: data2g.modem.symbol_noise_scale (config::SYMBOL_NOISE).
+// Per data symbol (h's rows), factors >= 1 for var: qrqdelta.modem.symbol_noise_scale (config::SYMBOL_NOISE).
 std::vector<double> symbol_noise_scale(const Received& r, const Mat<cd>& h, const Mat<double>& var);
 // noise_var plus the estimate's MSE, times symbol_noise_scale when config::SYMBOL_NOISE (Python's _data_var).
 Mat<double> data_var(const Received& r, const DataEstimate& est);
@@ -508,4 +508,4 @@ Burst decode_received(const Received& r);
 Burst demodulate(std::span<const double> x, std::span<const std::string_view> bands = {},
                  const Accept* accept = nullptr);
 
-}  // namespace data2g::modem
+}  // namespace qrqdelta::modem

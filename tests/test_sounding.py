@@ -8,10 +8,10 @@ import pytest
 from scipy import signal
 from scipy.io import wavfile
 
-from data2g import config, cwid, hfchannel
-from data2g.arq import phy as PHY
-from data2g.config import FS, NSYM, PROFILE
-from data2g.waveform import dsp
+from qrqdelta import config, cwid, hfchannel
+from qrqdelta.arq import phy as PHY
+from qrqdelta.config import FS, NSYM, PROFILE
+from qrqdelta.waveform import dsp
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))  # as the other tests reach scripts/
 import sounding as S  # noqa: E402
@@ -47,8 +47,8 @@ def test_awgn_round_trip(snr):
         assert all(r["genie"]["doppler_hz"] < 0.1 for r in ofdm)
         # HF's channel classes (mode_thresholds columns); its 0.2 ms delay line sits in
         # the estimator's noise at 12 dB, which this seed clears only on HF, and not under
-        # the universal front (data2g.front: its longer bursts draw the noise differently)
-        from data2g import front
+        # the universal front (qrqdelta.front: its longer bursts draw the noise differently)
+        from qrqdelta import front
 
         assert PROFILE != "hf" or front.ENABLED or rep["path"]["channel"] == "awgn"
 
@@ -132,7 +132,7 @@ def test_fm_round_trip_through_the_simulator(radio, monkeypatch):
     """FM: a sounding sent with the radio's TX path, through the FM simulator at
     a station's level (static, CNR 35), decodes every codeword, and the report
     calls the path static (the policy's noise-spread regime)."""
-    from data2g import fmchannel, modem
+    from qrqdelta import fmchannel, modem
 
     monkeypatch.setattr(modem, "TX_PATH", radio)
     modes = ["f55-qpsk-r21", "f55-64l-r67", "f55-256l-r72"] + (["f108-256l-r87"] if radio == "flat" else [])

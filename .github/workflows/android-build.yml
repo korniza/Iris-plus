@@ -130,9 +130,9 @@ jobs:
             tools/build_android.sh ${{ inputs.release && '--aab' || '' }} "${extra[@]}" \
             -- -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps" \
                -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          echo "pkg=data2g-tnc${VERSION:+-$VERSION}" >> "$GITHUB_ENV"
+          echo "pkg=qrq-delta-tnc${VERSION:+-$VERSION}" >> "$GITHUB_ENV"
       - name: Name the APK
-        run: mv native/build-android/data2g-tnc.apk "${{ env.pkg }}-debug.apk"
+        run: mv native/build-android/qrq-delta-tnc.apk "${{ env.pkg }}-debug.apk"
       - uses: actions/upload-artifact@v7
         with:
           path: ${{ env.pkg }}-debug.apk
@@ -155,7 +155,7 @@ jobs:
           ks="$RUNNER_TEMP/upload.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ks"
           aab="${{ env.pkg }}.aab"
-          cp native/build-android/data2g-tnc-unsigned.aab "$aab"
+          cp native/build-android/qrq-delta-tnc-unsigned.aab "$aab"
           # jarsigner, not apksigner: a bundle is signed as a JAR. The
           # passwords go through the environment, never the command line.
           jarsigner -keystore "$ks" -storepass:env ANDROID_KEYSTORE_PASSWORD \
@@ -180,7 +180,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: org.cleverdomain.data2g
+          packageName: io.github.korniza.qrqdelta.hf
           releaseFiles: ${{ env.pkg }}.aab
           releaseName: ${{ inputs.version }}
           track: ${{ vars.PLAY_TRACK || 'internal' }}

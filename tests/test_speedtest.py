@@ -11,7 +11,7 @@ SCRIPT = Path(__file__).parent.parent / "scripts/cpu_profile/speedtest.py"
 
 
 def speedtest(*args):
-    # (off unless a test asks: the suite also runs with DATA2G_SINGLE_CARRIER=1, which tags every line)
+    # (off unless a test asks: the suite also runs with QRQDELTA_SINGLE_CARRIER=1, which tags every line)
     return subprocess.run([sys.executable, str(SCRIPT), "--no-single-carrier", *args],
                           capture_output=True, text=True, timeout=600)
 

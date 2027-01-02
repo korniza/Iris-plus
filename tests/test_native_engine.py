@@ -8,11 +8,11 @@ import json
 import numpy as np
 import pytest
 
-from data2g import config, kisslink
-from data2g.arq import engine as E
-from data2g.arq import frames as F
-from data2g.arq import phy as PHY
-from data2g.arq import session as S
+from qrqdelta import config, kisslink
+from qrqdelta.arq import engine as E
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import session as S
 from test_engine import link
 from test_kiss import frame
 
@@ -174,7 +174,7 @@ def test_nods_between_cpp_and_python_engines(native, reference, cpp_calls, tmp_p
     """A CPM session between the two engines: the callee's control-only
     replies go as nods (docs/arq.md §3b) and the caller's engine finds them,
     whichever implementation is on each side."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class CpmOnly(G.GearShifter):
         def choose(self, station, escalation):

@@ -1,8 +1,8 @@
-"""`pytest --native` substitutions for data2g.codes' primitives (CRC, scrambler,
-frozen formats, the polar code and its decoder), data2g.constellation,
-data2g.equalizer and data2g.ldpc. Applied first. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.codes' primitives (CRC, scrambler,
+frozen formats, the polar code and its decoder), qrqdelta.constellation,
+qrqdelta.equalizer and qrqdelta.ldpc. Applied first. See __init__.py."""
 
-# Every data2g.equalizer function but _support_basis (its cache is internal
+# Every qrqdelta.equalizer function but _support_basis (its cache is internal
 # to the C++ one).
 EQUALIZER_NATIVE = ("hot_carriers", "noisy_carriers", "residual_cfo", "delay_profile", "delay_support",
                     "window_shift", "window_fold", "freq_smooth", "support_slack", "snr_noise", "preamble_noise",
@@ -17,7 +17,7 @@ def substitutions(native):
 
     import numpy as np
 
-    from data2g import codes, config, constellation, equalizer, ldpc
+    from qrqdelta import codes, config, constellation, equalizer, ldpc
 
     py_frozen = codes.frozen
     nc = native.constellation

@@ -8,7 +8,7 @@ Finer than ladder_study's own search (0.25 dB steps, pass or fail), and with an 
 seeds, a trial's results at every SNR and in both trees drawn together. Positive: the new tree needs less SNR.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -20,13 +20,13 @@ from pathlib import Path
 
 import numpy as np
 
-import data2g
+import qrqdelta
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ladder_study as L  # noqa: E402
 
-from data2g.arq import policy  # noqa: E402
-from data2g.arq.modes import MODES, is_cpm  # noqa: E402
+from qrqdelta.arq import policy  # noqa: E402
+from qrqdelta.arq.modes import MODES, is_cpm  # noqa: E402
 
 FAIL = 0.1
 # dB about the table's 10% point, and trials a point: an AWGN curve falls from 90% to 10% within 0.75 dB, a fading
@@ -37,7 +37,7 @@ FADING = (np.array([-1.5, -0.75, 0.0, 0.75]), 800)
 
 def run(a):
     tree = Path(__file__).resolve().parent.parent
-    assert Path(data2g.__file__).resolve().parent.parent == tree, data2g.__file__
+    assert Path(qrqdelta.__file__).resolve().parent.parent == tree, qrqdelta.__file__
     out = dict(np.load(a.out)) if os.path.exists(a.out) else {}
     with Pool(a.jobs) as pool:
         for name in a.modes or [m for m in MODES if not is_cpm(MODES[m]) and m in policy.MODE_THRESHOLDS]:

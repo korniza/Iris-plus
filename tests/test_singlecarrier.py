@@ -1,4 +1,4 @@
-"""data2g.singlecarrier: the prototype single-carrier modes (issue #555), end to end behind their switch."""
+"""qrqdelta.singlecarrier: the prototype single-carrier modes (issue #555), end to end behind their switch."""
 
 import dataclasses
 import itertools
@@ -7,12 +7,12 @@ import os
 import numpy as np
 import pytest
 
-from data2g import codes, constellation, front, hfchannel, modem
-from data2g import singlecarrier as sc
-from data2g.config import FS, PROFILE
-from data2g.arq import phy
-from data2g.receiver import Receiver, receive_any
-from data2g.waveform import dsp
+from qrqdelta import codes, constellation, front, hfchannel, modem
+from qrqdelta import singlecarrier as sc
+from qrqdelta.config import FS, PROFILE
+from qrqdelta.arq import phy
+from qrqdelta.receiver import Receiver, receive_any
+from qrqdelta.waveform import dsp
 
 pytestmark = pytest.mark.skipif(PROFILE != "hf", reason="HF only: FM has no universal front")
 
@@ -164,7 +164,7 @@ def test_copies_combine_and_share_no_symbol():
 
 
 def test_trust_discounts_a_decoder_that_is_surer_than_it_is_right():
-    from data2g import constellation
+    from qrqdelta import constellation
 
     rng = np.random.default_rng(0)
     pts = constellation.gray_qam(4)

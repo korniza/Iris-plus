@@ -16,7 +16,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 namespace {
 
@@ -126,4 +126,4 @@ void PipeIo::write_loop() {
     if (f) std::fclose(f);
 }
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

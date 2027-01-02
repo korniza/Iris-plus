@@ -1,9 +1,9 @@
-// data2g.hand over native/core/hand, for tests/test_native_hand.py's parity checks.
+// qrqdelta.hand over native/core/hand, for tests/test_native_hand.py's parity checks.
 #include "convert.hpp"
 #include "hand/hand.hpp"
 #include "hand/handcall.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_hand(py::module_& m) {
     auto h = m.def_submodule("hand");
@@ -28,7 +28,7 @@ void bind_hand(py::module_& m) {
                                 py::arg("tag") = r.tag));
         return out;
     }, py::arg("y"), py::arg("tag"), py::arg("channels"), py::arg("nominal"), py::arg("round") = "full", py::arg("wide") = false);
-    // data2g.handcall, for tests/test_handcall.py
+    // qrqdelta.handcall, for tests/test_handcall.py
     auto c = m.def_submodule("handcall");
     c.def("pack_call", [](const std::string& call) { return handcall::pack_call(call); });
     c.def("unpack_call", &handcall::unpack_call);
@@ -45,4 +45,4 @@ void bind_hand(py::module_& m) {
     }, py::arg("payload"), py::arg("form"), py::arg("cap") = 0);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

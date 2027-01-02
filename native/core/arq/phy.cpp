@@ -24,7 +24,7 @@
 #include "front/front.hpp"
 #include "neural/neural.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
 
@@ -120,7 +120,7 @@ DecodePass decode_pass(const codes::Spec& s, bool dd, int slot, int rv, std::uin
 
 bool dd_default() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_DD");
+        const char* v = std::getenv("QRQDELTA_DD");
         return !v || std::strcmp(v, "1") == 0;
     }();
     return on;
@@ -128,7 +128,7 @@ bool dd_default() {
 
 bool cpm_dd_default() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_CPM_DD");
+        const char* v = std::getenv("QRQDELTA_CPM_DD");
         return !v || std::strcmp(v, "1") == 0;
     }();
     return on;
@@ -136,7 +136,7 @@ bool cpm_dd_default() {
 
 bool pin_est_default() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_PIN_EST");
+        const char* v = std::getenv("QRQDELTA_PIN_EST");
         return !v || std::strcmp(v, "1") == 0;
     }();
     return on;
@@ -144,7 +144,7 @@ bool pin_est_default() {
 
 bool dar_default() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_DAR");
+        const char* v = std::getenv("QRQDELTA_DAR");
         return !v || std::strcmp(v, "1") == 0;
     }();
     return on;
@@ -913,7 +913,7 @@ std::optional<Bytes> ModemRx::known_read(int slot, const MaskId& mask, ByteView 
     double sc = codes::score(s, slot_soft(slot), *got, m, slot);
     if (pair) sc += codes::score(s, slot_soft(slot + 1), *got, m, slot + 1);
     if (sc < PRIMED_SCORE) {
-        log_write("data2g.arq.phy", 20,
+        log_write("qrqdelta.arq.phy", 20,
                   "primed control in slot " + std::to_string(slot) + ": CRC passed, score " + std::to_string(sc) +
                       " under " + std::to_string(PRIMED_SCORE) + " nats, dropped");
         return std::nullopt;
@@ -942,7 +942,7 @@ std::optional<Bytes> ModemRx::decode_repeat(int slot, const MaskId& mask, const 
 bool ModemRx::own_score(int slot, const MaskId& mask, ByteView payload) {
     const double sc = codes::score(spec(slot), slot_soft(slot), payload, mask_value(mask), slot);
     if (sc >= PRIMED_SCORE) return true;
-    log_write("data2g.arq.phy", 20,
+    log_write("qrqdelta.arq.phy", 20,
               "repeated control in slot " + std::to_string(slot) + ": CRC passed, score " + std::to_string(sc) +
                   " under " + std::to_string(PRIMED_SCORE) + " nats, dropped");
     return false;
@@ -1087,7 +1087,7 @@ std::optional<Bytes> ModemRx::stored_read(int slot, const MaskId& mask, int rv, 
         return p;
     }
     if (stored && stored->submode != submode_) {  // a resend in another mode: what was kept can't combine
-        log_write("data2g.arq.phy", 30,
+        log_write("qrqdelta.arq.phy", 30,
                   format("soft bits stored in %s (slot %d rv %d), resent in %s slot %d rv %d: dropped",
                          stored->submode.c_str(), stored->slot, stored->rv, submode_.c_str(), slot, rv));
         stored.reset();
@@ -1754,4 +1754,4 @@ ModemRx::Est ModemRx::dd_estimate() {
     return out;
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

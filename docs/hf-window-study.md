@@ -52,12 +52,12 @@ Notes:
 - 64l on mpp has a failure floor near 10% up to 32 dB, so its 10% point is unreliable in every arm.
 - 64l and 256l have no mpd cells (no ladder centre).
 
-## Pi 4: `data2g-bench-rx --stream`
+## Pi 4: `qrq-delta-bench-rx --stream`
 
 Setup:
 - `minstrel`, RelWithDebInfo, pool 2, DD budget 1 s, best of 3.
 - One HF build per window. Each is a bench-only copy with `native/core/generated/config.hpp` edited to SPREAD_WINDOW = EST_WINDOW = W and DECODE_EARLY on.
-- Bursts: the FM bench's HF set, plus seeds 2-4 of marginal 256l/64l on mpp, generated per window (DATA2G_SPREAD_WINDOW = DATA2G_EST_WINDOW = W, same channel seeds).
+- Bursts: the FM bench's HF set, plus seeds 2-4 of marginal 256l/64l on mpp, generated per window (QRQDELTA_SPREAD_WINDOW = QRQDELTA_EST_WINDOW = W, same channel seeds).
 - Raw output: main checkout `runs/hf-window-212/pi-run.txt`.
 
 Cells are decoded / end ms (last sample fed to every slot settled) / max feed ms.

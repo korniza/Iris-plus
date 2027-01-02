@@ -1,12 +1,12 @@
-"""C++ data2g::cpm against data2g/cpm.py. Skips if the module isn't built;
+"""C++ qrqdelta::cpm against qrqdelta/cpm.py. Skips if the module isn't built;
 `pytest --native` errors instead (conftest.py)."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, cpm
-from data2g.config import FS
-from data2g.modem import crc6
+from qrqdelta import codes, cpm
+from qrqdelta.config import FS
+from qrqdelta.modem import crc6
 
 GRIDS = list(cpm.GRIDS.values())
 DATA_SPECS = cpm.SPECS
@@ -98,13 +98,13 @@ def test_modulate(native, reference):
             for kw in ({}, dict(glide=0.2, offset_hz=12.5), dict(offset_hz=-7.0)):
                 np.testing.assert_allclose(native.cpm.tones(g.name, sym, **kw), ref(reference, "tones")(g, sym, **kw),
                                            rtol=0, atol=1e-11)
-            from data2g import front
+            from qrqdelta import front
 
             if front.ENABLED and spec.name not in front.FLOOR_MODES:
                 continue  # (a wide toolbox grid: no floor header to send behind the universal front)
             want = ref(reference, "modulate")(spec, coded, dup)
             x = native.cpm.modulate(spec.name, coded, dup)
-            # (cpm.modulate is tx_audio's: bandpass, then a light grid's family front, data2g.front)
+            # (cpm.modulate is tx_audio's: bandpass, then a light grid's family front, qrqdelta.front)
             np.testing.assert_allclose(native.cpm.tx_audio(spec.name, coded, dup), want, rtol=0, atol=1e-9)
             for cap in (1, 2):  # ARQ phy's TX filter at each bandwidth cap
                 np.testing.assert_allclose(native.cpm.bandpass(g.name, x, cap), ref(reference, "bandpass")(g, x, cap),
@@ -299,7 +299,7 @@ def test_llrs_zero_padded(native, reference):
 
 @pytest.mark.own_sync("native against Python on today's own-sync CPM receiver")
 def test_codes_roundtrip_through_native_modulate(native):
-    """A real control + data burst (data2g.codes), native modulation, Python's receiver."""
+    """A real control + data burst (qrqdelta.codes), native modulation, Python's receiver."""
     rng = np.random.default_rng(5)
     spec = cpm.SPECS["fsk8r50-r1/2"]
     g = cpm.GRIDS[spec.grid]
@@ -536,7 +536,7 @@ def test_coarse_track_shared(native, reference):
 
 def _leak_case(spec, chan, rng, n_data=2, dup=True, sigma=0.08):
     """A burst of `spec` from sample 1777, CFO 0: on AWGN, with a steady carrier between two tones, or on hilat-d."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     g = cpm.GRIDS[spec.grid]
     x = cpm.modulate(spec, _burst(spec, n_data, dup, rng), dup)
@@ -617,7 +617,7 @@ def test_connect_header_parity(native, reference):
     """CPM CONNECT header words (docs/pending-header.md): modulate, find,
     find_mid, confirm, refine and dd_metric carry and recover the 3-bit callee
     hash identically on c16r25 and c8w50."""
-    from data2g.config import connect_hash
+    from qrqdelta.config import connect_hash
 
     rng = np.random.default_rng(29)
     for gname, mname in cpm.CONNECT_HEADER.items():

@@ -31,7 +31,7 @@
 #include "check.hpp"
 #include "generated/config.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

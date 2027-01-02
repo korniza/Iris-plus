@@ -6,9 +6,9 @@
 
 #include "arq/modes.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
-// The burst that data2g/config.py's comments and the documents state a mode's rate for (scripts/fm_ladder_screen.py BURST_S).
+// The burst that qrqdelta/config.py's comments and the documents state a mode's rate for (scripts/fm_ladder_screen.py BURST_S).
 constexpr double RATED_BURST_S = 4.0;
 
 double mode_bps(std::string_view name) {
@@ -49,4 +49,4 @@ std::string ModeLadder::mode() const {
     return i < 0 ? last_ : rungs_[static_cast<std::size_t>(i)].name;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

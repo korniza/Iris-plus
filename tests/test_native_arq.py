@@ -1,4 +1,4 @@
-"""C++ modem timing, data2g.arq.modes, .predictor and .policy against the
+"""C++ modem timing, qrqdelta.arq.modes, .predictor and .policy against the
 Python reference. Skips if the module isn't built; `pytest --native` errors
 instead (conftest.py).
 
@@ -19,10 +19,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from data2g import codes, config, modem, singlecarrier
-from data2g.arq import modes
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
+from qrqdelta import codes, config, modem, singlecarrier
+from qrqdelta.arq import modes
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
 
 LOGIT_TOL = 1e-4  # float32 layers on both sides, summed in different orders (seen: 4e-6)
 MI_TOL = 1e-14
@@ -271,7 +271,7 @@ def test_native_shifter_state_roundtrips(A):
 @pytest.mark.parametrize("margin", [0, 1, 2])
 def test_rate_margin_parity_and_monotonic(A, pure, margin):
     """GearShifter.rate_margin: C++ matches Python for 0/1/2, and Engine.set_rate_margin validates."""
-    from data2g.arq import engine as E
+    from qrqdelta.arq import engine as E
 
     rng = np.random.default_rng(77 + margin)
     ref, nat = G.GearShifter(rate_margin=margin), A.GearShifter()
@@ -296,7 +296,7 @@ def test_rate_margin_parity_and_monotonic(A, pure, margin):
 
 def test_noise_rule_helpers_match(A, pure):
     """predictor.band_span_hz, noise_shift_db and shifted, C++ against Python."""
-    from data2g import cpm
+    from qrqdelta import cpm
 
     for b in sorted({s.band for s in modes.MODES.values()} | set(cpm.GRIDS)):
         assert A.band_span_hz(b) == pytest.approx(P.band_span_hz(b)), b

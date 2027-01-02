@@ -12,10 +12,10 @@ what an FM receiver hands the modem rather than white noise
   own error).
 Everything through audio.Blanker first, as the live receiver.
 
-    DATA2G_PROFILE=fm python scripts/fm_header_floor.py [--n 3000] [--trials 60] [--workers 8]
+    QRQDELTA_PROFILE=fm python scripts/fm_header_floor.py [--n 3000] [--trials 60] [--workers 8]
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -29,8 +29,8 @@ import numpy as np  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mf_detect_study import noise_audio  # noqa: E402
 
-from data2g import audio, codes, config, fmchannel, modem  # noqa: E402
-from data2g.config import FS, SUBMODES  # noqa: E402
+from qrqdelta import audio, codes, config, fmchannel, modem  # noqa: E402
+from qrqdelta.config import FS, SUBMODES  # noqa: E402
 
 BANDS = ("f55", "f108")
 NOISE = ("fm-mic", "fm-flat", "fm-mic-idle8", "fm-flat-idle8")
@@ -89,7 +89,7 @@ def main():
     ap.add_argument("--trials", type=int, default=60)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
-    assert config.PROFILE == "fm", "run under DATA2G_PROFILE=fm"
+    assert config.PROFILE == "fm", "run under QRQDELTA_PROFILE=fm"
     # the genie start must be right: a clean burst's header reads near 1 there
     for b in BANDS:
         x = burst(lowest(b), 0, "flat")

@@ -6,16 +6,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5 DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
-export DATA2G_OUTCOME_GATE=data2g/codes_data/outcome_predictor_gate.npz:0.5:12
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
+export QRQDELTA_OUTCOME_GATE=qrqdelta/codes_data/outcome_predictor_gate.npz:0.5:12
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 CF=mpp:-10,mpp:-8,mpp:-6,mpp:-4,mpp:0,mpd:-8,mpd:-6,mpd:-4,mpd:0,mpg:-4,mpg:0,awgn:-4,awgn:0
 for arm in ${ARMS:-off snr:-3 snr:-1}; do
   tag=${arm//:/}
   [ -s runs/loss_cf_$tag.csv ] && continue
   floor=""; [ $arm != off ] && floor=$arm
-  $T1 DATA2G_CPM_FLOOR=$floor $PY tools/with_native.py --dd-budget inf scripts/loss_study.py --out runs/loss_cf_$tag.csv \
+  $T1 QRQDELTA_CPM_FLOOR=$floor $PY tools/with_native.py --dd-budget inf scripts/loss_study.py --out runs/loss_cf_$tag.csv \
     --seeds 12 --horizon 600 --jobs 8 --policy shift+cpm --cells $CF > runs/loss_cf_$tag.log 2>&1
   date
 done

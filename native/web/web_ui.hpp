@@ -1,5 +1,5 @@
-// data2g-web's server: the station of data2g-host, and in a browser what
-// data2g-gui's windows show (gui/main_window.hpp), on three tabs: Monitor
+// qrq-delta-hf-web's server: the station of qrq-delta-hf-host, and in a browser what
+// qrq-delta-hf-gui's windows show (gui/main_window.hpp), on three tabs: Monitor
 // (waterfall, constellation, link, lamps, burst log, packet dumps), Sounding (HF) and
 // Settings (the settings dialog's fields, app/settings.hpp's map).
 //
@@ -69,7 +69,7 @@ class QSettings;
 class QTcpSocket;
 class QWebSocket;
 
-namespace data2g::web {
+namespace qrqdelta::web {
 
 class WebUi : public QObject {
 public:
@@ -137,7 +137,7 @@ private:
 
     QSettings& store_;
     QTcpServer server_;
-    QWebSocketServer ws_{QStringLiteral("data2g-web"), QWebSocketServer::NonSecureMode};
+    QWebSocketServer ws_{QStringLiteral("qrq-delta-hf-web"), QWebSocketServer::NonSecureMode};
     std::list<Client> clients_;
     QString password_hash_;          // as last read; empty: none set
     std::set<QByteArray> sessions_;  // session cookies' tokens
@@ -162,4 +162,4 @@ private:
     std::deque<Sample> samples_;  // throughput over the stats interval
 };
 
-}  // namespace data2g::web
+}  // namespace qrqdelta::web

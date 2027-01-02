@@ -29,7 +29,7 @@ effective SDR, and its PEP gain (today's peak - the method's, dB).
     uv run --no-sync python scripts/slm_study.py
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -38,10 +38,10 @@ import argparse
 import numpy as np
 import torch
 
-from data2g import constellation
-from data2g.channel_torch import CHANNELS, BurstChannel, _analytic
-from data2g.config import BANDS, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NCP, NSYM, SUBMODES, SYMS_PER_FRAME, SubmodeSpec
-from data2g.waveform import ofdm
+from qrqdelta import constellation
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, _analytic
+from qrqdelta.config import BANDS, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NCP, NSYM, SUBMODES, SYMS_PER_FRAME, SubmodeSpec
+from qrqdelta.waveform import ofdm
 
 N_F = 8
 HEADROOMS = tuple(float(h) for h in np.arange(0, 6.01, 0.5))

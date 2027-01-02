@@ -1,8 +1,8 @@
-"""`pytest --native` substitutions for data2g.modem. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.modem. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.modem: header codes and ML decode, modulation, the burst and
+    """qrqdelta.modem: header codes and ML decode, modulation, the burst and
     header-copy searches, receive and decode. Submodes cross by name; a spec
     that isn't the configured one, a patched PROTOCOL_VERSION or
     HEADER_MIN_SCORE (both compiled in), or a non-array input stays in
@@ -11,8 +11,8 @@ def substitutions(native):
 
     import numpy as np
 
-    from data2g import config, front, modem
-    from data2g.waveform import sync
+    from qrqdelta import config, front, modem
+    from qrqdelta.waveform import sync
 
     from . import sc_same
 

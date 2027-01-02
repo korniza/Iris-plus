@@ -1,10 +1,10 @@
-"""data2g.agc, the simulated receiver AGC (#500): passband peak detector, fast
+"""qrqdelta.agc, the simulated receiver AGC (#500): passband peak detector, fast
 attack, hang, knee against the idle noise, and the volunteer nodes' behaviour."""
 
 import numpy as np
 
-from data2g import agc as AGC
-from data2g.config import FS
+from qrqdelta import agc as AGC
+from qrqdelta.config import FS
 
 SIGMA = 0.1  # white noise over FS/2
 N_IN = SIGMA ** 2 * (AGC.PASS_HZ[1] - AGC.PASS_HZ[0]) / (FS / 2)  # its power in the passband

@@ -6,10 +6,10 @@ import time
 import numpy as np
 
 sys.path.insert(0, "tests")
-import data2g_native  # noqa: E402
+import qrqdelta_native  # noqa: E402
 from test_native_arq import random_measured, station  # noqa: E402
 
-A = data2g_native.arq
+A = qrqdelta_native.arq
 rng, nrng = random.Random(1), np.random.default_rng(1)
 ms = [random_measured(nrng) for _ in range(500)]
 for m in ms:

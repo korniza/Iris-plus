@@ -13,7 +13,7 @@ The margin's percentile comes from --train seeds, the arms are scored on --seeds
     uv run python scripts/tx_limiter_study.py --modes w48-64l-r2/3 w48-256l-r5/8
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -24,10 +24,10 @@ from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import ndimage, signal  # noqa: E402
 
-from data2g import config, cpm, modem  # noqa: E402
-from data2g.arq import engine, phy  # noqa: E402
-from data2g.arq.modes import MODES, burst_seconds, is_cpm  # noqa: E402
-from data2g.waveform import dsp  # noqa: E402
+from qrqdelta import config, cpm, modem  # noqa: E402
+from qrqdelta.arq import engine, phy  # noqa: E402
+from qrqdelta.arq.modes import MODES, burst_seconds, is_cpm  # noqa: E402
+from qrqdelta.waveform import dsp  # noqa: E402
 
 from tx_regrowth import MAX_S, _burst  # noqa: E402
 

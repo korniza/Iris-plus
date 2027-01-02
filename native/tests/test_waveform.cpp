@@ -1,5 +1,5 @@
 // waveform/{ofdm,dsp,sync} and dsp/: properties that need no Python.
-// Parity with data2g/waveform is tests/test_native_waveform.py's job.
+// Parity with qrqdelta/waveform is tests/test_native_waveform.py's job.
 // Prints one live-receiver hop's StreamDetector time per band.
 
 #include <algorithm>
@@ -17,7 +17,7 @@
 #include "waveform/ofdm.hpp"
 #include "waveform/sync.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using waveform::cdouble;
 
 namespace {

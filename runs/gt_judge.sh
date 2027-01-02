@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 J=${JOBS:-16}
 C9=awgn:0,mpg:0,mpg:8,mpp:-4,mpp:0,mpp:8,mpd:-4,mpd:0,mpd:8
@@ -20,8 +20,8 @@ study() {  # tag, cells, env...
   date
 }
 T=${TAG:-${M:-gtp}}  # the arm's file tag (M and G both)
-NEW=(DATA2G_OUTCOME_MODEL=runs/outcome_${M:-gtp}.npz DATA2G_OUTCOME_GATE=runs/outcome_${G:-gtq}.npz:0.5:12
-     DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5)
+NEW=(QRQDELTA_OUTCOME_MODEL=runs/outcome_${M:-gtp}.npz QRQDELTA_OUTCOME_GATE=runs/outcome_${G:-gtq}.npz:0.5:12
+     QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5)
 for c in 9 12 x l; do
   cells=C$c; [ $c = x ] && cells=CX; [ $c = l ] && cells=CL
   study ship_c$c "${!cells}" X=1

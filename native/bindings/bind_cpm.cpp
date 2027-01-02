@@ -1,4 +1,4 @@
-// data2g.cpm over native/core/cpm. Grids and specs cross by name
+// qrqdelta.cpm over native/core/cpm. Grids and specs cross by name
 // (tests/native_subs/cpm.py restores the Python objects).
 #include "convert.hpp"
 #include "cpm/cpm.hpp"
@@ -7,7 +7,7 @@
 #include <set>
 #include <string>
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -334,4 +334,4 @@ void bind_cpm(py::module_& m) {
     }, py::arg("g"), py::arg("E"), py::arg("n_sym"), py::arg("Z") = py::none());
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

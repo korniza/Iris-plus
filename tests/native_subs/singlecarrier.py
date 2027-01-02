@@ -1,4 +1,4 @@
-"""`pytest --native` substitutions for data2g.singlecarrier. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.singlecarrier. See __init__.py."""
 
 import types
 
@@ -7,9 +7,9 @@ class Turbo:
     """singlecarrier.Turbo over the C++ one, `n`."""
 
     def __init__(self, r, n=None):
-        import data2g_native
+        import qrqdelta_native
 
-        self.n = n or data2g_native.singlecarrier.Turbo(r["spec"].name, r["n_cw"], r["cfo"])
+        self.n = n or qrqdelta_native.singlecarrier.Turbo(r["spec"].name, r["n_cw"], r["cfo"])
 
     def first(self, y, at, over=True):
         self.n.first(y, at, over)
@@ -30,10 +30,10 @@ class Turbo:
 
 
 def substitutions(native):
-    """data2g.singlecarrier's transmitter, header and turbo decoder in C++, for MODES; a spec that isn't one of them stays in Python. The equalizer and channel fit inside (Rx) have no substitution of their own."""
+    """qrqdelta.singlecarrier's transmitter, header and turbo decoder in C++, for MODES; a spec that isn't one of them stays in Python. The equalizer and channel fit inside (Rx) have no substitution of their own."""
     import numpy as np
 
-    from data2g import singlecarrier as sc
+    from qrqdelta import singlecarrier as sc
 
     n = native.singlecarrier
     py_modulate, py_read = sc.modulate_coded, sc.read_header

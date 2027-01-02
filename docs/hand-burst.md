@@ -1,8 +1,8 @@
 # Hand burst: response from QRQ-Delta
 
-The design record for the show of hands. What shipped: data2g/hand.py, native/core/hand, and the host commands in docs/arq.md §9 (which supersede the draft primitive below).
+The design record for the show of hands. What shipped: qrqdelta/hand.py, native/core/hand, and the host commands in docs/arq.md §9 (which supersede the draft primitive below).
 
-TLDR: the show of hands is feasible in data2g-host with no new dependencies. Keep the plan's 6.25 Hz 8-FSK ("if your rig works for FT8, it works for this"). Change five things:
+TLDR: the show of hands is feasible in qrq-delta-hf-host with no new dependencies. Keep the plan's 6.25 Hz 8-FSK ("if your rig works for FT8, it works for this"). Change five things:
 
 - Start the Hand window about 3 s after `ANY TRAFFIC` ends, not 1.0 s.
 - Use QRQ-Delta's existing CRC-aided polar code instead of FT8's LDPC(174,91), and trim the payload to 63 bits.
@@ -128,7 +128,7 @@ Later receiver upgrade: decode the strongest Hands first, rebuild and subtract t
 
 On slow fading the 1% failure point sits 4-6 dB above the 10% point (mpg: -8.5 vs -13.8 dB). One Hand in ten close to the threshold can be lost to a single long fade. Net control knows who it expected, so a short second round for the missing ones costs one more `ANY TRAFFIC` and recovers most of them.
 
-## The data2g-host primitive
+## The qrq-delta-hf-host primitive
 
 Roughly:
 
@@ -141,7 +141,7 @@ The exact commands are in docs/arq.md §9.
 
 ## Hand calls: opening a round
 
-A round needs a heard burst to answer, and a net's call in a broadcast frame costs a whole burst: 14.8 s for one codeword in `fsk16r25-r1/3`. A Hand call (issue #504, `data2g/handcall.py`, HAND CALL in docs/arq.md §9) carries only what an answerer needs, the caller's callsign, the tag, the delay, the channel count and 16 bits of the client's own, in the floor head with mode 14 and the Hand's code. HF only.
+A round needs a heard burst to answer, and a net's call in a broadcast frame costs a whole burst: 14.8 s for one codeword in `fsk16r25-r1/3`. A Hand call (issue #504, `qrqdelta/handcall.py`, HAND CALL in docs/arq.md §9) carries only what an answerer needs, the caller's callsign, the tag, the delay, the channel count and 16 bits of the client's own, in the floor head with mode 14 and the Hand's code. HF only.
 
 It has three forms. 10% failure, dB in 2500 Hz average power, each through the streaming receiver as sent, and the record burst offline (`scripts/handcall_study.py reach`: 300 trials a point, seeds 14000-14299, native):
 
@@ -210,7 +210,7 @@ The simulation is `scripts/hand_study.py` on the hand-burst-sim branch. Each tri
 
 ## As shipped: nailing and round cost
 
-The tables above come from the study script. The shipped decoder adds one step the script didn't: each of the 3 candidates is nailed in on a T/16 × rate/16 grid (±half a symbol, ±rate/16, maximizing the data rows' winning shares) *before* its soft bits are built. The search's T/8 step lands a quarter symbol off, which leaks every symbol's energy across two bins. That costs the SNR reading and the decoder alike. Measured with `data2g.hand.decode_window` itself, one channel, AWGN, ±31 ms landing jitter, 60 trials per SNR, same seeds both arms, SNR in 2500 Hz:
+The tables above come from the study script. The shipped decoder adds one step the script didn't: each of the 3 candidates is nailed in on a T/16 × rate/16 grid (±half a symbol, ±rate/16, maximizing the data rows' winning shares) *before* its soft bits are built. The search's T/8 step lands a quarter symbol off, which leaks every symbol's energy across two bins. That costs the SNR reading and the decoder alike. Measured with `qrqdelta.hand.decode_window` itself, one channel, AWGN, ±31 ms landing jitter, 60 trials per SNR, same seeds both arms, SNR in 2500 Hz:
 
 | SNR | candidates used as searched | nailed first |
 | --- | --- | --- |
@@ -276,12 +276,12 @@ What the combination costs, paired seeds (the same Hand, the same noise, both ar
 
 **Status: built and tested against the simulator (2026-11-23). Not on air. The rate, slot length and timing budget are first guesses.**
 
-On HF the answerers key together, each in its own 60 Hz, and net control's receiver adds them. On FM the receiver captures one carrier, so stations that key together are lost. Under `DATA2G_PROFILE=fm` a channel is therefore a time slot.
+On HF the answerers key together, each in its own 60 Hz, and net control's receiver adds them. On FM the receiver captures one carrier, so stations that key together are lost. Under `QRQDELTA_PROFILE=fm` a channel is therefore a time slot.
 
 - **The Hand:** the same 63 bits, CRC, polar code and Costas blocks, at 100 Bd: 0.66 s, tones 1200 to 1900 Hz. Every channel uses the same tones. No cfo shift is applied and none is searched.
 - **Slots:** channel c starts c x 1.5 s (`hand.SLOT_S`) after channel 0's slot. There are 64 channels, at any bandwidth.
 - **The slot's budget:** 1.2 s is spoken for: 0.66 s of Hand, 0.25 s of timing error on each side (`SEARCH_S`) and 40 ms of carrier after the audio. The rest, 0.3 s, is the most carrier a station may put before its Hand (`PTT_MAX_S`: the next station keys up inside this slot).
-- **Slow radios:** `DATA2G_HAND_SLOT_MS` in the environment sets the slot, 1200 to 5000 ms (1500 unset). All of the extra goes to the PTT delay: at 2500 a station may run `--ptt-on-delay-ms` up to 1300. It is a test switch. Every station of a round must run the same value, or slot c is off by c times the difference; it is not sent on the air. It does not help a radio whose real key-up is longer than its `--ptt-on-delay-ms`: that still loses the Hand's first symbols.
+- **Slow radios:** `QRQDELTA_HAND_SLOT_MS` in the environment sets the slot, 1200 to 5000 ms (1500 unset). All of the extra goes to the PTT delay: at 2500 a station may run `--ptt-on-delay-ms` up to 1300. It is a test switch. Every station of a round must run the same value, or slot c is off by c times the difference; it is not sent on the air. It does not help a radio whose real key-up is longer than its `--ptt-on-delay-ms`: that still loses the Hand's first symbols.
 - **The CRC still binds the channel:** a Hand that lands in a neighbour's slot fails there.
 
 **Host commands are unchanged** (docs/arq.md §9). What differs on FM:

@@ -10,7 +10,7 @@ their true identities (so data that decoded under a failed control shows).
     uv run python scripts/loss_study.py --out runs/loss_study.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -24,9 +24,9 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import interference as INTF
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES
+from qrqdelta import interference as INTF
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -179,10 +179,10 @@ def main():
     ap.add_argument("--callee-sends", action="store_true",
                     help="the callee sends the bulk data (default the caller): exercises the caller's replies")
     ap.add_argument("--average-snr", action="store_true",
-                    help="allow SNR against each burst's average power (without DATA2G_PEP_REF_DB)")
+                    help="allow SNR against each burst's average power (without QRQDELTA_PEP_REF_DB)")
     a = ap.parse_args()
     if G.PEP_REF_DB is None and not a.average_snr:
-        ap.error("DATA2G_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as data2g-host "
+        ap.error("QRQDELTA_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as qrq-delta-hf-host "
                  "transmits) or pass --average-snr")
     cells = ([(f[0], float(f[1]), f[2] if len(f) > 2 else None) for f in (x.split(":") for x in a.cells.split(","))]
              if a.cells else [(c, s, None) for c, s in CELLS])

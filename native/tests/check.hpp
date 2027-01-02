@@ -41,7 +41,7 @@ extern "C" __declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned in
 #endif
 #endif
 
-namespace data2g::check {
+namespace qrqdelta::check {
 
 inline int failures = 0;
 inline int checks = 0;
@@ -229,4 +229,4 @@ inline int report(const char* suite) {
     return 1;
 }
 
-}  // namespace data2g::check
+}  // namespace qrqdelta::check

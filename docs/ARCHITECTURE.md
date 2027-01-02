@@ -8,8 +8,8 @@ page is the map. `docs/README.md` lists the other docs.
 
 | Path | What |
 |---|---|
-| `data2g/` | The Python package: the **normative reference** for the on-air format, the receiver and the protocols, and a working station (`data2g-host`). |
-| `native/` | The C++20 / Qt 6 port of the live path: `data2g-host`, `data2g-gui`, `data2g-web`, `data2g-monitor`. Checked against `data2g/`. See `native/README.md`. |
+| `qrqdelta/` | The Python package: the **normative reference** for the on-air format, the receiver and the protocols, and a working station (`qrq-delta-hf-host`). |
+| `native/` | The C++20 / Qt 6 port of the live path: `qrq-delta-hf-host`, `qrq-delta-hf-gui`, `qrq-delta-hf-web`, `qrq-delta-monitor`. Checked against `qrqdelta/`. See `native/README.md`. |
 | `tests/` | The Python suite. Under `pytest --native` the same suite runs on the C++ core. |
 | `tools/` | Generators (`gen_native_tables.py`, `freeze_format.py`), layering checks, build and packaging scripts, `with_native.py`. See `tools/README.md`. |
 | `scripts/` | Studies and the data generators behind every tuned number and committed table. See `scripts/README.md`. |
@@ -71,8 +71,8 @@ next mode (`docs/arq.md` §8).
 
 ## Layers
 
-Python, bottom up; a module imports only those above it (`data2g/__init__.py`
-has the one-line map, `data2g/arq/__init__.py` the ARQ's):
+Python, bottom up; a module imports only those above it (`qrqdelta/__init__.py`
+has the one-line map, `qrqdelta/arq/__init__.py` the ARQ's):
 
 ```
 config                                   on-air constants, bands, SUBMODES
@@ -85,8 +85,8 @@ neural                                   the neural channel estimator (HF OFDM)
 audio, receiver                          the sound card side, the streaming receiver
 arq/ (frames, burst, link, session, modes, predictor, policy, phy, engine)
 kisslink, tnc                            broadcast, the KISS byte codec, PTT
-host                                     data2g-host
-bulk                                     data2g-bulk (one-way text, no ARQ; experimental)
+host                                     qrq-delta-hf-host
+bulk                                     qrq-delta-bulk (one-way text, no ARQ; experimental)
 ```
 
 Off to the side, never on the live path and never ported: `hfchannel` and
@@ -110,8 +110,8 @@ beside, and `app/`, `apps/`, `gui/` on top (`native/README.md`).
 
 ## Python and native
 
-Most modules map one to one: `data2g/X.py` is `native/core/X/X.{hpp,cpp}`,
-namespace `data2g::X`, and each header's first line names its Python file.
+Most modules map one to one: `qrqdelta/X.py` is `native/core/X/X.{hpp,cpp}`,
+namespace `qrqdelta::X`, and each header's first line names its Python file.
 The exceptions:
 
 | Python | Native |
@@ -120,7 +120,7 @@ The exceptions:
 | `waveform/dsp.py` | `core/waveform/dsp`. `core/dsp/` is numpy/scipy, with no Python twin. |
 | `audio.py` | `core/audio/filters` (Decimator, Interpolator, Blanker), `fifo` (Capture, Player), `audio` (device selection), and the backends |
 | `tnc.py` | `core/tnc` (KISS codec); its TCP server is `app/tcp_servers`, PTT `core/rig` |
-| `host.py` | `core/host` (Host); `serve()` is `app/station`; `main()` is `apps/data2g_host.cpp` |
+| `host.py` | `core/host` (Host); `serve()` is `app/station`; `main()` is `apps/qrqdelta_host.cpp` |
 | `config.py` | `core/generated/config.hpp` (generated) and `core/config` (lookups) |
 | `arq/policy.py` | `GearShifter` (the model) and `GearPolicy` (its link.Policy) in `core/arq/policy` |
 | `bulk.py` | none (experimental, Python only) |
@@ -133,17 +133,17 @@ test and ctest.
 ## The parity contract
 
 1. **Python is normative.** A change to the format or the receiver lands in
-   `data2g/` first, then in `native/` with the same names. Studies run on
+   `qrqdelta/` first, then in `native/` with the same names. Studies run on
    Python, which the port must match.
 2. **Frozen data is generated, never edited.** `tools/gen_native_tables.py`
-   writes `native/core/generated/` from `data2g/` (constants, submodes,
+   writes `native/core/generated/` from `qrqdelta/` (constants, submodes,
    constellations, LDPC shifts, polar designs, formats, the outcome model,
    the deflate dictionary). CI runs `--check`, which fails until you
    regenerate after changing a constant or table.
 3. **The whole suite is the port's acceptance test.** `pytest --native`
-   imports `data2g_native` (built by `tools/build_native.sh` into
+   imports `qrqdelta_native` (built by `tools/build_native.sh` into
    `native/build/python`) and, before collecting, replaces about 200
-   `(module, attribute)` pairs in `data2g` with C++-backed versions:
+   `(module, attribute)` pairs in `qrqdelta` with C++-backed versions:
    `tests/native_subs/`, one file per area, each `substitutions(native) ->
    {(module, attr): replacement}`. Every replacement keeps the Python
    signature and falls back to Python for what C++ doesn't have (a spec
@@ -155,7 +155,7 @@ test and ctest.
    fixture gives the Python original of a substituted name.
 5. **Names are part of the contract**, private ones included:
    `sync._raw_stat`, `codes._decoder`, `modem._demod_frames` and others are
-   substitution keys. Renaming one in `data2g/` means renaming it in
+   substitution keys. Renaming one in `qrqdelta/` means renaming it in
    `tests/native_subs/` and usually in `native/bindings/`. Plain `pytest`
    won't notice; `pytest --native` will. The ported modules' docstrings say
    which of their names are substituted.
@@ -172,10 +172,10 @@ it.
 
 | Data | Written by |
 |---|---|
-| `data2g/codes_data/*` | see `data2g/codes_data/README.md` (LDPC shifts, header codes, clip constants, the outcome model, capacity tables, mode thresholds, link abstraction) |
-| `data2g/format/*.npz` | `tools/freeze_format.py`: each submode's interleaver and polar info set, the on-air format proper |
-| `data2g/constellations/*.npy` | `scripts/train_constellation.py --out`, kept after `scripts/retest_constellations.py` |
-| `data2g/arq/zdict.bin` | `scripts/build_zdict.py` |
+| `qrqdelta/codes_data/*` | see `qrqdelta/codes_data/README.md` (LDPC shifts, header codes, clip constants, the outcome model, capacity tables, mode thresholds, link abstraction) |
+| `qrqdelta/format/*.npz` | `tools/freeze_format.py`: each submode's interleaver and polar info set, the on-air format proper |
+| `qrqdelta/constellations/*.npy` | `scripts/train_constellation.py --out`, kept after `scripts/retest_constellations.py` |
+| `qrqdelta/arq/zdict.bin` | `scripts/build_zdict.py` |
 | `config.SUBMODES` | the ladder studies: `scripts/ladder_study.py`, `scripts/prune.py` (`CANDIDATES.md`, written by prune.py, lists the kept candidates) |
 | `scripts/data/measurement_errors.npz` | `scripts/linksim.py export-errors` |
 | `native/core/generated/*` | `tools/gen_native_tables.py` |
@@ -183,7 +183,7 @@ it.
 ## Where to start
 
 - **DSP, sync, equalizer** (`waveform/`, `equalizer.py`, `modem.py`'s
-  receive half): read `data2g/waveform/__init__.py`, then the module.
+  receive half): read `qrqdelta/waveform/__init__.py`, then the module.
   `tests/test_modem.py`, `test_preamble.py`, `test_equalizer.py` and
   `test_receiver.py` pin behaviour; `scripts/sync_floor.py`,
   `scripts/ladder_study.py` and `scripts/loss_study.py` measure it. Port the
@@ -196,13 +196,13 @@ it.
   and `tools/gen_native_tables.py`. The outcome model knows each mode by
   name: retrain it (`docs/outcome-training-data.md`).
 - **The ARQ protocol**: `docs/arq.md` (the spec, with a section-to-file
-  map), `data2g/arq/__init__.py`. `tests/test_arq.py` and
+  map), `qrqdelta/arq/__init__.py`. `tests/test_arq.py` and
   `test_arq_session.py` run stations in lockstep; `scripts/linksim.py` and
   `scripts/phy_session.py` run whole sessions.
 - **The gear shifter and its model**: `arq/policy.py`, `arq/predictor.py`;
   data and training in `docs/outcome-training-data.md`.
 - **Broadcast / KISS**: `docs/broadcast.md`, `kisslink.py`.
-- **One-way text** (`data2g-bulk`, an experiment: unfinished, Python only,
+- **One-way text** (`qrq-delta-bulk`, an experiment: unfinished, Python only,
   its format not frozen): `docs/bulk.md`, `bulk.py`, `tests/test_bulk.py`;
   `scripts/bulk_study.py` measures it.
 - **The host's commands**: `host.py`'s docstring is the command reference;
@@ -218,15 +218,15 @@ uv sync --extra dev [--extra tnc] [--extra train]
 uv run pytest tests -q                    # the reference
 tools/build_native.sh --test              # build native/, ctest, pytest --native
 uv run pytest tests -q --native           # the suite on the C++ core
-uv run data2g-host --help                 # the Python station
-native/build/data2g-host --help           # the C++ one
+uv run qrq-delta-hf-host --help                 # the Python station
+native/build/qrq-delta-hf-host --help           # the C++ one
 python tools/gen_native_tables.py --check && python tools/check_layering.py
 ```
 
-Put `DATA2G_PROFILE=fm` before the pytest and build commands for the FM profile
-(QRQ-Delta's VHF/UHF modem); without it they run HF. The source keeps the
-original project's names (`data2g/`, `DATA2G_*`) so that its improvements can
-be merged.
+Put `QRQDELTA_PROFILE=fm` before the pytest and build commands for the FM profile
+(QRQ-Delta's VHF/UHF modem); without it they run HF. To bring in the
+original project's later changes, whose code has other names, use
+`tools/upstream_names.py merge <commit>` instead of `git merge`.
 
 `--extra tnc` is pyaudio (the Python host's sound card); `--extra train` is
 torch and friends (constellation training, GPU studies). Slow Monte Carlo

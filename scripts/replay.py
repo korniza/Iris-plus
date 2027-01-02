@@ -1,5 +1,5 @@
-"""Replay a session recorded at both ends (data2g.arq.engine.Recorder:
-data2g-host --record-dir, or Engine(record_dir=...)) with exact knowledge
+"""Replay a session recorded at both ends (qrqdelta.arq.engine.Recorder:
+qrq-delta-hf-host --record-dir, or Engine(record_dir=...)) with exact knowledge
 of what was on air.
 
 Every burst one station sent is matched to what the other heard (wall
@@ -23,12 +23,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, modem
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES, is_cpm
-from data2g.config import BANDS
-from data2g.receiver import receive_any
-from data2g.waveform import dsp, ofdm, sync
+from qrqdelta import codes, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES, is_cpm
+from qrqdelta.config import BANDS
+from qrqdelta.receiver import receive_any
+from qrqdelta.waveform import dsp, ofdm, sync
 
 SLACK_S = 3.0  # a burst's end to the receiver's rx event, at most
 

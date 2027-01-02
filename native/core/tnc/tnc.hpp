@@ -1,4 +1,4 @@
-// data2g/tnc.py's KISS byte codec: frames to and from a KISS client's byte
+// qrqdelta/tnc.py's KISS byte codec: frames to and from a KISS client's byte
 // stream. The TCP server is the app's (app/tcp_servers.hpp); what the
 // frames carry over the air is kisslink/.
 #pragma once
@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace data2g::tnc {
+namespace qrqdelta::tnc {
 
 using Bytes = std::vector<std::uint8_t>;
 
@@ -19,7 +19,7 @@ inline constexpr std::size_t KISS_MAX_FRAME = 1u << 16;  // a longer frame is ju
 
 inline constexpr int KISS_DATA = 0x00, KISS_ACKMODE = 0x0C;  // KISS commands (low nibble; the port is the high one)
 inline constexpr int KISS_SETHARDWARE = 0x06;
-// Data2G's extensions ride SETHARDWARE with a subcommand byte first (docs/broadcast.md §5;
+// QRQ-Delta's extensions ride SETHARDWARE with a subcommand byte first (docs/broadcast.md §5;
 // 0x20-0x7E is the text range, MODE, REFS and RXMODE): REF, host to app, a heard burst's
 // reference; RXMODE, host to app, the mode of the burst whose frames follow; RXFROM, host to app,
 // "RXFROM [call]", the sender of the burst whose frames follow, on its group's port.
@@ -52,4 +52,4 @@ private:
     bool esc_ = false, skip_ = false;  // skip_: over-long frame, discarding to the next FEND
 };
 
-}  // namespace data2g::tnc
+}  // namespace qrqdelta::tnc

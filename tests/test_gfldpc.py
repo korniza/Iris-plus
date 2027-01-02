@@ -1,9 +1,9 @@
-"""GF(M) LDPC (data2g.gfldpc) and the CPM data codec through data2g.codes."""
+"""GF(M) LDPC (qrqdelta.gfldpc) and the CPM data codec through qrqdelta.codes."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, cpm, gfldpc
+from qrqdelta import codes, cpm, gfldpc
 
 SPECS = list(cpm.SPECS.values())
 

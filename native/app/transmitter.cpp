@@ -20,7 +20,7 @@
 #include "generated/config.hpp"
 #include "rig/backend.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 Transmitter::Transmitter(audio::PlaybackFifo& play, int rate, double gain, rig::Keyer::Ptt ptt,
                          rig::Keyer::MustRelease must_release, double off_delay_s, std::function<void(bool)> on_ptt,
@@ -187,4 +187,4 @@ void Transmitter::run() {
     }
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

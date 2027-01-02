@@ -1,6 +1,6 @@
-# data2g-web browser tests
+# qrq-delta-hf-web browser tests
 
-`web.test.js` drives data2g-web's page (`native/web/index.html`) in Chromium
+`web.test.js` drives qrq-delta-hf-web's page (`native/web/index.html`) in Chromium
 through [Playwright](https://playwright.dev). It holds the page to
 `docs/ui-guidelines.md`:
 - QRQ-Delta's name and logo, in either profile
@@ -18,27 +18,27 @@ test) and its Files tab (`docs/files.md`), in English and in Greek. It needs
 an FM build; `SHOTS=dir` saves a picture of each screen there. `web.test.js`
 is written for an HF build: on an FM one, six of its tests fail.
 
-Each run starts its own data2g-web, with a temporary config, free ports and
+Each run starts its own qrq-delta-hf-web, with a temporary config, free ports and
 audio from a named pipe. The tests write the audio at real time: silence, or
 full-scale noise when one needs CLIP. They need a POSIX system for `mkfifo`.
 They are not run in CI yet.
 
 ## Running
 
-Build data2g-web first (`tools/build_native.sh`, or any build with
-`DATA2G_BUILD_HOST=ON`). Then, from this folder:
+Build qrq-delta-hf-web first (`tools/build_native.sh`, or any build with
+`QRQDELTA_BUILD_HOST=ON`). Then, from this folder:
 
     npm ci                        # Playwright, as package-lock.json pins it
     npx playwright install chromium
     npm test
 
-`DATA2G_WEB=/path/to/data2g-web` tests another build than
-`native/build/data2g-web`. Where Playwright and its Chromium are already
+`QRQDELTA_WEB=/path/to/qrq-delta-hf-web` tests another build than
+`native/build/qrq-delta-hf-web`. Where Playwright and its Chromium are already
 installed globally, as in Claude Code's cloud sessions, skip the first two
 steps and run `node --test web.test.js` directly.
 
 A failure prints the step and what the page showed instead. A test that
-times out waiting for `nav` couldn't log in: data2g-web refuses logins for a
+times out waiting for `nav` couldn't log in: qrq-delta-hf-web refuses logins for a
 second after a wrong password, which the first test checks and then waits out.
 
 ## Why Playwright, and why plain Node

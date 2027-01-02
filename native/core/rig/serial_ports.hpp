@@ -4,13 +4,13 @@
 //
 // Linux reads sysfs; Windows asks SetupAPI for the port class; macOS the
 // IORegistry. Android has its own list (rig/android/androidrig.hpp).
-// Part of data2g_core, as cm108.hpp: no libhamlib.
+// Part of qrqdelta_core, as cm108.hpp: no libhamlib.
 #pragma once
 
 #include <string>
 #include <vector>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 struct SerialPort {
     std::string device;  // what a setting saves: /dev/serial/by-id/... or /dev/ttyUSB0, COM5, /dev/cu.usbserial-10
@@ -22,4 +22,4 @@ struct SerialPort {
 // `sysfs` and `dev` are the mounts, for the tests; unused off Linux.
 std::vector<SerialPort> find_serial_ports(const std::string& sysfs = "/sys", const std::string& dev = "/dev");
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

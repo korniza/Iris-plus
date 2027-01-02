@@ -14,7 +14,7 @@
 #include "arq/modes.hpp"
 #include "host/host.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using arq::Engine;
 
 namespace {
@@ -75,7 +75,7 @@ void commands() {
     for (const char* line : {"VERSION", "mycall k2xyz K2XYZ-1", "LISTEN CQ", "LISTEN on", "BW1200", "CHAT OFF", "PUBLIC ON",
                              "FOO", "   ", "LISTEN", "CQFRAME K2XYZ 9999", "CONNECT W1AW"})
         h.command(line);
-    const std::vector<std::string> want = {"VERSION Data2G " DATA2G_VERSION, "OK", "REGISTERED K2XYZ", "REGISTERED K2XYZ-1", "OK", "OK", "OK",
+    const std::vector<std::string> want = {"VERSION Data2G " QRQDELTA_VERSION, "OK", "REGISTERED K2XYZ", "REGISTERED K2XYZ-1", "OK", "OK", "OK",
                                            "OK", "OK", "WRONG", "WRONG", "WRONG", "WRONG"};
     check::is_true(h.out_cmd == want, "replies");
     check::equal(e.call(), std::string("K2XYZ"), "MYCALL: first call");
@@ -184,7 +184,7 @@ void txpower() {
     check::current_step = "TXPOWER";
     Engine e("W1AW", seeded(5));
     host::Host h(e);
-    h.command("TXPOWER");  // Data2G only
+    h.command("TXPOWER");  // QRQ-Delta only
     h.command("DATA2G ON");
     for (const char* line : {"TXPOWER", "TXPOWER -1.2", "TXPOWER", "TXPOWER -60.1", "TXPOWER 0.1", "TXPOWER abc", "TXPOWER nan",
                              "TXPOWER 1 2", "TXPOWER 1x", "TXPOWER"})

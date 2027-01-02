@@ -13,7 +13,7 @@
 #include "arq/link.hpp"  // set_log_sink
 #include "log_file.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 std::atomic<int> g_level{INFO};
 
@@ -111,7 +111,7 @@ void set_log_file(const std::filesystem::path& dir, const std::string& stem, std
         }
         g_file = std::move(file);  // on an error too: it tries again the next day
     }
-    if (error.empty()) log_line(INFO, config::brand("Data2G " DATA2G_VERSION ", logging to ") + where);
+    if (error.empty()) log_line(INFO, config::brand("QRQ-Delta " QRQDELTA_VERSION ", logging to ") + where);
     else log_line(WARNING, error);
 }
 
@@ -166,4 +166,4 @@ void quit_on_signals() {
 
 bool quit_requested() { return g_quit; }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

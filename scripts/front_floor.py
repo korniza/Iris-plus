@@ -128,7 +128,7 @@ Found (2026-11-28, next at ee34886, 400 trials a point, seeds 375000..375399;
   the waveform's length changes the fading draw.)
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -139,9 +139,9 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import data2g
-from data2g import codes, config, cpm, hfchannel, modem, receiver
-from data2g.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
+import qrqdelta
+from qrqdelta import codes, config, cpm, hfchannel, modem, receiver
+from qrqdelta.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
 
 REACH_HZ = 150.0
 NOISE_S = 600  # a front's /thr threshold: its highest score on this much noise
@@ -233,7 +233,7 @@ GATE_HEADERS = [("u16", 12), ("u16", 16), ("u16", 20), ("u32", 24), ("u32", 32),
                 ("c16", 24)]
 
 
-# the code arm: a real header code behind the gated front, CRC-aided polar (data2g.polar) with SCL list L, bit LLRs
+# the code arm: a real header code behind the gated front, CRC-aided polar (qrqdelta.polar) with SCL list L, bit LLRs
 # from cpm's square-law tone metric (BICM, Gray). The receiver takes the first list path whose CRC passes, so a
 # list of L tries L CRCs: C = 8 + log2(L) keeps noise's false accepts at the gate's CRC-8 rate (its threshold).
 # L = 0: a random binary linear code (seeded, systematic-free) read by exhaustive symbol-wise ML over all 2^(k+8)
@@ -271,7 +271,7 @@ def _lin_tones(k: int, nh: int, m: int) -> tuple:
 
 
 def code_trial(key, thr, chan, snr, seed):
-    from data2g import codes, polar
+    from qrqdelta import codes, polar
 
     name, nh, k, L = key
     c = 8 + int(np.log2(L)) if L else 8
@@ -556,7 +556,7 @@ def main():
     ap.add_argument("--kinds", nargs="+", default=["front", "hdr", "ofdm", "cpm"])
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
 
     sets = []
     with Pool(a.jobs) as pool:

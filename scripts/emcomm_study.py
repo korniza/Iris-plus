@@ -17,13 +17,13 @@ It is a study prototype, not the product. Arms (ARMS), each adding to the last:
     poll     fast + the base asks each station in turn (no contention), its next
              round acknowledging; a deputy takes over if the base goes silent
 
-    DATA2G_PROFILE=fm python scripts/emcomm_study.py run [--only quake fire] [--seeds 1 2 3]
-    DATA2G_PROFILE=fm python scripts/emcomm_study.py report
+    QRQDELTA_PROFILE=fm python scripts/emcomm_study.py run [--only quake fire] [--seeds 1 2 3]
+    QRQDELTA_PROFILE=fm python scripts/emcomm_study.py report
 """
 
 import os
 
-for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "DATA2G_THREADS"):
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "QRQDELTA_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import argparse

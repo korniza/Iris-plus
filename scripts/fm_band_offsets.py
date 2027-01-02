@@ -5,7 +5,7 @@ same channel draws (static, a few seeds) and CNRs carry a QPSK burst on each
 band at the station's drive; the median of snr_est(band) - snr_est(f55),
 synced bursts below each band's SNR ceiling (CNR <= MAX_CNR).
 
-    DATA2G_PROFILE=fm python scripts/fm_band_offsets.py [--workers 2]
+    QRQDELTA_PROFILE=fm python scripts/fm_band_offsets.py [--workers 2]
 """
 
 import os
@@ -32,10 +32,10 @@ TRIALS = 6
 
 def job(args):
     radio, band = args
-    from data2g import audio, modem
-    from data2g import fmchannel as F
-    from data2g.arq import phy as PHY
-    from data2g.config import FS
+    from qrqdelta import audio, modem
+    from qrqdelta import fmchannel as F
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.config import FS
 
     spec = L.spec_of(MODES[band])
     out = {}

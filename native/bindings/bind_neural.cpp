@@ -1,9 +1,9 @@
-// data2g.neural over native/core/neural.
+// qrqdelta.neural over native/core/neural.
 #include "convert.hpp"
 #include "modem_dicts.hpp"
 #include "neural/neural.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_neural(py::module_& m) {
     auto n = m.def_submodule("neural");
@@ -20,4 +20,4 @@ void bind_neural(py::module_& m) {
     }, py::arg("r"), py::arg("audio"), py::arg("setting"));
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

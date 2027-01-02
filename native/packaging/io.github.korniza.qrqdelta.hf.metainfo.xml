@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata. The id must match the .desktop file's basename.
+     No project_license yet: the repository has no LICENSE file. -->
+<component type="desktop-application">
+  <id>io.github.korniza.qrqdelta.hf</id>
+  <metadata_license>CC0-1.0</metadata_license>
+
+  <name>QRQ-Delta HF</name>
+  <summary>Data modem for HF radio</summary>
+
+  <description>
+    <p>
+      QRQ-Delta is an HF data modem: OFDM bursts with LDPC and polar codes,
+      adaptive submodes and a selective-repeat ARQ. It offers VARA-compatible
+      command and data ports, so Winlink clients such as Pat can use it, and
+      a KISS port.
+    </p>
+    <p>
+      It runs through a soundcard and keys the radio through Hamlib. An
+      amateur radio licence is required to transmit.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.korniza.qrqdelta.hf.desktop</launchable>
+
+  <categories>
+    <category>Network</category>
+    <category>HamRadio</category>
+  </categories>
+
+  <developer id="io.github.korniza">
+    <name>Andrew Rodland</name>
+  </developer>
+
+  <url type="homepage">https://github.com/korniza/QRQ-Delta</url>
+  <url type="bugtracker">https://github.com/korniza/QRQ-Delta/issues</url>
+
+  <provides>
+    <binary>qrq-delta-hf</binary>
+  </provides>
+
+  <releases>
+    <release version="0.0.1" type="development" date="2026-10-02">
+      <description>
+        <p>First packaged build of the native application.</p>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+</component>

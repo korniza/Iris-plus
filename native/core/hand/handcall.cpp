@@ -15,7 +15,7 @@
 #include "util/sha256.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::handcall {
+namespace qrqdelta::handcall {
 namespace {
 
 constexpr std::array<int, 2> CODED = {324, 162};
@@ -200,4 +200,4 @@ std::optional<Received> receive(std::span<const double> x, const cpm::Lock& lock
     return std::nullopt;
 }
 
-}  // namespace data2g::handcall
+}  // namespace qrqdelta::handcall

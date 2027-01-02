@@ -1,8 +1,8 @@
 // The rig's settings as plain types: HamlibConfig and its enums, the model
 // numbers, and each enum's spelling in the options and saved settings
-// (SSTVAE's lowercase ones). Part of data2g_core and needs no libhamlib, so
+// (SSTVAE's lowercase ones). Part of qrqdelta_core and needs no libhamlib, so
 // app/ and gui/ can build and check a configuration in any build; the
-// backend that uses one is rig/hamlib/hamlib.hpp (data2g_rig).
+// backend that uses one is rig/hamlib/hamlib.hpp (qrqdelta_rig).
 #pragma once
 
 #include <array>
@@ -11,7 +11,7 @@
 #include <string>
 #include <string_view>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // No CAT rig: PTT only (DTR/RTS on a port of its own, a CM108) or none at
 // all. Hamlib's RIG_MODEL_NONE, which no backend answers to.
@@ -145,4 +145,4 @@ struct HamlibConfig {
     bool operator==(const HamlibConfig&) const = default;
 };
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

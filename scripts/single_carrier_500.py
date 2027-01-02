@@ -9,7 +9,7 @@ seeds nothing was tuned on. Trials are single_carrier_study's (PEP SNR, the same
     python -m scripts.single_carrier_500 false --hours 1                         # false locks, streamed
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -25,9 +25,9 @@ import numpy as np  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import single_carrier_study as S  # noqa: E402
-from data2g import codes, front, modem  # noqa: E402
-from data2g import singlecarrier as sc  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, front, modem  # noqa: E402
+from qrqdelta import singlecarrier as sc  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 CHANNELS = ("awgn", "mpg", "mpp", "mpd", "nvis-d")
 FADES = {"awgn": 100, "mpg": 200, "mpp": 200, "mpd": 200, "nvis-d": 100}
@@ -147,7 +147,7 @@ CHUNK_S = 300.0
 
 def audio(kind: str, seed: int) -> np.ndarray:
     """CHUNK_S of noise at 0.1, or with bursts end to end, most with a gap, no fronts, each through its own fade at 5 to 30 dB PEP."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     rng = np.random.default_rng(seed)
     y = rng.normal(size=int(CHUNK_S * FS)) * 0.1
@@ -168,7 +168,7 @@ def audio(kind: str, seed: int) -> np.ndarray:
 def false_one(job):
     """kind: noise, n10 (its bursts, which this receiver does not look for: every one is data to the word search), n10-session (it does,
     as in a session), sc5 (the modes' own data, their openings cut off)."""
-    from data2g.receiver import Receiver
+    from qrqdelta.receiver import Receiver
 
     kind, seed = job
     accept = modem.Accept.of()

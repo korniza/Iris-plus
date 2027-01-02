@@ -1,4 +1,4 @@
-// data2g/host.py's Host: VARA command semantics over an arq::Engine. No
+// qrqdelta/host.py's Host: VARA command semantics over an arq::Engine. No
 // sockets, no audio (those are the app's: app/station.cpp runs the loop,
 // app/tcp_servers.hpp the command, data and KISS ports). command()
 // and data_in() take the client's side; after_step() collects what goes
@@ -13,7 +13,7 @@
 // SN (-> SN snr, the session peer's last burst decoded; WRONG before one),
 // TUNE ? (-> TUNE dB, the output volume) and TUNE OFF (OK: no tune tone),
 // CLEANTXBUFFER (host.py's Host._clean), DATA2G ON|OFF (a client that knows
-// Data2G: plain VARA BUFFER, CLEANTXBUFFER reports host byte offsets, data
+// QRQ-Delta: plain VARA BUFFER, CLEANTXBUFFER reports host byte offsets, data
 // before CONNECTED dropped; off again when the client goes), and IGNORED's
 // settings; broadcast (docs/broadcast.md): BCAST OPEN group
 // [FROM call], BCAST CLOSE n, BCAST MODE n [AUTO] [DUP] mode, MODES. Replies OK /
@@ -39,9 +39,9 @@
 
 #include "arq/engine.hpp"
 
-namespace data2g::host {
+namespace qrqdelta::host {
 
-inline constexpr std::string_view VERSION = "Data2G " DATA2G_VERSION;  // data2g.__version__ in host.py
+inline constexpr std::string_view VERSION = "Data2G " QRQDELTA_VERSION;  // qrqdelta.__version__ in host.py
 inline constexpr double ALIVE_S = 60.0;          // IAMALIVE on the command port this often, as VARA does
 inline constexpr double BUFFER_REPEAT_S = 30.0;  // a nonzero BUFFER is repeated this often
 inline constexpr double VOLUME_MIN_DB = -60.0, VOLUME_MAX_DB = 0.0;  // TXPOWER's range: the GUI's output volume. Above 0 only clips
@@ -55,7 +55,7 @@ struct Addr {
 // ACCEPT's [host]:port, or nullopt.
 std::optional<Addr> parse_addr(std::string_view s, std::string_view default_host = "127.0.0.1");
 
-// VARA settings a client may send that have no Data2G meaning (yet): OK, logged.
+// VARA settings a client may send that have no QRQ-Delta meaning (yet): OK, logged.
 bool ignored(std::string_view cmd);
 // BW500 -> 0, BW1200 -> 1, BW2300/BW2750 -> 2; nullopt: not a BW command.
 std::optional<int> bw_cap(std::string_view cmd);
@@ -96,7 +96,7 @@ public:
     // false: the owner sends PTT ON/OFF itself, when the rig is keyed and released (the engine's PTT runs ahead of both)
     bool announce_ptt = true;
     std::optional<int> buffer_credit;
-    bool data2g = false;               // DATA2G ON
+    bool qrqdelta = false;               // DATA2G ON
     double output_volume = 0.0;        // dB, TXPOWER: the owner applies it
     std::vector<std::string> out_cmd;  // lines for the command port, without CR
     std::vector<std::string> out_kiss_refs;  // REF lines for the KISS port's REFS ON clients, ahead of the burst's frames
@@ -134,4 +134,4 @@ private:
     double alive_ = 0.0;                      // engine time of the last IAMALIVE
 };
 
-}  // namespace data2g::host
+}  // namespace qrqdelta::host

@@ -1,10 +1,10 @@
-"""data2g.waveform.ofdm: symbols through passband and back."""
+"""qrqdelta.waveform.ofdm: symbols through passband and back."""
 
 import numpy as np
 
-from data2g.config import NC, NCP, NSYM
-from data2g.waveform import ofdm
-from data2g.waveform.dsp import to_baseband
+from qrqdelta.config import NC, NCP, NSYM
+from qrqdelta.waveform import ofdm
+from qrqdelta.waveform.dsp import to_baseband
 
 
 def test_symbol_loopback_via_baseband():

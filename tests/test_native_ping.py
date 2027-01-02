@@ -1,12 +1,12 @@
-"""Native parity of the FM ping and its sounding probe (data2g.arq.ping, data2g.arq.probe; native/core/arq/ping, probe)."""
+"""Native parity of the FM ping and its sounding probe (qrqdelta.arq.ping, qrqdelta.arq.probe; native/core/arq/ping, probe)."""
 
 import numpy as np
 import pytest
 
-from data2g import config, fmchannel
-from data2g.arq import ping as PG
-from data2g.arq import probe as PR
-from data2g.config import FS
+from qrqdelta import config, fmchannel
+from qrqdelta.arq import ping as PG
+from qrqdelta.arq import probe as PR
+from qrqdelta.config import FS
 
 pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM only")
 

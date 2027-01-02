@@ -15,8 +15,8 @@ sys.path.insert(0, path)
 from sstvae.modem import ofdm as s_ofdm  # noqa: E402
 from sstvae.modem import dsp as s_dsp  # noqa: E402
 
-from data2g.config import CLIP_HEADROOM_DB, NC  # noqa: E402
-from data2g.waveform import dsp, ofdm  # noqa: E402
+from qrqdelta.config import CLIP_HEADROOM_DB, NC  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm  # noqa: E402
 
 
 def test_pilot_and_preamble_identical():

@@ -28,7 +28,7 @@
 #include "app/photo.hpp"
 #include "widgets.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 namespace {
 
@@ -633,4 +633,4 @@ void FilesPage::open_folder(const QString& path) {
         QMessageBox::warning(this, tr("Open folder"), tr("Can't open the folder:\n%1").arg(QDir::toNativeSeparators(dir)));
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

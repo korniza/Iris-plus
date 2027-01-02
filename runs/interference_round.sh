@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
 REC=/home/andrew/code/Data2G/recordings
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 SD="$PY tools/with_native.py scripts/session_data.py --jobs 16"
 
@@ -25,11 +25,11 @@ date
 for set in clean intf; do
   flag=""; [ $set = intf ] && flag="--interference"
   # the installed model drives the sessions, as in the earlier rounds (with its one offset)
-  DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --sessions 2900 --first 3000000 \
+  QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --sessions 2900 --first 3000000 \
     --out runs/session_data_ir_$set.csv > runs/session_data_ir_$set.log 2>&1
-  DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --slow --sessions 800 --first 3100000 \
+  QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --slow --sessions 800 --first 3100000 \
     --out runs/session_data_ir_${set}_slow.csv > runs/session_data_ir_${set}_slow.log 2>&1
-  DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --high --sessions 1200 --first 3200000 \
+  QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 $T1 $SD $flag --high --sessions 1200 --first 3200000 \
     --out runs/session_data_ir_${set}_high.csv > runs/session_data_ir_${set}_high.log 2>&1
   date
 done
@@ -55,7 +55,7 @@ date
 for m in A B C; do
   for set in c9 c12 ci; do
     cells=$C9; [ $set = c12 ] && cells=$C12; [ $set = ci ] && cells=$CI
-    DATA2G_LOGIT_OFFSETS= DATA2G_OUTCOME_MODEL=runs/outcome_ir$m.npz $T1 $PY tools/with_native.py scripts/loss_study.py \
+    QRQDELTA_LOGIT_OFFSETS= QRQDELTA_OUTCOME_MODEL=runs/outcome_ir$m.npz $T1 $PY tools/with_native.py scripts/loss_study.py \
       --out runs/loss_ir${m}_$set.csv --seeds 12 --horizon 600 --jobs 16 --policy shift+cpm --cells $cells \
       --recordings $REC > runs/loss_ir${m}_$set.log 2>&1
     date

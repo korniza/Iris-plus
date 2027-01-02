@@ -28,7 +28,7 @@
 #include "settings_dialog.hpp"
 #include "widgets.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 namespace {
 constexpr double KEY_S = 2.0;  // long enough to look at the radio
@@ -407,4 +407,4 @@ void SetupWizard::next() {
     }
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

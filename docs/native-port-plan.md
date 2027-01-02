@@ -6,7 +6,7 @@ Approved 2026-10-02 with all four recommendations, plus two tweaks (more
 threads where they cut latency; Android kept possible). Based on master
 157ca38.
 
-TLDR: port the live path (`data2g/` minus the torch and channel modules,
+TLDR: port the live path (`qrqdelta/` minus the torch and channel modules,
 about 7.9k lines) to C++20 / Qt 6 under `native/`, using SSTVAE's stack and
 lifting its code where the waveform is shared. Python stays the normative
 reference and the home of every study. Parity is checked the SSTVAE way:
@@ -14,7 +14,7 @@ golden vectors plus `pytest --native`, which runs the existing suite with C++
 functions substituted in.
 
 Decisions (approved 2026-10-02):
-1. Same repo, `native/` beside `data2g/`.
+1. Same repo, `native/` beside `qrqdelta/`.
 2. Lift SSTVAE `native/` code by copying, not a shared library.
 3. Rig control: bundled Hamlib as in SSTVAE (model 2 still reaches an
    external rigctld), from Phase 3. Until then, the rigctld TCP client.
@@ -97,13 +97,13 @@ Same as SSTVAE unless noted.
 | Data files | generated C++ tables compiled into `core/` (see "Android stays possible"); `npy.hpp` only in tests | `tools/gen_data_tables.py` |
 | Tests | hand-rolled `check.hpp` + ctest | lift |
 | Parity | pybind11 module | lift the pattern from `bindings/module/` |
-| GUI | Qt Widgets, optional (`DATA2G_BUILD_GUI=AUTO`) | pattern from `gui/` |
+| GUI | Qt Widgets, optional (`QRQDELTA_BUILD_GUI=AUTO`) | pattern from `gui/` |
 
 No Eigen, no BLAS. The matrices (header ML correlation, LMMSE, MLP 28x64x64x96)
 are small enough for plain loops.
 
-Headless: `data2g-host` is a QCoreApplication with the same CLI as host.py
-`main`. It links no Widgets. `data2g-gui` is a second executable over the same
+Headless: `qrq-delta-hf-host` is a QCoreApplication with the same CLI as host.py
+`main`. It links no Widgets. `qrq-delta-hf-gui` is a second executable over the same
 core.
 
 ## Threads
@@ -152,15 +152,15 @@ gets all 4: its first LDPC pass on a 39-codeword burst halves).
 Status 2026-10-02: the pool landed (`core/util/pool`). Fixed threads, one
 job at a time (a second caller, or a nested call, runs inline),
 `parallel_for` over indices whose arithmetic never depends on the thread.
-Size: `pool::set_threads`, `data2g-host --threads N`, `DATA2G_THREADS`
+Size: `pool::set_threads`, `qrq-delta-hf-host --threads N`, `QRQDELTA_THREADS`
 (`tools/with_native.py` sets 1, so forked study workers don't
-oversubscribe), `data2g_native.set_threads`. Used by LDPC (codewords within
+oversubscribe), `qrqdelta_native.set_threads`. Used by LDPC (codewords within
 each iteration; the batch still stops together), polar (rows),
 `equalizer::refine` (data rows, then frames) and the sync CFO grid (only
 from 6000 samples: a StreamDetector hop went 1.2 -> 0.55 ms at +15% CPU,
 every 250 ms per band, so hops stay serial). `test_pool` checks every
 part bit for bit at sizes 1, 2, 4 and 8 (LDPC posteriors, a whole receive
-and DD decodes included), clean under TSan (`-DDATA2G_TSAN=ON`).
+and DD decodes included), clean under TSan (`-DQRQDELTA_TSAN=ON`).
 
 Falling behind: drop and log at some point, rather than use unlimited
 memory. Status 2026-10-02, every queue on the live path:
@@ -232,14 +232,14 @@ Sized like SSTVAE: volume, what verifies it, what needs you.
 - Needs you for: decisions 1-4.
 
 Status 2026-10-02: met on Linux.
-- `native/`: `data2g_core` (codes: CRC-16/24/32, `with_crc`, PN9
+- `native/`: `qrqdelta_core` (codes: CRC-16/24/32, `with_crc`, PN9
   scrambler, scramble seeds, frozen interleavers and polar info sets),
-  `test_codes` (known answers, no Python), the `data2g_native` module.
+  `test_codes` (known answers, no Python), the `qrqdelta_native` module.
 - `tools/gen_native_tables.py` writes `native/core/generated/config.hpp`
   (constants, 4 bands, 42 submodes with derived sizes) and `format.cpp`
   (interleavers, info sets); `--check` runs in `build_native.sh` and in
   `test_native_parity.py`.
-- `pytest --native`: 5 substitutions in `data2g.codes`; 438 fast tests pass,
+- `pytest --native`: 5 substitutions in `qrqdelta.codes`; 438 fast tests pass,
   as without it. `test_native_parity.py`: 47 direct comparisons.
 - ASan/UBSan build clean. `check_layering.py` in place.
 - Package-data fix landed.
@@ -278,7 +278,7 @@ Status 2026-10-02: met.
   equal (FFT- and libm-bound). See "Performance follow-ups".
 - Paired check: `scripts/loss_study.py` (real-modem sessions) instead of
   the ladder, whose simulator decodes with torch, not the live receiver.
-  Default 5 cells, 12 seeds x 600 s, `shift+cpm`, `DATA2G_PEP_REF_DB=5`,
+  Default 5 cells, 12 seeds x 600 s, `shift+cpm`, `QRQDELTA_PEP_REF_DB=5`,
   DD budget infinite on both sides (`tools/with_native.py --dd-budget inf
   --skip arq`; the study reaches into Session internals). All 5643 burst
   rows identical; wall time 199 s Python, 78 s C++ (6 workers).
@@ -293,7 +293,7 @@ modes, engine, recorder.
 - Volume: 2.6k lines.
 - Verified by: test_arq*, test_engine under `--native`; two C++ engines and
   mixed C++/Python engines through the simulated channel; a paired loss study
-  with `DATA2G_PEP_REF_DB` set. The ARQ state-agreement fuzz (loss plus
+  with `QRQDELTA_PEP_REF_DB` set. The ARQ state-agreement fuzz (loss plus
   duplication) runs on the mixed pair.
 - Needs you for: nothing.
 
@@ -339,20 +339,20 @@ Status 2026-10-02: device layer landed (no host yet).
   0, Decimator on the capture thread), device selection, Decimator /
   Interpolator / Blanker. Tested against a fake card (`test_audio`), clean
   under TSan; parity in `test_native_audio.py` and `--native` substitutions.
-- `core/audio/qt/` -> `data2g_audio_qt` (`DATA2G_BUILD_QTAUDIO`), and
-  `data2g-audio-check` (list devices, tone loop; not in CI).
+- `core/audio/qt/` -> `qrqdelta_audio_qt` (`QRQDELTA_BUILD_QTAUDIO`), and
+  `qrq-delta-audio-check` (list devices, tone loop; not in CI).
 - `core/rig/`: SSTVAE's RigController (plus poll interval 0 = key only) and
   a Keyer (key, lead, drain, off delay, unkey). `core/rig/hamlib/` ->
-  `data2g_rig` (`DATA2G_BUILD_RIG`, Hamlib 4.7.2 pinned via
+  `qrqdelta_rig` (`QRQDELTA_BUILD_RIG`, Hamlib 4.7.2 pinned via
   `cmake/hamlib.cmake`); `test_rig_hamlib` keys a spawned `rigctld -m 1`
   through model 2.
 
-Status 2026-10-02: headless host landed (`data2g-host`, not yet on air).
+Status 2026-10-02: headless host landed (`qrq-delta-hf-host`, not yet on air).
 - `core/host/`: host.py's Host (commands, notifications, BUFFER credit).
   `test_native_host.py` runs a scripted pair with the Python and the C++
   Host over the same engines: every line and byte identical. `--native`
   substitutes it (test_host, test_engine).
-- `apps/data2g_host.cpp`: host.py main's flags, plus `--decode-worker`
+- `apps/qrqdelta_host.cpp`: host.py main's flags, plus `--decode-worker`
   (default on) and `--audio-io pipe:IN,OUT`. Threads: main (Qt loop, TCP
   ports), engine (capture -> step, hands bursts to the transmit thread),
   transmit (Keyer, playback FIFO), decode worker (session stage and the
@@ -370,7 +370,7 @@ Status 2026-10-02: SSTVAE's full Hamlib settings, not only model 2.
   mic/data keying, mode on connect, timeout, retries), `list_models()` /
   `model_info()` (with the port type) and the trace sink. Not lifted:
   `serial_defaults()` (only SSTVAE's Android bridge uses it).
-- data2g-host: `--rig-model`, `--rig-device`, `--rig-baud`,
+- qrq-delta-hf-host: `--rig-model`, `--rig-device`, `--rig-baud`,
   `--rig-{data-bits,stop-bits,parity,handshake,dtr,rts}`, `--ptt-method`,
   `--ptt-device`, `--ptt-audio`, `--rig-mode`, `--rig-timeout-ms`,
   `--rig-retries`, `--rig-poll-interval` (default 0: key only),
@@ -394,27 +394,27 @@ Status 2026-10-02: SSTVAE's full Hamlib settings, not only model 2.
 Status window and settings dialog over the same core. Exit: you use it for a
 session.
 
-Status 2026-10-02: `data2g-gui` landed (not yet used for a session).
-- `app/station.*` (`data2g_station`, Qt Core + Network): the options, the
+Status 2026-10-02: `qrq-delta-hf-gui` landed (not yet used for a session).
+- `app/station.*` (`qrqdelta_station`, Qt Core + Network): the options, the
   servers, the engine thread, audio and PTT, moved out of
-  `apps/data2g_host.cpp`. Both apps run it; data2g-host's CLI and output
+  `apps/qrqdelta_host.cpp`. Both apps run it; qrq-delta-hf-host's CLI and output
   are unchanged. It also keeps what a front end polls: link snapshot
   (after every block), burst log (`Engine::set_on_burst`), PTT, BUSY,
   audio counters, a 4096-sample tap of the 8 kHz input.
 - Found on the way: a `Port`/`KissServer` destroyed with a client still
   connected ran its disconnect handler on destroyed members (heap
-  corruption on a GUI restart; at exit in data2g-host). Fixed.
-- `gui/` (`DATA2G_BUILD_GUI` AUTO/ON/OFF; needs Widgets, Network,
+  corruption on a GUI restart; at exit in qrq-delta-hf-host). Fixed.
+- `gui/` (`QRQDELTA_BUILD_GUI` AUTO/ON/OFF; needs Widgets, Network,
   Multimedia): waterfall and level meter lifted from SSTVAE (0-4 kHz,
   a row per new engine block), link state, mode and width, BUSY/PTT,
   throughput over `--stats-interval`, burst log, audio counters. The
-  settings dialog persists to QSettings; data2g-host's flags override
+  settings dialog persists to QSettings; qrq-delta-hf-host's flags override
   it per run; OK with changes restarts the station (each run records to
   its own directory).
 - `test_gui` (ctest, offscreen, pipe audio): a CQ burst from a second
   Engine lands in the burst log, mode and BUSY follow, LISTEN ON shows
   listening, a restart re-listens; settings round-trip through QSettings
-  and the dialog. Writes `native/build/data2g_gui_shot.png`.
+  and the dialog. Writes `native/build/qrqdelta_gui_shot.png`.
 - `check_layering.py`: Qt Widgets only under `gui/`.
 - Settings dialog: Station and Rig tabs. The Rig tab is SSTVAE's: model
   picker with search (`list_models`), device and serial fields shown only
@@ -426,7 +426,7 @@ Status 2026-10-02: `data2g-gui` landed (not yet used for a session).
   frequency only when the poll is on.
 
 Status 2026-10-04: promiscuous monitor (`core/monitor`).
-- `data2g-monitor`: receive only (no TX, output device or rig). A sound
+- `qrq-delta-monitor`: receive only (no TX, output device or rig). A sound
   card, or raw float32 at 8 kHz from a file, pipe or stdin. Every burst
   heard goes to stdout as a dump: header, then payloads as text (`<AB>`
   escapes) or `--hex` (xxd-style).
@@ -483,8 +483,8 @@ Status 2026-10-02: written, not yet run on GitHub (CI minutes not approved).
   zlib (`native/cmake/zlib.cmake`).
 - Signing: add the SSTVAE-named secrets (AZURE_*, BUILD_CERTIFICATE_BASE64,
   P12_PASSWORD, KEYCHAIN_PASSWORD, APPLE_ID, APPLE_PASSWORD), then set the
-  repository variable `DATA2G_REQUIRE_SIGNING=1`. A release requires them.
-- Publisher strings in `data2g.rc.in` / `installer.nsi` are placeholders
+  repository variable `QRQDELTA_REQUIRE_SIGNING=1`. A release requires them.
+- Publisher strings in `qrq-delta.rc.in` / `installer.nsi` are placeholders
   until the certificate subject is known; no LICENSE file yet, so packages
   ship none and the metainfo names no project_license.
 
@@ -550,7 +550,7 @@ Portability notes:
   3 of 2261 points; `test_capacity_and_effective_mi` is exact on linux
   x86-64 and 1e-15 relative elsewhere.
 - Windows: a test executable linking libhamlib needs its DLLs beside it
-  (`data2g_rig_rpath` copies them). Missing, the loader fails before
+  (`qrqdelta_rig_rpath` copies them). Missing, the loader fails before
   main and ctest shows a silent timeout (`test_gui`, CI round 3). Windows
   also refuses to delete an open file (`test_audio`'s `remove_all`).
 - `test_native_host_e2e.py` (named pipes) runs on macOS arm64 and Linux
@@ -616,14 +616,14 @@ Kept:
   AWGN/MPP/MPD waterfalls and floors: 11 vs 13 codewords lost by one side
   only, of 61.5k errors; the same iterations to converge). It gives up
   the bitwise match with Python: `ldpc::set_exact_phi` or
-  `DATA2G_EXACT_PHI` brings `phi_all` back (the bitwise test, paired
+  `QRQDELTA_EXACT_PHI` brings `phi_all` back (the bitwise test, paired
   native/Python runs).
 - Soft bits on the pool (512-symbol chunks, same bits for any pool size)
   and, where the AVX2/AVX-512 clones exist, a branch-free exp in
   `llr_general` (2.4x/5.3x `std::exp` per 256-point symbol; SSE2 even;
   slower than glibc's on a Pi 4, so not used there). DD's blind pass one
   decode per slot on the pool (one batch stopped together). Refine's time
-  pass by Cholesky and forward solves. `data2g-bench-rx`, 10 bursts
+  pass by Cholesky and forward solves. `qrq-delta-bench-rx`, 10 bursts
   (w48-16qam-r2/3 x19, 64l-r3/4 and 256l-r5/8 x39, MPP, across the
   cliff), the same 236 codewords decoded, totals old -> new:
   x86 clones 1t 3982 -> 3379 ms, 4t 2019 -> 1698; SSE2 1t 5014 -> 4453,
@@ -669,7 +669,7 @@ Not done:
   points, with half the iterations per codeword at the cliff
   (scripts/ldpc_schedule); the cap is the app's decoder effort
   (`--decoder-effort`, codes::set_ldpc_iters), 25 by default. Against
-  flooding at 40 (data2g-bench-rx, 10 bursts across the cliff): Pi 4 at
+  flooding at 40 (qrq-delta-bench-rx, 10 bursts across the cliff): Pi 4 at
   live settings (2 threads, 1 s DD budget) prepare 11.1 -> 6.2 s, total
   14.3 -> 10.3 s, worst burst 2.28 -> 1.53 s, 191 -> 196 codewords; x86 4
   threads total 2027 -> 1763 ms. Paired loss study (10 cells, 12 seeds x
@@ -711,7 +711,7 @@ Not planned, low priority, but no choice may rule it out. In practice:
 
 ## Working conventions (for each module port)
 
-- Files: `native/core/<module>/<module>.{hpp,cpp}`, namespace `data2g::<module>`.
+- Files: `native/core/<module>/<module>.{hpp,cpp}`, namespace `qrqdelta::<module>`.
   CMake globs `core/*.cpp`, `bindings/*.cpp` and `tests/test_*.cpp`.
 - Frozen data: a generator function in `tools/gen_native_tables.py`
   registered with `FILES["<name>.cpp"] = fn` under its definition;
@@ -728,5 +728,5 @@ Not planned, low priority, but no choice may rule it out. In practice:
   `reference`); `--native` substitutions as `substitutions(native)` in
   `tests/native_subs/<area>.py`, listed in `tests/native_subs/__init__.py`'s
   `PROVIDERS`.
-- Python in `data2g/` is not changed by a port. Reference bugs are reported.
+- Python in `qrqdelta/` is not changed by a port. Reference bugs are reported.
 - Build and test: `JOBS=4 tools/build_native.sh --test`.

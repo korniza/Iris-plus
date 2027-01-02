@@ -7,7 +7,7 @@
 #include <string>
 #include <cstdint>
 
-namespace data2g::modem {
+namespace qrqdelta::modem {
 
 using namespace config;
 
@@ -60,4 +60,4 @@ double burst_seconds(const Submode& spec, int n_cw) {
     return static_cast<double>(n) / FS;
 }
 
-}  // namespace data2g::modem
+}  // namespace qrqdelta::modem

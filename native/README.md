@@ -1,8 +1,8 @@
 # native/
 
 The C++20 / Qt 6 port of the live path: the modem, the receiver, the ARQ
-and the station, as `data2g-host` (headless) and `data2g-gui`, plus
-`data2g-monitor`, `data2g-replay` and `data2g-audio-check`. `data2g/`
+and the station, as `qrq-delta-hf-host` (headless) and `qrq-delta-hf-gui`, plus
+`qrq-delta-monitor`, `qrq-delta-replay` and `qrq-delta-audio-check`. `qrqdelta/`
 (Python) stays the normative reference: everything here is checked against
 it (`docs/ARCHITECTURE.md`, "The parity contract").
 
@@ -13,31 +13,31 @@ it (`docs/ARCHITECTURE.md`, "The parity contract").
 
 | Directory | What |
 |---|---|
-| `core/` | The library, `data2g_core`: no Qt, no files read at run time. One directory per Python module, `core/<module>/<module>.{hpp,cpp}`; every header's first line names its Python counterpart. |
-| `core/generated/` | Constants and frozen tables written by `tools/gen_native_tables.py` from `data2g/`. Never edited. |
+| `core/` | The library, `qrqdelta_core`: no Qt, no files read at run time. One directory per Python module, `core/<module>/<module>.{hpp,cpp}`; every header's first line names its Python counterpart. |
+| `core/generated/` | Constants and frozen tables written by `tools/gen_native_tables.py` from `qrqdelta/`. Never edited. |
 | `core/tables/` | The declarations for `generated/*.cpp`, one header per area. |
-| `core/{dsp,util}/` | Native only: numpy/scipy primitives (`dsp/`, *not* `data2g/waveform/dsp.py`, which is `core/waveform/dsp`), `Mat`, the shared worker pool, cancellation, linear algebra, SIMD clones. |
-| `core/{rig,monitor}/` | Native only: rig control and PTT (`rig/hamlib/` is the libhamlib backend, `data2g_rig`; `rig/bridge*` hands Hamlib a USB or Bluetooth link as a loopback socket, `rig/android/` is that link, `data2g_rig_android`); the promiscuous receiver behind `data2g-monitor`. |
-| `core/audio/{qt,miniaudio,android}/` | Sound card backends (`data2g_audio`), outside `data2g_core`; Android always gets `android/` (Java `AudioRecord`/`AudioTrack`). |
-| `app/` | `data2g_station`: the runtime both front ends share (`host.py`'s `serve()`), Qt Core + Network only. `app/station.hpp` lists its threads. The log files are `app/log_file.*` (rotation, pruning) and `app/log_dir.*` (where they go). Sending files is `app/file_transfer.*`, `app/files.*` and `app/files_view.*` (`docs/files.md`); the screens' languages are `app/language.*` and `languages/` (`docs/translation.md`). `app/tci.*` (`--tci`, with Qt WebSockets): the radio's audio, PTT and dial over TCI instead of a sound card and Hamlib. |
+| `core/{dsp,util}/` | Native only: numpy/scipy primitives (`dsp/`, *not* `qrqdelta/waveform/dsp.py`, which is `core/waveform/dsp`), `Mat`, the shared worker pool, cancellation, linear algebra, SIMD clones. |
+| `core/{rig,monitor}/` | Native only: rig control and PTT (`rig/hamlib/` is the libhamlib backend, `qrqdelta_rig`; `rig/bridge*` hands Hamlib a USB or Bluetooth link as a loopback socket, `rig/android/` is that link, `qrqdelta_rig_android`); the promiscuous receiver behind `qrq-delta-monitor`. |
+| `core/audio/{qt,miniaudio,android}/` | Sound card backends (`qrqdelta_audio`), outside `qrqdelta_core`; Android always gets `android/` (Java `AudioRecord`/`AudioTrack`). |
+| `app/` | `qrqdelta_station`: the runtime both front ends share (`host.py`'s `serve()`), Qt Core + Network only. `app/station.hpp` lists its threads. The log files are `app/log_file.*` (rotation, pruning) and `app/log_dir.*` (where they go). Sending files is `app/file_transfer.*`, `app/files.*` and `app/files_view.*` (`docs/files.md`); the screens' languages are `app/language.*` and `languages/` (`docs/translation.md`). `app/tci.*` (`--tci`, with Qt WebSockets): the radio's audio, PTT and dial over TCI instead of a sound card and Hamlib. |
 | `apps/` | The command-line programs' `main()`s. |
-| `gui/` | `data2g-gui`: the only place Qt Widgets may appear. |
-| `android-app/` | The Android TNC: a Qt Quick front end and a foreground service over `data2g_station`. Its own CMake project (`tools/build_android.sh`). Its log files are in the app's no-backup directory, and `Tnc::shareLog` hands Android's share sheet a joined copy. |
-| `web/` | `data2g-web`: the station headless, the GUI as a web page (`--web-listen`, `--web-port`, default 127.0.0.1:8400). Core, Network and WebSockets (the Monitor tab is a WebSocket). One password: `data2g-web --set-password` or data2g-gui's settings (`app/web_password.*`). Settings shared with data2g-gui (`app::settings_store()`). |
-| `bindings/` | `data2g_native`, the pybind11 module that `pytest --native` substitutes into the Python suite (`tests/native_subs/`). |
+| `gui/` | `qrq-delta-hf-gui`: the only place Qt Widgets may appear. |
+| `android-app/` | The Android TNC: a Qt Quick front end and a foreground service over `qrqdelta_station`. Its own CMake project (`tools/build_android.sh`). Its log files are in the app's no-backup directory, and `Tnc::shareLog` hands Android's share sheet a joined copy. |
+| `web/` | `qrq-delta-hf-web`: the station headless, the GUI as a web page (`--web-listen`, `--web-port`, default 127.0.0.1:8400). Core, Network and WebSockets (the Monitor tab is a WebSocket). One password: `qrq-delta-hf-web --set-password` or qrq-delta-hf-gui's settings (`app/web_password.*`). Settings shared with qrq-delta-hf-gui (`app::settings_store()`). |
+| `bindings/` | `qrqdelta_native`, the pybind11 module that `pytest --native` substitutes into the Python suite (`tests/native_subs/`). |
 | `tests/` | One ctest per area (`test_<area>.cpp`), Python-free. |
 | `cmake/`, `packaging/`, `third_party/` | Pinned dependencies (Hamlib, zlib), icons and installers, vendored pocketfft and miniaudio. |
 
 ## Targets
 
 ```
-data2g_core ─┬─ data2g_audio (sound cards) ─┐
-             ├─ data2g_rig (libhamlib) ─────┤
-             ├─ data2g_applog (app/log) ────┼─ data2g_station (app/) ─┬─ data2g-host
-             │                              │                         └─ data2g_gui ─ data2g-gui
-             ├─ data2g-monitor, data2g-replay, data2g-audio-check
+qrqdelta_core ─┬─ qrqdelta_audio (sound cards) ─┐
+             ├─ qrqdelta_rig (libhamlib) ─────┤
+             ├─ qrqdelta_applog (app/log) ────┼─ qrqdelta_station (app/) ─┬─ qrq-delta-hf-host
+             │                              │                         └─ qrqdelta_gui ─ qrq-delta-hf-gui
+             ├─ qrq-delta-monitor, qrq-delta-replay, qrq-delta-audio-check
              ├─ test_* (ctest)
-             └─ data2g_native (bindings/, pybind11)
+             └─ qrqdelta_native (bindings/, pybind11)
 ```
 
 `tools/check_layering.py` enforces the walls: no Qt in `core/` outside the
@@ -48,7 +48,7 @@ below `codes/`, and `core/generated/` only as generated.
 
 ## Python ↔ C++ map
 
-Binding: `bindings/bind_<x>.cpp`, registering `data2g_native.<x>`. Parity:
+Binding: `bindings/bind_<x>.cpp`, registering `qrqdelta_native.<x>`. Parity:
 `tests/test_native_<x>.py` (side by side), on top of `pytest --native`
 (the whole suite, substituted). ctest: `tests/test_<x>.cpp`.
 
@@ -78,7 +78,7 @@ Binding: `bindings/bind_<x>.cpp`, registering `data2g_native.<x>`. Parity:
 | `arq/phy.py` | `arq/phy` | `bind_arq_phy` (`phy`) | `test_native_arq_phy` | `arq_phy` |
 | `arq/engine.py` | `arq/engine` | `bind_engine` | `test_native_engine` | `engine`, `pool` |
 | `host.py` `Host` | `host/` | `bind_host` | `test_native_host` | `host` |
-| `host.py` `serve()`, `main()` | `app/`, `apps/data2g_host.cpp` | | `test_native_host_e2e` | `args`, `station_tx`, `realtime`, `realtime_dbus`, `rx_plot` |
+| `host.py` `serve()`, `main()` | `app/`, `apps/qrqdelta_host.cpp` | | `test_native_host_e2e` | `args`, `station_tx`, `realtime`, `realtime_dbus`, `rx_plot` |
 | | `monitor/`, `rig/`, `util/` | | | `monitor`, `rig`, `rig_hamlib`, `pool` |
 | | `gui/` | | | `gui` |
 
@@ -87,11 +87,11 @@ Python names the binding stands in for, and when it falls back to Python.
 
 ## Where to start
 
-- **A DSP, FEC or modem change** lands in `data2g/` first, then in
+- **A DSP, FEC or modem change** lands in `qrqdelta/` first, then in
   `core/<module>/` with the same names. Run `tests/test_native_<module>.py`
   and `pytest --native`; if a constant or table changed, run
   `tools/gen_native_tables.py` (CI fails on `--check` until you do).
-- **An ARQ or gear-shifter change**: `core/arq/` mirrors `data2g/arq/`
+- **An ARQ or gear-shifter change**: `core/arq/` mirrors `qrqdelta/arq/`
   module for module; `docs/arq.md` has the section-to-file map.
 - **The station, threads, sound cards, PTT**: `app/station.hpp`,
   `app/transmitter.hpp`, `app/tci.hpp`, `core/audio/`, `core/rig/`. These

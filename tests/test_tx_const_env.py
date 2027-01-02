@@ -10,15 +10,15 @@ import random
 import numpy as np
 import pytest
 
-from data2g.arq import burst as B
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import modes as M
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
-from data2g.arq import session as S
-from data2g.arq.engine import Engine
-from data2g.config import FS, PROFILE, SNR_REF_BW_HZ
+from qrqdelta.arq import burst as B
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import modes as M
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
+from qrqdelta.arq import session as S
+from qrqdelta.arq.engine import Engine
+from qrqdelta.config import FS, PROFILE, SNR_REF_BW_HZ
 
 from test_nod import FullRx
 

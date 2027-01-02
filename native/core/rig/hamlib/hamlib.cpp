@@ -22,14 +22,14 @@
 #include "rig/cm108.hpp"
 #include "rig/ptt_switch.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace {
 
-// Quiet unless DATA2G_HAMLIB_DEBUG is set: a CAT failure is reported
+// Quiet unless QRQDELTA_HAMLIB_DEBUG is set: a CAT failure is reported
 // through our own status text. Also the level a removed sink returns to.
 enum rig_debug_level_e env_debug_level() {
-    const char* debug = std::getenv("DATA2G_HAMLIB_DEBUG");
+    const char* debug = std::getenv("QRQDELTA_HAMLIB_DEBUG");
     const bool verbose = debug != nullptr && *debug != '\0' && std::strcmp(debug, "0") != 0;
     return verbose ? RIG_DEBUG_TRACE : RIG_DEBUG_NONE;
 }
@@ -484,9 +484,9 @@ void set_debug_sink(DebugSink sink) {
         debug_partial().clear();
     }
     // Registered only while a sink exists: rig_debug writes to stderr *or*
-    // the callback, so a permanent one would swallow DATA2G_HAMLIB_DEBUG.
+    // the callback, so a permanent one would swallow QRQDELTA_HAMLIB_DEBUG.
     rig_set_debug_callback(active ? &debug_trampoline : nullptr, nullptr);
     rig_set_debug(active ? RIG_DEBUG_TRACE : env_debug_level());
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

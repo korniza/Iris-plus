@@ -1,4 +1,4 @@
-"""native ldpc (native/core/ldpc) against data2g/ldpc.py, side by side, on
+"""native ldpc (native/core/ldpc) against qrqdelta/ldpc.py, side by side, on
 every LDPC code on air and every incremental-redundancy extent.
 
 Tolerances. Construction, encoding and the min-sum decoder are bitwise:
@@ -21,13 +21,13 @@ then works on a few float32 ULPs). So:
 import numpy as np
 import pytest
 
-from data2g import codes, config, cpm, ldpc
+from qrqdelta import codes, config, cpm, ldpc
 
 SPECS = [s for s in config.SUBMODES.values() if s.code == "ldpc"] + list(cpm.SPECS.values())
 # The decoders take a code, (k, n), not a mode: one spec per code on air. Modes
 # sharing a code (qpsk-r1/3, 16qam-r1/3, n4-16qam-r1/3, w48-qpsk-r1/3, ...) drew
 # the same seed (spec.k) and decoded the same codewords; the CPM modes'
-# data is GF(M) (data2g.gfldpc), not on a binary LDPC code.
+# data is GF(M) (qrqdelta.gfldpc), not on a binary LDPC code.
 CODES = list({(s.k, s.coded_bits): s for s in SPECS if s.code == "ldpc"}.values())
 
 

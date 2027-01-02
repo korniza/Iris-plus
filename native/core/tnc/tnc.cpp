@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace data2g::tnc {
+namespace qrqdelta::tnc {
 
 namespace {
 
@@ -71,4 +71,4 @@ std::vector<std::pair<int, Bytes>> KissDecoder::feed(std::span<const std::uint8_
     return out;
 }
 
-}  // namespace data2g::tnc
+}  // namespace qrqdelta::tnc

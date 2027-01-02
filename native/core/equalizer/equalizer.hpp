@@ -1,4 +1,4 @@
-// data2g/equalizer.py: pilot-based channel estimation for one burst.
+// qrqdelta/equalizer.py: pilot-based channel estimation for one burst.
 //
 // Every function takes the band's baseband carrier frequencies `bb` (Hz,
 // ofdm.band(name).bb; bb(band) below builds them). Pilot arrays are
@@ -16,7 +16,7 @@
 #include "generated/config.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::equalizer {
+namespace qrqdelta::equalizer {
 
 using cd = std::complex<double>;
 using Support = std::pair<int, int>;  // (first, last) delay, samples
@@ -136,4 +136,4 @@ std::pair<Mat<cd>, Mat<double>> refine(const Mat<cd>& h_pilot, std::span<const d
                                        double p_sig, double spread_hz, double n0, std::span<const double> bb,
                                        int slack = SUPPORT_SLACK);
 
-}  // namespace data2g::equalizer
+}  // namespace qrqdelta::equalizer

@@ -12,7 +12,7 @@ set -euo pipefail
 O=${O:-/home/andrew/code/Data2G/runs/spr}
 cd $O/tree_new
 PY=/home/andrew/code/Data2G/.venv/bin/python
-STEER=/home/andrew/code/Data2G/runs/sev/shipped_cohc4.npz  # == data2g/codes_data/outcome_predictor.npz at ad37335
+STEER=/home/andrew/code/Data2G/runs/sev/shipped_cohc4.npz  # == qrqdelta/codes_data/outcome_predictor.npz at ad37335
 ENV=$O/sev_env.sh
 J=${J:-12}
 phase=${1:-all}
@@ -34,7 +34,7 @@ if [[ $phase == data || $phase == all ]]; then
     date
   done
   if ! grep -q "^done" $O/outcome_data_general_spr.log 2>/dev/null; then
-    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_PEP_REF_DB=5 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_PEP_REF_DB=5 \
       $PY tools/with_native.py scripts/outcome_data.py --samples 40000 --first 17600000 --jobs $J \
       --out $O/outcome_data_general_spr.csv > $O/outcome_data_general_spr.log 2>&1
     echo done >> $O/outcome_data_general_spr.log

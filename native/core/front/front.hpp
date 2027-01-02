@@ -1,4 +1,4 @@
-// data2g/front.py: the universal front (#375, docs/universal-front.md). A short
+// qrqdelta/front.py: the universal front (#375, docs/universal-front.md). A short
 // FSK pattern ahead of every HF burst that names its start, CFO and kind, so
 // idle listening scores a few templates instead of every band's preamble and
 // every CPM grid. Constants and patterns: generated/front.hpp.
@@ -19,7 +19,7 @@
 #include "cpm/cpm.hpp"
 #include "generated/front.hpp"
 
-namespace data2g::front {
+namespace qrqdelta::front {
 
 enum class Kind { ofdm, floor, mid, narrow };
 
@@ -165,4 +165,4 @@ std::int64_t prime_need(std::span<const std::string_view> grids);
 std::optional<cpm::Lock> prime_any(std::span<const double> x, std::int64_t lo, std::int64_t hi, double cfo,
                                    std::span<const std::string_view> grids);
 
-}  // namespace data2g::front
+}  // namespace qrqdelta::front

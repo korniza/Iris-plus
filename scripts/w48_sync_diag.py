@@ -5,7 +5,7 @@ scripts/sync_floor.py measures with.
     uv run python scripts/w48_sync_diag.py --snr -6 -5 -4
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -16,10 +16,10 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, hfchannel, modem
-from data2g.config import BANDS, LEADIN_SAMPLES, NCP, SUBMODES
-from data2g.waveform import ofdm, sync
-from data2g.waveform.dsp import freq_correct, to_baseband
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import BANDS, LEADIN_SAMPLES, NCP, SUBMODES
+from qrqdelta.waveform import ofdm, sync
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
 
 sys.path.insert(0, str(Path(__file__).parent))
 from sync_floor import BURST  # noqa: E402

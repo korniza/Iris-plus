@@ -1,5 +1,5 @@
 """FM plan M3: receiver changes for FM, each measured in dB of CNR against
-today's receiver, through data2g.fmchannel on the FM profile.
+today's receiver, through qrqdelta.fmchannel on the FM profile.
 
     python scripts/fm_rx_study.py run [--trials 30] [--workers 10] [--only V ...]
     python scripts/fm_rx_study.py report
@@ -46,13 +46,13 @@ import fm_spacing_study as S  # noqa: E402
 
 OUT = S.ROOT / "runs" / "fm_rx"
 _STREAM = {"FM_RX_STREAM": "1"}
-_FM12 = {**_STREAM, "FM_SPACING_THRESHOLD": "28.7", "DATA2G_ACQUIRE_REACH_HZ": "12.5"}
+_FM12 = {**_STREAM, "FM_SPACING_THRESHOLD": "28.7", "QRQDELTA_ACQUIRE_REACH_HZ": "12.5"}
 VARIANTS = {
     "base": {**_STREAM, "FM_SPACING_THRESHOLD": "26.7"},
     "noblank": {**_STREAM, "FM_SPACING_THRESHOLD": "26.7", "FM_RX_NO_BLANK": "1"},
     "fm150": {**_STREAM, "FM_SPACING_THRESHOLD": "37.2"},
     "fm12": _FM12,
-    "sym": {**_FM12, "DATA2G_SYMBOL_NOISE": "1"},
+    "sym": {**_FM12, "QRQDELTA_SYMBOL_NOISE": "1"},
 }
 
 
@@ -71,7 +71,7 @@ def main():
     if a.what == "run":
         for v in a.only or VARIANTS:  # one process each: config reads its overrides at import
             subprocess.run([sys.executable, __file__, "variant", "--variant", v, "--trials", str(a.trials),
-                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "DATA2G_PROFILE": "fm"},
+                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "QRQDELTA_PROFILE": "fm"},
                            check=True)
     S.report_db(OUT, list(VARIANTS))
 

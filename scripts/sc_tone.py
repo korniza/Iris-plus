@@ -14,7 +14,7 @@ Adapted from finitor's scripts/studies/ffi_qrm_carriers/tone_estimate_error.py (
     python -m scripts.sc_tone --chans awgn,mpp --tones 0,825,2200 --bursts 24
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -24,9 +24,9 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import signal  # noqa: E402
 
-from data2g import codes, constellation, hfchannel, modem  # noqa: E402
-from data2g.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
-from data2g.waveform import ofdm  # noqa: E402
+from qrqdelta import codes, constellation, hfchannel, modem  # noqa: E402
+from qrqdelta.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
+from qrqdelta.waveform import ofdm  # noqa: E402
 from scripts import sc_diag as D  # noqa: E402
 
 TONE_INR_DB = 25.0  # over the floor in 50 Hz (interference.PRESETS["carriers"])
@@ -103,7 +103,7 @@ def main():
     ap.add_argument("--genie-cfo", action="store_true", help="the residual CFO read as its true 0")
     a = ap.parse_args()
     if a.genie_cfo:
-        from data2g import equalizer
+        from qrqdelta import equalizer
 
         equalizer.residual_cfo = lambda h, *x: 0.0
         _sc_fine = modem._sc_residual_cfo  # the intra-frame comb layouts' (fk3d2): its pair lag kept

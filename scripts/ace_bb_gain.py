@@ -8,15 +8,15 @@ Changing the table changes the transmitted waveform: re-measure clip_constants.j
 re-freeze the format and regenerate the native tables with it.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
 import numpy as np  # noqa: E402
 
-from data2g import config, constellation  # noqa: E402
-from data2g.modem import bb_ace_shape  # noqa: E402
-from data2g.waveform import ofdm  # noqa: E402
+from qrqdelta import config, constellation  # noqa: E402
+from qrqdelta.modem import bb_ace_shape  # noqa: E402
+from qrqdelta.waveform import ofdm  # noqa: E402
 
 # one set per bits a symbol: the 64-point ones differ by up to 0.008
 CONSTS = {4: "gray-qam16", 6: "c64-w48-r34", 8: "c256-w48-r58"}

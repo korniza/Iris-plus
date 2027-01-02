@@ -12,7 +12,7 @@ CPM codes aren't on channel_torch; their payload cost is the same 2 bytes.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -28,8 +28,8 @@ import torch
 sys.path.insert(0, str(Path(__file__).parent))
 from thresholds import Sim  # noqa: E402
 
-from data2g import codes  # noqa: E402
-from data2g.arq.modes import MODES  # noqa: E402
+from qrqdelta import codes  # noqa: E402
+from qrqdelta.arq.modes import MODES  # noqa: E402
 
 NAMES = tuple(os.environ["CRC_COST_NAMES"].split(",")) if os.environ.get("CRC_COST_NAMES") else ("qpsk-r1/5", "w48-qpsk-r1/5", "n10-qpsk-r1/5", "n10-qpsk-r1/3", "n10-qpsk-r1/2", "n4-qpsk-r1/5",
          "n4-qpsk-r1/3", "n4-qpsk-r1/2", "ack-1f", "ack-4f", "n10-ack-4f", "n4-ack-8f", "n4-ack-2f",

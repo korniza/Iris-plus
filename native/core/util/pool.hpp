@@ -9,9 +9,9 @@
 #include <cstddef>
 #include <functional>
 
-namespace data2g::pool {
+namespace qrqdelta::pool {
 
-// Every core up to 4, then 4 up to 8 cores, then half the cores; DATA2G_THREADS overrides.
+// Every core up to 4, then 4 up to 8 cores, then half the cores; QRQDELTA_THREADS overrides.
 int default_threads();
 // Threads including the caller; n < 1: default_threads(). 1 runs no pool
 // threads. Waits for a running parallel_for.
@@ -24,4 +24,4 @@ int threads();
 // while another thread's parallel_for holds the pool (one job at a time).
 void parallel_for(std::size_t n, const std::function<void(std::size_t)>& fn);
 
-}  // namespace data2g::pool
+}  // namespace qrqdelta::pool

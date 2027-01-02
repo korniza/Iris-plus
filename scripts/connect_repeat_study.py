@@ -9,13 +9,13 @@ AWGN -16 dB 0 -> 46, -15 dB 0 -> 145, -14 dB 49 -> 150; MPP -14 dB 7 -> 91,
 -12 dB 92 -> 147, -10 dB 150 -> 150; MPD -12 dB 75 -> 150. No wrong frame.
 """
 import sys
-from data2g import threads
+from qrqdelta import threads
 threads.limit(1)
 import numpy as np
 from multiprocessing import Pool
-from data2g import cpm, hfchannel
-from data2g.config import FS
-from data2g.arq import burst as B, frames as F, phy as PHY, link as L
+from qrqdelta import cpm, hfchannel
+from qrqdelta.config import FS
+from qrqdelta.arq import burst as B, frames as F, phy as PHY, link as L
 
 MODE = "fsk16r25-r1/2"
 TRIES = 4

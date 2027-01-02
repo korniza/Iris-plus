@@ -16,7 +16,7 @@ energies (AWGN, Rayleigh per tone), 10% codeword failure Es/N0: the code's
 gap to the BICM bound with no receiver losses.
 
 `e2e`: bursts (control + one data codeword) through phy_session's
-ContinuousChannel, average-power SNR in 2500 Hz (no DATA2G_PEP_REF_DB:
+ContinuousChannel, average-power SNR in 2500 Hz (no QRQDELTA_PEP_REF_DB:
 Ion quotes mean power; CPM's envelope is within 0.1-0.6 dB of it). Trial k
 has the same seed at every SNR and in every arm. Arms:
   base   the shipped receiver (find, late/mid lock, cpm.llrs)
@@ -62,7 +62,7 @@ receiver's sync, known header) left c32r62 within 0.02 of the genie but
 or 4 Hz off cost 0.75 dB). Base failures the genie decoded were mostly no
 lock at all: front placements right but under SYNC_THRESHOLD (coarse grid)
 or PEAK_RATIO, and for c32r62 both header copies right but under
-HEADER2_THRESHOLD. The fix (data2g.cpm, LOCK_LLR's notes): tone_llr gates
+HEADER2_THRESHOLD. The fix (qrqdelta.cpm, LOCK_LLR's notes): tone_llr gates
 and cpm.refine.
 
 GF(M) data code on the cpm-acq-gap receiver (cpm-gfm-on-acq, 2026-10-27,
@@ -101,7 +101,7 @@ same lock), best W:
   R/64 residual turns the phase too fast for longer windows.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -114,9 +114,9 @@ from pathlib import Path  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy.special import i0e  # noqa: E402
 
-from data2g import codes, cpm  # noqa: E402
-from data2g.arq.modes import MODES  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, cpm  # noqa: E402
+from qrqdelta.arq.modes import MODES  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -255,7 +255,7 @@ def fsk_demap(g, L, la=None):
 def id_point(args):
     """BICM-ID on ideal channels: (control: one decode of inner * (outer + 1)
     iterations; id: outer re-demaps of inner each), same codewords and noise."""
-    from data2g import ldpc
+    from qrqdelta import ldpc
 
     name, fading, esn0, n, outer, inner = args
     spec = MODES[name]
@@ -387,7 +387,7 @@ def base_ll(g, E):
 
 def id_decode(g, spec, L, mask, index, passes):
     """BICM-ID over tone log-likelihoods L: -> (payload, ok)."""
-    from data2g import ldpc
+    from qrqdelta import ldpc
 
     soft = np.clip(bit_llrs(g, L), -30, 30)
     for o in range(passes):
@@ -465,7 +465,7 @@ _DEC = {}
 
 def _gf_dec(spec):
     if spec.name not in _DEC:
-        from data2g import gfldpc
+        from qrqdelta import gfldpc
         _DEC[spec.name] = gfldpc.Decoder(gfldpc.cut(codes.gf_code(spec), codes.n_sym(spec)))
     return _DEC[spec.name]
 
@@ -621,7 +621,7 @@ def coh_arms(g, y, spec, b, arms):
     """gc<W> arms: genie lock (refined as cpm.receive does), known tones
     (the noiseless burst's), coherent coh_ll -> slot 1's symbol LLs."""
     import phy_session as PS
-    from data2g.arq import phy as PHY
+    from qrqdelta.arq import phy as PHY
 
     lay = cpm.layout(g.name, cpm.stream_symbols(g.name, 1, False))
     s0, cfo = int(PS.PAD_S * FS), PS.CFO_HZ
@@ -647,7 +647,7 @@ def e2e_trial(args):
     import outcome_data as O
     import phy_session as PS
     from dataclasses import replace
-    from data2g.arq import phy as PHY
+    from qrqdelta.arq import phy as PHY
 
     mode, chan, snr, seed, arms = args
     spec = MODES[mode]
@@ -832,7 +832,7 @@ def stages(g, y, spec, r, lock):
 
 
 def search_span(grid):
-    from data2g.receiver import search_span as ss
+    from qrqdelta.receiver import search_span as ss
     return ss((), (grid,))
 
 

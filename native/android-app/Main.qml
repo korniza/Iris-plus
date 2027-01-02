@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
-import Data2G
+import QRQDelta
 
 // Two screens behind a bottom tab bar: the files (FM: FilesPage.qml), or with
 // those turned off the modem (waterfall, level, start and stop, activity log);

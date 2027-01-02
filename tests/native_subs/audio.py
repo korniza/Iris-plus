@@ -1,11 +1,11 @@
-"""`pytest --native` substitutions for data2g.audio's filters. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.audio's filters. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.audio: the host's rate conversion and input conditioning.
-    host.py and receiver.Receiver look them up in data2g.audio when they
+    """qrqdelta.audio: the host's rate conversion and input conditioning.
+    host.py and receiver.Receiver look them up in qrqdelta.audio when they
     make one, so they get the native ones."""
-    from data2g import audio
+    from qrqdelta import audio
 
     A = native.audio
     return {

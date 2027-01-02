@@ -17,7 +17,7 @@ import os
 from contextlib import nullcontext
 from multiprocessing import Pool
 
-os.environ["DATA2G_SINGLE_CARRIER"] = "1"  # before data2g loads
+os.environ["QRQDELTA_SINGLE_CARRIER"] = "1"  # before qrqdelta loads
 
 from scripts import single_carrier_study as study  # noqa: E402  (caps numpy's threads: first)
 
@@ -25,9 +25,9 @@ import numpy as np  # noqa: E402
 from scipy import signal  # noqa: E402
 from scipy.io import wavfile  # noqa: E402
 
-from data2g import codes, cwid, front, modem, singlecarrier  # noqa: E402
-from data2g.arq import phy  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, cwid, front, modem, singlecarrier  # noqa: E402
+from qrqdelta.arq import phy  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 from scripts.sounding import GAP_S, ID_EVERY_S, PTT_S, read_wav, to_fs  # noqa: E402
 
 RATE = 48000

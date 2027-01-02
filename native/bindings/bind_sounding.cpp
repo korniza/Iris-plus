@@ -4,7 +4,7 @@
 #include "arq/sounding.hpp"
 #include "convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_sounding(py::module_& m) {
     namespace S = arq::sounding;
@@ -42,4 +42,4 @@ void bind_sounding(py::module_& m) {
     }, py::arg("call"), py::arg("set"), py::arg("rounds") = S::ROUNDS);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

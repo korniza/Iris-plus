@@ -1,4 +1,4 @@
-// data2g/cpm.py: the constant-envelope M-FSK modes (grids, specs, burst
+// qrqdelta/cpm.py: the constant-envelope M-FSK modes (grids, specs, burst
 // layout, modulation, Costas sync, header ML, noncoherent soft bits).
 //
 // Every on-air tone pattern (sync blocks, header tones) is a frozen table
@@ -24,7 +24,7 @@
 #include "tables/cpm.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::cpm {
+namespace qrqdelta::cpm {
 
 using Grid = tables::CpmGrid;
 using Spec = tables::CpmSpec;
@@ -117,7 +117,7 @@ struct Detection {
     std::int64_t start;
     double cfo;
 };
-// cpm.presence / present: Receiver.data2g_on_air's CPM reading (no sync or header needed).
+// cpm.presence / present: Receiver.qrqdelta_on_air's CPM reading (no sync or header needed).
 inline constexpr double PRESENCE_MIN_S = 1.0;
 inline constexpr int PRESENCE_PHASES = 4;
 inline constexpr int PRESENCE_FRACS = 2;
@@ -288,7 +288,7 @@ struct Measure {
 Measure measure(const Grid& g, const Mat<double>& E, int n_sym, const Mat<std::complex<double>>* Z = nullptr);
 
 // cpm.receive: an early lock's burst, whole in x (same sample origin) ->
-// the per-slot soft bits and tone energies data2g.arq.phy reads.
+// the per-slot soft bits and tone energies qrqdelta.arq.phy reads.
 // A data slot's mask-free decode made while its burst arrived (arq::cpm_pass,
 // phy.cpm_pass): candidates as codes::decode_raw's row, usable, and the
 // decoded codeword's certain posterior (empty: it failed).
@@ -341,13 +341,13 @@ int coh_w(const Grid& g, bool hdr = false);
 // drops sub-windows.
 inline bool coherent(const Grid& g) { return g.L == 1 || g.guard == 0; }
 // cpm.COH_LOCK: the grid's coherent lock gates (score one copy, both; margin
-// one copy, both), nullopt for an uncalibrated grid or DATA2G_CPM_COH_LOCK != 1 (read once).
+// one copy, both), nullopt for an uncalibrated grid or QRQDELTA_CPM_COH_LOCK != 1 (read once).
 std::optional<std::array<double, 4>> coh_lock(const Grid& g);
 // cpm.COH_PREGATE: the coherent reading runs only where the noncoherent score reaches this (one copy, both).
 inline constexpr double COH_PREGATE[] = {12.0, 10.0};
-// cpm.COH_CTL (DATA2G_CPM_COH_CTL, read once).
+// cpm.COH_CTL (QRQDELTA_CPM_COH_CTL, read once).
 bool coh_ctl();
-// cpm.COH2D (DATA2G_CPM_COH2D, read once) and its tuning constants (#363).
+// cpm.COH2D (QRQDELTA_CPM_COH2D, read once) and its tuning constants (#363).
 bool coh2d();
 inline constexpr int COH2D_MIN_ROWS = 12;
 inline constexpr int COH2D_NEAR_TONE_STEP = 2;
@@ -428,4 +428,4 @@ private:
     Posts earlier_;
 };
 
-}  // namespace data2g::cpm
+}  // namespace qrqdelta::cpm

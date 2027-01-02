@@ -14,11 +14,11 @@
 #include "generated/config.hpp"
 #include "rig/config.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
-// PTT delays as profiles/ has them: a D878's receive chain needs 600 ms (data2g-d878uv measurements), a mobile's less.
+// PTT delays as profiles/ has them: a D878's receive chain needs 600 ms (qrq-delta-d878uv measurements), a mobile's less.
 constexpr int HANDHELD_ON_MS = 600, MOBILE_ON_MS = 300, PORT_9600_ON_MS = 200, OFF_MS = 100;
 
 // USB ids. Digirig Mobile: a CP2102N beside a CM108-family sound chip (digirig.net). AIOC: its firmware's own pid.codes id,
@@ -74,7 +74,7 @@ std::optional<Cable> find_cable(const std::vector<rig::SerialPort>& ports, const
 
 std::optional<Cable> find_cable() {
     std::vector<std::string> inputs, outputs;
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
     try {
         const auto devices = audio_devices();
         for (const auto& d : devices.inputs) inputs.push_back(d.name);
@@ -141,4 +141,4 @@ bool first_start(const Args& a, const QSettings& store) {
     return config::PROFILE == "fm" && !a.mycall && !store.value(QLatin1String(SETUP_KEY), false).toBool();
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

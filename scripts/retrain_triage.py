@@ -31,7 +31,7 @@ Exit status 0; the last line says whether any bin was flagged.
 import argparse
 
 if __name__ == "__main__":  # a study run: the thread caps go on before numpy loads (the tests import this after it)
-    from data2g import threads
+    from qrqdelta import threads
 
     threads.limit(4)
 
@@ -81,7 +81,7 @@ def moved(old: dict, new: dict):
 
 def _load(path, model):
     """A set's rows scored by `model`: bin keys, both heads' residuals and weights, and seeds."""
-    from data2g.config import SUBMODES
+    from qrqdelta.config import SUBMODES
     from scripts import train_outcome as T
 
     assert tuple(model.modes) == T.MODES, "the model's modes are not this checkout's"
@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--new", required=True, help="the changed receiver's rows")
     ap.add_argument("--all", action="store_true", help="print every bin, not only the flagged ones")
     a = ap.parse_args()
-    from data2g.arq import predictor as P
+    from qrqdelta.arq import predictor as P
 
     model = P.outcome_model(a.model)
     assert model is not None, a.model

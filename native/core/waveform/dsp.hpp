@@ -1,4 +1,4 @@
-// data2g/waveform/dsp.py: heterodyne, frequency correction, the TX clipper.
+// qrqdelta/waveform/dsp.py: heterodyne, frequency correction, the TX clipper.
 #pragma once
 
 #include <complex>
@@ -13,7 +13,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 
 using cdouble = std::complex<double>;
 
@@ -97,4 +97,4 @@ std::vector<double> limiter_gain(std::span<const double> env);  // every sample'
 // Envelope (PEP) peak-to-average power ratio, dB.
 double papr_db(std::span<const double> x);
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

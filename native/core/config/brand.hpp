@@ -1,9 +1,7 @@
-// The product's name. Text for people is written with Data2G's names, as
-// upstream's is, and passes through brand(), which says QRQ-Delta. The FM
-// profile's programs, settings and log files are QRQ-Delta's too
-// (brand_files()). HF's keep upstream's names, so the text about them does.
-// Not for names other programs read: the host port's VERSION reply and the
-// Python module stay data2g's.
+// The product's name. Text for people, paths and settings keys are written with
+// the HF profile's names and pass through brand(), which makes them the FM
+// profile's in an FM build. Not for names other programs read: the host port's
+// VERSION reply and DATA2G command keep the original project's (host/host.hpp).
 #pragma once
 
 #include <string>
@@ -12,7 +10,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::config {
+namespace qrqdelta::config {
 
 // The name alone, in titles. HF's says so: the two profiles don't hear each other.
 inline constexpr std::string_view NAME = PROFILE == "fm" ? "QRQ-Delta" : "QRQ-Delta HF";
@@ -20,27 +18,14 @@ inline constexpr std::string_view NAME = PROFILE == "fm" ? "QRQ-Delta" : "QRQ-De
 // Who makes and answers for QRQ-Delta: About, the web page, the Android app (Main.qml has it too).
 inline constexpr std::string_view MAINTAINER = "SY1EKQ";
 
+// `s`, written with HF's names, with the names this build's profile has.
 inline std::string brand(std::string s) {
-    if (PROFILE != "fm") {
-        constexpr std::string_view FROM = "Data2G", TO = "QRQ-Delta";
-        for (std::size_t at = 0; (at = s.find(FROM, at)) != std::string::npos;) {
-            const bool folder = s.compare(at + FROM.size(), 1, "/") == 0;  // the settings': it keeps its name
-            if (!folder) s.replace(at, FROM.size(), TO);
-            at += folder ? FROM.size() : TO.size();
-        }
-        return s;
-    }
+    if (PROFILE != "fm") return s;
     constexpr std::pair<std::string_view, std::string_view> NAMES[] = {
-        {"data2g-fm.conf", "qrq-delta.conf"}, {"data2g.conf", "qrq-delta.conf"}, {"data2g-host", "qrq-delta-host"},
-        {"data2g-log", "qrq-delta-log"},
-        {"data2g-web", "qrq-delta-web"},      {"data2g-gui", "qrq-delta"},       {"Data2G", "QRQ-Delta"},
-    };
+        {"QRQ-Delta HF", "QRQ-Delta"}, {"qrq-delta-hf-gui", "qrq-delta"}, {"qrq-delta-hf", "qrq-delta"}};
     for (const auto& [from, to] : NAMES)
         for (std::size_t at = 0; (at = s.find(from, at)) != std::string::npos; at += to.size()) s.replace(at, from.size(), to);
     return s;
 }
 
-// For a path or a settings key: HF's stay where they are.
-inline std::string brand_files(std::string s) { return PROFILE == "fm" ? brand(std::move(s)) : s; }
-
-}  // namespace data2g::config
+}  // namespace qrqdelta::config

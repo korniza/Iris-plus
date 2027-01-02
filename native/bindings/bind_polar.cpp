@@ -1,11 +1,11 @@
-// data2g.polar over native/core/polar: PolarCode, the CA-SCL decoder and
+// qrqdelta.polar over native/core/polar: PolarCode, the CA-SCL decoder and
 // the GA designs compiled in.
 #include "convert.hpp"
 #include "polar/polar.hpp"
 
 #include <optional>
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_polar(py::module_& m) {
     using polar::PolarCode;
@@ -53,4 +53,4 @@ void bind_polar(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

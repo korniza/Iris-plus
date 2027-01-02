@@ -1,4 +1,4 @@
-"""run.sh's raw phases: a Pat-free exchange over the VARA ports, so data2g
+"""run.sh's raw phases: a Pat-free exchange over the VARA ports, so qrqdelta
 sees the bytes as written (Pat's B2F LZHUF-compresses every message first,
 leaving nothing for T_COMP). W1AW connects K2XYZ, both send a file at once
 as Pat's P2P exchange does, then W1AW disconnects. Also vara_ref.sh's

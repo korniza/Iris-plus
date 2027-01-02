@@ -1,4 +1,4 @@
-// Data2G TNC for Android: the station of data2g-host (KISS and VARA ports on
+// QRQ-Delta TNC for Android: the station of qrq-delta-hf-host (KISS and VARA ports on
 // this phone) under a Qt Quick screen, kept running by TncService.
 
 #include <QGuiApplication>
@@ -17,7 +17,7 @@
 #include "phone_host.hpp"
 #include "rig/android/androidrig.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -29,7 +29,7 @@ void init_bridges() {
     audio::android::set_java_vm(reinterpret_cast<audio::android::JavaVM_*>(vm));
     rig::android::set_java_vm(reinterpret_cast<rig::android::JavaVM_*>(vm));
     QJniObject ctx = QNativeInterface::QAndroidApplication::context();
-    for (const char* cls : {"org/cleverdomain/data2g/AudioBridge", "org/cleverdomain/data2g/SerialBridge"})
+    for (const char* cls : {"io/github/korniza/qrqdelta/AudioBridge", "io/github/korniza/qrqdelta/SerialBridge"})
         QJniObject::callStaticMethod<void>(cls, "init", "(Landroid/content/Context;)V", ctx.object());
     QJniEnvironment().checkAndClearExceptions();
 }
@@ -39,17 +39,17 @@ void init_bridges() {
 int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
     // QSettings keys off these: set before anything reads one.
-    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand_files("Data2G")));
-    QCoreApplication::setOrganizationDomain(QStringLiteral("cleverdomain.org"));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("QRQ-Delta HF")));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("korniza.github.io"));
     QCoreApplication::setApplicationName(QString::fromUtf8(config::NAME.data(), qsizetype(config::NAME.size())));
-    QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));
+    QCoreApplication::setApplicationVersion(QStringLiteral(QRQDELTA_VERSION));
     app::set_language(QSettings());
     init_bridges();
     androidapp::Modem::instance();  // its poll timer lives on this thread
     androidapp::fill_in_phone();
 
     QQmlApplicationEngine engine;
-    engine.loadFromModule("Data2G", "Main");
+    engine.loadFromModule("QRQDelta", "Main");
     if (engine.rootObjects().isEmpty()) return 1;
     const int rc = QGuiApplication::exec();
     // End without unwinding (SSTVAE's main.cpp): returning runs static

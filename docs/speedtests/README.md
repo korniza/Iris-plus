@@ -47,7 +47,7 @@ the new values with the release.
    host's default); `DROP_FRONTS=0` keeps every front (reports
    `..._fronts.txt`), and `speedtest.py --no-drop-fronts` for one transfer.
 
-4. Compare with the published values; `--arrays` prints the new `data2g`
+4. Compare with the published values; `--arrays` prints the new `qrqdelta`
    lists for `make_charts.py`:
 
        python docs/speedtests/compare.py runs/speedtrials --suffix _lite_sc --arrays

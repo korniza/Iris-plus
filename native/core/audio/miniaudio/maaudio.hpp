@@ -1,11 +1,11 @@
-// Sound card capture and playback through miniaudio (data2g_audio with
-// -DDATA2G_AUDIO_BACKEND=miniaudio). The same interface as audio/qt/qtaudio.hpp,
+// Sound card capture and playback through miniaudio (qrqdelta_audio with
+// -DQRQDELTA_AUDIO_BACKEND=miniaudio). The same interface as audio/qt/qtaudio.hpp,
 // so audio/card.hpp can swap them; conversion and buffering are shared
 // (core/audio/{audio,fifo}.hpp).
 //
 // No Qt and no event loop: miniaudio calls back on its own thread per
 // device, which calls audio::thread_init() (audio/thread.hpp) on its first
-// callback. DATA2G_AUDIO_BACKEND in the environment (e.g. ALSA, PulseAudio,
+// callback. QRQDELTA_AUDIO_BACKEND in the environment (e.g. ALSA, PulseAudio,
 // JACK, WASAPI, DirectSound, WinMM, "Core Audio"; any case) forces one
 // backend instead of miniaudio's first working one.
 #pragma once
@@ -20,7 +20,7 @@
 #include "audio/audio.hpp"
 #include "audio/fifo.hpp"
 
-namespace data2g::audio::ma {
+namespace qrqdelta::audio::ma {
 
 using Report = std::function<void(const std::string&)>;  // called from miniaudio's device thread
 
@@ -72,4 +72,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace data2g::audio::ma
+}  // namespace qrqdelta::audio::ma

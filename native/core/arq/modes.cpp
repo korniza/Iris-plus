@@ -15,7 +15,7 @@
 #include "modem/timing.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
 
@@ -252,4 +252,4 @@ int rec_number(int code, int cap, bool single) {
     return code >= 0 && static_cast<std::size_t>(code) < t.size() ? t[static_cast<std::size_t>(code)] : REC_EXT;
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

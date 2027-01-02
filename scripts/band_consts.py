@@ -9,10 +9,10 @@ were (modem.HEADER_MIN_SCORE, PILOT_NOISE, PILOT_PATTERN):
   header read gets at random starts in white noise, and off other bands'
   bursts at every offset near their preambles; the floor goes above both.
 
-    DATA2G_PROFILE=fm python scripts/band_consts.py f55 f108 [--n 3000]
+    QRQDELTA_PROFILE=fm python scripts/band_consts.py f55 f108 [--n 3000]
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -20,8 +20,8 @@ import argparse  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, modem  # noqa: E402
-from data2g.config import FRAME_SAMPLES, FS, SUBMODES  # noqa: E402
+from qrqdelta import codes, modem  # noqa: E402
+from qrqdelta.config import FRAME_SAMPLES, FS, SUBMODES  # noqa: E402
 
 
 def pilots(band, n, rng):

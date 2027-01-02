@@ -12,7 +12,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 inline constexpr double SIMPLE_TEXT = 1.3;  // of the window's font
 
@@ -118,4 +118,4 @@ inline void set_mark(QLabel* l, const QString& mark) {
     l->style()->polish(l);
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

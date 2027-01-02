@@ -22,7 +22,7 @@
 #include <optional>
 #include <string>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 // What a station offers to send.
 struct FileOffer {
@@ -160,4 +160,4 @@ private:
     double now_ = 0, since_ = 0, closing_since_ = 0, began_ = 0;
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

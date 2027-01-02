@@ -12,10 +12,10 @@
 #include <utility>
 #include <vector>
 
-namespace data2g::rig::android {
+namespace qrqdelta::rig::android {
 namespace {
 
-constexpr const char* kBridge = "org/cleverdomain/data2g/SerialBridge";
+constexpr const char* kBridge = "io/github/korniza/qrqdelta/SerialBridge";
 
 JavaVM* g_vm = nullptr;
 jclass g_bridge = nullptr;
@@ -520,11 +520,11 @@ std::shared_ptr<SerialTransport> make_transport(const SerialParams& params) {
     return std::make_shared<AndroidTransport>(params);
 }
 
-}  // namespace data2g::rig::android
+}  // namespace qrqdelta::rig::android
 
 extern "C" {
 
-JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_SerialBridge_nativePermissionResult(
+JNIEXPORT void JNICALL Java_io_github_korniza_qrqdelta_SerialBridge_nativePermissionResult(
     JNIEnv* env, jclass, jstring jid, jboolean granted) {
     std::string id;
     if (jid != nullptr) {
@@ -534,10 +534,10 @@ JNIEXPORT void JNICALL Java_org_cleverdomain_data2g_SerialBridge_nativePermissio
             env->ReleaseStringUTFChars(jid, c);
         }
     }
-    data2g::rig::android::PermissionResult callback;
+    qrqdelta::rig::android::PermissionResult callback;
     {
-        std::lock_guard<std::mutex> lock(data2g::rig::android::g_callback_mu);
-        callback = data2g::rig::android::g_permission_callback;
+        std::lock_guard<std::mutex> lock(qrqdelta::rig::android::g_callback_mu);
+        callback = qrqdelta::rig::android::g_permission_callback;
     }
     // Copied out and invoked outside the lock: the callback goes on to
     // touch the UI, and holding a lock across that is how a settings

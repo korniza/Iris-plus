@@ -20,11 +20,11 @@
 #include "hand/hand.hpp"
 #include "hand/handcall.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
 
-constexpr const char* LOG = "data2g.engine";
+constexpr const char* LOG = "qrqdelta.engine";
 constexpr int DEBUG = 10, INFO = 20, WARNING = 30;
 
 std::string upper(std::string s) {
@@ -360,11 +360,11 @@ Engine::Engine(std::string call, EngineConfig cfg, EngineHooks hooks)
     if (!cfg_.record_dir.empty()) rec_.emplace(cfg_.record_dir, call_, cfg_.record_async);
     receiver_.calls = front::enabled();  // (FM has no fronts, so no Hand calls)
     if (cfg_.kiss) cfg_.kiss->single = single_;  // (no port moved: the host may yet turn them on)
-    receiver_.sense = true;  // data2g_on_air: BUSY (channel_busy) and the KISS hold (kiss_burst)
-    hand::slot_ms();  // a bad DATA2G_HAND_SLOT_MS throws here, not in a round
+    receiver_.sense = true;  // qrqdelta_on_air: BUSY (channel_busy) and the KISS hold (kiss_burst)
+    hand::slot_ms();  // a bad QRQDELTA_HAND_SLOT_MS throws here, not in a round
     // CPM bursts decode as they arrive (cpm::Stream): refine, then each data slot's pass. The same results as
-    // after the burst; DATA2G_CPM_STREAM=0 (read here) turns it off.
-    if (const char* v = std::getenv("DATA2G_CPM_STREAM"); !v || std::string_view(v) == "1")
+    // after the burst; QRQDELTA_CPM_STREAM=0 (read here) turns it off.
+    if (const char* v = std::getenv("QRQDELTA_CPM_STREAM"); !v || std::string_view(v) == "1")
         receiver_.stream_cpm(cfg_.dd && cpm_dd_default() ? cpm_pass_fn() : cpm::PassFn{});
     new_session();
     if (cfg_.worker) worker_ = std::thread(&Engine::work, this);
@@ -919,7 +919,7 @@ Engine::Out Engine::step(std::span<const double> x) {
     b.stated = stated_hold();
     b.rx_end = receiver_.stream_end();
     b.busy = receiver_busy();
-    b.on_air = receiver_data2g_on_air();
+    b.on_air = receiver_qrqdelta_on_air();
     busy_now_ = b.busy;
     channel_busy_now_ = (!transmitting_ && (receiver_channel_busy() || b.stated)) || b.cw;
     if (!cfg_.worker) {
@@ -2131,4 +2131,4 @@ void Engine::start_tx(const std::vector<TxBurstPtr>& bursts, double t, const TxB
     tx_ = std::move(tx);
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

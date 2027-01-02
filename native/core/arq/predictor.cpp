@@ -26,7 +26,7 @@
 #include "singlecarrier/singlecarrier.hpp"
 #include "waveform/ofdm.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
 
@@ -77,7 +77,7 @@ double band_bw_db(std::string_view band) {
 
 bool data_mer_default() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_DATA_MER");
+        const char* v = std::getenv("QRQDELTA_DATA_MER");
         return !v || std::strcmp(v, "1") == 0;
     }();
     return on;
@@ -85,7 +85,7 @@ bool data_mer_default() {
 
 double fm_mer_offset_db() {
     static const double off = [] {
-        const char* v = std::getenv("DATA2G_FM_MER_OFFSET");
+        const char* v = std::getenv("QRQDELTA_FM_MER_OFFSET");
         return v && *v ? std::strtod(v, nullptr) : 2.0;
     }();
     return off;
@@ -268,7 +268,7 @@ namespace {
 // Dense matmul accumulation: o[b, j] += sum_{i=0}^{in-1} h[b, i] * W[i, j].
 // Streams W once (i outer) and unrolls 4 batch rows per i so each W[i, j] load is reused 4x
 // while preserving the exact i = 0..in-1 accumulation order (0 ULP vs scalar).
-DATA2G_SIMD_CLONES void dense_accum(const float* __restrict W, const float* __restrict h, float* __restrict o,
+QRQDELTA_SIMD_CLONES void dense_accum(const float* __restrict W, const float* __restrict h, float* __restrict o,
                                     std::size_t B, std::size_t in, std::size_t out) {
     for (std::size_t i = 0; i < in; ++i) {
         const float* __restrict w = W + i * out;
@@ -300,7 +300,7 @@ DATA2G_SIMD_CLONES void dense_accum(const float* __restrict W, const float* __re
 
 // Branch-free SIMD-vectorizable bias add + float32 tanh via Lambert's continued-fraction
 // Pade [13/12] approximant on [-8.5, 8.5] (max error 3.0e-7, well within LOGIT_TOL).
-DATA2G_SIMD_CLONES void bias_act(float* __restrict o, const float* __restrict bias, std::size_t B, std::size_t out,
+QRQDELTA_SIMD_CLONES void bias_act(float* __restrict o, const float* __restrict bias, std::size_t B, std::size_t out,
                                  bool act) {
     if (!act) {
         for (std::size_t b = 0; b < B; ++b) {
@@ -611,4 +611,4 @@ std::vector<Outcome> predict_outcome(const Measured& m, std::string_view band, d
     return predict_outcomes({{m, seconds}}, band, gap, prev, model)[0];
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

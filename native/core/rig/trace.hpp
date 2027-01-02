@@ -10,7 +10,7 @@
 // a radio ignoring a correctly delivered command produced *byte for
 // byte the same log*.
 //
-// Qt-free and Hamlib-free, in `data2g_core`, so `bridge.cpp` and the
+// Qt-free and Hamlib-free, in `qrqdelta_core`, so `bridge.cpp` and the
 // Android transport can both write to it -- and so a `--no-rig` build
 // still compiles and tests every line of it.
 //
@@ -21,15 +21,15 @@
 // by `tracing()`, which is why that is public rather than an
 // implementation detail.
 
-#ifndef DATA2G_RIG_TRACE_HPP
-#define DATA2G_RIG_TRACE_HPP
+#ifndef QRQDELTA_RIG_TRACE_HPP
+#define QRQDELTA_RIG_TRACE_HPP
 
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <string>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // Called once per line, with no trailing newline, from whichever thread
 // produced it -- the bridge's two pump threads and the rig worker, so
@@ -52,6 +52,6 @@ void trace(const std::string& line);
 // in one line helps nobody.
 std::string hex_bytes(const std::uint8_t* data, std::size_t n, std::size_t max = 32);
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif

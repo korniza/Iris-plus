@@ -48,7 +48,7 @@ of 34 to 50 by 17 (its 10th percentile 8). The front's gates (0.068, 4) pass
 0.14 candidates/s on noise, 0.82 on n10 data, and 0.009 and 0.042 are refined.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -59,9 +59,9 @@ from pathlib import Path
 
 import numpy as np
 
-import data2g
-from data2g import cpm, front, modem, receiver
-from data2g.config import FS
+import qrqdelta
+from qrqdelta import cpm, front, modem, receiver
+from qrqdelta.config import FS
 from scripts import front200_gate as GT
 from scripts import front_false as FF
 from scripts import front_floor as F
@@ -150,8 +150,8 @@ def sense(args) -> list:
 
 def ofdm(band: str, i: int) -> np.ndarray:
     """front_false.chunk's back-to-back OFDM bursts, seeded without Python's salted hash."""
-    from data2g import codes, hfchannel
-    from data2g.config import SUBMODES
+    from qrqdelta import codes, hfchannel
+    from qrqdelta.config import SUBMODES
 
     rng = np.random.default_rng([508, i, sum(map(ord, band))])
     spec, n, parts, tot = SUBMODES[FF.DATA_MODES[band]], CHUNK_S * FS, [], 0
@@ -274,7 +274,7 @@ def main():
     ap.add_argument("--sense", help="report: a sense run's reads")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, "Receiver:", receiver.Receiver.__module__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, "Receiver:", receiver.Receiver.__module__, flush=True)
     if a.cmd == "report":
         return cmd_report(a, None)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

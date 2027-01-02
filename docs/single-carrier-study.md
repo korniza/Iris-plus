@@ -10,7 +10,7 @@
 > They are on by default (`--single-carrier`), on air four times, once in an ARQ session. The ARQ uses the 2400 Hz
 > ones between two stations that have them on, as the outcome model says ([arq.md](arq.md) §8).
 
-The code is `data2g/singlecarrier.py`, whose docstring has the design. The study is `scripts/single_carrier_study.py`.
+The code is `qrqdelta/singlecarrier.py`, whose docstring has the design. The study is `scripts/single_carrier_study.py`.
 
 ## The modes
 

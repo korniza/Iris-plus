@@ -13,8 +13,8 @@
 #include "front/front.hpp"
 #include "receiver/receiver.hpp"
 
-using namespace data2g;
-using namespace data2g::arq;
+using namespace qrqdelta;
+using namespace qrqdelta::arq;
 
 namespace {
 

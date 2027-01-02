@@ -1,5 +1,5 @@
 import QtQuick
-import Data2G
+import QRQDelta
 
 // rigsettings.hpp's RigSettings: an interface on USB whose permission TestHost has.
 QtObject {

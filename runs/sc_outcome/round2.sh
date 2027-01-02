@@ -6,9 +6,9 @@
 #      fading, which it put 2 dB low (judge: mpp:-8 -26%, mpg:-8 -32%; 55 rows under -8 dB so far), and lowlat-d:10
 set -euo pipefail
 PY=/home/andrew/code/Data2G/.venv/bin/python; O=runs/sc_outcome; J=${J:-14}
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_THREADS=1 DATA2G_PEP_REF_DB=5 DATA2G_SINGLE_CARRIER=1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_THREADS=1 QRQDELTA_PEP_REF_DB=5 QRQDELTA_SINGLE_CARRIER=1
 #   d: round 4's: 5-8 Hz, where round 3 lost to no single carrier (f6:4 -31%, f6:12 -16%) on 6 to 83 rows a mode
-export DATA2G_OUTCOME_MODEL=$PWD/$O/${MODEL:-r1s}.npz
+export QRQDELTA_OUTCOME_MODEL=$PWD/$O/${MODEL:-r1s}.npz
 run() {  # name, sessions, first seed, cells, flags
   local name=$1 n=$2 f=$3 cells=$4 t=$SECONDS; shift 4
   $PY tools/with_native.py scripts/session_data.py --agc --cells "$cells" "$@" --sessions $n --first $f --jobs $J \

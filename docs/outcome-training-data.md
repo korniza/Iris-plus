@@ -9,12 +9,12 @@ sessions and 83,000 offline samples went with `outcome-capacity`). Copies of
 every file below, with `MANIFEST.sha256` (sha256, rows), are in the main
 checkout's `runs/outcome-data/`. Keep it outside any worktree.
 
-**Common to all.** `DATA2G_PEP_REF_DB=5` (noise against each burst's peak).
+**Common to all.** `QRQDELTA_PEP_REF_DB=5` (noise against each burst's peak).
 `session_data.py` and `outcome_data.py` with `--first` seeds as listed, so a
 re-run with the same code, model and seeds reproduces the rows. Sessions that
 record the link history or energy inputs need the shifter in Python: set
-`DATA2G_OUTCOME_MODEL` (then `tools/with_native.py` leaves the shifter
-unsubstituted) and pass `DATA2G_LOGIT_OFFSETS` explicitly.
+`QRQDELTA_OUTCOME_MODEL` (then `tools/with_native.py` leaves the shifter
+unsubstituted) and pass `QRQDELTA_LOGIT_OFFSETS` explicitly.
 
 ## Before a retrain: triage
 
@@ -41,7 +41,7 @@ the same `--first` seeds draw other kinds after it.
 
 | file | generator (sessions, `--first`) | kind | steering | code | why |
 |---|---|---|---|---|---|
-| `session_data_v11.csv` | `session_data --sessions 2900 --first 700000` (`runs/v11_round.sh`) | regular: -8..22 dB drifting, every channel kind, 300 s, cap 500 Hz 1/4 | v10, no logit offsets, `DATA2G_BIAS_FIX=1` | f8d8e0c | v12's own sessions |
+| `session_data_v11.csv` | `session_data --sessions 2900 --first 700000` (`runs/v11_round.sh`) | regular: -8..22 dB drifting, every channel kind, 300 s, cap 500 Hz 1/4 | v10, no logit offsets, `QRQDELTA_BIAS_FIX=1` | f8d8e0c | v12's own sessions |
 | `session_data_slow.csv` | `--slow --sessions 800 --first 900000` (`runs/v12_round.sh`) | sustained -8..0 dB, MPG 70% else 0.05-0.3 Hz, 600 s | v11b, offset w48-16qam-r1/2 -1.0, bias fix | 05c4b40 | MPG -4 (v12's supplement) |
 | `session_data_ir_clean.csv` | `with_native session_data --sessions 2900 --first 3000000` (`runs/interference_round.sh`, interference-sim) | regular | v12 as installed (C++ shifter), offset w48-16qam-r1/2 -1.0 | 1b6f2d1 | clean arm A of the interference rounds |
 | `session_data_ir_clean_slow.csv` | `--slow --sessions 800 --first 3100000` (same) | slow | same | 1b6f2d1 | |
@@ -67,31 +67,31 @@ the same `--first` seeds draw other kinds after it.
 | `session_data_gt_high.csv` | `--high --explore-faster --sessions 1200 --first 7200000` (same) | high | same | 8340bbf | |
 | `session_data_gt_awgnhigh.csv` | `--high --kinds awgn --explore-faster --sessions 400 --first 7300000` (same) | high AWGN | same | 8340bbf | |
 | `session_data_gt_fastlow.csv` | `--fastlow --explore-faster --sessions 1200 --first 7400000` (same) | fastlow | same | 8340bbf | |
-| `session_data_gs.csv` | `--sessions 2900 --first 10000000` (`runs/gs_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular; a defaulted spread_est carries the peer's last measured one; no `--explore-faster` | the 512x3 student (PR #93), offsets as shipped, Python shifter | 3f50fe9 | the installed CNP's data |
+| `session_data_gs.csv` | `--sessions 2900 --first 10000000` (`runs/gs_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular; a defaulted spread_est carries the peer's last measured one; no `--explore-faster` | the 512x3 student (PR #93), offsets as shipped, Python shifter | 3f50fe9 | the installed CNP's data |
 | `session_data_gs_slow.csv` | `--slow --sessions 800 --first 10100000` (same) | slow | same | 3f50fe9 | |
 | `session_data_gs_high.csv` | `--high --sessions 1200 --first 10200000` (same) | high | same | 3f50fe9 | |
 | `session_data_gs_awgnhigh.csv` | `--high --kinds awgn --sessions 400 --first 10300000` (same) | high AWGN | same | 3f50fe9 | |
 | `session_data_gs_fastlow.csv` | `--fastlow --sessions 1200 --first 10400000` (same) | fastlow | same | 3f50fe9 | |
-| `session_data_cor.csv` | `--sessions 2900 --first 13000000` (`runs/cor_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular | the installed CNP (cnpd), offsets as shipped, Python shifter | 12d1235 (#126: CPM acquisition gates + GF(M) code, protocol 14) | CPM outcomes on the new CPM receiver |
+| `session_data_cor.csv` | `--sessions 2900 --first 13000000` (`runs/cor_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular | the installed CNP (cnpd), offsets as shipped, Python shifter | 12d1235 (#126: CPM acquisition gates + GF(M) code, protocol 14) | CPM outcomes on the new CPM receiver |
 | `session_data_cor_slow.csv` | `--slow --sessions 800 --first 13100000` (same) | slow | same | 12d1235 | |
 | `session_data_cor_high.csv` | `--high --sessions 1200 --first 13200000` (same) | high | same | 12d1235 | |
 | `session_data_cor_awgnhigh.csv` | `--high --kinds awgn --sessions 400 --first 13300000` (same) | high AWGN | same | 12d1235 | |
 | `session_data_cor_fastlow.csv` | `--fastlow --sessions 1200 --first 13400000` (same) | fastlow | same | 12d1235 | |
 | `session_data_cor_floor.csv` | `--floor --sessions 1500 --first 13500000` (same) | sustained -19..-4 dB, every kind, 600 s; while the CPM floor holds, exploration picks CPM modes only | same | 8bc4f5d (12d1235 + `--floor`) | the CPM floor cells (-18..-9 dB), which the other kinds reach 0.5% of the time |
-| `session_data_pri.csv` | `--sessions 2900 --first 14000000` (`runs/pri_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular | the installed CNP (cordf), offsets as shipped, Python shifter | 96bcf2c (#135: primed control retries, primed connect frames, CPM expected-slot lock) | outcomes under primed reception |
+| `session_data_pri.csv` | `--sessions 2900 --first 14000000` (`runs/pri_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular | the installed CNP (cordf), offsets as shipped, Python shifter | 96bcf2c (#135: primed control retries, primed connect frames, CPM expected-slot lock) | outcomes under primed reception |
 | `session_data_pri_slow.csv` | `--slow --sessions 800 --first 14100000` (same) | slow | same | 96bcf2c | |
 | `session_data_pri_high.csv` | `--high --sessions 1200 --first 14200000` (same) | high | same | 96bcf2c | |
 | `session_data_pri_awgnhigh.csv` | `--high --kinds awgn --sessions 400 --first 14300000` (same) | high AWGN | same | 96bcf2c | |
 | `session_data_pri_fastlow.csv` | `--fastlow --sessions 1200 --first 14400000` (same) | fastlow | same | 96bcf2c | |
 | `session_data_pri_floor.csv` | `--floor --sessions 3000 --first 14500000` (same) | floor (doubled: priming acts there) | same | 96bcf2c | the floor with primed reception |
-| `session_data_cohm.csv` | `--sessions 2900 --first 15000000` (`runs/cohm/cohm_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular | the installed CNP (cordf), offsets as shipped, Python shifter | 6b4ac87 (#172: coherent CPM detection, coherent lock on every grid, slot-order DD passes) | outcomes on the coherent CPM receiver |
+| `session_data_cohm.csv` | `--sessions 2900 --first 15000000` (`runs/cohm/cohm_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular | the installed CNP (cordf), offsets as shipped, Python shifter | 6b4ac87 (#172: coherent CPM detection, coherent lock on every grid, slot-order DD passes) | outcomes on the coherent CPM receiver |
 | `session_data_cohm_slow.csv` | `--slow --sessions 800 --first 15100000` (same) | slow | same | 6b4ac87 | |
 | `session_data_cohm_high.csv` | `--high --sessions 1200 --first 15200000` (same) | high | same | 6b4ac87 | |
 | `session_data_cohm_awgnhigh.csv` | `--high --kinds awgn --sessions 400 --first 15300000` (same) | high AWGN | same | 6b4ac87 | |
 | `session_data_cohm_fastlow.csv` | `--fastlow --sessions 1200 --first 15400000` (same) | fastlow | same | 6b4ac87 | |
 | `session_data_cohm_floor.csv` | `--floor --sessions 3000 --first 15500000` (same) | floor | same | 6b4ac87 | the floor on the coherent receiver |
-| `session_data_sev.csv` | `with_native session_data --severe --sessions 2000 --first 16000000` (`runs/sev_round.sh`), `DATA2G_SPREAD_CARRY=1` | ITU-R F.1487 severe profiles (`hfchannel.ITU_PRESETS`) half the time, else Doppler 2-30 Hz and delay 0-8 ms; SNR and drift as regular, 300 s | the installed CNP (cohc4), offsets as shipped, Python shifter | ade53f7 (master ad37335 + ITU presets) | OFDM fails past ~3 Hz (one pilot row per 144 ms) while CPM decodes; no other set shows it (sevle12, not shipped) |
-| `session_data_spr.csv` | `--sessions 2900 --first 17000000` (`runs/spr_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular | the installed CNP (cohc4), offsets as shipped, Python shifter | abdbef3 (lag-fit CPM spread_est, `cpm.spread`; cohc4 never saw it, so its CPM-measured steering is off-distribution) | superseded by spr3: AWGN read 12 Hz on CPM (fixed 13a509f), GF decode in float32 (#243) |
+| `session_data_sev.csv` | `with_native session_data --severe --sessions 2000 --first 16000000` (`runs/sev_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | ITU-R F.1487 severe profiles (`hfchannel.ITU_PRESETS`) half the time, else Doppler 2-30 Hz and delay 0-8 ms; SNR and drift as regular, 300 s | the installed CNP (cohc4), offsets as shipped, Python shifter | ade53f7 (master ad37335 + ITU presets) | OFDM fails past ~3 Hz (one pilot row per 144 ms) while CPM decodes; no other set shows it (sevle12, not shipped) |
+| `session_data_spr.csv` | `--sessions 2900 --first 17000000` (`runs/spr_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular | the installed CNP (cohc4), offsets as shipped, Python shifter | abdbef3 (lag-fit CPM spread_est, `cpm.spread`; cohc4 never saw it, so its CPM-measured steering is off-distribution) | superseded by spr3: AWGN read 12 Hz on CPM (fixed 13a509f), GF decode in float32 (#243) |
 | `session_data_spr_slow.csv` | `--slow --sessions 800 --first 17100000` (same) | slow | same | abdbef3 | |
 | `session_data_spr_high.csv` | `--high --sessions 1200 --first 17200000` (same) | high | same | abdbef3 | |
 | `session_data_spr_awgnhigh.csv` | `--high --kinds awgn --sessions 400 --first 17300000` (same) | high AWGN | same | abdbef3 | |
@@ -112,7 +112,7 @@ the same `--first` seeds draw other kinds after it.
 | `session_data_spr4_fastlow.csv` | `--fastlow`, as spr3 | fastlow | same | 9f2314e | |
 | `session_data_spr4_floor.csv` | `--floor`, as spr3 | floor | same | 9f2314e | |
 | `session_data_spr5_sev.csv` | `--severe`, as spr3 (`runs/spr5_chain.sh`) | severe | same | 54f4c62 (+ #244: Doppler spill in the CPM tone metric; fsk16r25 locks on 30 Hz) | the spr5 students' severe set (the fix changes nothing else measurable, so spr4's other sets stand) |
-| `session_data_next.csv` | `with_native session_data --agc --sessions 2900 --first 19000000` (`runs/next_retrain/next_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular + AGC (#257) | `steer_next.npz` (sprs46f redescribed with zero-shot rows for `fsk8w50-r1/3`, `fsk8w50-r1/2`, `fsk32r62-r2/3`), offsets as shipped, Python shifter | 4d210db (`next` post-#306/#307/#337/#341/#343: scattered pilots, c8w50, fsk32r62-r2/3, flat rec table, pending header) | full retrain on `next` (8 bands, 53 modes; 137,246 rows) |
+| `session_data_next.csv` | `with_native session_data --agc --sessions 2900 --first 19000000` (`runs/next_retrain/next_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular + AGC (#257) | `steer_next.npz` (sprs46f redescribed with zero-shot rows for `fsk8w50-r1/3`, `fsk8w50-r1/2`, `fsk32r62-r2/3`), offsets as shipped, Python shifter | 4d210db (`next` post-#306/#307/#337/#341/#343: scattered pilots, c8w50, fsk32r62-r2/3, flat rec table, pending header) | full retrain on `next` (8 bands, 53 modes; 137,246 rows) |
 | `session_data_next_slow.csv` | `--slow --agc --sessions 800 --first 19100000` (same) | slow + AGC | same | 4d210db | 70,176 rows |
 | `session_data_next_high.csv` | `--high --agc --sessions 1200 --first 19200000` (same) | high + AGC | same | 4d210db | 58,621 rows |
 | `session_data_next_awgnhigh.csv` | `--high --kinds awgn --agc --sessions 400 --first 19300000` (same) | high AWGN + AGC | same | 4d210db | 19,453 rows |
@@ -120,7 +120,7 @@ the same `--first` seeds draw other kinds after it.
 | `session_data_next_floor.csv` | `--floor --agc --sessions 3000 --first 19500000` (same) | floor + AGC | same | 4d210db | 161,059 rows |
 | `session_data_next_sev.csv` | `--severe --agc --sessions 2000 --first 19700000` (same) | severe + AGC | same | 4d210db | 68,712 rows |
 | `session_data_next_short.csv` | `--short --agc --sessions 800 --first 19800000` (same) | short chat/winlink + AGC (#261) | same | 4d210db | 31,167 rows |
-| `session_data_front.csv` | `with_native session_data --agc --sessions 2900 --first 21000000` (`runs/front_retrain/front_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular + AGC | `steer_front.npz` (nextd_lcb025, as installed on `next`), offsets as shipped, Python shifter | 5fb2f41 (`front-impl`: the universal front #375 on by default, CAP_NOFRONT sessions) | retrain under the front (130,822 rows) |
+| `session_data_front.csv` | `with_native session_data --agc --sessions 2900 --first 21000000` (`runs/front_retrain/front_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular + AGC | `steer_front.npz` (nextd_lcb025, as installed on `next`), offsets as shipped, Python shifter | 5fb2f41 (`front-impl`: the universal front #375 on by default, CAP_NOFRONT sessions) | retrain under the front (130,822 rows) |
 | `session_data_front_slow.csv` | `--slow --agc --sessions 800 --first 21100000` (same) | slow + AGC | same | 5fb2f41 | 67,521 rows |
 | `session_data_front_high.csv` | `--high --agc --sessions 1200 --first 21200000` (same) | high + AGC | same | 5fb2f41 | 55,938 rows |
 | `session_data_front_awgnhigh.csv` | `--high --kinds awgn --agc --sessions 400 --first 21300000` (same) | high AWGN + AGC | same | 5fb2f41 | 18,659 rows |
@@ -128,7 +128,7 @@ the same `--first` seeds draw other kinds after it.
 | `session_data_front_floor.csv` | `--floor --agc --sessions 3000 --first 21500000` (same) | floor + AGC | same | 5fb2f41 | 160,185 rows |
 | `session_data_front_sev.csv` | `--severe --agc --sessions 2000 --first 21700000` (same) | severe + AGC | same | 5fb2f41 | 69,210 rows |
 | `session_data_front_short.csv` | `--short --agc --sessions 800 --first 21800000` (same) | short chat/winlink + AGC | same | 5fb2f41 | 30,786 rows |
-| `session_data_r427.csv` | `with_native session_data --agc --sessions 2900 --first 25000000` (`runs/r427/r427_round.sh`), `DATA2G_SPREAD_CARRY=1` | regular + AGC | `steer_r427.npz` (fronts_lcb05, as installed), offsets as shipped, Python shifter | f0794c9 (master 65ef62d: the CPM Slepian estimator #366, scattered pilots' padded support #381; + #427: spread_est past 12 Hz on CPM, past 4 Hz on OFDM) | the fast region's model (#368; 130,357 rows) |
+| `session_data_r427.csv` | `with_native session_data --agc --sessions 2900 --first 25000000` (`runs/r427/r427_round.sh`), `QRQDELTA_SPREAD_CARRY=1` | regular + AGC | `steer_r427.npz` (fronts_lcb05, as installed), offsets as shipped, Python shifter | f0794c9 (master 65ef62d: the CPM Slepian estimator #366, scattered pilots' padded support #381; + #427: spread_est past 12 Hz on CPM, past 4 Hz on OFDM) | the fast region's model (#368; 130,357 rows) |
 | `session_data_r427_slow.csv` | `--slow --agc --sessions 800 --first 25100000` (same) | slow + AGC | same | f0794c9 | 66,017 rows |
 | `session_data_r427_high.csv` | `--high --agc --sessions 1200 --first 25200000` (same) | high + AGC | same | f0794c9 | 55,787 rows |
 | `session_data_r427_awgnhigh.csv` | `--high --kinds awgn --agc --sessions 400 --first 25300000` (same) | high AWGN + AGC | same | f0794c9 | 18,675 rows |
@@ -189,7 +189,7 @@ cell 1.5% or more the same way on both sets. The table alone (#533, installed mo
 +0.1% and -0.1% / -0.1% on all four sets. r4s_lcb05 installed later as a flat baseline (the models list).
 
 **Neural estimator round (#543, `runs/nnr1/round.sh`).** `--agc --estimators` (each station off, lite or full, a third
-each; column `estimator`), `DATA2G_NEURAL_GUARD=0` (the nets' readings with no tone guard), `DATA2G_SPREAD_CARRY=1`,
+each; column `estimator`), `QRQDELTA_NEURAL_GUARD=0` (the nets' readings with no tone guard), `QRQDELTA_SPREAD_CARRY=1`,
 `tools/with_native.py`, steered by r4s_lcb05 as installed, commit 16c471f of `nn-retrain` (#548 on #539, with #533 and
 #535 merged). The last sixth of each set's seeds was held out.
 
@@ -223,7 +223,7 @@ was not installed: see nn2s_lcb05 below.
 | `session_data_nn3.csv` | regular (1200, 29000000) | 54,378 |
 | `session_data_nn3_sev.csv` | `--severe` (600, 29100000) | 22,183 |
 **#609 rounds (the 2400 Hz single-carrier modes; `runs/sc_outcome/`, archived with the rest).** All with
-`DATA2G_SINGLE_CARRIER=1`, `--agc`, 14 workers. Round 1 (`round1.sh`, commit 079797a) was steered by the installed
+`QRQDELTA_SINGLE_CARRIER=1`, `--agc`, 14 workers. Round 1 (`round1.sh`, commit 079797a) was steered by the installed
 r4s_lcb05 for the old modes and by the stand-in for the new, half of it with no limit on the measured spread
 (`--single-spread 99`, Python shifter; else 4 Hz, native), so the modes are seen where they fail. The stand-in and that
 flag are gone since: rebuild them from that commit.
@@ -244,7 +244,7 @@ flag are gone since: rebuild them from that commit.
 | `session_data_sc1_sev.csv` | `--severe --sessions 200 --first 28700000` | as shipped | 7,146 |
 
 Rounds 2 to 4 (`round2.sh a` to `d`): 600 s sessions held at cells (`--cells`), each steered by the student before it
-(`DATA2G_OUTCOME_MODEL`, Python shifter).
+(`QRQDELTA_OUTCOME_MODEL`, Python shifter).
 
 | file | command | steering | why | rows |
 |---|---|---|---|---:|
@@ -260,11 +260,11 @@ cells j1s lost. Round 1 took no new rows.
 
 | File | Command | Rows |
 |---|---|---|
-| `session_data_j2_sc.csv` | `DATA2G_SINGLE_CARRIER=1`, `--sessions 540 --first 31000000 --cells` mpp:-9/-8/-7/-6, mpg:-8, hilat-m:15/20/22 | 43,973 |
+| `session_data_j2_sc.csv` | `QRQDELTA_SINGLE_CARRIER=1`, `--sessions 540 --first 31000000 --cells` mpp:-9/-8/-7/-6, mpg:-8, hilat-m:15/20/22 | 43,973 |
 | `session_data_j2_off.csv` | no single carrier, `--sessions 240 --first 31010000 --cells` awgn:9/10/11, hilat-m:20 | 22,726 |
 
 **256-point single-carrier round (`sc24-256-*`, `sc5-256-*`; `runs/sc256/round1.sh`).** `with_native session_data --agc --estimators`,
-PEP 5, `DATA2G_SINGLE_CARRIER=1`, on master c4928d1 with the modes added, steered by k3s with their rows added untrained.
+PEP 5, `QRQDELTA_SINGLE_CARRIER=1`, on master c4928d1 with the modes added, steered by k3s with their rows added untrained.
 
 | File | Command | Why | Rows |
 |---|---|---|---:|
@@ -283,7 +283,7 @@ Round 2 (`runs/sc256/round2.sh`), steered by k6s, held at the cells it gave up:
 | `session_data_s7_off.csv` | no single carrier, `--caps 2 --sessions 160 --first 33800000 --cells` lowlat-d:0..20 by 5, mpg:-4 | 13,409 |
 
 **500 Hz single-carrier rounds (the `sc5` modes; `runs/sc500r/`, archived with the rest).** `with_native session_data --agc
---estimators`, PEP 5, `DATA2G_SINGLE_CARRIER=1`, on master 6baa6cc with the `sc5` port. `--caps 0,0,1`: 500 Hz two sessions in three,
+--estimators`, PEP 5, `QRQDELTA_SINGLE_CARRIER=1`, on master 6baa6cc with the `sc5` port. `--caps 0,0,1`: 500 Hz two sessions in three,
 1200 Hz the third.
 
 | File | Command | Steering | Why | Rows |
@@ -306,7 +306,7 @@ history" (the inputs' flag 0).
 ### Available, not yet in a set
 
 - `--agc` (issues #257, #500): each station's receiver AGC drawn from
-  `data2g.agc.draw()`, applied to every burst it hears with its noise
+  `qrqdelta.agc.draw()`, applied to every burst it hears with its noise
   (`phy_session.ContinuousChannel(agc=)`). Since #500 it models post-1990
   rigs: a peak detector on the 300-2700 Hz passband, attack 1-3 ms, knee
   -10..+25 dB against the idle in-band noise, no depth cap, FAST/MID/SLOW
@@ -425,7 +425,7 @@ sent at the same moment; one row per candidate.
   offline sets, covering scattered pilots #337, `c8w50` #306, `fsk32r62-r2/3` #307, flat recommendation table #341,
   and pending headers #343). `nextle12`: twelve CNPs on the outcomes (`--labels`, seeds 1-12, 60 epochs; best val
   1.153-1.163, held-out test 1.183-1.198). `nextd_lcb025`: single 53-mode, 8-band CNP (`secs_col=28`, `desc` 25 dims)
-  distilled 40 epochs from `nextle12` at `DATA2G_OUTCOME_LCB=0.25` (held-out mean `|dP|` 0.0023, max 0.0032). Against
+  distilled 40 epochs from `nextle12` at `QRQDELTA_OUTCOME_LCB=0.25` (held-out mean `|dP|` 0.0023, max 0.0032). Against
   installed `sprs46f` on `next` (PEP 5, 24 seeds × 600 s per cell, `shift+cpm`):
   - Selection seeds `2000..2023` (36 cells, 2400 Hz cap): mean +20.90% (median +2.26%), 21 wins >1%, 4 dips <-1%
     (vs. `lcb05` +20.46% with 9 dips; `lcb025` eliminated `lcb05`'s dips at `awgn:4` -0.1%, `awgn:-18` +0.6%, `nvis-d:20` +0.7%).
@@ -441,7 +441,7 @@ sent at the same moment; one row per candidate.
   outcomes (`--labels`, seeds 1-12, 60 epochs; best val 1.422-1.434, higher than `nextle12`'s because the
   nextd_lcb025 steering runs closer to each mode's edge: on the same 150 AWGN-high sessions and tree, w48 codewords
   failed 7.0% steered by it and 3.2% by `steer_next.npz`). `fronts_lcb05`: a student from nextd_lcb025's weights
-  (`--init`, lr 2e-4, 20 epochs) on `frontle12`'s targets at `DATA2G_OUTCOME_LCB=0.5` (the user, 2026-11-30: as
+  (`--init`, lr 2e-4, 20 epochs) on `frontle12`'s targets at `QRQDELTA_OUTCOME_LCB=0.5` (the user, 2026-11-30: as
   shipped before nextd). `frontd_lcb05`, the same targets distilled from scratch (40 epochs), judged alike and not
   shipped. Against nextd_lcb025, both under the front (PEP 5, 24 seeds x 600 s, 36 cells, `shift+cpm`):
   - Selection seeds `5000..5023`: mean +1.4%, 19 cells >+1%, 8 <-1% (`frontd_lcb05` +1.2%, 14 / 9).
@@ -472,7 +472,7 @@ sent at the same moment; one row per candidate.
   untouched seeds 11000..11023 (`runs/r427/confirm.sh`, `paired_confirm_s11000.txt`): mean +2.4% over the 36 cells;
   `hilat-m` 0 +28%, `lowlat-d` +10/+20 +25%/+43%, `nvis-d` 10 +3.4%; `lowlat-d` 0 -14% (2.4 SE), `hilat-d` +10/+20
   -1..-2%; every awgn, mpg, mpp, mpd and nvis-d cell else within +-1.1% (awgn burst for burst). The Python shifter
-  gives the same numbers on those seeds. The judges before it ran with the old `DATA2G_LOGIT_OFFSETS`
+  gives the same numbers on those seeds. The judges before it ran with the old `QRQDELTA_LOGIT_OFFSETS`
   (w48-16qam-r1/2 -1.0, n10-256l-r3/4 -0.5) in both arms; the shipped default has none.
 - **r2le12 / r2s_lcb05 (installed until r4s_lcb05; CNP, no fast region):** the regret-targeted rounds of #487 (the pilot
   paragraph under Session sets: `session_data_pilot`, `_ctl`, `_r2` on top of the r427 mix; `runs/pilot487/`).
@@ -480,11 +480,11 @@ sent at the same moment; one row per candidate.
   fronts_lcb05's weights (`--init`, lr 2e-4, 20 epochs) on `r2le12` at LCB 0.5. It replaces both fronts_lcb05
   and the routed r427s_lcb05 (`outcome_predictor_fast.npz` removed; `policy.FAST_OFDM_*` stays). Installed
   (native shifter, no study switches; `runs/pilot487/install_judge.sh`, 36 cells, 12 x 600 s, PEP 5) against the
-  routed pair: mean +1.2% on untouched seeds 17000+ (the pair through `DATA2G_OUTCOME_MODEL` / `_FAST`, Python
+  routed pair: mean +1.2% on untouched seeds 17000+ (the pair through `QRQDELTA_OUTCOME_MODEL` / `_FAST`, Python
   shifter), +0.6% / +1.0% on 15000+ / 16000+ (the pair as shipped). `lowlat-d` 0 +12..+18% (14 to 20 bps of 118)
   on all three; `lowlat-d` 20 +8% / +3% / +14%. `mpp` -12 and -6, down 3 to 6 bps on 15000+ and 16000+, are -1.4%
   and -0.8% on 17000+. Largest losses on 17000+: `hilat-m` 10 -3.9% (SE 3.6), `mpg` -8 -2.9% (SE 3.3), `mpd` 0
-  -1.9%. The installed arm's delivered rates equal the same model's through `DATA2G_OUTCOME_MODEL` (Python
+  -1.9%. The installed arm's delivered rates equal the same model's through `QRQDELTA_OUTCOME_MODEL` (Python
   shifter) on 15000+ and 16000+. The FM profile's predictor holds the same weights and was not judged.
 - **r4le12 / r4s_lcb05 (#533; CNP, no fast region; installed in 1.0):** the r4 round under Session sets (#533 rounds;
   `runs/retrain533/r4.sh`): r2le12's members continued (`--labels --init`, lr 2e-4, 15 epochs) on round 2's mix plus
@@ -542,7 +542,7 @@ sent at the same moment; one row per candidate.
     validation loss, so 420 sessions at a failing edge were ignored. `--gap-weight` weighs the rows where the
     last round is off (mode, channel, SNR), whatever the mode, in the stopping score too. Use it before simulating more
     where rows exist; simulate where they don't (5-8 Hz, round 4).
-  - Judged as `DATA2G_OUTCOME_MODEL`, 36 cells, 12 x 600 s, PEP 5, against no single carrier (r4s_lcb05 of #533). Switch
+  - Judged as `QRQDELTA_OUTCOME_MODEL`, 36 cells, 12 x 600 s, PEP 5, against no single carrier (r4s_lcb05 of #533). Switch
     on: +56.0% (seeds 30000+), +55.6% (31000+), +55.2% (32000+, untouched). Switch off: -0.1% on all three.
     `mpp` -8 -7.0% (SE 1.9) and `mpg` -8 -5.0% (2.4) over 60 seeds with the switch on; the table is in docs/arq.md §8.
     The FM profile's predictor holds the same weights and was not judged.

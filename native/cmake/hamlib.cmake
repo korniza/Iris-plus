@@ -25,29 +25,29 @@
 # though a static link would be more convenient to ship.
 #
 # Distro packagers, and anyone who would rather use the system Hamlib:
-# -DDATA2G_HAMLIB_SYSTEM=ON uses pkg-config and downloads nothing. That
+# -DQRQDELTA_HAMLIB_SYSTEM=ON uses pkg-config and downloads nothing. That
 # build is *not* what CI checks, so it is on the packager to confirm
 # their Hamlib is new enough (>= 4.6 for hamlib_token_t).
 
-set(DATA2G_HAMLIB_VERSION "4.7.2" CACHE STRING "Bundled Hamlib version")
-set(DATA2G_HAMLIB_SYSTEM OFF CACHE BOOL
+set(QRQDELTA_HAMLIB_VERSION "4.7.2" CACHE STRING "Bundled Hamlib version")
+set(QRQDELTA_HAMLIB_SYSTEM OFF CACHE BOOL
     "Use the system libhamlib via pkg-config instead of the pinned build")
-set(DATA2G_HAMLIB_DIR "" CACHE PATH
+set(QRQDELTA_HAMLIB_DIR "" CACHE PATH
     "Prebuilt Hamlib tree (containing include/ and lib/); skips the download")
-set(DATA2G_ANDROID_API "" CACHE STRING
+set(QRQDELTA_ANDROID_API "" CACHE STRING
     "Android API level for the Hamlib cross-build; empty = detect")
 
 # --- the system option ------------------------------------------------------
-if(DATA2G_HAMLIB_SYSTEM)
+if(QRQDELTA_HAMLIB_SYSTEM)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(HAMLIB REQUIRED IMPORTED_TARGET hamlib)
-  add_library(data2g::hamlib ALIAS PkgConfig::HAMLIB)
-  set(DATA2G_HAMLIB_RUNTIME_DIR "" CACHE INTERNAL "")
+  add_library(qrqdelta::hamlib ALIAS PkgConfig::HAMLIB)
+  set(QRQDELTA_HAMLIB_RUNTIME_DIR "" CACHE INTERNAL "")
   message(STATUS "Hamlib: system ${HAMLIB_VERSION} (not the pinned build)")
   return()
 endif()
 
-set(_hl_v "${DATA2G_HAMLIB_VERSION}")
+set(_hl_v "${QRQDELTA_HAMLIB_VERSION}")
 
 # Release digests for this exact version, as with onnxruntime: bumping
 # the version without supplying hashes is deliberately impossible.
@@ -56,34 +56,34 @@ set(_hl_known
   "4.7.2|w64|8553bc6c5c6032e8debf99c017e98f58fed7e07e7c25d04815dc3e8bbe3304c7"
 )
 
-function(_data2g_hamlib_hash kind out)
+function(_qrqdelta_hamlib_hash kind out)
   foreach(_row IN LISTS _hl_known)
     string(REPLACE "|" ";" _f "${_row}")
     list(GET _f 0 _rv)
     list(GET _f 1 _rk)
     list(GET _f 2 _rh)
-    if(_rv STREQUAL DATA2G_HAMLIB_VERSION AND _rk STREQUAL kind)
+    if(_rv STREQUAL QRQDELTA_HAMLIB_VERSION AND _rk STREQUAL kind)
       set(${out} "SHA256=${_rh}" PARENT_SCOPE)
       return()
     endif()
   endforeach()
   message(FATAL_ERROR
-    "No pinned sha256 for Hamlib ${DATA2G_HAMLIB_VERSION} (${kind}).\n"
-    "Add it to native/cmake/hamlib.cmake, or point -DDATA2G_HAMLIB_DIR at "
-    "a prebuilt tree, or set -DDATA2G_HAMLIB_SYSTEM=ON.")
+    "No pinned sha256 for Hamlib ${QRQDELTA_HAMLIB_VERSION} (${kind}).\n"
+    "Add it to native/cmake/hamlib.cmake, or point -DQRQDELTA_HAMLIB_DIR at "
+    "a prebuilt tree, or set -DQRQDELTA_HAMLIB_SYSTEM=ON.")
 endfunction()
 
 include(FetchContent)
 
-if(DATA2G_HAMLIB_DIR)
-  set(_hl_root "${DATA2G_HAMLIB_DIR}")
+if(QRQDELTA_HAMLIB_DIR)
+  set(_hl_root "${QRQDELTA_HAMLIB_DIR}")
   message(STATUS "Hamlib: using ${_hl_root}")
 
 elseif(WIN32)
   # Windows gets the official prebuilt binaries. They are MinGW-built,
   # but the zip ships an MSVC import library alongside the DLL, so
   # linking from MSVC is supported by upstream rather than a trick.
-  _data2g_hamlib_hash("w64" _hl_hash)
+  _qrqdelta_hamlib_hash("w64" _hl_hash)
   set(_hl_url
       "https://github.com/Hamlib/Hamlib/releases/download/${_hl_v}/hamlib-w64-${_hl_v}.zip")
   message(STATUS "Hamlib: fetching ${_hl_url}")
@@ -95,7 +95,7 @@ else()
   # Linux and macOS build from the release tarball. Upstream publishes
   # no binaries for them, and a distro package is exactly what this file
   # exists to stop depending on.
-  _data2g_hamlib_hash("src" _hl_hash)
+  _qrqdelta_hamlib_hash("src" _hl_hash)
   set(_hl_url
       "https://github.com/Hamlib/Hamlib/releases/download/${_hl_v}/hamlib-${_hl_v}.tar.gz")
   message(STATUS "Hamlib: fetching and building ${_hl_url}")
@@ -232,7 +232,7 @@ else()
       if(NOT CMAKE_ANDROID_NDK)
         message(FATAL_ERROR
           "Hamlib for Android needs CMAKE_ANDROID_NDK. Configure through "
-          "Qt's android toolchain file, or set -DDATA2G_BUILD_RIG=OFF.")
+          "Qt's android toolchain file, or set -DQRQDELTA_BUILD_RIG=OFF.")
       endif()
       if(CMAKE_HOST_APPLE)
         set(_ndk_host "darwin-x86_64")
@@ -255,11 +255,11 @@ else()
       #
       # Ask everything that might know, in order of how directly it
       # means "API level", and take the first plausible answer.
-      # `DATA2G_ANDROID_API` is first so a build with an NDK layout
+      # `QRQDELTA_ANDROID_API` is first so a build with an NDK layout
       # nobody here anticipated can be unblocked with one -D.
       set(_hl_api "")
       set(_hl_api_from "")
-      foreach(_src DATA2G_ANDROID_API CMAKE_ANDROID_API ANDROID_NATIVE_API_LEVEL
+      foreach(_src QRQDELTA_ANDROID_API CMAKE_ANDROID_API ANDROID_NATIVE_API_LEVEL
                    ANDROID_PLATFORM_LEVEL CMAKE_SYSTEM_VERSION)
         if(DEFINED ${_src} AND "${${_src}}" MATCHES "^[0-9]+$"
            AND "${${_src}}" GREATER_EQUAL 16)
@@ -332,8 +332,8 @@ else()
             "in ${_ndk_bin}.\n"
             "The level was taken from ${_hl_api_from}. Levels this NDK has: "
             "${_hl_have}.\n"
-            "Set -DDATA2G_ANDROID_API=<level> to choose one, or "
-            "-DDATA2G_ANDROID_RIG=OFF to build without CAT.")
+            "Set -DQRQDELTA_ANDROID_API=<level> to choose one, or "
+            "-DQRQDELTA_ANDROID_RIG=OFF to build without CAT.")
         endif()
         message(STATUS
           "Hamlib: no API ${_hl_api} wrapper for ${_hl_cc_triple}; "
@@ -366,7 +366,7 @@ else()
       # **The Android sensor rotator cannot be switched off, and it was
       # tried.** It is a rotator backend that points an antenna by the
       # phone's accelerometer -- no use whatever to this app, and the
-      # only C++ in the tree we build -- so `-DDATA2G_ANDROID_API`'s
+      # only C++ in the tree we build -- so `-DQRQDELTA_ANDROID_API`'s
       # neighbour here was briefly
       # `ac_cv_header_android_sensor_h=no`, pre-seeding autoconf's cache
       # to fail the check upstream gates it on (`configure.ac:171`).
@@ -526,9 +526,9 @@ if(NOT EXISTS "${_hl_root}/include/hamlib/rig.h")
     "meaningful as a unit.")
 endif()
 
-add_library(data2g_hamlib SHARED IMPORTED GLOBAL)
-add_library(data2g::hamlib ALIAS data2g_hamlib)
-set_target_properties(data2g_hamlib PROPERTIES
+add_library(qrqdelta_hamlib SHARED IMPORTED GLOBAL)
+add_library(qrqdelta::hamlib ALIAS qrqdelta_hamlib)
+set_target_properties(qrqdelta_hamlib PROPERTIES
   INTERFACE_INCLUDE_DIRECTORIES "${_hl_root}/include")
 
 if(WIN32)
@@ -579,10 +579,10 @@ if(WIN32)
       message(STATUS "Hamlib: generated ${_hl_implib} from the .def")
     endif()
   endif()
-  set_target_properties(data2g_hamlib PROPERTIES
+  set_target_properties(qrqdelta_hamlib PROPERTIES
     IMPORTED_LOCATION "${_hl_root}/bin/libhamlib-4.dll"
     IMPORTED_IMPLIB "${_hl_implib}")
-  set(DATA2G_HAMLIB_RUNTIME_DIR "${_hl_root}/bin" CACHE INTERNAL "")
+  set(QRQDELTA_HAMLIB_RUNTIME_DIR "${_hl_root}/bin" CACHE INTERNAL "")
 elseif(APPLE)
   # libtool's current:revision:age for Hamlib gives libhamlib.4.dylib,
   # but that mapping is not something to bet a CI run on from a machine
@@ -595,8 +595,8 @@ elseif(APPLE)
   else()
     set(_hl_dylib "${_hl_root}/lib/libhamlib.dylib")
   endif()
-  set_target_properties(data2g_hamlib PROPERTIES IMPORTED_LOCATION "${_hl_dylib}")
-  set(DATA2G_HAMLIB_RUNTIME_DIR "${_hl_root}/lib" CACHE INTERNAL "")
+  set_target_properties(qrqdelta_hamlib PROPERTIES IMPORTED_LOCATION "${_hl_dylib}")
+  set(QRQDELTA_HAMLIB_RUNTIME_DIR "${_hl_root}/lib" CACHE INTERNAL "")
 else()
   file(GLOB _hl_so "${_hl_root}/lib/libhamlib.so.[0-9]")
   list(SORT _hl_so)
@@ -606,19 +606,19 @@ else()
     set(_hl_so "${_hl_root}/lib/libhamlib.so")
   endif()
   get_filename_component(_hl_soname "${_hl_so}" NAME)
-  set_target_properties(data2g_hamlib PROPERTIES
+  set_target_properties(qrqdelta_hamlib PROPERTIES
     IMPORTED_LOCATION "${_hl_so}"
     IMPORTED_SONAME "${_hl_soname}")
-  set(DATA2G_HAMLIB_RUNTIME_DIR "${_hl_root}/lib" CACHE INTERNAL "")
+  set(QRQDELTA_HAMLIB_RUNTIME_DIR "${_hl_root}/lib" CACHE INTERNAL "")
 endif()
 
-get_target_property(_hl_loc data2g_hamlib IMPORTED_LOCATION)
+get_target_property(_hl_loc qrqdelta_hamlib IMPORTED_LOCATION)
 if(NOT EXISTS "${_hl_loc}")
   message(FATAL_ERROR "Hamlib library not found at ${_hl_loc}")
 endif()
 message(STATUS "Hamlib: ${_hl_loc}")
 
-set(DATA2G_HAMLIB_ROOT "${_hl_root}" CACHE INTERNAL "")
+set(QRQDELTA_HAMLIB_ROOT "${_hl_root}" CACHE INTERNAL "")
 
 # Put the Windows DLLs beside the executable that needs them.
 #
@@ -634,14 +634,14 @@ set(DATA2G_HAMLIB_ROOT "${_hl_root}" CACHE INTERNAL "")
 # All four DLLs, not just libhamlib: upstream's build links libusb and
 # carries its own libgcc/libwinpthread, and a missing transitive
 # dependency fails exactly as invisibly as a missing direct one.
-function(data2g_hamlib_copy_runtime target)
-  if(NOT WIN32 OR NOT DATA2G_HAMLIB_RUNTIME_DIR)
+function(qrqdelta_hamlib_copy_runtime target)
+  if(NOT WIN32 OR NOT QRQDELTA_HAMLIB_RUNTIME_DIR)
     return()
   endif()
-  file(GLOB _hl_dlls "${DATA2G_HAMLIB_RUNTIME_DIR}/*.dll")
+  file(GLOB _hl_dlls "${QRQDELTA_HAMLIB_RUNTIME_DIR}/*.dll")
   if(NOT _hl_dlls)
     message(FATAL_ERROR
-      "No DLLs found in ${DATA2G_HAMLIB_RUNTIME_DIR}; ${target} would fail to "
+      "No DLLs found in ${QRQDELTA_HAMLIB_RUNTIME_DIR}; ${target} would fail to "
       "start with no diagnostic at all.")
   endif()
   add_custom_command(TARGET ${target} POST_BUILD

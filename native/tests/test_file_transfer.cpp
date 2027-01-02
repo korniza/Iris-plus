@@ -34,7 +34,7 @@
 #include "audio/audio.hpp"
 #include "check.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using State = app::FileTransfer::State;
 using Failure = app::FileTransfer::Failure;
 using Decision = app::FileTransfer::Decision;

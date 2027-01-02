@@ -1,7 +1,7 @@
 """The noise study's figures, from the runs beside this file (level.csv, drop.csv:
 scripts/fm_noise_study.py's output) and, for SINAD, its simulated receiver.
 
-    DATA2G_PROFILE=fm python docs/fm-noise-study/make_figures.py
+    QRQDELTA_PROFILE=fm python docs/fm-noise-study/make_figures.py
 
 Writes fig1-fixed, fig2-moving, fig3-sinad and fig4-drop (.svg, for the paper) and
 speed-light / speed-dark (.svg, for README.md).

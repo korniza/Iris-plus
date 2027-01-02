@@ -20,7 +20,7 @@ OFDM band, one pattern per sync band plus reserved ones), every pattern
 against itself ((0, 0) excepted) and every other at every placement.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 

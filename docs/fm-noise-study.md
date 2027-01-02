@@ -39,7 +39,7 @@ for 120 s. The modem, the ARQ and the gear shifter are the real ones, at commit
 `aab6a6e`. The net rate is every byte delivered in the 120 s, connecting included.
 
 **Radios.** Audio goes through a simulated transmitter, a radio path and a
-simulated receiver (`data2g/fmchannel.py`) at complex baseband. Three radio pairs
+simulated receiver (`qrqdelta/fmchannel.py`) at complex baseband. Three radio pairs
 were used:
 
 | Radio | Audio path | Channel | Modem bandwidth |
@@ -198,9 +198,9 @@ of the gear shifter on 12.5 kHz channels.
 ## Reproducing this
 
 ```
-DATA2G_PROFILE=fm tools/build_native.sh
+QRQDELTA_PROFILE=fm tools/build_native.sh
 R="python tools/with_native.py --dd-budget inf scripts/fm_noise_study.py"
-export DATA2G_PROFILE=fm
+export QRQDELTA_PROFILE=fm
 $R level --radios mic flat mic-narrow --conditions static --cnrs -8 -6 -5 -4 -3 -2 0 2 --seeds 12
 $R level --conditions static --cnrs 4 6 8 10 12 15 20 25 30 --seeds 4
 $R level --radios mic flat --conditions mobile-urban --cnrs 0 4 8 10 12 15 20 25 30 --seeds 12

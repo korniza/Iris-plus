@@ -1,13 +1,13 @@
 """Chat latency probe: per message, write -> delivery on the real modem (CHAT ON), and where the
 time went. Write -> delivery per chat message (scripts/linksim.py chat workload, CHAT ON, real modem).
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.chat_probe 8 awgn:10 mpp:-6   # seeds, then channel:snr cells
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.chat_probe 8 awgn:10 mpp:-6   # seeds, then channel:snr cells
 
 CHAT_PROBE_WORKLOAD=winlink CHAT_PROBE_POLICY=shift+cpm: another linksim workload and policy (defaults
 chat, chat+cpm). CHAT_PROBE_SIZES=2,10: chat messages of 2-10 B ("ok", "73") in place of 50-200.
 CHAT_PROBE_CAP=0: a 500 Hz session (modes.CAP_HZ codes; default 2). CHAT_PROBE_OUT=x.json writes every message's latency per (channel, snr, seed), for paired comparisons.
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 

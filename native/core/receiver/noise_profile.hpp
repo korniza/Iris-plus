@@ -1,4 +1,4 @@
-// data2g/receiver.py's NoiseProfile: the passband's noise between bursts,
+// qrqdelta/receiver.py's NoiseProfile: the passband's noise between bursts,
 // per sub-band, from 0.1 s blocks of idle audio (median power, and the 90th
 // percentile over it), impulses per minute, and a burst's in-band SNR from
 // power alone. The engine feeds it what it hears and marks bursts and its
@@ -17,7 +17,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::receiver {
+namespace qrqdelta::receiver {
 
 struct NoiseSnapshot {
     std::array<double, 5> db{}, tail_db{};
@@ -86,4 +86,4 @@ private:
     std::deque<Recent> recent_;
 };
 
-}  // namespace data2g::receiver
+}  // namespace qrqdelta::receiver

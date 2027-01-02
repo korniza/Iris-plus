@@ -10,7 +10,7 @@ Simulation only. Nothing here was measured on radios.
 
 `scripts/emcomm_net.py` runs one live native engine per station (FM profile) on a shared RF channel at complex
 baseband: each receiver sums the carriers it hears, so collisions, capture, hidden stations and voice over data come
-from the discriminator. Its decode knees agree with `data2g.fmchannel` within about 0.2 dB (static, 16 bursts a point:
+from the discriminator. Its decode knees agree with `qrqdelta.fmchannel` within about 0.2 dB (static, 16 bursts a point:
 `f55-qpsk-r21` 94% against 75% at CNR 1 dB, both 0% at 0 and 100% at 2; `f55-qpsk-r40` 6% against 12% at 2 dB, both
 100% at 3).
 
@@ -75,7 +75,7 @@ past 7 us. `alert` is 10 orders in all, so its shares are rough.
 ## Reproduce
 
 ```
-DATA2G_PROFILE=fm tools/build_native.sh
-DATA2G_PROFILE=fm .venv/bin/python scripts/emcomm_study.py run --seeds 1 2 3 4 5   # ~1.2 h on 4 cores, 0.6 GB a worker
-DATA2G_PROFILE=fm .venv/bin/python scripts/emcomm_study.py report
+QRQDELTA_PROFILE=fm tools/build_native.sh
+QRQDELTA_PROFILE=fm .venv/bin/python scripts/emcomm_study.py run --seeds 1 2 3 4 5   # ~1.2 h on 4 cores, 0.6 GB a worker
+QRQDELTA_PROFILE=fm .venv/bin/python scripts/emcomm_study.py report
 ```

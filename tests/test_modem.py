@@ -1,11 +1,11 @@
-"""data2g.modem end to end: burst loopback per submode, the header code,
+"""qrqdelta.modem end to end: burst loopback per submode, the header code,
 framing, HARQ through the modem, timing slips and the header copy."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, hfchannel, modem
-from data2g.config import ACQUIRE_REACH_HZ, BANDS, FS, SC_BANDS, SUBMODES
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import ACQUIRE_REACH_HZ, BANDS, FS, SC_BANDS, SUBMODES
 
 # A sound card's offset: 37 Hz on HF; FM audio has none (an RF one comes out
 # as DC), and its search reaches +-12.5 Hz, so less there.
@@ -168,7 +168,7 @@ def test_every_submode_is_frozen():
     """Each submode's interleaver (and polar info set) comes from its
     committed file (tools/freeze_format.py), not from whatever this numpy
     computes: a submode changed without re-freezing fails here."""
-    from data2g.codes import frozen
+    from qrqdelta.codes import frozen
 
     stale = [s.name for s in SUBMODES.values() if frozen(s) is None]
     assert not stale, f"re-run tools/freeze_format.py: {stale}"
@@ -236,7 +236,7 @@ def test_no_burst_from_a_tone():
     random header before the wide band had a header score floor. (Data
     whose preamble was lost may still read as one at the 0.25 floor; that
     is receiver.Receiver's supersede search's job: tests/test_receiver.py.)"""
-    from data2g.config import FS
+    from qrqdelta.config import FS
 
     for seed in range(3):
         tone = np.sin(2 * np.pi * (900 + 300 * seed) * np.arange(40000) / FS)
@@ -254,10 +254,10 @@ def test_a_steady_tone_does_not_read_as_pilots(band):
     adjacent carriers agree) is what a tone lacks: on a real burst's frame
     grid, the burst's own pilots pass both checks and a strong tone or
     Hand-like 8-FSK at 1530 Hz doesn't (scripts/pilot_metric_study.py)."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g import cpm
-    from data2g.arq.policy import slots_for
+    from qrqdelta import cpm
+    from qrqdelta.arq.policy import slots_for
 
     s = SUBMODES[{"w": "qpsk-r1/2", "w48": "w48-qpsk-r1/2", "n10": "n10-qpsk-r1/2", "n4": "n4-qpsk-r1/3"}[band]]
     rng = np.random.default_rng(3)
@@ -317,7 +317,7 @@ def test_symbol_noise_scale_flags_a_click_hit_symbol():
     """Gaussian noise: every symbol's factor near 1. One symbol with 20x
     the noise (a click across all its carriers): that one raised, by about
     its excess, and the rest left alone."""
-    from data2g import constellation
+    from qrqdelta import constellation
 
     pts = constellation.load("gray-qam16")
     rng = np.random.default_rng(7)
@@ -345,7 +345,7 @@ def test_windowed_spread_round_trips_and_keeps_groups_together(group):
 
 
 def test_windowed_burst_loops_back_and_slot_soft_matches(monkeypatch):
-    from data2g import config
+    from qrqdelta import config
 
     monkeypatch.setattr(config, "SPREAD_WINDOW", 8)  # 16-QAM r1/2: 4 frames a codeword, groups of 2
     spec = SUBMODES["16qam-r1/2"]
@@ -386,8 +386,8 @@ def test_stream_products_are_pair_products_of_its_outputs():
     """StreamDetector.products_from, extended chunk by chunk and trimmed as
     the receiver does, is pair_products of the kept outputs (find_copy reads
     it instead of recomputing)."""
-    from data2g.config import FRAME_SAMPLES
-    from data2g.waveform import dsp, ofdm, sync
+    from qrqdelta.config import FRAME_SAMPLES
+    from qrqdelta.waveform import dsp, ofdm, sync
 
     rng = np.random.default_rng(5)
     y = rng.normal(size=6 * FS)
@@ -448,10 +448,10 @@ def test_pilot_present_detects_mid_burst_and_rejects_noise_tones_and_impulses():
     """modem.pilot_present (with Stage 2 fold_verify) detects mid-burst OFDM
     signals (scattered-pilot CombStream on HF, whole pilot rows on FM) and
     rejects noise, steady tones and heavy impulse trains (imp_long)."""
-    from data2g import audio, codes, hfchannel, interference
-    from data2g.arq.policy import slots_for
-    from data2g.config import ACQUIRE_REACH_HZ, FRAME_SAMPLES, FS, SC_BANDS
-    from data2g.waveform import dsp, ofdm, sync
+    from qrqdelta import audio, codes, hfchannel, interference
+    from qrqdelta.arq.policy import slots_for
+    from qrqdelta.config import ACQUIRE_REACH_HZ, FRAME_SAMPLES, FS, SC_BANDS
+    from qrqdelta.waveform import dsp, ofdm, sync
 
     win = int(1.75 * FS)
 
@@ -498,8 +498,8 @@ def test_pilot_present_detects_mid_burst_and_rejects_noise_tones_and_impulses():
 def test_comb_stream_drains_consumed_c(band):
     """CombStream drops consumed C columns after _extend() while keeping
     products_from() and kept_products() identical to a single-shot feed."""
-    from data2g.config import FRAME_SAMPLES, FS
-    from data2g.waveform import dsp
+    from qrqdelta.config import FRAME_SAMPLES, FS
+    from qrqdelta.waveform import dsp
 
     rng = np.random.default_rng(13)
     x = rng.normal(size=5 * FS)

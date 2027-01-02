@@ -38,7 +38,7 @@ head (tight there is 1617909, the tree before it, burst for burst on the 39,000 
              padded 14 of 15 or 16) padded under neither rule on the 669 such bursts of these lists and clean, so
              there the cap is untested, not shown harmless.
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -51,10 +51,10 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import equalizer, hfchannel, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import receive_any  # noqa: E402
+from qrqdelta import equalizer, hfchannel, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import receive_any  # noqa: E402
 from scripts import outcome_data as O  # noqa: E402
 
 LISTS = Path(__file__).parent / "data" / "sc_padded"

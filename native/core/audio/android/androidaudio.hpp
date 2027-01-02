@@ -1,12 +1,12 @@
-// Sound card capture and playback on Android (data2g_audio on an Android
+// Sound card capture and playback on Android (qrqdelta_audio on an Android
 // build): the same surface as core/audio/qt/, so audio/card.hpp picks it and
 // the Station needs no change. The Java half is
-// java/org/cleverdomain/data2g/AudioBridge.java.
+// java/io/github/korniza/qrqdelta/AudioBridge.java.
 //
 // Lifted from SSTVAE's core/audio/android/, which has the longer reasoning:
 // Java AudioRecord rather than AAudio/Oboe or Qt Multimedia, because only it
 // offers the UNPROCESSED source (no AGC or noise suppression on the modem's
-// input) and dependable routing to a USB interface. Changed for Data2G:
+// input) and dependable routing to a USB interface. Changed for QRQ-Delta:
 // playback is a stream pulled from the PlaybackFifo, as qtaudio's is, rather
 // than one waveform per call.
 //
@@ -25,7 +25,7 @@
 #include "audio/audio.hpp"
 #include "audio/fifo.hpp"
 
-namespace data2g::audio::android {
+namespace qrqdelta::audio::android {
 
 using Report = std::function<void(const std::string&)>;  // called from the stream's Java thread
 
@@ -81,4 +81,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace data2g::audio::android
+}  // namespace qrqdelta::audio::android

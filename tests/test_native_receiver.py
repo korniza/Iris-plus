@@ -1,4 +1,4 @@
-"""data2g.receiver: C++ (native/core/receiver) against the Python reference. Skips if
+"""qrqdelta.receiver: C++ (native/core/receiver) against the Python reference. Skips if
 the module isn't built; `pytest --native` errors instead.
 
 The streaming Receiver must give the same events for the same audio in the
@@ -13,9 +13,9 @@ import native_subs
 import numpy as np
 import pytest
 
-from data2g import codes, cpm, hfchannel, modem, receiver
-from data2g.config import BANDS, FS, LEADIN_SAMPLES, SUBMODES
-from data2g.waveform import sync
+from qrqdelta import codes, cpm, hfchannel, modem, receiver
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES, SUBMODES
+from qrqdelta.waveform import sync
 
 TOL = 1e-6
 CHUNK_TOL = 1e-2
@@ -50,7 +50,7 @@ def _mixed(seed=0, seconds=60):
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
 
-    from data2g.arq import phy as PHY
+    from qrqdelta.arq import phy as PHY
 
     rng = np.random.default_rng(seed)
     y = rng.normal(0, 0.05, seconds * FS)
@@ -62,7 +62,7 @@ def _mixed(seed=0, seconds=60):
             continue
         x = PHY.tx_audio(O.burst(name, n, rng))
         if name == "qpsk-r1/5":  # its preamble and header faded
-            from data2g import front
+            from qrqdelta import front
 
             head = front.ofdm_lead() + LEADIN_SAMPLES + BANDS["w"].preamble_samples + modem.header_samples("w")
             x = np.concatenate([np.zeros(head), x[head:]])
@@ -156,7 +156,7 @@ def test_receive_any_matches(native, reference):
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
 
-    from data2g.arq import phy as PHY
+    from qrqdelta.arq import phy as PHY
 
     py_any = reference(receiver, "receive_any")
     for name, n, seed in (("qpsk-r1/3", 2, 1), ("fsk32r62-r1/2", 2, 2), ("w48-qpsk-r1/2", 2, 3)):

@@ -15,7 +15,7 @@ equalizer), compare against simulator truth:
     uv run python scripts/rx_audit.py --out runs/rx_audit.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -26,8 +26,8 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import constellation, hfchannel, modem
-from data2g.config import BANDS, FS, RS, SNR_REF_BW_HZ, SUBMODES
+from qrqdelta import constellation, hfchannel, modem
+from qrqdelta.config import BANDS, FS, RS, SNR_REF_BW_HZ, SUBMODES
 
 # QPSK data submodes, ~16 frames per burst
 BURST = {"w": ("qpsk-r1/2", 2), "n10": ("n10-qpsk-r1/2", 2), "n4": ("n4-qpsk-r1/2", 1),
@@ -40,7 +40,7 @@ GRID = np.arange(-20.0, 45.01, 0.25)
 @lru_cache(maxsize=None)
 def capacity_table(const: str) -> np.ndarray:
     """AWGN BICM mutual information (bits per coded bit) on GRID (dB).
-    Shipped as codes_data/capacity_tables.npz (data2g.arq.predictor);
+    Shipped as codes_data/capacity_tables.npz (qrqdelta.arq.predictor);
     this Monte Carlo is what made it."""
     pts = constellation.load(const)
     m = constellation.bits_per_symbol(pts)

@@ -30,8 +30,8 @@
 // `SerialTransport`'s threading contract, which both Android transports
 // satisfy for free.
 
-#ifndef DATA2G_RIG_BRIDGE_HPP
-#define DATA2G_RIG_BRIDGE_HPP
+#ifndef QRQDELTA_RIG_BRIDGE_HPP
+#define QRQDELTA_RIG_BRIDGE_HPP
 
 #include <atomic>
 #include <condition_variable>
@@ -43,7 +43,7 @@
 
 #include "rig/transport.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // How long a blocked transport read waits before looking at the stop
 // flag again.
@@ -152,6 +152,6 @@ private:
 // one too, and what is left needs a colon with a number after it.
 bool is_network_device(const std::string& device);
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif

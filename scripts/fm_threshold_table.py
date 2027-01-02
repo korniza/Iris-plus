@@ -13,8 +13,8 @@ Columns (policy.MODE_CHANNELS on FM): static, flutter (440 MHz), mobile
 up to index 15) were not measured on FM: HF's awgn, mpg, mpp, mpd thresholds
 stand in for static, flutter, mobile, worst (same snr_est units).
 
-    DATA2G_PROFILE=fm python scripts/fm_threshold_table.py measure --source shipped|wn10 [--trials 8] [--workers 8]
-    DATA2G_PROFILE=fm python scripts/fm_threshold_table.py table
+    QRQDELTA_PROFILE=fm python scripts/fm_threshold_table.py measure --source shipped|wn10 [--trials 8] [--workers 8]
+    QRQDELTA_PROFILE=fm python scripts/fm_threshold_table.py table
 """
 
 import os
@@ -42,9 +42,9 @@ COLS = {"static": "static", "flutter@440": "flutter", "mobile-rural": "mobile"}
 def snr_at_knee(args) -> tuple:
     """Mean snr_est of synced bursts at the knee CNR (nan: none synced)."""
     name, radio, cond, cnr, drive, trials = args
-    from data2g import audio, modem
-    from data2g import fmchannel as F
-    from data2g.arq import phy as PHY
+    from qrqdelta import audio, modem
+    from qrqdelta import fmchannel as F
+    from qrqdelta.arq import phy as PHY
 
     spec = L.spec_of(name)
     c, mhz = (cond.split("@") + ["146"])[:2]
@@ -81,8 +81,8 @@ def table():
     """knee_snr_*.csv -> codes_data/fm/mode_thresholds.json: per mode and condition
     family, snr_est at its 10% knee, the worse (higher) of the paths that
     reach it; and the mic-flat gap on f55 (does snr_est unify the paths)."""
-    from data2g import config
-    from data2g.arq import modes
+    from qrqdelta import config
+    from qrqdelta.arq import modes
 
     got = {}
     for name in KNEES:
@@ -127,9 +127,9 @@ def fit():
     predictor.fm_outcome and the native table read them unchanged."""
     from scipy.optimize import minimize, minimize_scalar
 
-    from data2g import config
-    from data2g.arq import modes
-    from data2g.arq import predictor as P
+    from qrqdelta import config
+    from qrqdelta.arq import modes
+    from qrqdelta.arq import predictor as P
 
     rows = [r for r in csv.DictReader((S.ROOT / "runs" / "fm_regime" / "calib.csv").open()) if r["snr_est"] != "nan"]
     keys = sorted({(r["mode"], r["radio"]) for r in rows})
@@ -182,9 +182,9 @@ def main():
     ap.add_argument("--trials", type=int, default=8)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
-    from data2g import config
+    from qrqdelta import config
 
-    assert config.PROFILE == "fm", "run under DATA2G_PROFILE=fm"
+    assert config.PROFILE == "fm", "run under QRQDELTA_PROFILE=fm"
     {"measure": lambda: measure(a), "table": table, "fit": fit}[a.what]()
 
 

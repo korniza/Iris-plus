@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministically export machine-readable reference data, golden test
-vectors, and vector PDF illustrations for the Data2G 1.1 Protocol
-Specification from the normative Python reference implementation (`data2g/`).
+vectors, and vector PDF illustrations for the QRQ-Delta 1.1 Protocol
+Specification from the normative Python reference implementation (`qrqdelta/`).
 
 Run from anywhere using `.venv/bin/python`:
     .venv/bin/python docs/protocol-spec/export_spec_data.py
@@ -16,22 +16,22 @@ import shutil
 import sys
 from pathlib import Path
 
-# Enforce the HF profile and clear any study overrides before importing data2g.
-os.environ.setdefault("MPLCONFIGDIR", "/tmp/mpl-data2g-spec")
-os.environ["DATA2G_PROFILE"] = "hf"
+# Enforce the HF profile and clear any study overrides before importing qrqdelta.
+os.environ.setdefault("MPLCONFIGDIR", "/tmp/mpl-qrq-delta-spec")
+os.environ["QRQDELTA_PROFILE"] = "hf"
 for _var in (
-    "DATA2G_PREAMBLE_REPEATS",
-    "DATA2G_RS",
-    "DATA2G_NCP",
-    "DATA2G_ACQUIRE_REACH_HZ",
-    "DATA2G_SYMBOL_NOISE",
-    "DATA2G_SPREAD_WINDOW",
-    "DATA2G_EST_WINDOW",
-    "DATA2G_DECODE_EARLY",
-    "DATA2G_FCENTER",
-    "DATA2G_SYMS_PER_FRAME",
-    "DATA2G_DEFAULT_SPREAD_HZ",
-    "DATA2G_CARRIER0",
+    "QRQDELTA_PREAMBLE_REPEATS",
+    "QRQDELTA_RS",
+    "QRQDELTA_NCP",
+    "QRQDELTA_ACQUIRE_REACH_HZ",
+    "QRQDELTA_SYMBOL_NOISE",
+    "QRQDELTA_SPREAD_WINDOW",
+    "QRQDELTA_EST_WINDOW",
+    "QRQDELTA_DECODE_EARLY",
+    "QRQDELTA_FCENTER",
+    "QRQDELTA_SYMS_PER_FRAME",
+    "QRQDELTA_DEFAULT_SPREAD_HZ",
+    "QRQDELTA_CARRIER0",
 ):
     os.environ.pop(_var, None)
 
@@ -46,8 +46,8 @@ import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 
-import data2g
-from data2g import (
+import qrqdelta
+from qrqdelta import (
     codes,
     config,
     constellation,
@@ -63,15 +63,15 @@ from data2g import (
     polar,
     singlecarrier,
 )
-from data2g.arq import burst as arq_burst
-from data2g.arq import frames as arq_frames
-from data2g.arq import modes as arq_modes
-from data2g.arq import nod as arq_nod
-from data2g.arq import phy as arq_phy
-from data2g.arq import session as arq_session
+from qrqdelta.arq import burst as arq_burst
+from qrqdelta.arq import frames as arq_frames
+from qrqdelta.arq import modes as arq_modes
+from qrqdelta.arq import nod as arq_nod
+from qrqdelta.arq import phy as arq_phy
+from qrqdelta.arq import session as arq_session
 
-assert str(REPO_ROOT) in Path(data2g.__file__).resolve().as_posix(), (
-    f"Imported data2g from {data2g.__file__}, expected inside {REPO_ROOT}"
+assert str(REPO_ROOT) in Path(qrqdelta.__file__).resolve().as_posix(), (
+    f"Imported qrqdelta from {qrqdelta.__file__}, expected inside {REPO_ROOT}"
 )
 assert config.PROFILE == "hf" and config.PROTOCOL_VERSION == 16
 
@@ -126,7 +126,7 @@ def export_ofdm_header_codes() -> None:
     _write_json(
         DATA_DIR / "ofdm_header_codes.json",
         {
-            "format": "Data2G 1.1 OFDM PHY Header Generator Matrices",
+            "format": "QRQ-Delta 1.1 OFDM PHY Header Generator Matrices",
             "protocol_version": config.PROTOCOL_VERSION,
             "profile": "hf",
             "word_bit_order": "MSB first: bit 15 down to bit 0; coded = (word_bits @ G) mod 2",
@@ -161,7 +161,7 @@ def export_floor_and_cpm_headers() -> None:
     _write_json(
         DATA_DIR / "floor_and_cpm_headers.json",
         {
-            "format": "Data2G 1.1 Universal Front, Floor/Narrow Header Codes, and c32r62 CPM Header Table",
+            "format": "QRQ-Delta 1.1 Universal Front, Floor/Narrow Header Codes, and c32r62 CPM Header Table",
             "f8r50_family": {
                 "grid": {"tones": 8, "rate_hz": 50.0, "f0_hz": float(front.OFDM_GRID.f0), "T_samples": front.OFDM_GRID.T},
                 "patterns": {
@@ -253,7 +253,7 @@ def export_constellations() -> None:
     _write_json(
         DATA_DIR / "constellations.json",
         {
-            "format": "Data2G 1.1 Signal Constellations and ACE Directions",
+            "format": "QRQ-Delta 1.1 Signal Constellations and ACE Directions",
             "bit_mapping_rule": "Point i carries the m-bit binary representation of i, MSB first.",
             "constellations": out,
         },
@@ -292,7 +292,7 @@ def export_clip_and_levels() -> None:
     _write_json(
         DATA_DIR / "clip_and_levels.json",
         {
-            "format": "Data2G 1.1 Transmitter Conditioning, Regrowth, Front Levels, and Demapper Bussgang Constants",
+            "format": "QRQ-Delta 1.1 Transmitter Conditioning, Regrowth, Front Levels, and Demapper Bussgang Constants",
             "ofdm_submodes": ofdm_modes,
             "cpm_modes": cpm_modes,
             "single_carrier_modes": {
@@ -352,7 +352,7 @@ def export_ldpc_shifts() -> None:
     _write_json(
         DATA_DIR / "ldpc_shifts.json",
         {
-            "format": "Data2G 1.1 Binary Quasi-Cyclic LDPC Base Graphs and Shift Tables",
+            "format": "QRQ-Delta 1.1 Binary Quasi-Cyclic LDPC Base Graphs and Shift Tables",
             "circulant_convention": (
                 "Entry s >= 0 at base (r, c) connects check (r*Z + i) to variable (c*Z + ((i + s) mod Z)) "
                 "for i in 0..Z-1; s == -1 is an all-zero ZxZ block."
@@ -403,7 +403,7 @@ def export_gf_codes() -> None:
     _write_json(
         DATA_DIR / "gf_codes.json",
         {
-            "format": "Data2G 1.1 Non-Binary GF(2^p) LDPC Mother Codes for CPM Data Modes",
+            "format": "QRQ-Delta 1.1 Non-Binary GF(2^p) LDPC Mother Codes for CPM Data Modes",
             "field_representation": (
                 "Elements 0..q-1 represent polynomials over GF(2) reduced modulo primitive_poly_int; "
                 "addition is bitwise XOR."
@@ -453,7 +453,7 @@ def export_submode_formats() -> None:
     _write_json(
         DATA_DIR / "submode_formats.json",
         {
-            "format": "Data2G 1.1 Frozen Interleaver Permutations and Polar Code Information Sets",
+            "format": "QRQ-Delta 1.1 Frozen Interleaver Permutations and Polar Code Information Sets",
             "interleaver_rule": (
                 "out_mapped[i] = coded[perm[i]], where coded has length coded_bits (binary LDPC/Polar) "
                 "or n_sym (GF(M) LDPC)."
@@ -519,7 +519,7 @@ def export_single_carrier() -> None:
     _write_json(
         DATA_DIR / "single_carrier.json",
         {
-            "format": "Data2G 1.1 Single-Carrier Bands, Header Code, Modes and Recommendation Tables",
+            "format": "QRQ-Delta 1.1 Single-Carrier Bands, Header Code, Modes and Recommendation Tables",
             "header_bits": singlecarrier.HDR_BITS,
             "header_value": "v = (version << 11) | (mode_index << 6) | (n_cw - 1), version 0",
             "header_rule": (
@@ -609,7 +609,7 @@ def export_hand_formats() -> None:
     _write_json(
         DATA_DIR / "hand_formats.json",
         {
-            "format": "Data2G 1.1 Show of Hands and Hand Call Formats",
+            "format": "QRQ-Delta 1.1 Show of Hands and Hand Call Formats",
             "note": (
                 "Hand and Hand Call Polar encoders do NOT use PN9 scrambling or codes.polar_order: "
                 "the 79-bit vector [payload_63_msb_first, crc16_msb_first] is placed directly at info_pos "
@@ -622,7 +622,7 @@ def export_hand_formats() -> None:
 
 
 def export_zdict() -> None:
-    src = REPO_ROOT / "data2g" / "arq" / "zdict.bin"
+    src = REPO_ROOT / "qrqdelta" / "arq" / "zdict.bin"
     shutil.copyfile(src, DATA_DIR / "zdict.bin")
 
 
@@ -727,7 +727,7 @@ def export_test_vectors() -> None:
     _write_json(
         DATA_DIR / "test_vectors.json",
         {
-            "format": "Data2G 1.1 Golden Reference Test Vectors",
+            "format": "QRQ-Delta 1.1 Golden Reference Test Vectors",
             "crc": {
                 "ascii_input": "Data2G 1.0",
                 "input_hex": sample.hex(),
@@ -864,7 +864,7 @@ def plot_band_spectrum() -> None:
     ax.set_xlim(220, 3220)
     ax.set_ylim(0.4, 13.5)
     ax.set_xlabel("Audio Passband Frequency (Hz)")
-    ax.set_title("Data2G 1.1 HF Audio Passband Allocation (FS = 8000 Hz)")
+    ax.set_title("QRQ-Delta 1.1 HF Audio Passband Allocation (FS = 8000 Hz)")
     ax.grid(axis="x", linestyle=":", alpha=0.5)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3, framealpha=0.95, fontsize=7.4)
     fig.savefig(FIG_DIR / "fig_band_spectrum.pdf", bbox_inches="tight")
@@ -1211,7 +1211,7 @@ def plot_cell_rotate() -> None:
 
     for ax, mat, title in (
         (ax1, plain.T, "(a) Plain Round-Robin (No Rotation)\nEach codeword sees only 5 of 10 carriers"),
-        (ax2, rot.T, "(b) Data2G 1.0 CELL_ROTATE (gcd(6, 10) = 2)\nEvery codeword visits all 10 carriers equally"),
+        (ax2, rot.T, "(b) QRQ-Delta 1.0 CELL_ROTATE (gcd(6, 10) = 2)\nEvery codeword visits all 10 carriers equally"),
     ):
         ax.imshow(mat, origin="lower", aspect="auto", cmap=cmap, vmin=-0.5, vmax=n_cw - 0.5)
         for t in range(n_sym):
@@ -1294,7 +1294,7 @@ def write_manifest() -> None:
     _write_json(
         DATA_DIR / "manifest.json",
         {
-            "specification": "Data2G 1.1 Wire Protocol Specification",
+            "specification": "QRQ-Delta 1.1 Wire Protocol Specification",
             "reference_release": RELEASE,
             "profile": config.PROFILE,
             "phy_protocol_version": config.PROTOCOL_VERSION,

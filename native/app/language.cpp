@@ -16,7 +16,7 @@
 #include "app/log.hpp"
 #include "app/settings.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -170,4 +170,4 @@ const char* plural(const QString& code, int n) {
     return n == 1 ? "one" : "other";
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

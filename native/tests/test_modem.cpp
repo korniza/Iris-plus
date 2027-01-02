@@ -15,7 +15,7 @@
 #include "waveform/ofdm.hpp"
 #include "waveform/sync.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from data2g import codes, equalizer, hfchannel, modem
-from data2g.arq import phy
-from data2g.config import SUBMODES
+from qrqdelta import codes, equalizer, hfchannel, modem
+from qrqdelta.arq import phy
+from qrqdelta.config import SUBMODES
 
 pytestmark = pytest.mark.hf_only("scattered pilots are defined on the 8 kHz HF bands (w, w48, n10, n4)")
 
@@ -40,9 +40,9 @@ def test_a_second_path_the_support_missed_is_kept_by_the_padded_order():
     the second path out of every projection and no codeword decoded (#374); _sc_padded sees it in the burst's comb
     symbols and pads the estimate. On one path the order stays as it was, with a steady tone in the band too
     (25 dB over the floor in 50 Hz: against the noise alone its energy read as a second path)."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import FS
+    from qrqdelta.config import FS
 
     spec = SUBMODES["16qam-r1/2"]
     rng = np.random.default_rng(6)
@@ -68,7 +68,7 @@ def test_a_one_frame_burst_keeps_the_tight_order():
     """ack-1f's one frame is three comb symbols: on noise alone they passed _sc_padded's tests on 3% of bursts
     (this one among them), and the padded order lost ACKs at their threshold. Under SC_PADDED_MIN_FRAMES frames
     the order is not judged."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
     spec = SUBMODES["ack-1f"]
     pl = [np.random.default_rng(41).bytes(codes.payload_bytes(spec))]
@@ -83,10 +83,10 @@ def test_the_header_does_not_read_as_its_own_copy():
     header's own shape (the preamble's last repeat, the header, the header pilot), so a preamble hypothesis two
     frames and a symbol early read the real header as its copy and held the receiver (test_receiver's false
     lock on data, seed 0)."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import BANDS, FRAME_SAMPLES, LEADIN_SAMPLES, NSYM
-    from data2g.waveform import dsp
+    from qrqdelta.config import BANDS, FRAME_SAMPLES, LEADIN_SAMPLES, NSYM
+    from qrqdelta.waveform import dsp
 
     spec = SUBMODES["qpsk-r1/2"]
     rng = np.random.default_rng(1)
@@ -104,7 +104,7 @@ def test_the_header_does_not_read_as_its_own_copy():
 def test_find_copy_on_a_band_without_copies():
     """A scattered-pilot band whose bursts carry no header copy (n10): find_copy finds none. It read a copy band's
     frame there and raised on a strong tone (test_native_modem's pair-products signals)."""
-    from data2g.config import FS
+    from qrqdelta.config import FS
 
     n = 3 * FS
     y = np.sin(2 * np.pi * 1510.0 * np.arange(n) / FS) + np.random.default_rng(7).normal(size=n)
@@ -132,9 +132,9 @@ def test_a_tone_raises_its_own_carriers_noise_alone(tone_hz):
     """A steady tone 25 dB over the floor in 50 Hz (interference.PRESETS["carriers"]' level), on an odd carrier
     (2200 Hz), an even carrier (2150 Hz), or between two (825 Hz): the band's noise stays the floor's, the tone's
     carriers get their own, and the burst decodes."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import FS, LEADIN_SAMPLES
+    from qrqdelta.config import FS, LEADIN_SAMPLES
 
     spec = SUBMODES["w48-qpsk-r1/3"]
     rng = np.random.default_rng(3)
@@ -159,7 +159,7 @@ def test_find_copy_reads_past_a_steady_tone():
     comb's matched filter lets them through, and their frame-apart products, the same at every frame phase, held
     every grid's place, so the copy of a burst whose preamble was lost was never read in a receiver's 2 s window
     (PR #308 review, item 8; at -2 dB 0 of 10 seeds found, 10 with each CFO bin's mean over the phases out)."""
-    from data2g.config import BANDS, FS, LEADIN_SAMPLES
+    from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES
 
     spec = SUBMODES["qpsk-r1/2"]
     rng = np.random.default_rng(0)
@@ -188,9 +188,9 @@ def test_find_copy_weighs_the_bins_a_tone_leaves_noisy():
     -4 dB: the tone's cross terms with the noise, largest in the bins it leaks into, took the search's grid
     places, and this burst's copy (its preamble and first header lost) was not found; weighed by each bin's noise
     level (_copy_row_weights), it is."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import BANDS, FS, LEADIN_SAMPLES
+    from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES
 
     spec = SUBMODES["qpsk-r1/2"]
     rng = np.random.default_rng(9)
@@ -211,9 +211,9 @@ def test_find_copy_weighs_the_bins_a_tone_leaves_noisy():
 def test_a_slow_channel_is_estimated_separably_and_alike(monkeypatch):
     """On wide delay supports (> 52 samples) or narrow bands, spreads up to SC_SEP_HZ get the separable estimate;
     on w48 mpp (delay span <= 52 samples) Slepian handles all spreads and agrees closely with separable."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import LEADIN_SAMPLES
+    from qrqdelta.config import LEADIN_SAMPLES
 
     spec = SUBMODES["w48-qpsk-r1/2"]
     rng = np.random.default_rng(2)
@@ -228,7 +228,7 @@ def test_a_slow_channel_is_estimated_separably_and_alike(monkeypatch):
 
 def test_a_separable_spread_is_reported_as_the_joint_search_read_it():
     """The report (spread_hz) is capped at SC_SEP_REPORT_HZ when filter_spread_hz <= SC_SEP_HZ."""
-    from data2g.config import LEADIN_SAMPLES
+    from qrqdelta.config import LEADIN_SAMPLES
 
     spec = SUBMODES["w48-qpsk-r1/2"]
     rng = np.random.default_rng(2)
@@ -245,7 +245,7 @@ def test_a_separable_spread_is_reported_as_the_joint_search_read_it():
 @pytest.mark.python_only("reads Python's weight cache on narrow-band joint estimate")
 def test_a_2_hz_channel_is_estimated_from_2_frames_either_side():
     """From SC_JOINT_REACH2_HZ up the joint estimate (n10/n4) reaches 2 frames either side."""
-    from data2g.config import LEADIN_SAMPLES
+    from qrqdelta.config import LEADIN_SAMPLES
 
     spec = SUBMODES["n10-qpsk-r1/2"]
     rng = np.random.default_rng(2)
@@ -263,7 +263,7 @@ def test_a_2_hz_channel_is_estimated_from_2_frames_either_side():
 def test_w48_ace_closing_passes_bound_pep():
     """Scattered-pilot ACE modes restore pilots after projection, so two closing
     clip passes are needed to keep envelope PEP under control (w48-16qam)."""
-    from data2g.arq import phy
+    from qrqdelta.arq import phy
 
     # phy.peak_db is one fixed 2-codeword burst. r3/4 over 30 such bursts: mean 5.84 dB, 90th percentile 6.01, at
     # most 6.04 (6.11 after #474's cell rotation, which moved this one burst 5.9 -> 6.05)
@@ -276,9 +276,9 @@ def test_w48_ace_closing_passes_bound_pep():
 def test_a_fast_spread_is_reported_as_the_filter_chose_it():
     """Past SC_SEP_HZ the report is the spread the filter chose, not capped at 4.0 Hz as it was (#427: a 4.0 Hz cap
     read every w48 burst from 5 to 25 Hz alike, where its codewords go from decoding to none). 10 Hz, 2 ms."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
-    from data2g.config import LEADIN_SAMPLES
+    from qrqdelta.config import LEADIN_SAMPLES
 
     spec = SUBMODES["w48-qpsk-r1/3"]
     rng = np.random.default_rng(0)

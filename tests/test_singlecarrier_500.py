@@ -5,10 +5,10 @@ import dataclasses
 import numpy as np
 import pytest
 
-from data2g import codes, front, hfchannel, modem
-from data2g import singlecarrier as sc
-from data2g.config import FS, PROFILE
-from data2g.receiver import Receiver, receive_any
+from qrqdelta import codes, front, hfchannel, modem
+from qrqdelta import singlecarrier as sc
+from qrqdelta.config import FS, PROFILE
+from qrqdelta.receiver import Receiver, receive_any
 
 pytestmark = pytest.mark.skipif(PROFILE != "hf", reason="HF only: FM has no universal front")
 MODES = {n: s for n, s in sc.MODES.items() if s.band == "s5"}

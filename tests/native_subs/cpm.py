@@ -1,8 +1,8 @@
-"""`pytest --native` substitutions for data2g.cpm. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.cpm. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.cpm. Grids and specs go by name; one that isn't the frozen one
+    """qrqdelta.cpm. Grids and specs go by name; one that isn't the frozen one
     stays in Python, as does every grid while a test patches modem's
     PROTOCOL_VERSION (the header words' CRC-6 seed, compiled in) or the leak
     model's switches (LEAK, LEAK_K, LEAK_Z, CTL_SQ, SPILL: C++ reads the
@@ -10,7 +10,7 @@ def substitutions(native):
     n = native.cpm
     import functools
 
-    from data2g import config, cpm, modem
+    from qrqdelta import config, cpm, modem
 
     py = {k: getattr(cpm, k) for k in ("header_symbols", "layout", "burst_seconds", "modulate", "detect",
                                        "read_header", "soft", "find", "late_lock", "find_mid", "measure", "refine",

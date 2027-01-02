@@ -1,17 +1,17 @@
-"""Two live stacks (data2g.arq.engine) back to back through a noisy channel,
+"""Two live stacks (qrqdelta.arq.engine) back to back through a noisy channel,
 on the sample clock: connect, data both ways, disconnect."""
 
 import numpy as np
 import pytest
 
-from data2g import front
-from data2g.arq import frames as F
-from data2g.arq import phy as PHY
-from data2g.arq import session as S
-from data2g.arq.engine import Engine
-from data2g.arq.modes import BW_NAME
-from data2g.arq.policy import ROBUST_MODES
-from data2g.config import FM_TX_PEAK, FS, PROFILE, SNR_REF_BW_HZ
+from qrqdelta import front
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import session as S
+from qrqdelta.arq.engine import Engine
+from qrqdelta.arq.modes import BW_NAME
+from qrqdelta.arq.policy import ROBUST_MODES
+from qrqdelta.config import FM_TX_PEAK, FS, PROFILE, SNR_REF_BW_HZ
 
 NARROW_BCAST = "n10-qpsk-r1/3" if PROFILE == "fm" else "n4-qpsk-r1/3"  # a 500 Hz broadcast mode (FM has no n4)
 
@@ -69,7 +69,7 @@ def test_set_single_from_the_next_session():
     """Engine.set_single (the host's "Single-carrier modes"): both stations must have it on, a change waits for the next
     session, and off, the station's receiver takes no such burst."""
     a, b = Engine("W1AW", seed=1), Engine("K2XYZ", seed=2)
-    for e in (a, b):  # (whatever DATA2G_SINGLE_CARRIER says)
+    for e in (a, b):  # (whatever QRQDELTA_SINGLE_CARRIER says)
         e.set_single(False)
     assert not a.session.single and not a.session.local_caps() & F.CAP_SINGLE
     a.set_single(True)
@@ -82,7 +82,7 @@ def test_set_single_from_the_next_session():
     assert not b.session.single
 
 
-@pytest.mark.hf_only("CAP_NOFRONT: the universal front is HF's (data2g.front)")
+@pytest.mark.hf_only("CAP_NOFRONT: the universal front is HF's (qrqdelta.front)")
 def test_set_nofront_from_the_next_session():
     """Engine.set_nofront (the host's "Drop fronts in sessions"; native's Engine::set_nofront): the idle session
     and the next ones, never one in progress. Off, the station leaves CAP_NOFRONT out: its peer keeps every front
@@ -103,7 +103,7 @@ def test_set_nofront_from_the_next_session():
     assert a.nofront and not a.session.nofront  # on mid-session: from the next one
 
 
-@pytest.mark.hf_only("CAP_NOFRONT: the universal front is HF's (data2g.front)")
+@pytest.mark.hf_only("CAP_NOFRONT: the universal front is HF's (qrqdelta.front)")
 @pytest.mark.python_only("watches phy.tx_audio, which the native engine does not call")
 def test_fronts_kept_toward_a_peer_that_can_do_without(monkeypatch):
     """CAP_NOFRONT lets a sender drop its fronts, it does not have to: one that keeps them loses only their airtime."""
@@ -296,7 +296,7 @@ def test_a_call_made_under_the_closing_burst_keeps_its_first_try(tmp_path, cw, h
 def test_an_answer_due_inside_the_guard_brings_the_id_forward(tmp_path, monkeypatch):
     """A CONNECT heard within ID_GUARD_S of a session's end (lengthened here,
     to outlast it by far): the ID goes at once, and the answer after it."""
-    from data2g.arq import engine as E
+    from qrqdelta.arq import engine as E
 
     a, b, c = _connected_pair(tmp_path)
     monkeypatch.setattr(E, "ID_GUARD_S", 8.0)
@@ -331,7 +331,7 @@ def test_a_refusal_goes_after_the_last_id(tmp_path):
 def test_kiss_waits_for_the_id_of_a_session_that_times_out(tmp_path):
     """A DISC never answered: the poll that gives up on the session doesn't
     let a queued KISS frame out ahead of its last ID."""
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     a, b, c = _connected_pair(tmp_path, kiss=KissLink(persist=255, slot_s=0.1))
     link(a, b, 20, 12, lambda: False, seed=3)  # the first turns, so it ends on an unanswered DISC, well after A's last burst
@@ -352,7 +352,7 @@ def test_dd_budget_is_what_the_turnaround_leaves(monkeypatch, pure):
     burst's end, less PTT, TX latency and time since the block came in;
     DD_BUDGET_S caps it, and alone applies outside a session. (Python's;
     native's is test_engine.cpp's turnaround_budget.)"""
-    from data2g.arq import engine as EN
+    from qrqdelta.arq import engine as EN
     monkeypatch.setattr(PHY, "DD_BUDGET_S", 5.0)
     e = EN.Engine("W1AW", ptt_delay_s=0.1)
     assert e._dd_budget(10.0, 10.3) == 5.0  # idle
@@ -384,7 +384,7 @@ def test_a_nod_behind_an_id_goes_as_its_control():
     """An ID due ahead of a turn that is a nod: the nod would start past its
     slot (on air 2026-11-15: 3.1 s past the peer's burst, its window ended at
     1.8), so the turn goes as the control it stands for."""
-    from data2g.arq import burst as B
+    from qrqdelta.arq import burst as B
 
     a, b = Engine("W1AW", seed=31), Engine("K2XYZ", seed=32)
     if not hasattr(a, "_with_id"):
@@ -410,8 +410,8 @@ def test_malformed_cq_and_id_frames_are_dropped():
     name for, a CQ's callsign that is empty or has a space in it, which the
     host's CQFRAME line can't carry) is dropped, not raised out of the
     receiver; a good ID frame is notified, a name with a space and all."""
-    from data2g.arq import link as L
-    from data2g.arq.policy import GearShifter
+    from qrqdelta.arq import link as L
+    from qrqdelta.arq.policy import GearShifter
 
     mode = GearShifter().connect_mode(2)
     pb = GearShifter().payload_bytes(mode)
@@ -433,15 +433,15 @@ def test_malformed_cq_and_id_frames_are_dropped():
     assert heard(F.T_ID, F.pack_call("VARA KISS") + b"\x12\x34") == ["ID VARA KISS 4660"]
 
 
-@pytest.mark.parametrize("data2g", [False, True])
-def test_disconnect_while_dialing_frees_the_modem_after_one_try(data2g):
+@pytest.mark.parametrize("qrqdelta", [False, True])
+def test_disconnect_while_dialing_frees_the_modem_after_one_try(qrqdelta):
     """#215: DISCONNECT with the CONNECT on air answers OK at once, keys no
     second CONNECT, and DISCONNECTED follows within the try's reply window
     (BPQ32 sends ABORT 30 s after its DISCONNECT)."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a = Host(Engine("NOCALL", seed=4))
-    if data2g:
+    if qrqdelta:
         a.command("DATA2G ON")
     a.command("CONNECT W1AW K2XYZ")  # nobody answers
     rng = np.random.default_rng(0)
@@ -465,7 +465,7 @@ def test_disconnect_while_dialing_frees_the_modem_after_one_try(data2g):
     while not any(c.startswith("DISCONNECTED") for c in a.out_cmd) and n - start < 600:
         step()
     events = [c for c in a.out_cmd if not c.startswith("PTT ")]
-    assert events == ["OK", "DISCONNECTED CLIENT unconfirmed" if data2g else "DISCONNECTED"], a.out_cmd
+    assert events == ["OK", "DISCONNECTED CLIENT unconfirmed" if qrqdelta else "DISCONNECTED"], a.out_cmd
     assert keyed == 1 and (n - start) * BLOCK / FS < 15
     for _ in range(300):  # 30 s more: nothing else keys
         step()
@@ -479,8 +479,8 @@ def test_a_called_stations_bw_caps_the_session(tmp_path, lines):
     follows once it has read that."""
     import json
 
-    from data2g.arq.modes import MODES, width_hz
-    from data2g.host import Host
+    from qrqdelta.arq.modes import MODES, width_hz
+    from qrqdelta.host import Host
 
     a = Host(Engine("NOCALL", seed=4, record_dir=tmp_path / "a"))
     b = Host(Engine("NOCALL", seed=5, record_dir=tmp_path / "b"))
@@ -522,7 +522,7 @@ def test_set_cap_is_for_the_next_call():
 def test_the_radio_path_bounds_every_cap():
     """Engine.set_max_cap: neither a BW line nor a call goes past what the radio
     path carries, and lifting it gives the host's own cap back."""
-    from data2g.arq.modes import FM, path_cap
+    from qrqdelta.arq.modes import FM, path_cap
 
     assert (path_cap("mic"), path_cap("flat")) == ((1, 2) if FM else (2, 2))
     e = Engine("W1AW", seed=1)
@@ -545,8 +545,8 @@ def test_the_radio_path_bounds_every_cap():
 def test_vara_commands_drive_a_session(tmp_path):
     import json
 
-    from data2g.arq.modes import MODES, width_hz
-    from data2g.host import Host
+    from qrqdelta.arq.modes import MODES, width_hz
+    from qrqdelta.host import Host
 
     a = Host(Engine("NOCALL", seed=4, record_dir=tmp_path / "a"))
     b = Host(Engine("NOCALL", seed=5, record_dir=tmp_path / "b"))
@@ -595,8 +595,8 @@ def test_a_mode_the_link_mangles_does_not_stall_the_session(monkeypatch):
     the way out (their headers still heard), everything else fine, a clean
     30 dB link the shifter would put 64-QAM on. The online bias must route around
     it and the data must still arrive."""
-    from data2g.arq import phy as PHY
-    from data2g.config import SUBMODES
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.config import SUBMODES
 
     tx = PHY.tx_audio
 
@@ -621,7 +621,7 @@ def test_data_from_the_client_is_always_answered_with_buffer():
     """Pat's VARA driver adds each write to a local count that only a BUFFER
     line resets, and blocks while it exceeds 7x the next write: every data
     write must get a BUFFER line back, even when the value is unchanged."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     h = Host(Engine("W1AW", seed=1))
     h.engine.session.write = lambda data: None  # taken whole by the next burst: BUFFER stays 0
@@ -637,8 +637,8 @@ def test_data_from_the_client_is_always_answered_with_buffer():
 def test_buffer_credit_caps_or_disables_the_next_burst_allowance():
     from types import SimpleNamespace
 
-    from data2g.arq import link as L
-    from data2g.host import Host
+    from qrqdelta.arq import link as L
+    from qrqdelta.host import Host
 
     # 400 of the 1000 bytes sent and not yet acked: VARA counts them. With a
     # credit, only unsent bytes past it count, and 1 stands for the rest
@@ -666,16 +666,16 @@ def test_buffer_credit_caps_or_disables_the_next_burst_allowance():
 # 3.9 dB under f55's, predictor.FM_BAND_OFFSET_DB); on this flat AWGN audio
 # they read alike, so the first f55 burst after an n10 connect is 3.9 dB
 # optimistic and did not arrive at 12. tests/test_fm_session.py runs the FM channel.
-@pytest.mark.parametrize("data2g", [False, True])
+@pytest.mark.parametrize("qrqdelta", [False, True])
 @pytest.mark.parametrize("snr", [12 if PROFILE == "hf" else 16, 6])
-def test_cleantxbuffer_mid_burst(data2g, snr):
+def test_cleantxbuffer_mid_burst(qrqdelta, snr):
     """CLEANTXBUFFER while the first data burst is on air: it arrives (12
     dB) or doesn't (6). VARA's replies and BUFFER 0 at once for a VARA
     client, which gets a prefix of the data. DATA2G ON: LATE for an offset
     already on air, then a clean that keeps the last 1000 bytes; the offsets
     dropped and in limbo, how the limbo settled, and the peer gets exactly
     the bytes before the split and the kept tail."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
@@ -686,7 +686,7 @@ def test_cleantxbuffer_mid_burst(data2g, snr):
     idle.data_in(b"x")
     idle.command("CLEANTXBUFFER")
     assert idle.out_cmd[-1] == "CLEANTXBUFFER FAILED "  # no session
-    if data2g:
+    if qrqdelta:
         a.command("DATA2G ON")
     a.command("CONNECT W1AW K2XYZ")
     got = bytearray()
@@ -703,13 +703,13 @@ def test_cleantxbuffer_mid_burst(data2g, snr):
     assert link(a.engine, b.engine, 12, 60, lambda: pump() or (bool(a.engine.tx) and st.tx.next > 0), seed=2)
     a.out_cmd.clear()
     a.command("CLEANTXBUFFER 0")  # DATA2G: only before offset 0, but the first bytes are on air
-    assert a.out_cmd[-1] == ("CLEANTXBUFFER LATE" if data2g else "WRONG")
-    a.command("CLEANTXBUFFER 19000" if data2g else "CLEANTXBUFFER")  # DATA2G: the last 1000 bytes stay
+    assert a.out_cmd[-1] == ("CLEANTXBUFFER LATE" if qrqdelta else "WRONG")
+    a.command("CLEANTXBUFFER 19000" if qrqdelta else "CLEANTXBUFFER")  # DATA2G: the last 1000 bytes stay
     reply = a.out_cmd[-1].split()
-    assert reply[:2] == ["CLEANTXBUFFER", "OK"] and len(reply) == (6 if data2g else 2)
+    assert reply[:2] == ["CLEANTXBUFFER", "OK"] and len(reply) == (6 if qrqdelta else 2)
     a.after_step(bool(a.engine.tx))
     buffer = [x for x in a.out_cmd if x.startswith("BUFFER")]
-    if not data2g:
+    if not qrqdelta:
         assert buffer == ["BUFFER 0"]  # all gone, as VARA has it
     else:
         assert buffer and int(buffer[0].split()[1]) > 0  # the limbo, until settled
@@ -717,10 +717,10 @@ def test_cleantxbuffer_mid_burst(data2g, snr):
                 lambda: pump() or (not st.tx.pending() and st.tx.limbo is None and not a.engine.tx), seed=3)
     pump()
     assert a.engine.session.state == S.CONNECTED
-    if not data2g:
+    if not qrqdelta:
         assert bytes(got) == up[:len(got)] and bool(got) == (snr > 6)
     settled = [x.split() for x in a.out_cmd if x.startswith("CLEANTXBUFFER SETTLED")]
-    if data2g:
+    if qrqdelta:
         drop_from, drop_to, lf, lt = map(int, reply[2:])
         assert drop_to == 19000 and lf < lt == drop_from
         assert len(settled) == 1 and len(settled[0]) == 5
@@ -801,7 +801,7 @@ def test_cleantxbuffer_then_abort():
     """DATA2G ON: a session aborted with the limbo unsettled reports it
     first, its fate unknown (nothing acked yet), then BUFFER the bytes
     never acked, the limbo's among them."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
@@ -828,16 +828,16 @@ def test_cleantxbuffer_then_abort():
     assert not any("SETTLED" in x or "BUFFER" in x for x in a.out_cmd[5:])
 
 
-@pytest.mark.parametrize("data2g", [False, True])
-def test_data2g_drops_data_before_connected(data2g):
+@pytest.mark.parametrize("qrqdelta", [False, True])
+def test_qrqdelta_drops_data_before_connected(qrqdelta):
     """VARA queues data written while the call is placed; DATA2G ON drops it:
-    the queue is empty at CONNECTED, where a Data2G client's offsets start."""
-    from data2g.host import Host
+    the queue is empty at CONNECTED, where a QRQ-Delta client's offsets start."""
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
         b.command(line)
-    a.command(f"DATA2G {'ON' if data2g else 'OFF'}")
+    a.command(f"DATA2G {'ON' if qrqdelta else 'OFF'}")
     a.command("CONNECT W1AW K2XYZ")
     a.data_in(b"early ")
     got = bytearray()
@@ -851,7 +851,7 @@ def test_data2g_drops_data_before_connected(data2g):
                 seed=1)
     a.data_in(b"late")
     assert link(a.engine, b.engine, 12, 60, lambda: pump() or got.endswith(b"late"), seed=2)
-    assert bytes(got) == (b"late" if data2g else b"early late")
+    assert bytes(got) == (b"late" if qrqdelta else b"early late")
 
 
 @pytest.mark.parametrize("cleaner", ["caller", "callee"])
@@ -860,7 +860,7 @@ def test_a_write_after_settled_goes_at_once(cleaner):
     arrives: the settled station holds its next burst for it
     (REPLY_HOLD_S), so it arrives in ~2 s, in the next burst, rather than
     the one after (~5 s without the hold)."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
@@ -895,8 +895,8 @@ def test_cqframe_is_heard_without_a_session():
     """VARA's CQFRAME: sent outside any session, heard by a listening and by
     an idle station alike, notified as CQFRAME call bw, no connection made;
     at 500 Hz it goes out in a narrow mode."""
-    from data2g.config import SUBMODES
-    from data2g.host import Host
+    from qrqdelta.config import SUBMODES
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=11)), Host(Engine("NOCALL", seed=12))
     b.command("LISTEN ON")
@@ -920,7 +920,7 @@ def test_chat_on_sends_a_file_in_full_fast_bursts_and_a_line_short(tmp_path):
     goes in full bursts at the best rate, and a line stays short."""
     import json
 
-    from data2g.arq.modes import MODES
+    from qrqdelta.arq.modes import MODES
 
     def run(nbytes, d):
         a, b = Engine("W1AW", seed=21, record_dir=d / "a"), Engine("K2XYZ", seed=22)
@@ -945,7 +945,7 @@ def test_chat_on_sends_a_file_in_full_fast_bursts_and_a_line_short(tmp_path):
 def test_mycall_with_several_calls_answers_each():
     """VARA clients send MYCALL with several calls (VarAC: 'MYCALL KC2G
     KC2G-T'); a connect to any of them is answered, as the call dialed."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("NOCALL", seed=31)), Host(Engine("NOCALL", seed=32))
     for line in ("MYCALL KC2G KC2G-T", "LISTEN CQ", "LISTEN ON", "IGNOREKISSDCD ON"):
@@ -962,7 +962,7 @@ def test_mycall_with_several_calls_answers_each():
 
 
 def test_iamalive_every_60_seconds():
-    from data2g.host import ALIVE_S, Host
+    from qrqdelta.host import ALIVE_S, Host
 
     h = Host(Engine("W1AW", seed=41))
     for _ in range(int(2.5 * ALIVE_S * FS / BLOCK)):
@@ -975,7 +975,7 @@ def test_losing_the_command_client_ends_its_session():
     """The command client owns the session: when its TCP connection drops,
     the session is disconnected gracefully (the peer hears DISC) and the
     station stops listening."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("W1AW", seed=51)), Host(Engine("K2XYZ", seed=52))
     b.command("LISTEN ON")
@@ -1000,7 +1000,7 @@ def test_a_session_in_cpm_modes():
     codeword, data up to 8 codewords, duplicated control when asked): the
     Receiver's Costas path, tx/rx dispatch and the link's one-control-
     codeword fit, end to end on audio."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class CpmOnly(G.GearShifter):
         def choose(self, station, escalation):
@@ -1038,7 +1038,7 @@ def test_kiss_bursts_carry_the_mode_they_were_received_in():
     import sys
     from pathlib import Path
 
-    from data2g.kisslink import BROADCAST, KissLink
+    from qrqdelta.kisslink import BROADCAST, KissLink
 
     sys.path.insert(0, str(Path(__file__).parent))
     from test_kiss import frame
@@ -1074,7 +1074,7 @@ def test_kiss_and_vara_personalities_share_one_engine():
     import sys
     from pathlib import Path
 
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     sys.path.insert(0, str(Path(__file__).parent))
     from test_kiss import frame
@@ -1115,7 +1115,7 @@ class _Busy:
     def busy(self):
         return self.t < self.until
 
-    channel_busy = data2g_on_air = busy
+    channel_busy = qrqdelta_on_air = busy
 
     def feed(self, x):
         self.t += len(x) / FS
@@ -1136,7 +1136,7 @@ def _first_tx(e: Engine, seconds: float) -> float | None:
 
 
 def test_kiss_waits_out_busy_but_not_a_stuck_one():
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     e = Engine("W1AW", seed=1, kiss=KissLink(busy_limit_s=5.0))
     e.receiver = _Busy(until=1e9)
@@ -1147,7 +1147,7 @@ def test_kiss_waits_out_busy_but_not_a_stuck_one():
 def test_queued_kiss_bursts_go_on_one_ptt():
     """Nothing is heard between queued KISS bursts, so they go back to back
     on one key-up; every frame's ack once the last has gone."""
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     e = Engine("W1AW", seed=1, kiss=KissLink())
     n = e.kiss.open("APRS")  # another port: a burst of its own
@@ -1163,7 +1163,7 @@ def test_kiss_stations_queued_under_one_burst_do_not_all_collide():
     """Both queue under the same burst: p-persistence spreads them over
     1 s slots (longer than our 0.44-0.79 s to sense a burst). A reply on a
     free channel goes at once."""
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     def starts(seed, persist):
         out = []
@@ -1187,8 +1187,8 @@ def test_bcast_commands_and_statuses():
     """BCAST OPEN / MODE / CLOSE and MODES on the command port; broadcast
     statuses only once the client has used BCAST (VARA clients never see
     them); a client gone takes its ports with it."""
-    from data2g.host import Host
-    from data2g.kisslink import BROADCAST, KissLink
+    from qrqdelta.host import Host
+    from qrqdelta.kisslink import BROADCAST, KissLink
 
     h = Host(Engine("W1AW", seed=41, kiss=KissLink()))
     link = h.engine.kiss
@@ -1219,14 +1219,14 @@ def test_bcast_commands_and_statuses():
     assert h.out_cmd[-1] == "OK" and len(h.out_cmd) > 10
     name, hz, nb, n_cw, t1, tmax = h.out_cmd[0].split()[1:]
     assert float(t1) < float(tmax) and int(n_cw) >= 1
-    from data2g.arq.engine import receive_accept  # max codewords: what a receiver takes, not the header's 64
+    from qrqdelta.arq.engine import receive_accept  # max codewords: what a receiver takes, not the header's 64
 
     rx = dict(receive_accept().max_cw)
     lines = {ln.split()[1]: int(ln.split()[4]) for ln in h.out_cmd[:-1] if ln.startswith("MODE ")}
     # qpsk-r1/5 (46 B): a 256-byte frame (259 B framed) and 4 control codewords sent twice
     assert all(lines[n] == rx[n] for n in lines if n in rx) and lines["qpsk-r1/5"] == 8 + 6
     # then CHANNELS and a THRESHOLD per mode, same order, as mode_thresholds.json has them (99: "-")
-    from data2g.arq.policy import MODE_CHANNELS, MODE_THRESHOLDS
+    from qrqdelta.arq.policy import MODE_CHANNELS, MODE_THRESHOLDS
 
     assert h.out_cmd[len(lines)] == "CHANNELS " + " ".join(MODE_CHANNELS) and len(h.out_cmd) == 2 * len(lines) + 2
     thr = [ln.split() for ln in h.out_cmd[len(lines) + 1:-1]]
@@ -1300,7 +1300,7 @@ def test_a_station_in_a_session_refuses_a_third_and_keeps_its_session():
 
 def _accepting(b, inbox):
     """b's Host with serve()'s ACCEPT plumbing: its _Dialer, the "dialed" inbox items handled as serve() does."""
-    from data2g.host import _Dialer
+    from qrqdelta.host import _Dialer
 
     b.dial = dialer = _Dialer(inbox)
 
@@ -1322,7 +1322,7 @@ def test_accept_puts_a_session_on_its_own_connection():
     import queue
     import socket
 
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     srv = socket.create_server(("127.0.0.1", 0))
     a, b = Host(Engine("W1AW", seed=71)), Host(Engine("K2XYZ", seed=72))
@@ -1364,7 +1364,7 @@ def test_accept_refuses_a_connect_it_cannot_route():
     import queue
     import socket
 
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     srv = socket.create_server(("127.0.0.1", 0))
     port = srv.getsockname()[1]
@@ -1414,7 +1414,7 @@ def test_a_reply_whose_header_is_missed_is_not_polled_over(caplog):
     sigma = np.sqrt((FS / 2) / SNR_REF_BW_HZ / 10 ** (10 / 10))
     a_out = b_out = np.zeros(BLOCK)
     a_on = b_off = None  # a's first key-up, and the end of b's reply (on air as a went deaf)
-    with caplog.at_level(logging.INFO, logger="data2g.engine"):
+    with caplog.at_level(logging.INFO, logger="qrqdelta.engine"):
         while a_on is None:
             a_out, a_ptt = a.step(2.2 * b_out + rng.normal(0, sigma, BLOCK))
             b_out, b_ptt = b.step(2.2 * a_out + rng.normal(0, sigma, BLOCK))
@@ -1431,7 +1431,7 @@ def test_a_reply_whose_header_is_missed_is_not_polled_over(caplog):
 
 
 def test_timeout_sets_the_idle_close():
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("W1AW", seed=71)), Host(Engine("K2XYZ", seed=72))
     for line in ("LISTEN ON", "DATA2G ON"):
@@ -1460,7 +1460,7 @@ def test_timeout_sets_the_idle_close():
 
 
 def test_retries_sets_this_clients_connect_retries():
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
     a, b = Host(Engine("W1AW", seed=75)), Host(Engine("K2XYZ", seed=76))  # b: not listening, never answers
     for line in ("RETRIES", "RETRIES -1", "RETRIES 21", "RETRIES x", "RETRIES 1.0", "RETRIES 001", "RETRIES"):
@@ -1501,8 +1501,8 @@ def test_nods_on_audio(monkeypatch):
     once the expected slot is learned, and the caller's engine finds them
     in that slot: the data still arrives whole. Each nod heard reaches the
     policy (observe_nod: no measurements, issue #460)."""
-    from data2g.arq import link as LK
-    from data2g.arq import policy as G
+    from qrqdelta.arq import link as LK
+    from qrqdelta.arq import policy as G
 
     monkeypatch.setattr(LK, "NOD", True)
 
@@ -1547,7 +1547,7 @@ def test_pending_on_a_robust_fast_connect_retry():
     b.set_accept_connect(lambda *_: False)  # refuse after decode, or just drop replies: test with a matching hash
     # Find a callsign that collides with K2XYZ on the 3-bit CPM hash (so b raises PENDING on CPM tries)
     # without matching K2XYZ's actual call (so b never answers and a sends all 3 tries: OFDM, fsk16r25, fsk8w50).
-    from data2g.config import connect_hash
+    from qrqdelta.config import connect_hash
 
     target_h3 = connect_hash("K2XYZ", 3)
     other = next(f"N{i}CALL" for i in range(1, 50)
@@ -1569,7 +1569,7 @@ def test_pending_on_a_connect_header_then_connected_or_cancelled():
     body is read; CONNECTED follows if it connects, CANCELPENDING on a hash
     collision or failed body. Default "all" covers both OFDM and robust retries;
     non-matching CONNECTs and CQ frames raise nothing."""
-    from data2g.config import connect_hash
+    from qrqdelta.config import connect_hash
 
     a, b = Engine("W1AW", seed=71), Engine("K2XYZ", seed=72)
     b.set_call("K2XYZ", "K2XYZ-10")
@@ -1604,7 +1604,7 @@ def test_pending_on_a_connect_header_then_connected_or_cancelled():
 def _unknown_head(seconds: float, narrow: bool, version: int = 0, snr: float = -8.0, tail: float = 4.0):
     """Noise with a head of a mode nobody knows 2 s in and nothing after it: its burst faded out, or a gap -> (audio,
     when the hold it states ends)."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     h = front.hold_header(9, seconds, version)
     x = front.narrow_head_audio(h, 1.0) if narrow else front.tones_audio(front.FLOOR_GRID, front.floor_head_symbols(h), 1.0)
@@ -1634,7 +1634,7 @@ def test_an_unknown_heads_hold_keeps_busy_to_its_stated_end(narrow):
 @pytest.mark.skipif(not front.ENABLED, reason="FM has no fronts")
 def test_a_head_that_states_no_hold_holds_nothing():
     """Version 3 says nothing to this version: energy BUSY only, and there is none once the head is over."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     h = front.FloorHeader(9, 15, True, version=3)
     x = front.tones_audio(front.FLOOR_GRID, front.floor_head_symbols(h), 1.0)
@@ -1648,7 +1648,7 @@ def test_a_head_that_states_no_hold_holds_nothing():
 @pytest.mark.skipif(not front.ENABLED, reason="FM has no fronts")
 def test_kiss_waits_out_a_stated_hold_past_the_busy_limit():
     """The limit is for a BUSY that may be stuck; a hold a head states ends by itself."""
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     y, end = _unknown_head(12.0, True)
     e = Engine("W1AW", seed=1, kiss=KissLink(busy_limit_s=3.0, persist=255, slot_s=0.1))
@@ -1682,14 +1682,14 @@ def test_a_stated_hold_outlasts_our_own_burst_and_does_not_stop_a_call():
     assert not any(busy for t, ptt, busy in seen if t > end + 0.1)
 
 
-def test_kiss_waits_for_a_data2g_burst_joined_partway():
+def test_kiss_waits_for_a_qrqdelta_burst_joined_partway():
     """A KISS station whose own transmission covers another burst's start
-    (no header heard) holds its next queued KISS burst while data2g_on_air
+    (no header heard) holds its next queued KISS burst while qrqdelta_on_air
     sees the rest of the burst, and sends once it finishes; BUSY stays off
     while transmitting."""
-    from data2g import codes, hfchannel, modem
-    from data2g.arq.policy import slots_for
-    from data2g.kisslink import KissLink
+    from qrqdelta import codes, hfchannel, modem
+    from qrqdelta.arq.policy import slots_for
+    from qrqdelta.kisslink import KissLink
 
     k = KissLink(persist=255, slot_s=0.1)
     k.set_mode(0, "qpsk-r1/2")
@@ -1714,7 +1714,7 @@ def test_kiss_waits_for_a_data2g_burst_joined_partway():
                 tx_at = i / FS
         elif 4.5 <= i / FS <= 8.5 and e.channel_busy:
             saw_busy = True
-    assert saw_busy, "BUSY should light on a Data2G burst joined partway"
+    assert saw_busy, "BUSY should light on a QRQ-Delta burst joined partway"
     assert tx_at is not None and tx_at >= 9.0, f"KISS keyed over the burst at {tx_at} s"
 
 
@@ -1723,9 +1723,9 @@ def test_kiss_waits_after_its_own_burst_for_one_begun_under_it():
     receiver, reset at our TX end, can't read it for SENSE_BLIND_S, so
     the KISS hold is held over that gap. A frame queued as our burst ends
     waits for the other burst to finish."""
-    from data2g import codes, hfchannel, modem
-    from data2g.arq.policy import slots_for
-    from data2g.kisslink import KissLink
+    from qrqdelta import codes, hfchannel, modem
+    from qrqdelta.arq.policy import slots_for
+    from qrqdelta.kisslink import KissLink
 
     k = KissLink(persist=255, slot_s=0.1)
     k.set_mode(0, "qpsk-r1/2")
@@ -1757,9 +1757,9 @@ def test_kiss_waits_after_its_own_burst_for_one_begun_under_it():
 @pytest.mark.parametrize("dup", [False, True])
 def test_heard_span_covers_a_cpm_burst(dup):
     """A CPM burst's heard span is its audio's length, a dup burst's second control included (Hand timing)."""
-    from data2g import codes, cpm
-    from data2g.arq.engine import _heard_span
-    from data2g.arq.modes import MODES
+    from qrqdelta import codes, cpm
+    from qrqdelta.arq.engine import _heard_span
+    from qrqdelta.arq.modes import MODES
 
     spec = cpm.SPECS["fsk16r25-r1/2"]
     ctl = cpm.CTL[spec.grid]
@@ -1772,13 +1772,13 @@ def test_heard_span_covers_a_cpm_burst(dup):
     assert abs(start) < 1e-9 and abs(secs - len(x) / FS) <= 2 * cpm.RAMP_S + 1e-9
 
 
-def peer_disc_transcript(Engine, Host, data2g):
+def peer_disc_transcript(Engine, Host, qrqdelta):
     """The peer DISCONNECTs while a still has most of 20 kB queued (#492):
     a's command lines, per step, until it has closed, then one more write."""
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
         b.command(line)
-    for line in ("LISTEN ON", "DATA2G " + ("ON" if data2g else "OFF"), "CONNECT W1AW K2XYZ"):
+    for line in ("LISTEN ON", "DATA2G " + ("ON" if qrqdelta else "OFF"), "CONNECT W1AW K2XYZ"):
         a.command(line)  # listening: the engine replaces the closed session with an empty one
     out = []
 
@@ -1792,7 +1792,7 @@ def peer_disc_transcript(Engine, Host, data2g):
     b.command("DISCONNECT")
     assert link(a.engine, b.engine, 12, 120, lambda: pump() or any(x.startswith("DISCONNECTED") for x in out[-1]),
                 seed=2)
-    from data2g.host import BUFFER_REPEAT_S
+    from qrqdelta.host import BUFFER_REPEAT_S
 
     for _ in range(int(1.2 * BUFFER_REPEAT_S * FS / BLOCK)):  # no repeat, no BUFFER 0
         a.engine.step(np.zeros(BLOCK))
@@ -1802,18 +1802,18 @@ def peer_disc_transcript(Engine, Host, data2g):
     return out
 
 
-@pytest.mark.parametrize("data2g", [False, True])
-def test_unacked_bytes_at_close_are_the_last_buffer(data2g):
+@pytest.mark.parametrize("qrqdelta", [False, True])
+def test_unacked_bytes_at_close_are_the_last_buffer(qrqdelta):
     """#492: the session closes with bytes the peer never acked. The last
     BUFFER line counts them (VARA's plain figure, credit or not), not the
     next, empty session's 0, and it stays until the client writes again."""
-    from data2g.host import Host
+    from qrqdelta.host import Host
 
-    out = peer_disc_transcript(Engine, Host, data2g)
+    out = peer_disc_transcript(Engine, Host, qrqdelta)
     flat = [x for lines in out[:-1] for x in lines]
     end = max(i for i, x in enumerate(flat) if x.startswith("DISCONNECTED"))
     bufs = [int(x.split()[1]) for x in flat[:end] if x.startswith("BUFFER ")]
     assert 0 < bufs[-1] <= 20000
     assert not any(x.startswith("BUFFER ") for x in flat[end:])
     # DATA2G ON drops a write before CONNECTED
-    assert [x for x in out[-1] if x.startswith("BUFFER ")] == ["BUFFER 0" if data2g else "BUFFER 6"]
+    assert [x for x in out[-1] if x.startswith("BUFFER ")] == ["BUFFER 0" if qrqdelta else "BUFFER 6"]

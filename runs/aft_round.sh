@@ -15,7 +15,7 @@ for k in ${ANCHORS:-0.3 1 3}; do
     --out runs/outcome_aft$k.npz > runs/train_aft$k.log 2>&1
   date
 done
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 S0=${SEED0:-48}
 C9=awgn:0,mpg:0,mpg:8,mpp:-4,mpp:0,mpp:8,mpd:-4,mpd:0,mpd:8
@@ -32,8 +32,8 @@ study() {  # tag, cells, env...
 ALL=$C9,mpd:-6,mpp:-8,awgn:15,mpp:-6,mpd:20,mpg:15,mpp:15,mpg:-4,$CX,$CL
 study base "$ALL" X=1
 for k in ${ANCHORS:-0.3 1 3}; do
-  study aft$k "$ALL" DATA2G_OUTCOME_MODEL=runs/outcome_aft$k.npz DATA2G_OUTCOME_GATE= DATA2G_OUTCOME_FAST= \
-    DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+  study aft$k "$ALL" QRQDELTA_OUTCOME_MODEL=runs/outcome_aft$k.npz QRQDELTA_OUTCOME_GATE= QRQDELTA_OUTCOME_FAST= \
+    QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
   date
 done
 for k in ${ANCHORS:-0.3 1 3}; do

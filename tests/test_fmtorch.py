@@ -1,15 +1,15 @@
-"""data2g.fmtorch (FM constellation training's channel) against the numpy
-FM chain (data2g.fmchannel) and modem it stands in for."""
+"""qrqdelta.fmtorch (FM constellation training's channel) against the numpy
+FM chain (qrqdelta.fmchannel) and modem it stands in for."""
 
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from data2g import config, constellation, fmchannel, modem  # noqa: E402
-from data2g.channel_torch import bmi, llr  # noqa: E402
-from data2g.config import DATA_SYMS_PER_FRAME, SubmodeSpec  # noqa: E402
-from data2g.fmtorch import FmBurstChannel  # noqa: E402
+from qrqdelta import config, constellation, fmchannel, modem  # noqa: E402
+from qrqdelta.channel_torch import bmi, llr  # noqa: E402
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SubmodeSpec  # noqa: E402
+from qrqdelta.fmtorch import FmBurstChannel  # noqa: E402
 
 SPEC = SubmodeSpec(0, "t", "ldpc", "gray-qam16", 1, band="w48")
 PTS = constellation.load(SPEC.constellation)

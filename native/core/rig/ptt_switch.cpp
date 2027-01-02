@@ -22,7 +22,7 @@
 #include <cstring>
 #endif
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 Keying keying(const HamlibConfig& c, bool cat_serial) {
     switch (c.ptt_method) {
@@ -178,4 +178,4 @@ private:
 
 std::unique_ptr<RigBackend> make_ptt_only_backend(const HamlibConfig& c) { return std::make_unique<PttOnlyBackend>(c); }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

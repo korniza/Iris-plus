@@ -1,4 +1,4 @@
-// The station runtime both front ends share (data2g-host, data2g-gui):
+// The station runtime both front ends share (qrq-delta-hf-host, qrq-delta-hf-gui):
 // host.py main()'s options and its server. One radio, two personalities,
 // each on or off: VARA (ARQ sessions on a command port and the next one, as
 // VARA HF) and KISS (frames on a KISS port, modes shifted per station).
@@ -26,7 +26,7 @@
 // QtCore and QtNetwork only: no Widgets, no desktop assumptions (a mobile
 // front end could own one too).
 //
-// The rest of data2g_station, each its own file: app/options.hpp (the
+// The rest of qrqdelta_station, each its own file: app/options.hpp (the
 // command line and settings, Args), app/log.hpp (the log and the quit
 // signals), app/tcp_servers.hpp (the command, data and KISS listeners),
 // app/rx_plot.hpp (constellation-plot points), app/transmitter.hpp (the
@@ -59,7 +59,7 @@ class QTcpSocket;
 #include "app/rx_plot.hpp"
 #include "audio/audio.hpp"
 
-namespace data2g {
+namespace qrqdelta {
 namespace arq {
 class Engine;
 enum class SessionState;  // arq/session.hpp
@@ -84,9 +84,9 @@ class RigController;
 struct RigReading;
 struct HamlibConfig;
 }  // namespace rig
-}  // namespace data2g
+}  // namespace qrqdelta
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 class Port;
 class KissServer;
@@ -300,4 +300,4 @@ private:
     bool tap_tx_ = false;  // the newest tapped block was TX audio
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

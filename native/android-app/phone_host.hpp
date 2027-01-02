@@ -3,8 +3,8 @@
 // apps to open or share a file with, and the camera.
 #pragma once
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 void fill_in_phone();  // once, on Qt's thread, before the first screen
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp

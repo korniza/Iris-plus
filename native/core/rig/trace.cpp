@@ -4,7 +4,7 @@
 #include <mutex>
 #include <utility>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 namespace {
 
 std::mutex& trace_mu() {
@@ -71,4 +71,4 @@ std::string hex_bytes(const std::uint8_t* data, std::size_t n, std::size_t max) 
     return out;
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

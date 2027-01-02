@@ -87,7 +87,7 @@ points, no DD, so a few tenths off mode_thresholds.json):
         --arms ofdm dfts@2 --channels awgn mpp --out runs/dfts.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -100,9 +100,9 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, constellation, equalizer, hfchannel, modem
-from data2g.config import BANDS, FS, LEADIN_SAMPLES, LEADOUT_SAMPLES, NSYM, SUBMODES, SYMS_PER_FRAME
-from data2g.waveform import dsp, ofdm
+from qrqdelta import codes, constellation, equalizer, hfchannel, modem
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES, LEADOUT_SAMPLES, NSYM, SUBMODES, SYMS_PER_FRAME
+from qrqdelta.waveform import dsp, ofdm
 
 CHANNELS = ("awgn", "mpg", "mpp", "mpd")
 # "<preset>~": the preset's Doppler, its second path's delay drawn per trial
@@ -337,7 +337,7 @@ def trial(args) -> int:
     if r["spec"].name != name or r["n_cw"] != n_cw:
         return n_cw
     if arm.endswith("/dd"):  # the ARQ's receiver: DD unbudgeted, its own clip constants
-        from data2g.arq import phy
+        from qrqdelta.arq import phy
 
         rx = phy.ModemRx(r, {})
         return sum(p not in rx.raw(i) for i, p in enumerate(payloads))
@@ -407,7 +407,7 @@ def main():
         import json
         from pathlib import Path
 
-        shipped = json.loads((Path(__file__).parents[1] / "data2g/codes_data/mode_thresholds.json").read_text())
+        shipped = json.loads((Path(__file__).parents[1] / "qrqdelta/codes_data/mode_thresholds.json").read_text())
         done = {(r["mode"], r["arm"], r["channel"]) for r in csv.DictReader(open(a.out))} if os.path.exists(a.out) else set()
         new = not os.path.exists(a.out)
         with open(a.out, "a", newline="") as f:

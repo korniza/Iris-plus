@@ -8,10 +8,10 @@
 #include "arq/link.hpp"
 #include "audio/thread.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
-constexpr const char* LOG = "data2g.engine";
+constexpr const char* LOG = "qrqdelta.engine";
 constexpr int ERROR_LEVEL = 40;
 }  // namespace
 
@@ -53,4 +53,4 @@ bool TxBuffer::wait(std::size_t n, std::chrono::milliseconds timeout) const {
     return cv_.wait_for(lock, timeout, [&] { return ready() >= n; });
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

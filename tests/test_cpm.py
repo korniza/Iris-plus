@@ -4,7 +4,7 @@ passes for a front (c8r50's once repeated the front's Costas array)."""
 import numpy as np
 import pytest
 
-from data2g import codes, cpm
+from qrqdelta import codes, cpm
 from conftest import cpm_rx
 
 
@@ -54,10 +54,10 @@ def test_tx_filter_by_cap():
     the unchanged receiver still locks and decodes."""
     from scipy import signal
 
-    from data2g.arq import phy as PHY
-    from data2g.arq import policy as G
-    from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
-    from data2g.config import FS
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq import policy as G
+    from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
+    from qrqdelta.config import FS
 
     rng = np.random.default_rng(2)
     for name, spec in cpm.SPECS.items():
@@ -87,8 +87,8 @@ def test_pair_probe_on_a_data_slot_is_a_miss():
     """The link's blind ARQ_DUP probe (slot 0 failed alone: try slots 0+1 as
     one control codeword) must not combine a CPM data slot into control:
     it crashed a loss study (960 bits into a 360-bit buffer)."""
-    from data2g.arq import phy as PHY
-    from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
 
     spec = cpm.SPECS["fsk8r50-r1/2"]
     b = TxBurst(spec.name, [Slot(ctl_mask(0, 0, 3), 0, bytes(codes.payload_bytes(cpm.CTL[spec.grid])))]
@@ -113,10 +113,10 @@ def test_a_strong_cpm_burst_is_not_lost_to_a_weak_ofdm_header():
     import sys
     from pathlib import Path
 
-    from data2g import hfchannel
-    from data2g.arq import phy as PHY
-    from data2g.config import FS
-    from data2g.receiver import receive_any
+    from qrqdelta import hfchannel
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.config import FS
+    from qrqdelta.receiver import receive_any
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -153,10 +153,10 @@ def test_cpm_control_padding_is_known_when_it_fails(monkeypatch):
     are the first three that fail plain (seeds 1, 2, 3 today; the universal
     front's lock decodes one of them plain under --native)."""
     monkeypatch.setattr(cpm, "COH_CTL", False)
-    from data2g import hfchannel
-    from data2g.arq import frames as F
-    from data2g.arq import phy as PHY
-    from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
+    from qrqdelta import hfchannel
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
 
     spec = cpm.SPECS["fsk8r50-r1/2"]
     cs = cpm.CTL[spec.grid]
@@ -185,7 +185,7 @@ def test_cpm_control_padding_is_known_when_it_fails(monkeypatch):
 def test_spread_tracks_doppler_through_symbol_jitter():
     """cpm.spread: a Rayleigh tone's energy per symbol plus white jitter as
     strong as the fading (what defeated the old lag-1 estimate: 3.0 always)."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     g = cpm.GRIDS["c8r50"]
     rng = np.random.default_rng(3)
@@ -208,14 +208,14 @@ def test_spread_tracks_doppler_through_symbol_jitter():
 def _faded_control_energies(name, doppler, delay_ms, snr, seed):
     """A control-only burst (a robust CONNECT's shape) through two-path
     fading, at genie timing: its tone energies."""
-    from data2g import hfchannel as H
+    from qrqdelta import hfchannel as H
 
     spec = cpm.SPECS[name]
     g = cpm.GRIDS[spec.grid]
     ctl = codes.encode(cpm.CTL[g.name], bytes(range(codes.payload_bytes(cpm.CTL[g.name]))), 0, 0)
     x = cpm.modulate(spec, [ctl], dup=False)
     y = H.awgn(H.fading(x, H.FadingPreset("p", doppler, delay_ms), seed=seed), snr, seed=seed + 1, s_power=H.active_power(x))
-    from data2g import front
+    from qrqdelta import front
 
     return g, cpm.soft(g, spec, y, front.cpm_lead(g.name), 0.0, 0, False)[1]
 
@@ -257,8 +257,8 @@ def test_spread_on_slow_selective_fading():
 
 def _faded_burst(name, doppler, delay_ms, snr, seed, n_data=2):
     """A burst of control and n_data data codewords through two-path fading, received at genie timing."""
-    from data2g import front
-    from data2g import hfchannel as H
+    from qrqdelta import front
+    from qrqdelta import hfchannel as H
 
     spec = cpm.SPECS[name]
     g, ctl = cpm.GRIDS[spec.grid], cpm.CTL[spec.grid]
@@ -336,9 +336,9 @@ def test_r23_announced_at_index_4_and_older_words_unchanged():
     the two older modes' words are what they were, the recommendation codes
     of the older modes too, and a burst of it (control twice, two data
     codewords) locks and decodes."""
-    from data2g.arq import modes
-    from data2g.arq import phy as PHY
-    from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
+    from qrqdelta.arq import modes
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
 
     spec = cpm.SPECS["fsk32r62-r2/3"]
     g = cpm.GRIDS[spec.grid]
@@ -365,8 +365,8 @@ def test_r23_announced_at_index_4_and_older_words_unchanged():
 def _carrier_burst(seed, snr_db=-8.0, carrier_hz=1573.4, inr_db=12.0):
     """A one-control fsk16r25 burst in white noise (SNR in 2500 Hz) with a
     steady carrier `inr_db` over the noise in 50 Hz (None: no carrier)."""
-    from data2g.arq import burst as B, phy as PHY
-    from data2g.config import FS
+    from qrqdelta.arq import burst as B, phy as PHY
+    from qrqdelta.config import FS
 
     rng = np.random.default_rng(seed)
     payload = rng.bytes(codes.payload_bytes(cpm.CTL["c16r25"]))
@@ -399,8 +399,8 @@ def test_a_steady_carrier_in_the_passband_does_not_stop_the_burst():
     """One N0 for every tone let a carrier win its tone in every symbol
     (tone_metric, coh_metric): no fsk16r25 burst decoded at 5 dB over the
     AWGN floor. With the tone's own floor (tone_floors) they do."""
-    from data2g.arq import phy as PHY
-    from data2g.receiver import receive_any
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.receiver import receive_any
 
     for hz in (1330.0, 1573.4, 1690.0):
         for seed in range(3):
@@ -417,8 +417,8 @@ def test_a_carrier_does_not_read_as_signal_in_snr_est():
     shifter climbed. Scaled to the quiet tones' floor, Es scaled back up
     by the share kept, it reads within about 1 dB (a low read costs
     sessions too)."""
-    from data2g.arq import phy as PHY
-    from data2g.receiver import receive_any
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.receiver import receive_any
 
     def est(seed, **kw):
         y, *_ = _carrier_burst(seed, **kw)
@@ -438,8 +438,8 @@ def test_cpm_presence_detects_bursts_and_rejects_carriers_and_colored_noise():
     narrow SSB-filtered noise; CoarseTrack.presence matches cpm.presence."""
     from scipy import signal as sps
 
-    from data2g import cwid, hfchannel
-    from data2g.config import FS
+    from qrqdelta import cwid, hfchannel
+    from qrqdelta.config import FS
 
     rng = np.random.default_rng(11)
     L = 3 * FS
@@ -534,7 +534,7 @@ def test_coh_metric_2d_slepian_selective_fading():
         assert Ms.shape == (12, m_short) and np.all(np.isfinite(Ms))
 
 
-@pytest.mark.python_only("monkeypatches module-level cpm.COH2D; native caches DATA2G_CPM_COH2D once")
+@pytest.mark.python_only("monkeypatches module-level cpm.COH2D; native caches QRQDELTA_CPM_COH2D once")
 def test_coh_metric_2d_slepian_vs_boxcar(monkeypatch):
     """COH2D=True beats the flat boxcar on frequency-selective fading while
     leaving header windows (W <= COH_HDR_W) bit-identical."""
@@ -563,7 +563,7 @@ def test_coh_metric_2d_slepian_vs_boxcar(monkeypatch):
     assert m1 > m0 + 2.0, (m0, m1)
 
 
-@pytest.mark.python_only("monkeypatches module-level cpm.COH2D; native caches DATA2G_CPM_COH2D once")
+@pytest.mark.python_only("monkeypatches module-level cpm.COH2D; native caches QRQDELTA_CPM_COH2D once")
 def test_coh_metric_2d_slepian_wide_grid(monkeypatch):
     """A wide grid (L = 2 sub-window rows a symbol) gets the 2D estimate too,
     leaving out each row's whole symbol, and beats the boxcar on selective

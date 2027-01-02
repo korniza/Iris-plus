@@ -21,12 +21,12 @@ The rest of this page is the 79c5289 run.
 
 Setup: Raspberry Pi 4 (`minstrel`, 8 GB, schedutil), RelWithDebInfo (NEON), pool 2 threads, DD budget 1 s unless noted, best of 3.
 Trees: base 8118dec and #172 79c5289, each with the bench tools of `pi-bench-primed` (ce04775) laid over it. On the head that is a merge (branch pi-bench-coherent); on the base the files apply unchanged.
-Bursts: `scripts/pi_genburst.py` via `runs/pi_gen_all.sh` with the base's data2g (#172 changes no TX), AWGN (CPM) or mpp (OFDM), seed 1.
+Bursts: `scripts/pi_genburst.py` via `runs/pi_gen_all.sh` with the base's qrqdelta (#172 changes no TX), AWGN (CPM) or mpp (OFDM), seed 1.
 Raw output: main checkout `runs/pi-bench-coherent/run.txt`.
 
 ## Live path: streaming vs batch end latency (#172 only, ms)
 
-`data2g-bench-rx --cpm` (synthetic bursts), from the last sample fed to every data slot decoded:
+`qrq-delta-bench-rx --cpm` (synthetic bursts), from the last sample fed to every data slot decoded:
 
 | burst | sigma | decoded | batch | streaming |
 |---|---|---|---|---|

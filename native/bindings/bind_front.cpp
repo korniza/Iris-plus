@@ -1,11 +1,11 @@
-// data2g.front over native/core/front, for tests/test_native_front.py's parity checks.
+// qrqdelta.front over native/core/front, for tests/test_native_front.py's parity checks.
 #include "convert.hpp"
 #include "front/front.hpp"
 #include "modem_dicts.hpp"
 
 #include <stdexcept>
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 const cpm::Grid& front_grid(const std::string& name) {
@@ -129,4 +129,4 @@ void bind_front(py::module_& m) {
     f.def("band_front", [](const std::string& b) { return front::band_front(b); });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

@@ -4,7 +4,7 @@
 // image is kept exactly the widget's size in device pixels so the painter
 // never rescales it (rows would shimmer), spectra are reduced to the width
 // when computed (peak-hold when shrinking), and the CLIP marker latches
-// until it or the meter is clicked. Changed for Data2G: 0 to spectrum::DISPLAY_HZ (the whole
+// until it or the meter is clicked. Changed for QRQ-Delta: 0 to spectrum::DISPLAY_HZ (the whole
 // input), no band caption, and a row only when new audio has arrived (the
 // engine reads 0.1 s blocks), read through a callback instead of a ring.
 // It takes keyboard focus (a ring shows it): the menu key or Shift+F10 asks
@@ -23,7 +23,7 @@
 
 class QTimer;
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class Waterfall : public QWidget {
     Q_OBJECT
@@ -69,4 +69,4 @@ private:
     bool clipping_ = false, clip_latched_ = false;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

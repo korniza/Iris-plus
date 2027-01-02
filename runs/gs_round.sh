@@ -1,5 +1,5 @@
 #!/bin/bash
-# Clean spread inputs: every session kind regenerated with DATA2G_SPREAD_CARRY=1
+# Clean spread inputs: every session kind regenerated with QRQDELTA_SPREAD_CARRY=1
 # (a defaulted spread_est carries the peer's last measured one), steered by the
 # installed student, no --explore-faster (it cost AWGN 0/+4). Two models:
 # gsf, the student fine-tuned (anchor 1); gsx, 512x3 from scratch on the labels.
@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5 DATA2G_SPREAD_CARRY=1 DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_SPREAD_CARRY=1 QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 for arm in "" "--slow" "--high" "--high --kinds awgn" "--fastlow"; do
   case $arm in
@@ -37,7 +37,7 @@ SLOW=awgn:4:slow,awgn:15:slow,mpg:8:slow,mpp:0:slow,mpd:0:slow
 for m in gsf gsx; do
   for t in "aft:$FIX" "slow:$SLOW"; do
     out=runs/loss_${t%%:*}_${m}_s48.csv
-    [ -s $out ] || env DATA2G_OUTCOME_MODEL=runs/outcome_$m.npz DATA2G_OUTCOME_GATE= DATA2G_OUTCOME_FAST= \
+    [ -s $out ] || env QRQDELTA_OUTCOME_MODEL=runs/outcome_$m.npz QRQDELTA_OUTCOME_GATE= QRQDELTA_OUTCOME_FAST= \
       $T1 $PY tools/with_native.py scripts/loss_study.py --out $out --seed0 48 --seeds 12 \
       --horizon 600 --jobs 16 --policy shift+cpm --cells ${t#*:} > ${out%.csv}.log 2>&1
   done

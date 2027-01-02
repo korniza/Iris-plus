@@ -1,11 +1,11 @@
-"""GF(M) LDPC for the CPM modes (data2g.gfldpc) against the shipped binary
+"""GF(M) LDPC for the CPM modes (qrqdelta.gfldpc) against the shipped binary
 LDPC + cpm.llrs, on ideal channels (cpm_floor_study's `ideal`: synthetic
 tone energies, AWGN or Rayleigh per tone, the receiver's own metric).
 
     python -m scripts.gf_study ideal --modes fsk32r62-r1/3 [--n 200] [--profiles 20x5 30x4]
 
     python -m scripts.gf_study ir --modes fsk8r50-r1/3 --profiles 60x4:1 [--d 2]
-    python -m scripts.gf_study write   # PICKS -> data2g/codes_data/gf_codes.npz
+    python -m scripts.gf_study write   # PICKS -> qrqdelta/codes_data/gf_codes.npz
 
 Prints 10% / 1% codeword failure Es/N0 (per tone) per arm, and the
 undetected errors (converged to a wrong codeword) of the GF arms. `ir`:
@@ -30,7 +30,7 @@ Found (2026-10-27, 200 codewords a point, 50 flooding iterations):
   (front lock, header) is what the gain runs into.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -41,8 +41,8 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, gfldpc  # noqa: E402
-from data2g.arq.modes import MODES  # noqa: E402
+from qrqdelta import codes, cpm, gfldpc  # noqa: E402
+from qrqdelta.arq.modes import MODES  # noqa: E402
 
 
 def square_law(E):

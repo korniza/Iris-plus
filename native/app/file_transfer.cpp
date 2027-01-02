@@ -12,7 +12,7 @@
 
 #include "app/log.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -424,4 +424,4 @@ void FileTransfer::tick(double now, std::int64_t acked) {
     }
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

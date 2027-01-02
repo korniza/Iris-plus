@@ -1,4 +1,4 @@
-"""Gear-shifter phase D: two ARQ sessions (the real data2g.arq code) on the
+"""Gear-shifter phase D: two ARQ sessions (the real qrqdelta.arq code) on the
 real mode ladder, with the modem replaced by a link-abstraction model:
 
 - Channel: one continuous two-path Watterson process for the whole run
@@ -33,15 +33,15 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, modem
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq.modes import MODES, ctl_payload_bytes, max_ctl
-from data2g.arq.modes import burst_seconds as mode_seconds
-from data2g.arq import predictor as P
-from data2g.arq import session as S
-from data2g.config import BANDS, FRAME_SAMPLES, FS, LEADIN_SAMPLES, SUBMODES, clip_consts
-from data2g.waveform import ofdm
+from qrqdelta import codes, modem
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq.modes import MODES, ctl_payload_bytes, max_ctl
+from qrqdelta.arq.modes import burst_seconds as mode_seconds
+from qrqdelta.arq import predictor as P
+from qrqdelta.arq import session as S
+from qrqdelta.config import BANDS, FRAME_SAMPLES, FS, LEADIN_SAMPLES, SUBMODES, clip_consts
+from qrqdelta.waveform import ofdm
 
 ROOT = Path(__file__).parent.parent
 PRESETS = {"awgn": (0.0, 0.0), "mpg": (0.1, 0.5), "mpp": (1.0, 2.0), "mpd": (2.0, 4.0)}
@@ -322,7 +322,7 @@ class FixedPolicy(L.Policy):
 
 def _ladder(cap=2):
     """Allowed OFDM submodes (the baselines), slowest to fastest (payload bits per second of a 6 s burst)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     def rate(s):
         n = max(1, sum(1 for k in range(1, 65) if modem.burst_seconds(s, k) <= 6.0))
@@ -364,7 +364,7 @@ class SnrPolicy(FixedPolicy):
     AWGN ladder threshold + margin is under the measured SNR."""
 
     def __init__(self, margin=3.0, hint=2):
-        from data2g.arq import policy as G
+        from qrqdelta.arq import policy as G
         self.G, self.margin, self.hint = G, margin, hint
         self.thr = {}
         names = {f"{'' if s.band == 'w' else s.band + '-'}{s.code}-{s.constellation}-f{s.frames_per_cw}-k{s.k}@h{s.headroom:g}": s.name
@@ -399,7 +399,7 @@ def make_policy(spec: str):
     if kind == "snr":
         return SnrPolicy(float(args[0]) if args else 3.0, int(args[1]) if len(args) > 1 else 2)
     if kind.split("+")[0] in ("shift", "chat"):
-        from data2g.arq.policy import GearShifter
+        from qrqdelta.arq.policy import GearShifter
         # "+cpm": CPM modes too (real-modem sessions only: the link abstraction models OFDM)
         g = GearShifter(use_cpm="+cpm" in kind)
         g.chat_on = kind.startswith("chat")  # the harness sets CHAT ON on the sessions
@@ -481,7 +481,7 @@ def chat(rng, n=10):
 WORKLOADS = {"bulk": bulk, "winlink": winlink, "chat": chat}
 
 
-# carrier sense on air: data2g.arq.engine holds a burst only while a header
+# carrier sense on air: qrqdelta.arq.engine holds a burst only while a header
 # is pending, and BUSY shows 0.44-0.79 s into a burst (kisslink)
 CS_S = 0.6
 
@@ -489,7 +489,7 @@ CS_S = 0.6
 def run(pol_a, pol_b, ch: Channel, steps, seed=0, horizon=1800.0, phy=None, cap=2, cs_s=None):
     """-> dict: per-step write and delivery times, delivered bytes, stats.
     `phy`: what carries bursts (default SimPhy on `ch`; scripts/phy_session.py
-    has the real modem). As data2g.arq.engine, a station is not polled
+    has the real modem). As qrqdelta.arq.engine, a station is not polled
     (nothing is built) while a burst it hears is pending: built earlier and
     sent after it, a burst can act on a stale ACK, which the callee's wakes
     turned into protocol fail-safes. `cs_s`: None holds it from when the
@@ -502,7 +502,7 @@ def run(pol_a, pol_b, ch: Channel, steps, seed=0, horizon=1800.0, phy=None, cap=
     phy = phy or SimPhy(ch, nprng)
     a = S.Session("W1AW", pol_a, rng=random.Random(seed + 1))
     b = S.Session("K2XYZ", pol_b, rng=random.Random(seed + 2))
-    if os.environ.get("DATA2G_STUDY_NOFRONT") == "0":  # (study only: neither advertises CAP_NOFRONT, #375)
+    if os.environ.get("QRQDELTA_STUDY_NOFRONT") == "0":  # (study only: neither advertises CAP_NOFRONT, #375)
         a.nofront = b.nofront = False
     who = {"a": a, "b": b}
     a.set_chat(getattr(pol_a, "chat_on", False))

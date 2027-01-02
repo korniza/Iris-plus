@@ -3,14 +3,14 @@ receiver.Receiver fed noise, then a floor burst from CUT seconds into it. Today 
 copies 2.5 s apart and a mid block; under the universal front only its head (and a dup burst's mid front) does.
 Per cell, the fraction of bursts locked (the right mode, header kept to its end) and whose control decoded.
 
-Two arms, the same seeds: the front (HEAD) against today (061bd8f or earlier, with DATA2G_FRONT=0):
+Two arms, the same seeds: the front (HEAD) against today (061bd8f or earlier, with QRQDELTA_FRONT=0):
 
     python -m scripts.front_join_study --out runs/front_join_on.csv
-    DATA2G_FRONT=0 python -m scripts.front_join_study --out runs/front_join_off.csv   (in a 061bd8f worktree)
+    QRQDELTA_FRONT=0 python -m scripts.front_join_study --out runs/front_join_off.csv   (in a 061bd8f worktree)
     python -m scripts.front_join_study --compare runs/front_join_off.csv runs/front_join_on.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -20,10 +20,10 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-import data2g  # noqa: E402
-from data2g import codes, cpm, front, hfchannel, receiver  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.config import FS  # noqa: E402
+import qrqdelta  # noqa: E402
+from qrqdelta import codes, cpm, front, hfchannel, receiver  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 MODES = ("fsk16r25-r1/2", "fsk8w50-r1/2")
 CUTS_S = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0)
@@ -84,7 +84,7 @@ def main():
     a = ap.parse_args()
     if a.compare:
         return compare(*a.compare)
-    print("data2g:", data2g.__file__, "front:", front.ENABLED, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, "front:", front.ENABLED, flush=True)
     cells = [(m, dup, ch, snr, cut) for m in MODES for dup in (False, True) for ch, snr in CELLS for cut in CUTS_S]
     with Pool(a.jobs) as p:
         res = p.map(job, [(*c, a.seed0 + k) for c in cells for k in range(a.n)], chunksize=2)

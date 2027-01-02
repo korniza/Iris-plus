@@ -8,15 +8,15 @@ for the length it claims.
 
     python -m scripts.cpm_false_locks --source noise --hours 1 [--master]
 
-`--master`: a reference cpm.py (git show origin/master:data2g/cpm.py >
-data2g/_cpm_master.py, not committed) in place of this branch's, for the A/B.
+`--master`: a reference cpm.py (git show origin/master:qrqdelta/cpm.py >
+qrqdelta/_cpm_master.py, not committed) in place of this branch's, for the A/B.
 `--coherent`: cpm_floor_study.coherent_lock (coherent header read, COH_LOCK).
 
 Found (2026-10-26, 8 h a source and grid, branch / master): noise 0 / 0,
 OFDM 0 / 0, other grids 0 / 2, own grid 4 / 25.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -28,7 +28,7 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from data2g.config import FS  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -44,13 +44,13 @@ def job(args):
 
         coherent_lock(grid, either=coherent == "either").__enter__()
     if master:
-        import data2g
-        import data2g._cpm_master as old
+        import qrqdelta
+        import qrqdelta._cpm_master as old
 
-        sys.modules["data2g.cpm"] = old
-        data2g.cpm = old
-    from data2g import cpm, hfchannel, modem
-    from data2g.receiver import Receiver
+        sys.modules["qrqdelta.cpm"] = old
+        qrqdelta.cpm = old
+    from qrqdelta import cpm, hfchannel, modem
+    from qrqdelta.receiver import Receiver
 
     rng = np.random.default_rng([seed, list(cpm.GRIDS).index(grid), SOURCES.index(source)])
     n = CHUNK_S * FS
@@ -58,7 +58,7 @@ def job(args):
     if source == "noise":
         y = rng.normal(0, 1, n)
     elif source == "cpm-own":  # two stations' bursts of this grid, each its own channel, overlapping at random
-        from data2g import codes
+        from qrqdelta import codes
 
         y = rng.normal(0, 1, n)
         g = cpm.GRIDS[grid]
@@ -80,7 +80,7 @@ def job(args):
         del g
     else:
         from cpm_acq_fit import burst
-        from data2g.arq.modes import MODES, is_cpm
+        from qrqdelta.arq.modes import MODES, is_cpm
 
         pool = ([s for s in MODES.values() if not is_cpm(s)] if source == "ofdm"
                 else [s for s in cpm.SPECS.values() if s.grid != grid])

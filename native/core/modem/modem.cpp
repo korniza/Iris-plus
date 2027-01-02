@@ -27,7 +27,7 @@
 #include "waveform/dsp.hpp"
 #include "waveform/ofdm.hpp"
 
-namespace data2g::modem {
+namespace qrqdelta::modem {
 
 using namespace config;
 using std::int64_t;
@@ -998,7 +998,7 @@ namespace {
 
 std::atomic<bool>& header_wiener_flag() {
     static std::atomic<bool> on = [] {
-        const char* v = std::getenv("DATA2G_HEADER_WIENER");
+        const char* v = std::getenv("QRQDELTA_HEADER_WIENER");
         return v != nullptr ? std::string_view(v) == "1" : PROFILE == "hf";
     }();
     return on;
@@ -1424,15 +1424,15 @@ std::vector<double> pilot_coherence(std::span<const double> x, const Lock& lock,
 
 namespace {
 
-DATA2G_SIMD_CLONES void add_doubles(double* __restrict r, const double* __restrict d, size_t n) {
+QRQDELTA_SIMD_CLONES void add_doubles(double* __restrict r, const double* __restrict d, size_t n) {
     for (size_t i = 0; i < n; ++i) r[i] += d[i];
 }
 
-DATA2G_SIMD_CLONES void sub_doubles(double* __restrict r, const double* __restrict d, size_t n) {
+QRQDELTA_SIMD_CLONES void sub_doubles(double* __restrict r, const double* __restrict d, size_t n) {
     for (size_t i = 0; i < n; ++i) r[i] -= d[i];
 }
 
-DATA2G_SIMD_CLONES void row_max_mag2(const double* __restrict row, double mur, double mui, double w2,
+QRQDELTA_SIMD_CLONES void row_max_mag2(const double* __restrict row, double mur, double mui, double w2,
                                      double* __restrict mag2, size_t n) {
     for (size_t ph = 0; ph < n; ++ph) {
         const double dr = row[2 * ph] - mur, di = row[2 * ph + 1] - mui;
@@ -1441,7 +1441,7 @@ DATA2G_SIMD_CLONES void row_max_mag2(const double* __restrict row, double mur, d
     }
 }
 
-DATA2G_SIMD_CLONES void cmac_const(const double* __restrict src, double rr, double ri, double* __restrict dst, size_t n) {
+QRQDELTA_SIMD_CLONES void cmac_const(const double* __restrict src, double rr, double ri, double* __restrict dst, size_t n) {
     for (size_t t = 0; t < n; ++t) {
         const double sr = src[2 * t], si = src[2 * t + 1];
         dst[2 * t] += sr * rr - si * ri;
@@ -3067,4 +3067,4 @@ Burst demodulate(std::span<const double> x, std::span<const std::string_view> ba
     return decode_received(receive(x, bands, accept));
 }
 
-}  // namespace data2g::modem
+}  // namespace qrqdelta::modem

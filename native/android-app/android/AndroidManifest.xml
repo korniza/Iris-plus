@@ -28,7 +28,7 @@
         android:allowBackup="true"
         android:fullBackupOnly="false">
         <activity
-            android:name="org.cleverdomain.data2g.TncActivity"
+            android:name="io.github.korniza.qrqdelta.TncActivity"
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
             android:label="-- %%INSERT_APP_NAME%% --"
             android:launchMode="singleTop"
@@ -58,14 +58,14 @@
              mediaPlayback to transmit; a microphone service may only be
              started from the foreground, so only the Start button starts it. -->
         <service
-            android:name="org.cleverdomain.data2g.TncService"
+            android:name="io.github.korniza.qrqdelta.TncService"
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="microphone|mediaPlayback" />
 
         <!-- Collects a lasting USB permission and disappears (UsbAttach.java). -->
         <activity
-            android:name="org.cleverdomain.data2g.UsbAttach"
+            android:name="io.github.korniza.qrqdelta.UsbAttach"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"

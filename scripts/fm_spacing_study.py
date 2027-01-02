@@ -1,5 +1,5 @@
 """FM plan Q19: carrier spacing, measured. 50 Hz or 100 Hz on the FM
-profile's 16 kHz, through data2g.fmchannel.
+profile's 16 kHz, through qrqdelta.fmchannel.
 
     python scripts/fm_spacing_study.py run [--round r2] [--trials 20] [--workers 10]
     python scripts/fm_spacing_study.py report [--round r1]
@@ -41,8 +41,8 @@ OUT = ROOT / "runs" / "fm_spacing"
 def out_dir(rnd: str) -> Path:
     return OUT if rnd == "r1" else OUT / rnd
 
-_A = {"DATA2G_RS": "50", "DATA2G_NCP": "32", "DATA2G_CARRIER0": "950"}
-_B2 = {"DATA2G_RS": "100", "DATA2G_NCP": "32", "DATA2G_CARRIER0": "400"}
+_A = {"QRQDELTA_RS": "50", "QRQDELTA_NCP": "32", "QRQDELTA_CARRIER0": "950"}
+_B2 = {"QRQDELTA_RS": "100", "QRQDELTA_NCP": "32", "QRQDELTA_CARRIER0": "400"}
 # Round 1: HF's preamble threshold (24.1) everywhere. B2 lost 2-4x A's bursts
 # to acquisition: its 8-repeat preamble is half A's length in time.
 # Round 2: each variant at its own threshold (FM_SPACING_THRESHOLD: 1.1 x the
@@ -53,10 +53,10 @@ _B2 = {"DATA2G_RS": "100", "DATA2G_NCP": "32", "DATA2G_CARRIER0": "400"}
 # threshold for both from the larger, 26.7 (config's precedent); 16 repeats
 # 27.2 -> 29.9. HF's 24.1 is under FM's 8-repeat noise peaks.
 ROUNDS = {
-    "r1": {"A": _A, "A4": {**_A, "DATA2G_NCP": "64"}, "B2": _B2},
+    "r1": {"A": _A, "A4": {**_A, "QRQDELTA_NCP": "64"}, "B2": _B2},
     "r2": {"A": {**_A, "FM_SPACING_THRESHOLD": "26.7"},
            "B2": {**_B2, "FM_SPACING_THRESHOLD": "26.7"},
-           "B2p16": {**_B2, "DATA2G_PREAMBLE_REPEATS": "16", "FM_SPACING_THRESHOLD": "29.9"}},
+           "B2p16": {**_B2, "QRQDELTA_PREAMBLE_REPEATS": "16", "FM_SPACING_THRESHOLD": "29.9"}},
 }
 CNRS = (4, 6, 8, 10, 13, 16, 20, 25, 30, 36)
 MODES = ("qpsk-r1/2", "16qam-r1/2", "64l-r3/4")
@@ -71,11 +71,11 @@ def radio_of(r):
 N_CW = 3
 
 
-@functools.cache  # once per process: it registers (and, for DATA2G_SYMS_PER_FRAME, rescales) the modes in place
+@functools.cache  # once per process: it registers (and, for QRQDELTA_SYMS_PER_FRAME, rescales) the modes in place
 def specs():
     """The three modes in this process's numerology, registered so headers resolve."""
-    from data2g import config
-    from data2g.config import SUBMODES, SubmodeSpec
+    from qrqdelta import config
+    from qrqdelta.config import SUBMODES, SubmodeSpec
 
     if config.RS == 50:
         out = {"qpsk-r1/2": SUBMODES["w48-qpsk-r1/2"],
@@ -85,7 +85,7 @@ def specs():
         out = {"qpsk-r1/2": SUBMODES["qpsk-r1/2"],
                "16qam-r1/2": replace(SUBMODES["16qam-r1/2"], clip_headroom_db=1),
                "64l-r3/4": SubmodeSpec(11, "w-64l-r3/4", "ldpc", "c64-w48-r34", 4, 2160, band="w", clip_headroom_db=5)}
-    if config.DATA_SYMS_PER_FRAME != 5:  # DATA2G_SYMS_PER_FRAME (fm_pilot_study): the same codewords in fewer, longer frames
+    if config.DATA_SYMS_PER_FRAME != 5:  # QRQDELTA_SYMS_PER_FRAME (fm_pilot_study): the same codewords in fewer, longer frames
         for k, s in out.items():
             f = s.frames_per_cw * 5
             assert f % config.DATA_SYMS_PER_FRAME == 0, (s.name, config.DATA_SYMS_PER_FRAME)
@@ -99,7 +99,7 @@ def specs():
 
 
 def conditions():
-    from data2g import fmchannel as F
+    from qrqdelta import fmchannel as F
 
     out = []
     for name, c in F.CONDITIONS.items():
@@ -112,8 +112,8 @@ def conditions():
 
 
 def burst(spec, seed):
-    from data2g import codes, modem
-    from data2g.config import FS
+    from qrqdelta import codes, modem
+    from qrqdelta.config import FS
 
     rng = np.random.default_rng(seed)
     n = int(os.environ.get("FM_BURST_FRAMES", 0)) // spec.frames_per_cw or N_CW  # codewords: N_CW, or a burst length
@@ -129,8 +129,8 @@ def stream_receive(spec, sent, x, ch, keyup_late_s: float = -0.2) -> tuple[int, 
     0.2 s (the sender's TX delay) before the burst. -> (lost, not acquired:
     no burst event within 0.1 s of the true start, burst events elsewhere:
     false alarms on the hiss)."""
-    from data2g import modem, receiver
-    from data2g.config import FS, SUBMODES
+    from qrqdelta import modem, receiver
+    from qrqdelta.config import FS, SUBMODES
 
     lead = 2 * FS
     ch.keyup_s = lead / FS + keyup_late_s  # the carrier arrives this long after the burst starts (-0.2: TX delay)
@@ -155,8 +155,8 @@ def stream_receive(spec, sent, x, ch, keyup_late_s: float = -0.2) -> tuple[int, 
 
 
 def job(args):
-    from data2g import fmchannel as F, modem
-    from data2g.config import FS
+    from qrqdelta import fmchannel as F, modem
+    from qrqdelta.config import FS
 
     mode, radio, cond, mhz, ppm, trial, drive = args
     spec = specs()[mode]
@@ -174,7 +174,7 @@ def job(args):
         try:
             y = ch.apply(x)
             if os.environ.get("FM_RX_BLANK"):  # as the live receiver (receiver.Receiver): impulse-blanked first
-                from data2g import audio
+                from qrqdelta import audio
 
                 y = audio.Blanker()(y)
             b = modem.demodulate(y)
@@ -186,9 +186,9 @@ def job(args):
 
 
 def run_variant(out: Path, variant, trials, workers):
-    from data2g import config, fmchannel as F
+    from qrqdelta import config, fmchannel as F
 
-    assert config.PROFILE == "fm", "run under DATA2G_PROFILE=fm"
+    assert config.PROFILE == "fm", "run under QRQDELTA_PROFILE=fm"
     sp = specs()
     drives = {}
     for m in MODES:
@@ -334,7 +334,7 @@ def main():
     for v, env in ROUNDS[a.round].items():  # one process each: config reads the numerology at import
         subprocess.run([sys.executable, __file__, "variant", "--round", a.round, "--variant", v,
                         "--trials", str(a.trials), "--workers", str(a.workers)],
-                       env={**os.environ, **env, "DATA2G_PROFILE": "fm"}, check=True)
+                       env={**os.environ, **env, "QRQDELTA_PROFILE": "fm"}, check=True)
     report(a.round)
     report_db(out_dir(a.round), list(ROUNDS[a.round]))
 

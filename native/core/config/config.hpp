@@ -1,4 +1,4 @@
-// Lookups on data2g/config.py's tables (generated/config.hpp, hand-written
+// Lookups on qrqdelta/config.py's tables (generated/config.hpp, hand-written
 // here beside them): what Python writes as BANDS[name], SUBMODES[name],
 // config.BY_INDEX[(sync band, index)] and BandSpec.preamble_samples. Every
 // area asks config, not modem or codes, which submode or band it is given.
@@ -11,7 +11,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::config {
+namespace qrqdelta::config {
 
 const Band& band(std::string_view name);                         // throws std::out_of_range
 const Submode* submode(std::string_view name);                   // nullptr if none
@@ -29,4 +29,4 @@ std::optional<std::array<double, 3>> ace_bb_gain(int m, double headroom);
 // FNV-1a 32-bit over upper-cased trimmed ASCII, folded to `bits` bits.
 int connect_hash(std::string_view call, int bits);
 
-}  // namespace data2g::config
+}  // namespace qrqdelta::config

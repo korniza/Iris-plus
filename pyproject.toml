@@ -1,5 +1,5 @@
 [project]
-name = "data2g"
+name = "qrqdelta"
 version = "1.0.1"
 description = "HF data modem on the SSTVAE OFDM waveform, with ML-optimized submodes"
 requires-python = ">=3.11"
@@ -17,22 +17,22 @@ tnc = ["pyaudio>=0.2.13"]
 dev = ["pytest>=8.0", "pytest-xdist>=3.6"]
 
 [project.scripts]
-data2g-host = "data2g.host:main"
-data2g-bulk = "data2g.bulk:main"
+qrq-delta-hf-host = "qrqdelta.host:main"
+qrq-delta-bulk = "qrqdelta.bulk:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["data2g*"]
+include = ["qrqdelta*"]
 
 [tool.setuptools.package-data]
-"data2g" = ["codes_data/*", "constellations/*.npy", "format/*.npz", "arq/zdict.bin"]
+"qrqdelta" = ["codes_data/*", "constellations/*.npy", "format/*.npz", "arq/zdict.bin"]
 
 [tool.pytest.ini_options]
 markers = ["slow: long-running Monte Carlo checks",
-           "hf_only(reason): an HF calibration; skipped under another DATA2G_PROFILE (tests/conftest.py)",
+           "hf_only(reason): an HF calibration; skipped under another QRQDELTA_PROFILE (tests/conftest.py)",
            "python_only(reason): a Python feature native has not got yet; skipped under --native (tests/conftest.py)",
            "drops_session: the test makes the session stage throw; any other test fails if it does (tests/conftest.py)",
            "own_sync(reason): the CPM receiver on a burst's own sync; skipped under the universal front (HF, tests/conftest.py)"]

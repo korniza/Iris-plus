@@ -1,11 +1,11 @@
-"""The FM training channel (data2g.fmtorch) against the full numpy chain:
+"""The FM training channel (qrqdelta.fmtorch) against the full numpy chain:
 BICM BMI (bits per cell) of a constellation through
   numpy: fmchannel.apply_channel -> modem.receive (acquisition, the real
          estimator, per-symbol noise) -> constellation.llr
   torch: FmBurstChannel.transmit -> channel -> receive(points) -> llr
 on the same modes, radios and CNRs (static path unless --condition).
 
-    DATA2G_PROFILE=fm python scripts/fm_bmi_check.py [--bursts 8]
+    QRQDELTA_PROFILE=fm python scripts/fm_bmi_check.py [--bursts 8]
 """
 
 import argparse
@@ -13,10 +13,10 @@ import argparse
 import numpy as np
 import torch
 
-from data2g import config, constellation, fmchannel, modem
-from data2g.channel_torch import bmi, llr
-from data2g.config import DATA_SYMS_PER_FRAME, SUBMODES
-from data2g.fmtorch import FmBurstChannel
+from qrqdelta import config, constellation, fmchannel, modem
+from qrqdelta.channel_torch import bmi, llr
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SUBMODES
+from qrqdelta.fmtorch import FmBurstChannel
 
 torch.set_num_threads(4)
 N_F = 8

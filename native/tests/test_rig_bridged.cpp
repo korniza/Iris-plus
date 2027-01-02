@@ -1,6 +1,6 @@
 // Composing a transport, a bridge and a rig backend.
 //
-// The inner backend is a stub, which is the point: `data2g_core` only,
+// The inner backend is a stub, which is the point: `qrqdelta_core` only,
 // so the decisions this file makes -- when to bridge at all, what
 // device string the rig ends up configured with, and which of the two
 // PTT paths a keying request takes -- are all covered in a build with
@@ -19,7 +19,7 @@
 #include "rig/bridged.hpp"
 #include "rig/transport.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

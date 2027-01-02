@@ -15,7 +15,7 @@
 #include <unistd.h>
 #endif
 
-using namespace data2g;
+using namespace qrqdelta;
 using rig::Keying;
 using rig::PttMethod;
 
@@ -59,8 +59,8 @@ std::string open_error(const rig::HamlibConfig& c) {
 
 void test_serial_errors() {
     check::current_step = "serial errors";
-    const std::string missing = open_error(setup(rig::MODEL_NONE, PttMethod::Rts, "/nonexistent/data2g-tty"));
-    check::is_true(missing.find("could not open /nonexistent/data2g-tty") != std::string::npos, "a missing port: named: " + missing);
+    const std::string missing = open_error(setup(rig::MODEL_NONE, PttMethod::Rts, "/nonexistent/qrq-delta-tty"));
+    check::is_true(missing.find("could not open /nonexistent/qrq-delta-tty") != std::string::npos, "a missing port: named: " + missing);
 #if !defined(_WIN32)
     // A pty opens but has no modem lines: the PTT line can't be dropped.
     const int master = posix_openpt(O_RDWR | O_NOCTTY);

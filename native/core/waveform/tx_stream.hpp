@@ -21,7 +21,7 @@
 
 #include "waveform/dsp.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 
 class TxStream {
 public:
@@ -64,4 +64,4 @@ private:
     double thresh_ = 0.0, scale_ = 1.0;  // the clip threshold; 1 / sqrt(input power) times gain
 };
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

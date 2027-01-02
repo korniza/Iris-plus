@@ -1,17 +1,17 @@
-"""`pytest --native` substitutions for data2g.arq.phy and data2g.kisslink. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.arq.phy and qrqdelta.kisslink. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.arq.phy (TX audio, ModemRx with DD, measure) and
-    data2g.kisslink (KissLink, AX.25 parsing, data framing) in C++. ModemRx stays Python
+    """qrqdelta.arq.phy (TX audio, ModemRx with DD, measure) and
+    qrqdelta.kisslink (KissLink, AX.25 parsing, data framing) in C++. ModemRx stays Python
     for a mode that isn't the configured one, or while a test patches a
     codec function it calls (C++ never calls back into them); it reads
     phy.DD when made, and its store stays the caller's dict."""
     import time
 
-    from data2g import codes, config, kisslink, modem, singlecarrier
-    from data2g.arq import modes
-    from data2g.arq import phy as PHY
+    from qrqdelta import codes, config, kisslink, modem, singlecarrier
+    from qrqdelta.arq import modes
+    from qrqdelta.arq import phy as PHY
 
     from . import sc_same
 

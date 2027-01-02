@@ -6,7 +6,7 @@ Arms are predictor settings (environment for the session's process, ARMS):
     prov      the provisional FM predictor and its table, as committed before the
               calibration (static column, 2 logits per dB, 6 dB for another band)
     fit       the calibrated predictor (FM's defaults)
-    fitnoreg  fit, every burst read as steady noise (DATA2G_FM_REGIME=0)
+    fitnoreg  fit, every burst read as steady noise (QRQDELTA_FM_REGIME=0)
     fit2      fit, steady slope 2.0 logits per dB (the fit's 1.50)
     fitr1     fit, fading from a noise spread of 1.0 dB (0.7)
     fitr1-    fitr1 without predictor.FM_STEADY_OFFSET_DB (fitr1 ran before it existed)
@@ -19,8 +19,8 @@ Scenarios: each radio (TX path = radio) on static, flutter at 440 MHz and
 mobile-rural at CNRs spanning its ladder, and a CNR ramp through threshold
 (high to low and back over the horizon). Score: delivered bytes / horizon.
 
-    DATA2G_PROFILE=fm python scripts/fm_session_study.py run [--seeds 6] [--workers 8] [--arms prov new]
-    DATA2G_PROFILE=fm python scripts/fm_session_study.py report
+    QRQDELTA_PROFILE=fm python scripts/fm_session_study.py run [--seeds 6] [--workers 8] [--arms prov new]
+    QRQDELTA_PROFILE=fm python scripts/fm_session_study.py report
 """
 
 import os
@@ -42,14 +42,14 @@ OUT = ROOT / "runs" / "fm_session"
 HORIZON = 120.0
 CNRS = {"mic": (8, 14, 20, 28), "flat": (10, 16, 24, 32)}
 CONDS = ("static", "flutter@440", "mobile-rural")
-ARMS = {"prov": {"DATA2G_FM_PREDICTOR": "prov",
-                 "DATA2G_FM_THRESHOLDS": str(ROOT / "runs" / "fm_regime" / "thr_provisional.json")},
-        "fit": {}, "fitnoreg": {"DATA2G_FM_REGIME": "0"},
-        "fit2": {"DATA2G_FM_SLOPE_STEADY": "2.0"}, "fitr1": {"DATA2G_FM_FADING_SPREAD_DB": "1.0"},
+ARMS = {"prov": {"QRQDELTA_FM_PREDICTOR": "prov",
+                 "QRQDELTA_FM_THRESHOLDS": str(ROOT / "runs" / "fm_regime" / "thr_provisional.json")},
+        "fit": {}, "fitnoreg": {"QRQDELTA_FM_REGIME": "0"},
+        "fit2": {"QRQDELTA_FM_SLOPE_STEADY": "2.0"}, "fitr1": {"QRQDELTA_FM_FADING_SPREAD_DB": "1.0"},
         # predictor.FM_STEADY_OFFSET_DB: fitr1 is the shifter before it (none), off1s with it
         # (the default since); off1, f108's offset 1 dB lower on every regime
-        "fitr1-": {"DATA2G_FM_STEADY_OFFSET": ""}, "off1": {"DATA2G_FM_STEADY_OFFSET": "",
-                                                            "DATA2G_FM_BAND_OFFSET": "f108:-4.9"},
+        "fitr1-": {"QRQDELTA_FM_STEADY_OFFSET": ""}, "off1": {"QRQDELTA_FM_STEADY_OFFSET": "",
+                                                            "QRQDELTA_FM_BAND_OFFSET": "f108:-4.9"},
         "off1s": {}}
 
 
@@ -69,7 +69,7 @@ def one(args):
     import linksim as L
     import phy_session as PS
 
-    from data2g import modem
+    from qrqdelta import modem
 
     modem.TX_PATH = radio
     c, mhz = (cond.split("@") + ["146"])[:2]
@@ -132,9 +132,9 @@ def main():
         return run_arm(a.arm, a.seeds, a.workers)
     if a.what == "run":
         for arm in a.arms:  # one process each: the predictor and policy read their env at import
-            env = {k: v for k, v in os.environ.items() if not k.startswith("DATA2G_FM_")}
+            env = {k: v for k, v in os.environ.items() if not k.startswith("QRQDELTA_FM_")}
             subprocess.run([sys.executable, __file__, "arm", "--arm", arm, "--seeds", str(a.seeds),
-                            "--workers", str(a.workers)], env={**env, "DATA2G_PROFILE": "fm", **ARMS[arm]}, check=True)
+                            "--workers", str(a.workers)], env={**env, "QRQDELTA_PROFILE": "fm", **ARMS[arm]}, check=True)
     report(a.arms)
 
 

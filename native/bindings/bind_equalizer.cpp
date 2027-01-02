@@ -1,11 +1,11 @@
-// data2g.equalizer, same names, arguments and defaults (bb defaults to the
+// qrqdelta.equalizer, same names, arguments and defaults (bb defaults to the
 // wide band's, as BB_FREQS).
 #include <optional>
 
 #include "convert.hpp"
 #include "equalizer/equalizer.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -135,4 +135,4 @@ void bind_equalizer(py::module_& m) {
        py::arg("est"), no_bb);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

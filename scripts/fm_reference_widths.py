@@ -9,15 +9,15 @@ could use (FM plan Q15), on M1's RF path:
 
 References: FM voice (mic path, 5 kHz limiter) at a normal and a loud drive;
 1200 baud AFSK (Bell 202 tones into the mic path, 3 kHz peak); 9600 baud
-G3RUH (flat, 3 kHz peak); Data2G FM's w48 modes at the drive giving a 15 kHz db26.
+G3RUH (flat, 3 kHz peak); QRQ-Delta FM's w48 modes at the drive giving a 15 kHz db26.
 
-Run: DATA2G_PROFILE=fm python scripts/fm_reference_widths.py
+Run: QRQDELTA_PROFILE=fm python scripts/fm_reference_widths.py
 """
 
 import numpy as np
 from scipy import signal
 
-from data2g import codes, config, fmchannel, modem
+from qrqdelta import codes, config, fmchannel, modem
 
 FS = config.FS
 RF = fmchannel.rf_rate(FS)
@@ -91,7 +91,7 @@ def g3ruh9600(peak_hz: float = 3000.0) -> np.ndarray:
     return x / np.percentile(np.abs(x), 99.9) * peak_hz
 
 
-def data2g(name: str) -> np.ndarray:
+def qrqdelta(name: str) -> np.ndarray:
     spec = config.SUBMODES[name]
     n = max(1, 28 // spec.frames_per_cw)
     x = modem.modulate([RNG.bytes(codes.payload_bytes(spec)) for _ in range(n)], spec)
@@ -117,8 +117,8 @@ for p in (3000.0, 4000.0):
 for p in (3000.0, 4000.0):
     row("9600 G3RUH (9600 port)", fm(g3ruh9600(p)), f"{p / 1000:.1f} kHz peak")
 for name in ("w48-qpsk-r1/2", "w48-16qam-r1/2"):
-    x = data2g(name)
+    x = qrqdelta(name)
     for radio in ("mic", "flat"):
         d, _ = fmchannel.drive_for_bandwidth(x, radio, 15_000.0, "db26", FS)
         s, rf = fmchannel.rf_signal(x, radio, d, FS)
-        row(f"Data2G {name} ({radio})", s, f"{d:.0f} Hz rms, db26 15 kHz")
+        row(f"QRQ-Delta {name} ({radio})", s, f"{d:.0f} Hz rms, db26 15 kHz")

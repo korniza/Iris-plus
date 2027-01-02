@@ -2,8 +2,8 @@
 // as host.py's main() sets it up, on stderr and in a file
 // (app/log_file.*, once set_log_file() names a directory); and the quit signals.
 //
-// Plain C++ (data2g_applog, no Qt): data2g-host, data2g-gui (through
-// data2g_station) and data2g-replay log alike.
+// Plain C++ (qrqdelta_applog, no Qt): qrq-delta-hf-host, qrq-delta-hf-gui (through
+// qrqdelta_station) and qrq-delta-replay log alike.
 #pragma once
 
 #include <atomic>
@@ -15,7 +15,7 @@
 #include <optional>
 #include <string>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 enum Level { DEBUG = 10, INFO = 20, WARNING = 30, ERROR = 40, CRITICAL = 50 };
 extern std::atomic<int> g_level;
@@ -44,4 +44,4 @@ bool quit_requested();
 // localtime_r / localtime_s, whichever this platform has.
 std::tm local_tm(std::time_t t);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

@@ -1,4 +1,4 @@
-// data2g/modem.py's scattered-pilot receive internals (_sc_full, _sc_estimate, _sc_joint, _sc_cal, _copy_rows), for
+// qrqdelta/modem.py's scattered-pilot receive internals (_sc_full, _sc_estimate, _sc_joint, _sc_cal, _copy_rows), for
 // modem.cpp and scattered.cpp only; the public part is in modem.hpp.
 #pragma once
 
@@ -12,7 +12,7 @@
 
 #include "modem/modem.hpp"
 
-namespace data2g::modem::sc {
+namespace qrqdelta::modem::sc {
 
 // modem._sc_residual_cfo: fine residual CFO (Hz) and pair lag (s) from intra-frame comb pairs.
 std::pair<double, double> residual_cfo(const Mat<cd>& raw0, const Mat<cd>& hp, std::optional<int> kc, int n_air,
@@ -40,4 +40,4 @@ Estimated estimate(std::span<const cd> z, const HeaderRead& hd, const Mat<cd>& r
 // modem._copy_rows: find_copy's gates from the copy frame's two rows -> (coherences, pattern).
 std::pair<std::vector<double>, double> copy_rows(std::span<const cd> z0, const Lock& lock);
 
-}  // namespace data2g::modem::sc
+}  // namespace qrqdelta::modem::sc

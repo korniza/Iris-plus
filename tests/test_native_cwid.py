@@ -1,4 +1,4 @@
-"""native/core/cwid against data2g.cwid, and CW IDs between the C++ and
+"""native/core/cwid against qrqdelta.cwid, and CW IDs between the C++ and
 Python engines (docs/arq.md §7b)."""
 
 import json
@@ -6,11 +6,11 @@ import json
 import numpy as np
 import pytest
 
-from data2g import cwid
-from data2g import hfchannel as H
-from data2g.arq import engine as E
-from data2g.arq import session as S
-from data2g.config import FS
+from qrqdelta import cwid
+from qrqdelta import hfchannel as H
+from qrqdelta.arq import engine as E
+from qrqdelta.arq import session as S
+from qrqdelta.config import FS
 from test_cwid import MUTES, _cw_id_peak, muted
 from test_engine import link
 

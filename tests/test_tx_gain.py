@@ -4,11 +4,11 @@ limiter (waveform.dsp.limiter_gain) that trims its peaks past it."""
 import numpy as np
 import pytest
 
-from data2g import codes, config, front
-from data2g.arq import phy
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
-from data2g.arq.modes import MODES, SINGLE, is_cpm
-from data2g.waveform import dsp
+from qrqdelta import codes, config, front
+from qrqdelta.arq import phy
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.arq.modes import MODES, SINGLE, is_cpm
+from qrqdelta.waveform import dsp
 
 pytestmark = pytest.mark.hf_only("FM sends one fixed scale")
 MODE_NAMES = ["qpsk-r1/2", "w48-16qam-r1/2", "w48-256l-r5/8", "n10-16qam-r3/4", "fsk32r62-r1/2", "fsk16r25-r1/2"]
@@ -46,7 +46,7 @@ def test_front_sits_at_a_typical_burst_peak_untrimmed(name):
     the limiter's target, so the limiter leaves it alone."""
     if not front.ENABLED:
         pytest.skip("no universal front")
-    from data2g import modem
+    from qrqdelta import modem
 
     b = burst(name, 3, 1)
     assert phy.has_front(b)
@@ -62,7 +62,7 @@ def test_a_burst_without_its_front_goes_at_the_modes_level():
     b = burst("w48-256l-r5/8", 3, 1)
     b.front = False
     assert not phy.has_front(b)
-    from data2g import modem
+    from qrqdelta import modem
 
     assert phy.full_level(b) == modem.full_level(MODES["w48-256l-r5/8"])
 

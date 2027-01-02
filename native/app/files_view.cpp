@@ -9,7 +9,7 @@
 
 #include "app/language.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -253,4 +253,4 @@ QJsonObject confirm_view(const Files& f, const QString& call, const QString& nam
     return o;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

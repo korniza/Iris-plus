@@ -16,7 +16,7 @@ candidate submode's clip noise and the receiver's estimation loss).
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -26,11 +26,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import hfchannel, modem  # noqa: E402
-from data2g.arq.phy import measure  # noqa: E402
-from data2g.arq.predictor import capacity  # noqa: E402
-from data2g.config import BANDS, FRAME_SAMPLES, FS, RS, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
-from data2g.waveform import ofdm  # noqa: E402
+from qrqdelta import hfchannel, modem  # noqa: E402
+from qrqdelta.arq.phy import measure  # noqa: E402
+from qrqdelta.arq.predictor import capacity  # noqa: E402
+from qrqdelta.config import BANDS, FRAME_SAMPLES, FS, RS, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
+from qrqdelta.waveform import ofdm  # noqa: E402
 
 PROBE = {"w": ("qpsk-r1/2", 2), "n10": ("n10-qpsk-r1/2", 2), "n4": ("n4-qpsk-r1/2", 1), "w48": ("w48-qpsk-r1/2", 4)}
 CONSTS = ("gray-qam4", "gray-qam16", "c64-snr18", "c256-snr26")
@@ -38,7 +38,7 @@ LEAD_S, TAIL_S = 0.3, 0.3
 
 
 def features(r) -> dict:
-    """The predictor's inputs as the receiver measures them (data2g.arq.phy.measure;
+    """The predictor's inputs as the receiver measures them (qrqdelta.arq.phy.measure;
     frames is its own column here)."""
     return {k: v for k, v in measure(r).items() if k != "frames"}
 

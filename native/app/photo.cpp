@@ -10,7 +10,7 @@
 
 #include "app/files.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 QByteArray small_photo(const QString& name, const QByteArray& content) {
     if (!is_photo(name) || content.size() <= SMALL_PHOTO_FROM) return {};
@@ -37,4 +37,4 @@ QByteArray small_photo(const QString& name, const QByteArray& content) {
 
 QString small_photo_name(const QString& name) { return QFileInfo(name).completeBaseName() + QStringLiteral(".jpg"); }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

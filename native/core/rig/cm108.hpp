@@ -11,7 +11,7 @@
 // own HID API: cm108_win.cpp (SetupAPI, WriteFile) and cm108_mac.cpp
 // (IOKit). Each compiles to nothing on the other platforms. Issue #430.
 //
-// Part of data2g_core and needs no libhamlib, so a settings page can list
+// Part of qrqdelta_core and needs no libhamlib, so a settings page can list
 // the devices in any build.
 #pragma once
 
@@ -23,7 +23,7 @@
 
 #include "rig/backend.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // Whether Hamlib keys the CM108 (Linux), or Cm108Gpio does (Windows, macOS).
 #if defined(_WIN32) || defined(__APPLE__)
@@ -94,4 +94,4 @@ private:
     int gpio_;
 };
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

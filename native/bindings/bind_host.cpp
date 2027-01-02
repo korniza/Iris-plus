@@ -1,4 +1,4 @@
-// data2g.host.Host over the C++ Host, on bind_engine's Engine (sync mode:
+// qrqdelta.host.Host over the C++ Host, on bind_engine's Engine (sync mode:
 // the host touches the session stage). What BUFFER counts is read through
 // the session's Python view when a test has replaced its station, and from
 // a Python policy's next_capacity when the engine's policy is Python (the
@@ -8,7 +8,7 @@
 #include "arq_convert.hpp"
 #include "host/host.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -46,7 +46,7 @@ protected:
 }  // namespace
 
 void bind_host(py::module_& m) {
-    auto h = m.def_submodule("host", "data2g.host");
+    auto h = m.def_submodule("host", "qrqdelta.host");
     h.attr("VERSION") = std::string(host::VERSION);
     h.attr("ALIVE_S") = host::ALIVE_S;
     h.attr("BUFFER_REPEAT_S") = host::BUFFER_REPEAT_S;
@@ -79,7 +79,7 @@ void bind_host(py::module_& m) {
         .def_readwrite("cap", &PyHost::cap)
         .def_readwrite("listening", &PyHost::listening)
         .def_readwrite("buffer_credit", &PyHost::buffer_credit)
-        .def_readwrite("data2g", &PyHost::data2g)
+        .def_readwrite("qrqdelta", &PyHost::qrqdelta)
         .def_readwrite("output_volume", &PyHost::output_volume)
         .def_property_readonly("accept_addr", [](const PyHost& s) -> py::object {
             return s.accept_addr ? py::object(py::make_tuple(s.accept_addr->host, s.accept_addr->port)) : py::none();
@@ -91,4 +91,4 @@ void bind_host(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

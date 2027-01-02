@@ -1,7 +1,7 @@
 """Outcome-model calibration per candidate mode on session rows: predicted
 against actual P(burst usable) and P(codeword ok | usable), for a channel
 kind and SNR window, alongside all channels. The basis for per-mode logit
-offsets (data2g.arq.predictor.LOGIT_OFFSETS).
+offsets (qrqdelta.arq.predictor.LOGIT_OFFSETS).
 
     uv run --no-sync python scripts/calibration.py runs/session_data_v8.csv runs/outcome_predictor_v7.npz \\
         --kind mpg --snr -2 2 --snr 6 10
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g.arq import predictor as P
+from qrqdelta.arq import predictor as P
 
 sys.path.insert(0, str(Path(__file__).parent))
 import train_outcome as T  # noqa: E402

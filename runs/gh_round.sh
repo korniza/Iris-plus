@@ -9,8 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5 DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 for arm in "" "--slow" "--high" "--high --kinds awgn" "--fastlow"; do
   case $arm in
@@ -26,7 +26,7 @@ for arm in "" "--slow" "--high" "--high --kinds awgn" "--fastlow"; do
   echo done >> runs/session_data_gh$s.log
   date
 done
-unset DATA2G_OUTCOME_MODEL DATA2G_LOGIT_OFFSETS
+unset QRQDELTA_OUTCOME_MODEL QRQDELTA_LOGIT_OFFSETS
 D=runs/session_data_gh.csv,runs/session_data_gh_slow.csv,runs/session_data_gh_high.csv
 D=$D,runs/session_data_gh_awgnhigh.csv,runs/session_data_gh_fastlow.csv
 D=$D,runs/outcome_data_general_gt.csv,runs/outcome_data_n10top_gt.csv
@@ -42,8 +42,8 @@ date
 CELLS=awgn:0,awgn:4,awgn:8,awgn:15,mpg:0,mpg:4,mpg:8,mpg:12,mpp:-6,mpp:-4,mpp:0,mpd:-6,mpd:0,mpd:20
 for m in gh1 gh3 gc3; do
   out=runs/loss_aft_${m}_s48.csv
-  [ -s $out ] || env DATA2G_OUTCOME_MODEL=runs/outcome_$m.npz DATA2G_OUTCOME_GATE= DATA2G_OUTCOME_FAST= \
-    DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 $T1 $PY tools/with_native.py scripts/loss_study.py \
+  [ -s $out ] || env QRQDELTA_OUTCOME_MODEL=runs/outcome_$m.npz QRQDELTA_OUTCOME_GATE= QRQDELTA_OUTCOME_FAST= \
+    QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 $T1 $PY tools/with_native.py scripts/loss_study.py \
     --out $out --seed0 48 --seeds 12 --horizon 600 --jobs 16 --policy shift+cpm --cells $CELLS > ${out%.csv}.log 2>&1
   date
 done

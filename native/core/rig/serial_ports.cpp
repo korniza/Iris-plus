@@ -29,7 +29,7 @@
 #include <system_error>
 #endif
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace {
 void sort(std::vector<SerialPort>& ports) {
@@ -169,4 +169,4 @@ std::vector<SerialPort> find_serial_ports(const std::string& sysfs, const std::s
 
 #endif
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

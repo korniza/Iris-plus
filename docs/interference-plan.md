@@ -1,6 +1,6 @@
 # Interference in the session sim, and a model that measures it
 
-> Historical plan with its results; names may have moved. The simulator is `data2g/interference.py`.
+> Historical plan with its results; names may have moved. The simulator is `qrqdelta/interference.py`.
 
 ## Why
 
@@ -23,7 +23,7 @@ blanket caution about wide modes.
 
 ## Steps
 
-1. **Interference generator** (`data2g/interference.py`): per receiving
+1. **Interference generator** (`qrqdelta/interference.py`): per receiving
    station, for a whole session, rendered at any time span from a seed.
    Clustered impulse trains; QRM sources (steady/keyed carriers, FSK-like
    hoppers, band-limited noise) at a frequency, bandwidth and
@@ -89,7 +89,7 @@ be reproduced and predates the receive(head) fix, so it is not an arm):
 
 ### Option 1: the clean-trained model + an explicit rule (runs/noise_rule_study.sh)
 
-DATA2G_NOISE_RULE=w: each candidate predicted as if its SNR were lower by
+QRQDELTA_NOISE_RULE=w: each candidate predicted as if its SNR were lower by
 predictor.noise_shift_db (its span's median noise over the measured band's,
 plus w x its often-loud excess; under 1 dB nothing). Against A alone, same
 code, 12 paired seeds:

@@ -1,4 +1,4 @@
-// data2g/arq/policy.py: the gear shifter (docs/arq.md §8), one per station.
+// qrqdelta/arq/policy.py: the gear shifter (docs/arq.md §8), one per station.
 // GearShifter is the model; GearPolicy (below) is its link.Policy, the
 // methods policy.py's GearShifter has for the link and the session.
 // policy.py's study toggles are Python only: here their defaults (no
@@ -20,7 +20,7 @@
 #include "arq/predictor.hpp"
 #include "arq/session.hpp"  // LINK_LOST_S
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 inline constexpr std::array<double, 4> SIZE_S = {1.0, 3.0, 6.0, 12.05};
 inline constexpr double TURN_S = 1.3;
@@ -132,7 +132,7 @@ public:
     };
     using Map = std::map<std::string, double, std::less<>>;
 
-    std::optional<double> noise_rule = NOISE_RULE;  // nullopt: off (DATA2G_NOISE_RULE=off)
+    std::optional<double> noise_rule = NOISE_RULE;  // nullopt: off (QRQDELTA_NOISE_RULE=off)
     double gap_s = 2.5;  // the gap input without a clock (StationView::tx_end nullopt: KISS, tests)
     bool use_cpm = true;
     // this station can only transmit constant-envelope (CPM/FSK) modes (issue #211, HF only)
@@ -181,7 +181,7 @@ public:
     std::optional<double> heard_spread;  // the last burst's own spread_est; nullopt: unmeasured (weak_path)
     std::vector<double> energies;  // the peer's last ENERGY_HIST bursts' energy SNR, dB (policy.py)
     std::vector<double> snrs;  // the peer's last CPM_FLOOR_HIST bursts' snr_est (the CPM floor)
-    bool cpm_floor_on = false;  // policy.py CPM_FLOOR_DEFAULT None; on: DATA2G_CPM_FLOOR=snr:-4:1 (Python, studies)
+    bool cpm_floor_on = false;  // policy.py CPM_FLOOR_DEFAULT None; on: QRQDELTA_CPM_FLOOR=snr:-4:1 (Python, studies)
 
     std::pair<std::string_view, int> choose(const StationView& st, int escalation) const;
     int next_capacity(const StationView& st) const;
@@ -263,4 +263,4 @@ public:
     std::optional<int> next_capacity(const Station& st) const override { return shifter.next_capacity(view(st)); }
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

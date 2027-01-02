@@ -18,14 +18,14 @@ foreach(_f IN LISTS _fakes)
 endforeach()
 set_source_files_properties(${_app}/Colors.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 target_include_directories(test_phone PRIVATE ${_app} ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/tests)
-qt_add_qml_module(test_phone URI Data2G VERSION 1.0 RESOURCE_PREFIX /qt/qml NO_CACHEGEN
+qt_add_qml_module(test_phone URI QRQDelta VERSION 1.0 RESOURCE_PREFIX /qt/qml NO_CACHEGEN
   SOURCES test_phone.hpp ${_app}/phone_screens.hpp
   QML_FILES ${_qml})
 qt_add_resources(test_phone phone_conf PREFIX / BASE ${_app} FILES ${_app}/qtquickcontrols2.conf)
 set(_logo ${_app}/../packaging/icons/qrq-delta-256.png)
 set_source_files_properties(${_logo} PROPERTIES QT_RESOURCE_ALIAS icons/logo.png)
 qt_add_resources(test_phone phone_icons PREFIX / BASE ${_app} FILES ${_logo} ${_app}/icons/files.png ${_app}/icons/modem.png ${_app}/icons/settings.png)
-target_link_libraries(test_phone PRIVATE data2g_station Qt6::Gui Qt6::Quick)
-data2g_rig_rpath(test_phone)
+target_link_libraries(test_phone PRIVATE qrqdelta_station Qt6::Gui Qt6::Quick)
+qrqdelta_rig_rpath(test_phone)
 add_test(NAME phone COMMAND test_phone)
 set_tests_properties(phone PROPERTIES TIMEOUT 120 RESOURCE_LOCK station_ports)

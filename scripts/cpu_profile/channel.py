@@ -7,7 +7,7 @@ FIR (designed at 64 Hz: -9.1 dB at 1 Hz, so 2 sigma ~= the spread), clocked
 at 64 x the spread and held between updates (MPG: every 156 ms). One
 continuous process for the whole run, generated once, circularly, over
 PERIOD_S, so it repeats seamlessly rather than ending. Analytic signal by a
-255-tap FIR Hilbert transformer (image < -58 dB above 300 Hz; data2g uses
+255-tap FIR Hilbert transformer (image < -58 dB above 300 Hz; qrqdelta uses
 350..2700 Hz). Taps are unit power in expectation, so the average power is
 the input's (noise.py references the input's peak, as HFSimulator does).
 Adds ~2.6 ms of filter delay plus the pacat buffering.
@@ -20,7 +20,7 @@ import sys
 import numpy as np
 from scipy import signal
 
-from data2g.hfchannel import FADING_PRESETS
+from qrqdelta.hfchannel import FADING_PRESETS
 
 FS, BLK, PERIOD_S = 48000, 960, 3600
 # HFSimulator's Doppler filter (gaus_fir_coeffs: "128 Tap Adj Gauss LPF

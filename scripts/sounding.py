@@ -1,4 +1,4 @@
-"""Over-the-air sounding: every mode Data2G uses, in one WAV, and an
+"""Over-the-air sounding: every mode QRQ-Delta uses, in one WAV, and an
 offline report of what a recording of it heard (docs/sounding.md).
 
 make: a CW ID, then numbered bursts of every OFDM submode (config.SUBMODES)
@@ -31,14 +31,14 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
-from data2g import codes, cpm, cwid, front, modem
-from data2g.arq import burst as B
-from data2g.arq import phy as PHY
-from data2g.arq.engine import receive_accept
-from data2g.arq.modes import CAP_HZ, MODES, SELECTABLE, ctl_spec, is_cpm, is_single, width_hz
-from data2g.arq.policy import MODE_CHANNELS, MODE_THRESHOLDS
-from data2g.config import FS, LEADIN_SAMPLES, NSYM, PROFILE, RS, SNR_REF_BW_HZ, SYMS_PER_FRAME, max_codewords
-from data2g.receiver import Receiver
+from qrqdelta import codes, cpm, cwid, front, modem
+from qrqdelta.arq import burst as B
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.engine import receive_accept
+from qrqdelta.arq.modes import CAP_HZ, MODES, SELECTABLE, ctl_spec, is_cpm, is_single, width_hz
+from qrqdelta.arq.policy import MODE_CHANNELS, MODE_THRESHOLDS
+from qrqdelta.config import FS, LEADIN_SAMPLES, NSYM, PROFILE, RS, SNR_REF_BW_HZ, SYMS_PER_FRAME, max_codewords
+from qrqdelta.receiver import Receiver
 
 SOUND_KEY = 0x50DA  # every slot's CRC mask key: no live session (key 0 for CQ/ID) accepts these
 MAGIC = 0xD2  # a payload's first byte; then the burst number (2 bytes) and the slot
@@ -136,7 +136,7 @@ def sequence(call: str, seed: int = 0, reps: int = 2, modes=None) -> tuple[np.nd
             bursts.append(dict(n=n, round=r, submode=name, family=family(spec), n_cw=len(b.slots), cap=b.cap,
                                start_s=start / FS, end_s=(start + len(x)) / FS,
                                # where the receiver puts the burst's start: OFDM's preamble, past its lead-in
-                               # (and past the universal front's head or front, data2g.front, if on)
+                               # (and past the universal front's head or front, qrqdelta.front, if on)
                                sync_s=(start + (front.cpm_lead(spec.grid) if is_cpm(spec)
                                                 else front.ofdm_lead() + LEADIN_SAMPLES)) / FS,
                                tx=b, audio=x))
@@ -487,7 +487,7 @@ def analyse(x0: np.ndarray, fs0: int, call: str, seed: int, reps: int, modes=Non
                     cfo_hz=_stat([r_.get("cfo_hz") for r_ in rows]))
         path["channel"] = channel_class(path["doppler_hz"], path["delay_ms"])
         if FM:  # Doppler means nothing on FM: the policy's regime input (phy.n0_spread_db)
-            from data2g.arq import predictor
+            from qrqdelta.arq import predictor
 
             got = [r_ for r_ in rows if "meas" in r_]
             ref_band = max({MODES[r_["submode"]].band for r_ in got}, key=lambda b: sum(MODES[r_["submode"]].band == b for r_ in got))

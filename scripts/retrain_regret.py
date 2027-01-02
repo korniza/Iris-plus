@@ -17,7 +17,7 @@ visible to it (the members agree on the stale answer): that is scripts/retrain_t
 """
 
 if __name__ == "__main__":
-    from data2g import threads
+    from qrqdelta import threads
 
     threads.limit(4)
 
@@ -49,8 +49,8 @@ def main():
     argv, sys.argv = sys.argv, sys.argv[:1]  # (cnp_outcome reads no arguments here)
     import torch
 
-    from data2g import codes
-    from data2g.arq import policy as G
+    from qrqdelta import codes
+    from qrqdelta.arq import policy as G
     from scripts import cnp_outcome as C
     from scripts import train_outcome as T
     sys.argv = argv

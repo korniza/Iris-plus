@@ -10,7 +10,7 @@
 #include "dsp/fft.hpp"
 #include "util/simd.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 namespace {
 
 using config::FCENTER;
@@ -24,7 +24,7 @@ constexpr double TWO_PI = 2.0 * std::numbers::pi;
 
 // re/im[k] += sum over n of demod[k][n] * win[n], n ascending, every
 // carrier at once. A third of a live receive: SIMD clones.
-DATA2G_SIMD_CLONES void demod_sums(const cdouble* __restrict win, const double* __restrict dre,
+QRQDELTA_SIMD_CLONES void demod_sums(const cdouble* __restrict win, const double* __restrict dre,
                                    const double* __restrict dim, std::size_t nc, double* __restrict re,
                                    double* __restrict im) {
     for (std::size_t n = 0; n < static_cast<std::size_t>(M); ++n) {
@@ -202,4 +202,4 @@ const Band& band(std::string_view name) {
     throw std::out_of_range("no band " + std::string(name));
 }
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

@@ -10,7 +10,7 @@ Reported beside the simulator's model of the same thing
     uv run python scripts/ir_study.py --out runs/ir_study.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, hfchannel, modem
-from data2g.config import SUBMODES
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import SUBMODES
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402

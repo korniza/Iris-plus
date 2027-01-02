@@ -1,4 +1,4 @@
-// data2g.arq's modes, predictor and policy (the gear shifter). Modes cross
+// qrqdelta.arq's modes, predictor and policy (the gear shifter). Modes cross
 // by name; measurements as predictor dicts; a station as any object with
 // link.Station's attributes (missing ones take their defaults).
 #include "arq/modes.hpp"
@@ -6,7 +6,7 @@
 #include "arq/predictor.hpp"
 #include "arq_convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -54,7 +54,7 @@ arq::StationView station(const py::object& s) {
         return out;
     };
     arq::StationView v;
-    if (py::isinstance(s, py::module_::import("data2g.arq.policy").attr("StationView"))) {
+    if (py::isinstance(s, py::module_::import("qrqdelta.arq.policy").attr("StationView"))) {
         v.cap = s.attr("cap").cast<int>();
         v.pending = s.attr("pending").cast<bool>();
         v.peer_recommend = opt_int(s, "peer_recommend");
@@ -86,7 +86,7 @@ arq::StationView station(const py::object& s) {
         v.held = static_cast<long>(py::len(rx.attr("buf")));
         v.rx_mode = attr<std::optional<std::string>>(rx, "submode", std::nullopt);
         if (py::hasattr(rx, "harq") && py::bool_(rx.attr("harq")))
-            v.harq = to_harq(py::module_::import("data2g.arq.policy").attr("_rx_harq")(rx));
+            v.harq = to_harq(py::module_::import("qrqdelta.arq.policy").attr("_rx_harq")(rx));
     }
     v.misses = attr(s, "misses", 0);
     v.esc_floor = attr(s, "esc_floor", 0);
@@ -112,7 +112,7 @@ Shifter::Map dict_to_map(const py::dict& d) {
 }  // namespace
 
 void bind_arq(py::module_& m) {
-    auto a = m.def_submodule("arq", "data2g.arq: modes, predictor, policy");
+    auto a = m.def_submodule("arq", "qrqdelta.arq: modes, predictor, policy");
 
     // -- modes
     a.def("modes", [] {
@@ -320,4 +320,4 @@ void bind_arq(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

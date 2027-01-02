@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from data2g import codes, threads
-from data2g.arq import modes as M
+from qrqdelta import codes, threads
+from qrqdelta.arq import modes as M
 
 pytestmark = pytest.mark.skipif(M.FM, reason="the map is of the HF modes")
 

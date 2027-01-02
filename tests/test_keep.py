@@ -6,8 +6,8 @@ import random
 
 import pytest
 
-from data2g.arq import frames as F
-from data2g.arq import link as L
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
 
 from test_arq import CTL_BYTES, payload
 from test_nod import AskingPolicy, FullRx, _ctl

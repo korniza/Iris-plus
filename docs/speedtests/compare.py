@@ -1,7 +1,7 @@
 """A speed sweep's reports (scripts/cpu_profile/speed_sweep.sh) against the
 QRQ-Delta values in make_charts.py: per point the new B/min, the old, the
 change, and transfers completed. `--arrays` also prints the new values as
-make_charts.py's "data2g" lists, to paste in.
+make_charts.py's "qrqdelta" lists, to paste in.
 
     python docs/speedtests/compare.py runs/speedtrials [--flag 5] [--arrays] [--suffix _lite] [--against SUFFIX]
 
@@ -38,7 +38,7 @@ def main():
         print(f"BW{bw}: B/min new | old | change | completed")
         new_arrays = {}
         for chan, series in table.items():
-            old = {p[0]: p[1] for p in series["data2g"]}
+            old = {p[0]: p[1] for p in series["qrqdelta"]}
             if a.against is not None:
                 old = {}
                 for snr in SNRS:
@@ -60,7 +60,7 @@ def main():
                 new_arrays[chan].append([snr, bpm] if ok >= 5 else [snr, bpm, ok, f"{ok} of {n} transfers completed"])
         if a.arrays:
             for chan, pts in new_arrays.items():
-                print(f'    "{chan}": "data2g": {pts},')
+                print(f'    "{chan}": "qrqdelta": {pts},')
         print()
 
 

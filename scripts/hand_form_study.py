@@ -16,7 +16,7 @@ Hand. `time`: a whole round (every channel, the Hands at 0 dB) on one thread.
 Found: docs/hand-burst.md, "WIDE Hands".
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -26,12 +26,12 @@ import time  # noqa: E402
 from collections import defaultdict  # noqa: E402
 from multiprocessing import Pool  # noqa: E402
 
-import data2g_native  # noqa: E402  (with_native.py puts it on the path)
+import qrqdelta_native  # noqa: E402  (with_native.py puts it on the path)
 import numpy as np  # noqa: E402
 
-import data2g  # noqa: E402
-from data2g import hand, hfchannel  # noqa: E402
-from data2g.config import FS  # noqa: E402
+import qrqdelta  # noqa: E402
+from qrqdelta import hand, hfchannel  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 SEED, TAG = 505000, 90
 FORMS = {"narrow": hand.NARROW, "wide": hand.WIDE}
@@ -41,7 +41,7 @@ CROWD = {"mpp": range(-20, 7, 2), "hilat-m": range(-20, 7, 2)}
 
 
 def decode(y: np.ndarray, channels: list[int], form) -> list:
-    return data2g_native.hand.decode_window(y, TAG, channels, hand.SEARCH_SAMPLES, wide=form is hand.WIDE)
+    return qrqdelta_native.hand.decode_window(y, TAG, channels, hand.SEARCH_SAMPLES, wide=form is hand.WIDE)
 
 
 def arrive(form, payload: int, c: int, chan: str, rng, seed: int) -> np.ndarray:
@@ -131,7 +131,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=12)
     ap.add_argument("--out")
     a = ap.parse_args()
-    print(data2g.__file__, flush=True)
+    print(qrqdelta.__file__, flush=True)
     dict(alone=reach, crowd=reach, false=false, time=timing)[a.what](a)
 
 

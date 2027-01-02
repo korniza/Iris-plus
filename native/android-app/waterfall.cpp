@@ -10,7 +10,7 @@
 #include "app/spectrum.hpp"
 #include "modem.hpp"
 
-using namespace data2g::app::spectrum;
+using namespace qrqdelta::app::spectrum;
 
 Waterfall::Waterfall(QQuickItem* parent) : QQuickPaintedItem(parent) {
     timer_.setInterval(100);  // the engine reads 0.1 s blocks: a row each
@@ -41,7 +41,7 @@ void Waterfall::geometryChange(const QRectF& now, const QRectF& before) {
 }
 
 void Waterfall::tick() {
-    auto* station = data2g::androidapp::Modem::instance().station();
+    auto* station = qrqdelta::androidapp::Modem::instance().station();
     if (!station || width() <= 0 || height() <= 0) {
         if (peak_ != 0.0) {
             peak_ = 0.0;
@@ -55,7 +55,7 @@ void Waterfall::tick() {
     if (total == seen_ || block.size() < static_cast<std::size_t>(NFFT)) return;
     seen_ = total;
     if (!tx) {  // the meter is the input's: our own TX audio would read as clipping
-        peak_ = data2g::app::spectrum::peak(block, data2g::config::FS / 10);
+        peak_ = qrqdelta::app::spectrum::peak(block, qrqdelta::config::FS / 10);
         Q_EMIT peakChanged();
     }
     ensure_image();

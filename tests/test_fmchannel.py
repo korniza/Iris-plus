@@ -1,10 +1,10 @@
-"""data2g.fmchannel: the FM channel simulator behaves like FM (FM plan, M1)."""
+"""qrqdelta.fmchannel: the FM channel simulator behaves like FM (FM plan, M1)."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, fmchannel as F, modem
-from data2g.config import FS, SUBMODES
+from qrqdelta import codes, fmchannel as F, modem
+from qrqdelta.config import FS, SUBMODES
 
 
 def _tone(seconds=2.0, f=1000.0):

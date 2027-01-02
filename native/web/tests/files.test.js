@@ -1,5 +1,5 @@
 // The Files tab and the setup wizard (docs/files.md), FM builds only: a
-// data2g-web with no callsign yet, as on a first start. What needs another
+// qrq-delta-hf-web with no callsign yet, as on a first start. What needs another
 // station is told to the page as the server would (showFiles), and the
 // rest goes through the server. SHOTS=dir saves pictures.
 
@@ -14,7 +14,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "../../..");
-const WEB = process.env.DATA2G_WEB || path.join(ROOT, "native/build/data2g-web");
+const WEB = process.env.QRQDELTA_WEB || path.join(ROOT, "native/build/qrq-delta-hf-web");
 const PASSWORD = "test-password";
 const errors = [];  // of the page's own script: none, at the end
 let dir, server, url, browser, page, out, fm = true;
@@ -26,9 +26,9 @@ const freePort = () => new Promise((resolve, reject) => {
 });
 
 before(async () => {
-  assert.ok(fs.existsSync(WEB), `no data2g-web at ${WEB}: build native/ first, or set DATA2G_WEB`);
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "data2g-files-test-"));
-  const config = path.join(dir, "data2g.conf"), fifo = path.join(dir, "in.f32");
+  assert.ok(fs.existsSync(WEB), `no qrq-delta-hf-web at ${WEB}: build native/ first, or set QRQDELTA_WEB`);
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "qrq-delta-files-test-"));
+  const config = path.join(dir, "qrq-delta-hf.conf"), fifo = path.join(dir, "in.f32");
   assert.equal(spawnSync(WEB, ["--config", config, "--set-password"], { input: `${PASSWORD}\n${PASSWORD}\n` }).status, 0);
   fs.appendFileSync(config, `\n[files]\nreceived_dir=${path.join(dir, "received")}\n`);
   execFileSync("mkfifo", [fifo]);
@@ -40,7 +40,7 @@ before(async () => {
                        "--kiss-port", String(await freePort()), "--audio-io", `pipe:${fifo},${os.devNull}`], { stdio: ["ignore", "pipe", "pipe"] });
   url = await new Promise((resolve, reject) => {
     let log = "";
-    const timer = setTimeout(() => reject(new Error("data2g-web didn't start:\n" + log)), 20000);
+    const timer = setTimeout(() => reject(new Error("qrq-delta-hf-web didn't start:\n" + log)), 20000);
     const read = chunk => {
       log += chunk;
       const m = log.match(/web UI on (http:\/\/[^\s/]+\/)/);

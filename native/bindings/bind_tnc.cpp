@@ -1,8 +1,8 @@
-// data2g.tnc: the KISS byte codec.
+// qrqdelta.tnc: the KISS byte codec.
 #include "convert.hpp"
 #include "tnc/tnc.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -11,7 +11,7 @@ std::span<const std::uint8_t> view(const py::bytes& b) { return bytes_view(b); }
 }  // namespace
 
 void bind_tnc(py::module_& m) {
-    auto t = m.def_submodule("tnc", "data2g.tnc");
+    auto t = m.def_submodule("tnc", "qrqdelta.tnc");
     t.def("refs_command", [](const py::bytes& p) { return tnc::refs_command(view(p)); });
     t.def("rxmode_command", [](const py::bytes& p) { return tnc::rxmode_command(view(p)); });
     t.def("rxfrom_command", [](const py::bytes& p) { return tnc::rxfrom_command(view(p)); });
@@ -26,4 +26,4 @@ void bind_tnc(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

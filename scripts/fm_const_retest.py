@@ -5,7 +5,7 @@ row in runs/fm_ladder/ladder_tx.csv (same trials, seeds and conditions:
 paired). Kept: at least 0.2 dB better at 10% on static or flutter at 440,
 and no more than 0.2 dB worse on any condition (retest_constellations' rule).
 
-    DATA2G_PROFILE=fm FM_TX=1 python scripts/fm_const_retest.py run [--workers 4]
+    QRQDELTA_PROFILE=fm FM_TX=1 python scripts/fm_const_retest.py run [--workers 4]
     python scripts/fm_const_retest.py report
 """
 
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
-CONST = ROOT / "data2g" / "constellations"
+CONST = ROOT / "qrqdelta" / "constellations"
 # trained name -> (radio, the ladder's mode it replaces the constellation of)
 RUNGS = {
     "c16-f55m-r47": ("mic", "f55:gray-qam16:2:1040:3"),
@@ -59,7 +59,7 @@ def run(a):
         modes = [swapped(n) for n, (r, _) in RUNGS.items() if r == radio]
         subprocess.run([sys.executable, str(ROOT / "scripts" / "fm_ladder_study.py"), "run", "--modes", *modes,
                         "--radios", radio, "--conditions", *CONDS, "--trials", "30", "--workers", str(a.workers),
-                        "--out", f"const_{radio}"], check=True, env={**os.environ, "FM_TX": "1", "DATA2G_PROFILE": "fm"})
+                        "--out", f"const_{radio}"], check=True, env={**os.environ, "FM_TX": "1", "QRQDELTA_PROFILE": "fm"})
 
 
 def knees(path: Path) -> dict:

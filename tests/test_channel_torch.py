@@ -1,4 +1,4 @@
-"""data2g.channel_torch (constellation training's channel) against the numpy
+"""qrqdelta.channel_torch (constellation training's channel) against the numpy
 modem it stands in for."""
 
 import numpy as np
@@ -6,9 +6,9 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data2g import constellation, modem  # noqa: E402
-from data2g.channel_torch import CHANNELS, BurstChannel, bmi, llr  # noqa: E402
-from data2g.config import DATA_SYMS_PER_FRAME, NC, SubmodeSpec  # noqa: E402
+from qrqdelta import constellation, modem  # noqa: E402
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, bmi, llr  # noqa: E402
+from qrqdelta.config import DATA_SYMS_PER_FRAME, NC, SubmodeSpec  # noqa: E402
 
 SPEC = SubmodeSpec(0, "t", "ldpc", "gray-qam16", 1)
 

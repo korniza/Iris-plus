@@ -18,7 +18,7 @@ Simulated annealing over swaps (tone counts kept), random restarts.
     uv run python scripts/c8r50_front_search.py --workers 4 --seconds 600 --out runs/c8r50_front.json
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -29,7 +29,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import cpm
+from qrqdelta import cpm
 
 G = cpm.GRIDS["c8r50"]
 N, M, DK = 24, 8, 3

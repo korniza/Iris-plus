@@ -12,7 +12,7 @@
 #include "tables/predictor.hpp"
 #include "util/simd.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 namespace {
 
 using config::FS;
@@ -56,9 +56,9 @@ std::vector<cdouble> to_baseband(std::span<const double> x, std::int64_t n0) {
 namespace {
 
 // Vectorized exp(-2*pi*i * wrap_cycles(f_hz * n / FS)) * z[n]: exact same cycle rounding as
-// data2g.waveform.dsp.freq_correct, with quarter-turn reduction + degree-16/15 Taylor on [-pi/4, pi/4]
-// (< 1e-16 truncation error) so the whole loop auto-vectorizes in DATA2G_SIMD_CLONES.
-DATA2G_SIMD_CLONES void freq_correct_kernel(const cdouble* __restrict z, cdouble* __restrict out, std::size_t n,
+// qrqdelta.waveform.dsp.freq_correct, with quarter-turn reduction + degree-16/15 Taylor on [-pi/4, pi/4]
+// (< 1e-16 truncation error) so the whole loop auto-vectorizes in QRQDELTA_SIMD_CLONES.
+QRQDELTA_SIMD_CLONES void freq_correct_kernel(const cdouble* __restrict z, cdouble* __restrict out, std::size_t n,
                                             double f_hz) {
     const double* src = reinterpret_cast<const double*>(z);
     double* dst = reinterpret_cast<double*>(out);
@@ -312,4 +312,4 @@ double papr_db(std::span<const double> x) {
     return 10 * std::log10(*std::max_element(env2.begin(), env2.end()) / mean);
 }
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

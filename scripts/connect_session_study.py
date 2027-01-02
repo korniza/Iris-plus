@@ -6,21 +6,21 @@ fsk32r62-r2/3 with master's connect retries (#316) and robust start (#313).
 
 Each session: W1AW calls K2XYZ at cap 2 (2400 Hz), 64 bytes each way, written
 at the start, HORIZON s at most, `shift+cpm`. SNR as loss_study's (set
-DATA2G_PEP_REF_DB=5). The branch's switches come from the environment
-(DATA2G_CPM_LEAK, DATA2G_CPM_R23, DATA2G_OUTCOME_MODEL), and two study ones:
-  DATA2G_STUDY_NOFAST=1     no connect retry in ROBUST_FAST: every retry in
+QRQDELTA_PEP_REF_DB=5). The branch's switches come from the environment
+(QRQDELTA_CPM_LEAK, QRQDELTA_CPM_R23, QRQDELTA_OUTCOME_MODEL), and two study ones:
+  QRQDELTA_STUDY_NOFAST=1     no connect retry in ROBUST_FAST: every retry in
                             ROBUST_CONNECT (#316's ROBUST_CONNECT_TRIES 5, no
                             last-try flag)
-  DATA2G_STUDY_ROBUST=mode  GearShifter.robust_mode() always `mode` (in a
+  QRQDELTA_STUDY_ROBUST=mode  GearShifter.robust_mode() always `mode` (in a
                             session: polls, control-only bursts at the floor)
 
 Cells: <preset or doppler/delay_ms>:<snr>[:c] (c: a steady carrier at
 1573.4 Hz, 12 dB over the floor in 50 Hz, at both stations: #295's).
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.connect_session_study --cells hilat-d:0,30/12:0 --out runs/cs_x.csv
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.connect_session_study --cells hilat-d:0,30/12:0 --out runs/cs_x.csv
 """
 
-from data2g import threads  # noqa: I001
+from qrqdelta import threads  # noqa: I001
 
 threads.limit(1)
 
@@ -32,10 +32,10 @@ import sys  # noqa: E402
 from multiprocessing import Pool  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from data2g import interference as INTF  # noqa: E402
-from data2g.arq import policy as G  # noqa: E402
-from data2g.arq import link  # noqa: E402
-from data2g.arq import session as S  # noqa: E402
+from qrqdelta import interference as INTF  # noqa: E402
+from qrqdelta.arq import policy as G  # noqa: E402
+from qrqdelta.arq import link  # noqa: E402
+from qrqdelta.arq import session as S  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -50,10 +50,10 @@ FIELDS = ["cell", "seed", "connected", "t_conn", "tries", "conn_mode", "robust_s
 
 def patch():
     """The study toggles, in this process (pool workers run it at start)."""
-    if os.environ.get("DATA2G_STUDY_NOFAST") == "1":
+    if os.environ.get("QRQDELTA_STUDY_NOFAST") == "1":
         G.GearShifter.connect_mode = lambda self, cap, tries=0, last=False: G.CONNECT[cap] if tries == 0 else G.ROBUST_CONNECT
-    if os.environ.get("DATA2G_STUDY_ROBUST"):
-        mode = os.environ["DATA2G_STUDY_ROBUST"]
+    if os.environ.get("QRQDELTA_STUDY_ROBUST"):
+        mode = os.environ["QRQDELTA_STUDY_ROBUST"]
         G.GearShifter.robust_mode = lambda self: mode
     conn, start = S.Session._connected, S.Session._robust_start
 
@@ -128,7 +128,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if PS.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB (5)")
+        ap.error("set QRQDELTA_PEP_REF_DB (5)")
     patch()
     jobs = [(c, s) for c in a.cells.split(",") for s in range(a.seed0, a.seed0 + a.seeds)]
     with Pool(a.jobs, initializer=patch) as pool, open(a.out, "w", newline="") as f:

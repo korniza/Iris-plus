@@ -1,4 +1,4 @@
-// data2g/hand.py: the Hand burst (the D2G net's show of hands, docs/arq.md
+// qrqdelta/hand.py: the Hand burst (the D2G net's show of hands, docs/arq.md
 // §9). 8-FSK at 6.25 Hz, 63 payload bits + CRC-16 seeded with the request
 // tag and the channel, CA-SCL polar K=79/E=162, two Costas blocks; 40
 // channels at 60 Hz, numbered from the centre out. FM: 100 Bd, and a channel
@@ -13,7 +13,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::hand {
+namespace qrqdelta::hand {
 
 inline constexpr int M = 8, PAYLOAD = 63, K = PAYLOAD + 16, E = 162, N_SYNC = 6, BLOCK_DATA = 27, BLOCK = N_SYNC + BLOCK_DATA;
 inline constexpr int N_SYM = 2 * BLOCK;  // 66
@@ -50,7 +50,7 @@ static_assert(config::FS != 8000 || (SEARCH_SAMPLES == 4800 && LEN_SAMPLES == 84
 
 double channel_freq(int c, const Form& form = NARROW);  // from the centre out: even below 1500 Hz, odd above; FM: every channel's
 int channels_within(double width_hz, const Form& form = NARROW);  // how many (a prefix) lie wholly within +-width_hz/2; FM: all
-// FM: 1500, or DATA2G_HAND_SLOT_MS (read once; every station of a round must run the same). HF: 0.
+// FM: 1500, or QRQDELTA_HAND_SLOT_MS (read once; every station of a round must run the same). HF: 0.
 // Throws std::invalid_argument outside SLOT_FIXED_MS..SLOT_MS_MAX.
 int slot_ms();
 inline std::int64_t slot_samples() { return config::FS * slot_ms() / 1000; }
@@ -91,4 +91,4 @@ inline constexpr Round ROUND_FULL{TOP, 8, true}, ROUND_CHEAP{2, 4, false};
 std::vector<Decoded> decode_window(std::span<const double> y, int tag, std::span<const int> channels, std::int64_t nominal,
                                    Round round = ROUND_FULL, const Form& form = NARROW);
 
-}  // namespace data2g::hand
+}  // namespace qrqdelta::hand
