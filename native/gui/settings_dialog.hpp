@@ -7,8 +7,9 @@
 // substring: indices renumber when a USB card comes or goes.
 //
 // The Computer tab also sets data2g-web's password (app/web_password.hpp),
-// saved on Save when one is typed, and the GUI's own screen reader
-// announcements (Announce), which the main window saves: not an Arg.
+// saved on Save when one is typed, and the GUI's own appearance
+// (theme::Appearance) and screen reader announcements (Announce), which the
+// main window saves: not Args.
 //
 // The Radio tab picks the radio interface first: a sound card, or TCI; only
 // that interface's settings show. With a sound card, CAT and PTT are two
@@ -24,6 +25,7 @@
 
 #include "app/options.hpp"
 #include "app/settings.hpp"
+#include "theme.hpp"  // Appearance
 
 class QCheckBox;
 class QComboBox;
@@ -72,6 +74,8 @@ public:
     void apply_to(app::Args& a) const;
     void set_announce(Announce a);  // the main window's, shown on the Computer tab
     Announce announce() const;
+    void set_appearance(theme::Appearance a);  // likewise
+    theme::Appearance appearance() const;
     bool changed() const;  // something in it isn't as it was given
 
 private:
@@ -89,6 +93,8 @@ private:
     app::Station* station_ = nullptr;
     QComboBox* announce_;  // Announce, in its order
     Announce given_announce_ = Announce::SESSION;
+    QComboBox* appearance_;  // theme::Appearance, in its order
+    theme::Appearance given_appearance_ = theme::Appearance::SYSTEM;
     app::Args opened_;  // as the form had them when it opened
     app::Args base_;  // what apply_to keeps for fields the dialog doesn't show
     QWidget *serial_row_, *serial_row2_, *lines_row_, *hamlib_row_, *cm108_row_;

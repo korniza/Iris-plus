@@ -66,7 +66,9 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   for an action in progress: "Starting…", "Saving…".
 - **Settings**, not Preferences or Options. That is what Windows, current macOS,
   GNOME and Android call it.
-- **Light and dark.** Follow the system's choice. Never hard-code a background
+- **Light and dark.** Follow the system's choice by default. **Appearance**
+  (Same as the system, Light, Dark) is first in the Main window group, and
+  overrides it at once. Never hard-code a background
   colour on its own: a colour set for one mode needs its pair for the other,
   both meeting section 3's contrast rules. The waterfall, the constellation and
   the packet monitor stay dark in both, as test equipment and terminals do.
@@ -81,8 +83,8 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   folder, About) are behind the header's **Menu** button on Windows and Linux,
   and in the system's menu bar on macOS. Settings… is only in the macOS menu
   bar, where people look for it: the Menu button stands beside the Settings
-  page's own button, and one command has one place in the header. Keep them short. Commands in a menu
-  also have a button only if they are used during operation.
+  page's own button, and one command has one place in the header. Keep them
+  short. Commands in a menu also have a button only if they are used during operation.
 - Standard shortcuts from `QKeySequence` (Preferences, Quit), never literal key
   combinations. Every menu item and button label has a mnemonic (`&`) that is
   unique in its window.
@@ -110,7 +112,8 @@ it doesn't, or where the platforms disagree and one answer serves all three.
 - Works from 320 px wide (a phone held upright) to a desktop monitor without
   horizontal scrolling of the page. Tables and logs may scroll inside their own
   box.
-- `prefers-color-scheme` for light and dark, and `prefers-reduced-motion` for
+- `prefers-color-scheme` for light and dark, unless the browser has a choice of
+  its own saved (Appearance), and `prefers-reduced-motion` for
   anything that moves apart from the waterfall.
 - System font stack. Colours only through the custom properties in `:root`. Size text in `rem` so the browser's text size setting
   applies.

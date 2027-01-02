@@ -137,6 +137,19 @@ void set(QApplication& app, bool dark) {
     app.setStyleSheet(sheet(c, dark, QFontMetrics(app.font())));
 }
 
+bool themed = false;        // apply() put the theme on (not in high contrast)
+bool dark_desktop = false;  // the desktop's palette at the start, where Qt can't tell its colour scheme
+Appearance chosen = Appearance::SYSTEM;
+
+bool dark() {
+    if (chosen != Appearance::SYSTEM) return chosen == Appearance::DARK;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    const auto scheme = QGuiApplication::styleHints()->colorScheme();
+    if (scheme != Qt::ColorScheme::Unknown) return scheme == Qt::ColorScheme::Dark;
+#endif
+    return dark_desktop;
+}
+
 }  // namespace
 
 const Colors& colors(bool dark) {
@@ -147,23 +160,43 @@ const Colors& colors(bool dark) {
 
 const Colors& colors(const QPalette& p) { return colors(colors::dark_background(p)); }
 
-void apply(QApplication& app) {
+Appearance appearance_from(const QString& saved) {
+    if (saved == QLatin1String("light")) return Appearance::LIGHT;
+    if (saved == QLatin1String("dark")) return Appearance::DARK;
+    return Appearance::SYSTEM;
+}
+
+QString appearance_name(Appearance a) {
+    switch (a) {
+        case Appearance::LIGHT: return QStringLiteral("light");
+        case Appearance::DARK: return QStringLiteral("dark");
+        default: return QStringLiteral("system");
+    }
+}
+
+void apply(QApplication& app, Appearance a) {
     init_images();
     if (high_contrast()) return;
-    const bool dark_desktop = colors::dark_background(app.palette());  // read before ours is set
+    themed = true;
+    dark_desktop = colors::dark_background(app.palette());  // read before ours is set
     app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
-    const QString forced = qEnvironmentVariable("DATA2G_GUI_THEME");
-    if (!forced.isEmpty()) return set(app, forced == QLatin1String("dark"));
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-    const auto* hints = QGuiApplication::styleHints();
-    const auto dark = [hints, dark_desktop] {
-        return hints->colorScheme() == Qt::ColorScheme::Unknown ? dark_desktop : hints->colorScheme() == Qt::ColorScheme::Dark;
-    };
-    set(app, dark());
-    QObject::connect(hints, &QStyleHints::colorSchemeChanged, &app, [&app, dark] { set(app, dark()); });
-#else
-    set(app, dark_desktop);
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, &app, [&app] { set(app, dark()); });
 #endif
+    choose(a);
+}
+
+void choose(Appearance a) {
+    if (!themed) return;
+    const QString forced = qEnvironmentVariable("DATA2G_GUI_THEME");
+    chosen = forced.isEmpty() ? a : appearance_from(forced);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // the parts the system draws (the title bar, file dialogs) too; Unknown is the system's own again
+    QGuiApplication::styleHints()->setColorScheme(chosen == Appearance::SYSTEM  ? Qt::ColorScheme::Unknown
+                                                  : chosen == Appearance::DARK ? Qt::ColorScheme::Dark
+                                                                               : Qt::ColorScheme::Light);
+#endif
+    set(*qApp, dark());
 }
 
 QIcon icon(const QString& name, const Colors& c) {
