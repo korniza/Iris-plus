@@ -131,6 +131,10 @@ QRQ-Delta comes as three programs. All three contain the same modem and behave t
 
 Run one of them at a time. They all want the same sound card and the same network ports, so a second one fails to start.
 
+### Language
+
+The screens are in English or Greek. Choose under Settings: **Language** is beside Appearance. More languages can be added without a new build; see `docs/translation.md`.
+
 ### One set of settings
 
 All three read the same settings file. Whatever you save in the GUI or the web UI is what the others use the next time they start. A convenient way to set up a headless station is to configure it once with the GUI or web UI, then run `data2g-host` with no flags at all.
@@ -333,6 +337,24 @@ As an example, Pat's `varahf` section looks like this at the time of writing:
   "ptt_ctrl": false
 }
 ```
+
+### Sending a file without an application (FM)
+
+The FM builds send files by themselves. Both stations need QRQ-Delta open. No application is needed, and none may be connected to the command port at the same time.
+
+![The Files page on a computer, and the same screens on an Android phone](user-guide-img/files.png)
+
+1. On the **Files** page press **Send file…** and choose the file. You can also drop it on the page. On Android, **Take a photo and send it…** opens the camera.
+2. Choose the station, or type its callsign.
+3. Read how long it will take, and press **Send**. For a large photo you can choose a smaller copy.
+
+Keep the radio switched on until the page says that the other station has the file. **Stop sending** ends it. If contact is lost, **Try again** goes on from where it stopped, for up to 7 days.
+
+To receive, leave QRQ-Delta open. A file from one of your contacts is saved for you. For any other station you are asked first, and you have two and a half minutes to answer. Files go to the folder `QRQ-Delta` in your documents, and on Android under **Received files**, from where you can open or share them. A file is never opened by itself. A callsign doesn't prove who is calling, so open a file only if you expected it.
+
+The largest file is 16 MB. Anyone listening on the frequency can receive it too.
+
+The first time it starts, an FM build asks for your language, your callsign and your radio, and tests the radio. To do it again, press **Menu**, **Set up the radio…** (Android: Settings). **Send and receive files** in Settings, Station turns the Files page off.
 
 ### Using different ports
 
@@ -935,6 +957,7 @@ A good report includes:
 | Codeword | A block of data with its own error correction and checksum. The unit that is acknowledged and resent. |
 | Command port, data port | The two TCP ports of the VARA-compatible interface. Commands and status go over one, the session's data over the other. |
 | Connected mode | A reliable two-station link with acknowledgments and resends. Also called a session. |
+| Contact | A station saved on the Files page. Its files are received without a question. |
 | Constellation | The pattern of points a modulation uses, and the plot of received symbols against it. |
 | CW ID | Station identification sent in Morse code. |
 | FEC | Forward error correction. Extra bits sent with the data that let the receiver repair errors without asking for a resend. |

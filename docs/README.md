@@ -18,6 +18,8 @@ at the time, with names that may since have moved.
 | [protocol-spec/](protocol-spec/README.md) | Spec | Standalone QRQ-Delta 1.1 HF wire protocol specification: per-chapter LaTeX sources (`build.sh` compiles the PDF), vector illustrations, and machine-readable JSON/binary reference tables (`data/`). |
 | [arq.md](arq.md) | Spec | The connected ARQ protocol: burst layout, control word, sessions, the gear shifter, state agreement. |
 | [bulk.md](bulk.md) | Experiment | data2g-bulk: one-way text transfer with RV 1 copies and timed bursts, and its studies. Not finished, no native port; may be reworked or dropped. |
+| [files.md](files.md) | Spec | Sending files from one station to another without another program (FM): the messages, what isn't trusted, the first start. |
+| [translation.md](translation.md) | Guide | Adding a language to the screens, or changing one. |
 | [broadcast.md](broadcast.md) | Spec | Broadcast over KISS: named groups, group keys, rate-shifting reports. |
 | [analog-slots.md](analog-slots.md) | Draft (shelved) | Client-defined analog latents (SSTVAE pictures, RADE voice) over QRQ-Delta: the API, the burst, hybrid ARQ, open questions. Shelved: Part 97 rules out mixing data and image/phone in one session. |
 | [sounding.md](sounding.md) | Tool | Over-the-air sounding: every mode in one WAV, and an offline report on a recording of it (decodes, genie channel, waveform integrity, the thresholds' predictions). |

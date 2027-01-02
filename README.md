@@ -9,8 +9,22 @@ QRQ-Delta is created and maintained by **SY1EKQ**. It is a fork of [Data2G](http
 ## What QRQ-Delta adds
 
 - **Mixed stations work together.** Stations on a 9600/data port use the full WIDE bandwidth between them. A station that transmits through a microphone input stays NARROW by itself, whatever the application asks for, because that is what a microphone input carries.
+- **Send a file with one button.** Pick the file, pick the station, and see how long it will take. No other program is needed.
+- **Your language.** The screens are in English or Greek, and [anyone can add a language](docs/translation.md) without programming.
 - **FM programs, ready to download**, for Windows, Linux, Raspberry Pi and Android.
 - **Station profiles** for a 9600 port, a microphone input and a handheld, in [profiles](profiles).
+
+## Sending a file
+
+<img src="docs/user-guide-img/files.png" width="820" alt="The Files page on a computer, and the same screens on an Android phone">
+
+The first start asks four questions: your language, your callsign, your radio, and a test. It finds the radio's USB interface and sets the sound card and the PTT port. Then there is one button, **Send file…**.
+
+- A station appears in the list when your radio hears it. Save it as a contact and its files arrive without a question. Anyone else's file waits for your answer.
+- A photo is made smaller before it is sent, if you like: minutes instead of an hour.
+- If the contact is lost, the next try goes on from where it stopped.
+
+It is the same on Windows, Linux, the web page and Android. Anyone on the frequency can receive what is sent, as with everything in amateur radio. How it works: [docs/files.md](docs/files.md).
 
 ## Speeds
 
@@ -36,7 +50,8 @@ You need an analog FM radio and an audio interface with PTT, such as a Digirig. 
 
 - **Windows, Linux, Raspberry Pi and Android:** open the latest [FM build](../../actions/workflows/fm-build.yml) and download from the bottom of its page. You need to be signed in to GitHub. Linux needs Ubuntu 24.04, Debian 13 or later; a Raspberry Pi 4 or 5 needs 64-bit Raspberry Pi OS based on Debian 13 or later.
 - **Both stations need QRQ-Delta.** It does not talk to the HF modem it came from.
-- **Radio settings and the first test** are in the [quick start (in Greek)](docs/fm-quickstart-el.md).
+- **At the first start** QRQ-Delta asks for what it needs. You can do it again from Menu, **Set up the radio…**
+- **Radio settings** are in the [quick start (in Greek)](docs/fm-quickstart-el.md).
 
 The [User's Guide](docs/user-guide.md) covers the windows, settings and applications. It is written for HF, and most of it applies here too.
 
