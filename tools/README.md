@@ -17,6 +17,8 @@ Each file's header has its usage.
 | `with_native.py` | Run a study script with the C++ core substituted, as `pytest --native` does (`tests/native_subs/`); `--skip arq,gear` leaves areas in Python. |
 | `bench_native.py` | Timings of the C++ hot paths per pool size (run under `with_native.py`). |
 | `sample_threads.py` | Sample a running process's threads: state, wait channel, CPU. |
+| **Radio** | |
+| `bluetooth_radio.py` | A radio's Bluetooth headset on Linux, as a TCI server for QRQ-Delta: no cable ([docs/fm-bluetooth.md](../docs/fm-bluetooth.md)). |
 | **Packaging** | |
 | `package_app.sh` | Stage a runnable copy of the native apps with Qt. |
 | `make_installer.sh` | Wrap the staged tree: .dmg, AppImage, NSIS installer. |
