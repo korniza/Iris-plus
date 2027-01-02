@@ -58,7 +58,7 @@ def test_connect_exchange_disconnect(tmp_path):
     a.session.disconnect()
     assert link(a, b, 12, 60, lambda: a.session.state == S.CLOSED and b.session.state == S.CLOSED, seed=2)
     ev_a, ev_b = a.events(), b.events()
-    assert ev_a[0] == "CONNECTED K2XYZ" and ev_b[:2] == ["PENDING", "CONNECTED W1AW"]
+    assert ev_a[0].startswith("ID K2XYZ ") and ev_a[1] == "CONNECTED K2XYZ" and ev_b[:2] == ["PENDING", "CONNECTED W1AW"]
     assert ev_a[-1].startswith("DISCONNECTED") and ev_b[-1].startswith("DISCONNECTED")
     log = (tmp_path / "a" / "events.jsonl").read_text()
     assert '"kind": "tx"' in log and '"kind": "rx"' in log and list((tmp_path / "a").glob("rx_*.npz"))
@@ -245,8 +245,53 @@ def test_a_call_right_after_a_session_and_its_last_id(tmp_path, who, wait_s, cw)
             assert min(x[1], y[1]) - max(x[0], y[0]) < 0.15, (x, y)  # (event t: a block late)
     first = spans["a"][0]
     assert first[2] == "cw" if cw == "only" else first[3]  # A's last ID, before anything else
-    assert sum(s[3] or s[2] == "cw" for s in spans["a"]) == (2 if cw == "add" else 1)
+    # its last ID, and where that went before the call came (B waits for it), the ID ahead of its answer
+    assert sum(s[3] or s[2] == "cw" for s in spans["a"]) == (2 if cw == "add" else 1) + (who == "b")
     assert not [s for s in spans[who] if s[2] in ROBUST_MODES]  # no second try
+
+
+@pytest.mark.parametrize("cw", ["off", "add", "only"])
+def test_the_called_station_gives_its_call_in_its_first_answer(tmp_path, cw):
+    """docs/arq.md §7a: its ID goes ahead of the CONNECT_ACK, on the same PTT and in its mode, and the caller, who
+    waits for the answer, connects on its first try. An ID interval later is the next one."""
+    a, b = Engine("W1AW", seed=51, record_dir=tmp_path / "a"), Engine("K2XYZ", seed=52, record_dir=tmp_path / "b")
+    a.cw_id = b.cw_id = cw
+    b.listen()
+    a.connect("K2XYZ", 2)
+    assert link(a, b, 20, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED)
+    link(a, b, 20, 15, lambda: False, seed=1)
+    spans = _tx_spans(tmp_path / "b")
+    first, ack = spans[:2]
+    assert first[2] == "cw" if cw == "only" else first[3] and first[2] == ack[2]
+    assert abs(ack[0] - first[1]) < 1e-6 and ack[2] == _tx_spans(tmp_path / "a")[0][2]
+    assert not [s for s in spans[1:] if s[3] or s[2] == "cw"]  # said once, and with "add" no Morse in the way
+    assert not [s for s in _tx_spans(tmp_path / "a") if s[2] in ROBUST_MODES]  # no second try
+    if cw != "only":
+        assert f"ID K2XYZ {a.session.station.key}" in a.events()
+
+
+def test_a_refusal_gives_the_call_of_the_station_that_refuses(tmp_path):
+    """A station that isn't listening, and was in no session: its ID (key 0: no session) ahead of the CONNECT_NAK."""
+    a, b = Engine("W1AW", seed=53), Engine("K2XYZ", seed=54, record_dir=tmp_path)
+    a.connect("K2XYZ", 2)
+    assert link(a, b, 20, 30, lambda: a.session.state == S.CLOSED)
+    ev = a.events()
+    assert "ID K2XYZ 0" in ev and "DISCONNECTED NOT_LISTENING" in ev
+    assert [s[3] for s in _tx_spans(tmp_path)] == [True, False]
+
+
+def test_a_caller_that_dials_again_gets_the_call_again(tmp_path):
+    """Its CONNECT ends the session it gave up on and opens another, in the same Session: that one's first answer too."""
+    a, b = Engine("W1AW", seed=55), Engine("K2XYZ", seed=56, record_dir=tmp_path)
+    b.listen()
+    a.connect("K2XYZ", 2)
+    assert link(a, b, 20, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED)
+    link(a, b, 20, 5, lambda: False, seed=1)
+    again = Engine("W1AW", seed=57)
+    _catch_up(again, b.now)
+    again.connect("K2XYZ", 2)
+    assert link(again, b, 20, 60, lambda: again.session.state == S.CONNECTED, seed=2)
+    assert sum(s[3] for s in _tx_spans(tmp_path)) == 2
 
 
 def _connected_pair(tmp_path, **kw):

@@ -897,6 +897,21 @@ Station identification, readable by anyone listening (qrqdelta/arq/engine.py).
   (§2), but only a station with the key could check its CRC. At mask 0, anyone can.
 - **Outside the protocol:** no seq, no burst seq, never seen by the session. A receiver
   notifies it as `ID call key`, and logs it.
+- **At the start (QRQ-Delta):** the caller's CONNECT carries both callsigns; the station called
+  says its own in an ID ahead of its first answer, on the same PTT (`engine._answer_id`). Greek
+  rules, among others, want a callsign at the start of a contact from both sides.
+  - It goes in the answer's mode, not always the connect mode: the caller was just heard in
+    it, and a retry's robust mode means the other did not get through.
+  - Once per session: a CONNECT_ACK said again (the first was lost) goes alone.
+  - A CONNECT_NAK outside a session has one too, with key 0. A refusal during a session has
+    none: that session's IDs are its own.
+  - Not when an earlier session's ID has just gone ahead of the answer (below).
+  - With `cw_id` `only`, a CW ID goes in its place. With `add`, the ID frame alone: the CW
+    waits for the next ID, so a connection doesn't wait for the Morse.
+  - Cost, once a connection: 1.5 s on FM; on HF 2.0 s, 2.3 s at 500 Hz, 5.2 s in `fsk16r25-r1/2`.
+  - No version changes: the frame is the ID that 1.0 reads, where an ID ahead of a turn
+    already went. A caller allows `REPLY_START_S` more after one in its own CONNECT's mode;
+    one from before this does so only in the connect mode.
 - **During a session:** at least every `ID_INTERVAL_S` (600 s, FCC 97.119), the ID goes
   back to back ahead of the station's own turn, on the same PTT.
   - A waiting caller that hears a one-codeword burst in the connect mode allows

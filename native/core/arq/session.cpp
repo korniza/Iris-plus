@@ -318,8 +318,10 @@ void Session::on_header(const std::string& submode, int n_cw, double now) {
     const double end = now + airtime_of(submode, n_cw, false, true);  // (my peer's: with its front, the safe side)
     if (deadline) {
         // a peer's ID burst (one codeword in the connect mode) runs straight
-        // into its reply, whose header must still be found (engine ID_INTERVAL_S)
-        const bool is_id = n_cw == 1 && submode == policy->peer_connect_mode(cap);
+        // into its reply, whose header must still be found (engine ID_INTERVAL_S);
+        // ahead of its first answer, in the mode of my CONNECT (Engine::answer_id)
+        const bool is_id = n_cw == 1 && (submode == policy->peer_connect_mode(cap) ||
+                                         (state == SessionState::CONNECTING && submode == tx_mode));
         deadline = std::max(*deadline, end + peer_turn() + (is_id ? tune.reply_start_s : 0.0));
     }
     if (!master()) quiet_from = std::max(quiet_from, end);

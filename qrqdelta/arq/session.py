@@ -422,8 +422,10 @@ class Session:
         end = now + self._airtime(submode, n_cw, front=True)  # (my peer's: with its front, the safe side)
         if self._deadline is not None:
             # a peer's ID burst (one codeword in the peer's connect mode) runs straight
-            # into its reply, whose header must still be found (engine.ID_INTERVAL_S)
-            is_id = n_cw == 1 and submode == self.policy.peer_connect_mode(self.cap)
+            # into its reply, whose header must still be found (engine.ID_INTERVAL_S);
+            # ahead of its first answer, in the mode of my CONNECT (engine._answer_id)
+            is_id = n_cw == 1 and (submode == self.policy.peer_connect_mode(self.cap)
+                                   or self.state == CONNECTING and submode == self._tx_mode)
             self._deadline = max(self._deadline, end + self.peer_turn() + (REPLY_START_S if is_id else 0.0))
         if not self.master:
             self._quiet_from = max(self._quiet_from, end)
