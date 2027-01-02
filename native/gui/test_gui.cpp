@@ -49,6 +49,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <memory>
@@ -90,13 +91,23 @@ bool wait_for(const std::function<bool()>& cond, int ms) {
 // A port with the next two free too: VARA's command and data ports, and
 // KISS's. Picked at once: macOS and Windows hand out ephemeral ports in
 // sequence, so a second pick after the first was released could be its
-// data port.
+// data port. Never one from an earlier triple, and only if it can be bound
+// again: Windows can refuse a port just released ("The address is protected").
 int free_port_triple() {
-    for (int i = 0; i < 100; ++i) {
+    static std::vector<int> used;
+    const auto bind = [](int p, int* got) {
         QTcpServer a, b, c;
-        if (!a.listen(QHostAddress::LocalHost, 0)) continue;
-        const int p = a.serverPort();
-        if (p < 65534 && b.listen(QHostAddress::LocalHost, p + 1) && c.listen(QHostAddress::LocalHost, p + 2)) return p;
+        if (!a.listen(QHostAddress::LocalHost, static_cast<quint16>(p))) return false;
+        *got = a.serverPort();
+        return *got < 65534 && b.listen(QHostAddress::LocalHost, static_cast<quint16>(*got + 1)) && c.listen(QHostAddress::LocalHost, static_cast<quint16>(*got + 2));
+    };
+    for (int i = 0; i < 100; ++i) {
+        int p = 0, again = 0;
+        if (!bind(0, &p)) continue;
+        if (std::any_of(used.begin(), used.end(), [p](int u) { return std::abs(u - p) < 3; })) continue;
+        if (!bind(p, &again)) continue;
+        used.push_back(p);
+        return p;
     }
     return 0;
 }
