@@ -6,6 +6,17 @@ QRQ-Delta is a data modem for VHF/UHF FM: connected sessions, file transfer, cha
 
 QRQ-Delta is created and maintained by **SY1EKQ**. It is a fork of [Data2G](https://github.com/arodland/Data2G), the HF data modem by Andrew Rodland, KC2G, whose modem and protocol it is built on. QRQ-Delta turns the FM side into programs you can install, makes different kinds of FM stations work together, and is where features of its own will be added.
 
+## Why choose QRQ-Delta
+
+- **Much faster than 1200-baud packet and DMR data.** About 9 kbps between two handhelds in simulation, where 1200-baud packet [carries about 0.5 to 1.1 kbps](https://cloud.xlxbra.net/direwolf/direwolf_git_v1.6/doc/Why-is-9600-only-twice-as-fast-as-1200.pdf) and DMR packet data about 1 kbps by our calculation.
+- **In the same speed class as a licensed VARA FM, for free.** VARA FM was [measured by others over an audio cable](https://github.com/cgrant417/modem73fm#readme) at 9.5 kbps narrow and 16 kbps wide. Our simulated figures are about 9 and 18 kbps. There is no licence key, and no speed is held back.
+- **It works with the radio you have.** Any analog FM radio with an audio interface will do. A 9600 port gives the highest speed, but a handheld's microphone input is enough.
+- **It runs on what you have.** Windows, Linux, Raspberry Pi and Android.
+- **It is open.** You can read the code, study the protocol, watch every packet in the monitor, and change what you don't like.
+- **Your applications can use it.** Programs written for VARA's TNC or for KISS can connect to it, and broadcast groups let one station reach many at once.
+
+**Choose something else if** you need to talk to stations that run VARA FM or packet, because both ends of a link must run QRQ-Delta, or if you need a modem already proven on the air (see [Status](#status)).
+
 ## What QRQ-Delta adds
 
 - **Mixed stations work together.** Stations on a 9600/data port use the full WIDE bandwidth between them. A station that transmits through a microphone input stays NARROW by itself, whatever the application asks for, because that is what a microphone input carries.
@@ -23,6 +34,33 @@ Net throughput in simulation, with a strong signal, fixed stations and a 25 kHz 
 | Handheld to handheld | NARROW | about 9 kbps |
 
 Weak signals and moving stations are slower.
+
+## How much noise it stands
+
+Also simulation, not measured on the air. The signal is the carrier over the noise in a 15 kHz receiver, and the speeds are what a file transfer gets over two minutes, connecting included:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/fm-noise-study/speed-dark.svg">
+  <img src="docs/fm-noise-study/speed-light.svg" alt="Simulated speed against signal over noise for a 9600 port, a microphone input and a microphone station driving in town. The table below has the numbers.">
+</picture>
+
+| Signal over noise | Microphone input, NARROW | 9600 port, WIDE | NARROW, driving in town |
+|---|---|---|---|
+| 30 dB | 10.5 kbps | 20.9 kbps | 4.5 kbps |
+| 20 dB | 9.5 kbps | 17.6 kbps | 2.2 kbps |
+| 15 dB | 7.4 kbps | 13.4 kbps | 1.3 kbps |
+| 10 dB | 6.1 kbps | 8.4 kbps | 0.5 kbps |
+| 4 dB | 1.2 kbps | 1.7 kbps | 0.1 kbps |
+| 0 dB | 0.24 kbps | 0.42 kbps | under 0.05 kbps |
+| -2 dB | 0.09 kbps | 0.10 kbps | not simulated |
+| -4 dB | connects, but carries almost nothing | connects, but carries almost nothing | not simulated |
+| -6 dB | no connection | no connection | not simulated |
+
+- **A fixed link carries data down to about -2 dB**, roughly 7 dB below the level where the same simulated receiver gives 12 dB SINAD, the usual measure of an FM radio's sensitivity.
+- **If the signal drops in the middle of a session**, the modem slows down and carries on. When it hears nothing for 90 seconds, it closes the connection. In every run, the data that arrived was correct.
+- **Keep the squelch open.** A closed squelch mutes weak signals that the modem could still decode.
+
+The [noise study](docs/fm-noise-study.md), written as a paper ([PDF](docs/fm-noise-study/fm-noise-study.pdf)), has every level, 12.5 kHz channels, and what the simulation leaves out.
 
 ## Status
 
