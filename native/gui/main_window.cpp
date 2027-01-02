@@ -307,7 +307,7 @@ private:
 
 MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     : QMainWindow(parent), store_(store), announce_level_(announce_from(store.value(QStringLiteral("gui/announce")).toString())) {
-    setWindowTitle(QString::fromStdString(config::brand("Data2G")));
+    setWindowTitle(QString::fromStdString(std::string(config::NAME)));
     build_menu();
     auto* central = new QWidget;
     auto* outer = new QVBoxLayout(central);
@@ -693,20 +693,12 @@ void MainWindow::open_log_folder() {
 void MainWindow::show_about() {
     // Our version first: the number a bug report needs. Hamlib's too, as
     // "which Hamlib" is the first question a rig problem raises.
-    QString text = config::PROFILE == "fm"
-        ? tr("<b>Iris-plus %1</b><br>"
-             "A data modem for VHF/UHF FM.<br><br>"
-             "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
-             "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
-              .arg(QCoreApplication::applicationVersion())
-        : tr("<b>Data2G %1</b><br>"
-                      "by Andrew Rodland, KC2G<br>"
-                      "An HF data modem.<br><br>"
-                      "<a href=\"https://github.com/arodland/Data2G\">GitHub</a>"
-                      " &middot; "
-                      "<a href=\"https://discord.gg/JJgNszRMce\">Discord</a>"
-                      "<br><br>")
-                       .arg(QCoreApplication::applicationVersion());
+    QString text = tr("<b>%1 %2</b><br>"
+                      "%3<br><br>"
+                      "A fork of <a href=\"https://github.com/arodland/Data2G\">Data2G</a> by Andrew Rodland, KC2G<br>"
+                      "<a href=\"https://github.com/korniza/Iris-plus\">GitHub</a><br><br>")
+                       .arg(QString::fromStdString(std::string(config::NAME)), QCoreApplication::applicationVersion(),
+                            config::PROFILE == "fm" ? tr("A data modem for VHF/UHF FM.") : tr("An HF data modem."));
 #ifdef DATA2G_HAVE_RIG
     text += tr("Hamlib %1<br>").arg(qs(rig::hamlib_version()));
 #endif

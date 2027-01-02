@@ -1,6 +1,6 @@
 # Data2G User's Guide
 
-For Data2G 1.0.0.
+For Data2G 1.0.0. In this fork the program is called **Iris-plus** on screen, and **Iris-plus HF** in the titles of the HF version that this guide describes. The HF programs, such as `data2g-gui`, and their settings keep their names.
 
 Data2G is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
 
@@ -149,7 +149,7 @@ If a `data2g.conf` sits in the same folder as the program, Data2G uses that file
 
 ### The GUI
 
-![The Data2G main window during a contact](user-guide-img/gui-main.png)
+![The main window during a contact](user-guide-img/gui-main.png)
 
 Start it from the Start Menu, the Applications folder, or the AppImage. The first time, open **Settings** at the top of the window and enter your callsign and your radio's details (section 4). Section 7 explains what is on the screen.
 

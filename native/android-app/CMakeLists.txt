@@ -45,11 +45,8 @@ qt_add_qml_module(data2g_android URI Data2G VERSION 1.0
   QML_FILES Main.qml LevelMeter.qml RigPane.qml PlainButton.qml Colors.qml)
 # The style and its light or dark theme, read from :/qtquickcontrols2.conf.
 qt_add_resources(data2g_android controls_conf PREFIX / FILES qtquickcontrols2.conf)
-# The header's logo (the profile's) and the tabs' icons, white: the tabs tint them.
-set(_logo ../packaging/icons/data2g-256.png)
-if(DATA2G_PROFILE STREQUAL "fm")
-  set(_logo ../packaging/icons/iris-plus-256.png)
-endif()
+# The header's logo and the tabs' icons, white: the tabs tint them.
+set(_logo ../packaging/icons/iris-plus-256.png)
 set_source_files_properties(${_logo} PROPERTIES QT_RESOURCE_ALIAS icons/logo.png)
 qt_add_resources(data2g_android icons PREFIX / FILES ${_logo} icons/modem.png icons/settings.png)
 target_link_libraries(data2g_android PRIVATE Qt6::Quick Qt6::Gui data2g_station data2g_rig_android)
@@ -72,9 +69,8 @@ function(data2g_stage_package_dir from into)
   endforeach()
 endfunction()
 data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android" "${_pkg_dir}")
-if(DATA2G_PROFILE STREQUAL "fm")  # Iris-plus's icons over HF's
-  data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android-fm" "${_pkg_dir}")
-endif()
+# Iris-plus's icons, for both profiles, over upstream's
+data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android-fm" "${_pkg_dir}")
 foreach(_java IN ITEMS "${DATA2G_ANDROID_AUDIO_JAVA_DIR}" "${DATA2G_ANDROID_RIG_JAVA_DIR}"
                        "${DATA2G_ANDROID_USBSERIAL_JAVA_DIR}" "${DATA2G_ANDROID_USBSERIAL_SHIM_DIR}")
   data2g_stage_package_dir("${_java}" "${_pkg_dir}/src")
@@ -82,7 +78,7 @@ endforeach()
 
 # The FM profile (-DDATA2G_PROFILE=fm) is an app of its own, beside HF's.
 set(_app_id "org.cleverdomain.data2g")
-set(_app_name "Data2G TNC")
+set(_app_name "Iris-plus HF")
 if(DATA2G_PROFILE STREQUAL "fm")
   set(_app_id "io.github.korniza.irisplus")
   set(_app_name "Iris-plus")

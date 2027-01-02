@@ -9,9 +9,10 @@ yet. Those are follow-up changes, not part of adopting this document.
 Sections 1, 2 and 5 are Iris-plus's own: Data2G, the project it is built on,
 asks for the platform's plain widgets and no styling. The accessibility rules,
 the vocabulary and the language rules are Data2G's and still hold. On screen
-the FM build is called Iris-plus and the HF build Data2G, each with its own logo
-(`config::brand`); this document writes Data2G for both, as the rest of `docs/`
-does.
+the program is called Iris-plus, and Iris-plus HF in the HF build's titles
+(`config::brand`, `config::NAME`). Data2G appears only as the credit in About and
+in the names of HF's programs and files. This document writes Data2G for both, as
+the rest of `docs/` does.
 
 The user's guide (`docs/user-guide.md`) is the operator's reference, and its
 glossary (section 13) is where terms are defined. This document sets
@@ -255,7 +256,8 @@ release notes.
 
 | Use | Meaning | Not |
 |---|---|---|
-| **Data2G** | The project and the program, in that spelling. | DATA2G, data2G, D2G |
+| **Iris-plus** | The program, on screen, in that spelling. **Iris-plus HF** in the HF build's titles. | IrisPlus, Iris plus, Iris+ |
+| **Data2G** | The project it is a fork of, and the modem in `docs/`, in that spelling. | DATA2G, data2G, D2G |
 | `data2g-gui`, `data2g-web`, `data2g-host` | The programs, only where the executable matters (in monospace). Otherwise **the GUI**, **the web UI**, **the Android app**. | |
 | **modem** | The running Data2G engine: "Start the modem", "The modem stopped". | station (for the program), TNC (except in the Android app's name), engine, service |
 | **station** | A radio station: "this station", "the other station". | node, peer (on screen) |

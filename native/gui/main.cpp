@@ -22,12 +22,12 @@ using namespace data2g;
 int main(int argc, char** argv) {
     QApplication qapp(argc, argv);  // takes Qt's own flags out of argv first
     std::setlocale(LC_NUMERIC, "C");  // Qt set it from the environment; the protocol's numbers use "." (#164)
-    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand("Data2G")));
+    QCoreApplication::setOrganizationName(QString::fromStdString(config::brand_files("Data2G")));
     QCoreApplication::setApplicationName(QString::fromStdString(config::brand("data2g-gui")));
     QCoreApplication::setApplicationVersion(QStringLiteral(DATA2G_VERSION));  // read back by the About box
     // Wayland's app_id: the compositor finds the icon through the .desktop file
     QGuiApplication::setDesktopFileName(config::PROFILE == "fm" ? QStringLiteral("io.github.korniza.irisplus") : QStringLiteral("org.cleverdomain.data2g"));
-    QIcon icon;  // packaging/icons.qrc
+    QIcon icon;  // packaging/icons-fm.qrc
     icon.addFile(QStringLiteral(":/data2g-48.png"));
     icon.addFile(QStringLiteral(":/data2g-256.png"));
     QApplication::setWindowIcon(icon);

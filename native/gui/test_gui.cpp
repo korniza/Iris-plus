@@ -812,7 +812,7 @@ void test_config_file(const QTemporaryDir& dir) {
         old.setValue("mycall", QStringLiteral("OLD1"));
         old_file = old.fileName();
     }
-    const QString conf = dir.filePath(QString::fromStdString(config::brand("new/Data2G/")) + conf_name());
+    const QString conf = dir.filePath(QString::fromStdString(config::brand_files("new/Data2G/")) + conf_name());
     char prog[] = "data2g-gui";
     char* bare[] = {prog};
     const QString other = dir.filePath(QStringLiteral("other.conf"));
@@ -895,6 +895,7 @@ void test_window(const QTemporaryDir& dir) {
 #endif
         check::equal(seen.join(QLatin1Char(' ')).toStdString(),
                      std::string("&File>&Settings\xE2\x80\xA6 ") + (config::PROFILE == "hf" ? "&File>S&ounding\xE2\x80\xA6 " : "") + "&File>" + exit + " &Help>Open &log folder &Help>" + config::brand("&About Data2G"), "File and Help menus");
+    check::equal(w.windowTitle().toStdString(), std::string(config::NAME), "the window's title");
         QString menus;
         for (const QAction* m : w.menuBar()->actions()) menus += mnemonic(m->text());
         check_mnemonics(&w, menus, "main window");
