@@ -138,6 +138,7 @@ class Session:
     _wake_wait: float = 0.0  # callee: silence after _quiet_from before a wake
     _wakes: int = 0  # callee: wake bursts sent since the caller was last heard
     _want_disc: bool = False
+    _abort_disc: B.TxBurst | None = None  # abort()'s DISC (drop_abort_disc)
     _disc_why: str = "CLIENT"  # who wanted the DISC: CLIENT or IDLE
     _sent_disc_ack: bool = False
     _disc_from: float = 0.0  # when the first try of this DISC was keyed (DISC_BUDGET_S)
@@ -199,11 +200,38 @@ class Session:
         if self._build_at is not None:
             self._build_at = float("-inf")  # the caller's idle poll: a DISC now instead
 
-    def abort(self):
-        """The host's ABORT: closed at once, nothing more sent (a DISC_ACK
-        queued is dropped). The link is kept, so answer_disc() can still
-        answer the peer."""
-        self._close("ABORT")
+    def abort(self, now: float = 0.0, tell: bool = True, air_end: float | None = None, mine: bool = False):
+        """The host's ABORT: closed at once (a DISC_ACK queued is dropped). One
+        DISC is left for poll(), so the peer need not find out from
+        LINK_LOST_S of silence (upstream #491): no retry, nothing waits for its
+        DISC_ACK. Not without a link, nor with `tell` off. The link is kept, so
+        answer_disc() can still answer the peer.
+
+        The DISC goes when the peer can hear it. `air_end`: the end of the
+        burst on air, cut short or still arriving: the peer receives its own
+        or sends until then. After a burst of mine (`mine`, or the last one)
+        the peer may be about to answer: its reply's start is waited out."""
+        disc = None
+        due = now if air_end is None else max(now, air_end)
+        reply = self.peer_turn() + REPLY_START_S
+        if mine:
+            due += reply
+        elif self._deadline is not None:
+            due = max(due, self._deadline)
+        elif not self.master:
+            due = max(due, self._quiet_from + reply)
+        if tell and self.station is not None and self.state in (CONNECTED, DISCONNECTING):
+            self._tries, self._disc_mode = 0, self._session_mode()
+            disc = self._disc_burst()
+        self._close("ABORT", now=now)
+        self._abort_disc = disc
+        if disc is not None:
+            self._queue(disc, due)
+
+    def drop_abort_disc(self):
+        """abort()'s DISC, if it has not gone: another session has the air."""
+        if self._abort_disc is not None and self._out is self._abort_disc:
+            self._out, self._due = None, None
 
     def answer_disc(self, rx: B.RxBurst, now: float) -> bool:
         """A closed session (aborted): whether `rx` is a DISC from its peer

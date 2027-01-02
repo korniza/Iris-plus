@@ -594,8 +594,8 @@ def test_a_callee_disconnect_after_the_callers_data_ended_goes_at_once(after, mo
 
 
 def test_an_aborted_session_answers_only_its_peers_disc():
-    """#439: ABORT closes at once and sends nothing, but answer_disc() still
-    takes a DISC from the peer under the session's key and queues its
+    """#439: ABORT closes at once, sends one DISC (#491) and no more, but
+    answer_disc() still takes a DISC from the peer under the session's key and queues its
     DISC_ACK, which closes the caller as acknowledged. Any other burst of
     the peer's is left alone."""
     r = run(3, n_a=200, n_b=40, disc_at=1e9, horizon=40.0)
@@ -605,7 +605,8 @@ def test_an_aborted_session_answers_only_its_peers_disc():
     t = a.next_event()
     keepalive = a.poll(t)
     b.abort()
-    assert b.state == S.CLOSED and b.close_reason == "ABORT" and b.poll(t) is None
+    assert b.state == S.CLOSED and b.close_reason == "ABORT"
+    assert b.poll(t + 60.0) is not None and b.poll(t + 60.0) is None  # its DISC, lost here: no retry
     assert not b.answer_disc(FakeRx(keepalive, rng, 0.0, {}, stats), t + 1.0)
     a.disconnect()
     a.on_tx_end(keepalive, t + 1.0)
@@ -616,6 +617,43 @@ def test_an_aborted_session_answers_only_its_peers_disc():
     assert ack is not None
     a.on_rx(FakeRx(ack, rng, 0.0, {}, stats), t + 62.0)
     assert a.state == S.CLOSED and a.close_reason == "CLIENT"
+
+
+def test_an_abort_sends_its_peer_one_disc():
+    """#491: the DISC left by an ABORT closes the peer as if disconnected. It
+    waits out a burst on air and, after one of mine, the start of the peer's
+    reply; not sent with `tell` off, without a link, or once dropped."""
+    from data2g.arq import policy as G
+
+    def pair():
+        r = run(3, n_a=200, n_b=40, disc_at=1e9, horizon=40.0)
+        return r["a"], r["b"]
+
+    a, b = pair()
+    t = a.next_event()
+    a.poll(t)
+    b.abort(t, air_end=t + 5.0)
+    assert b.events[-1] == "DISCONNECTED ABORT" and b.poll(t + 4.9) is None
+    disc = b.poll(t + 60.0)
+    a.on_rx(FakeRx(disc, random.Random(0), 0.0, {}, {"mismatch": 0}), t + 61.0)
+    assert a.state == S.CLOSED and a.close_reason == "PEER"
+
+    a, b = pair()
+    t = a.next_event()
+    a.poll(t)
+    a.abort(t, air_end=t + 5.0, mine=True)
+    assert a.poll(t + 5.0 + S.REPLY_START_S) is None  # (the peer's turnaround comes on top)
+    assert a.poll(t + 5.0 + S.REPLY_START_S + a.peer_turn() + 0.01) is not None
+
+    a, b = pair()
+    a.abort(a.next_event(), tell=False)
+    b.abort(0.0)
+    b.drop_abort_disc()
+    assert a.poll(1e6) is None and b.poll(1e6) is None
+    c = S.Session("W1AW", G.GearShifter())
+    c.connect("K2XYZ", 2, 0.0)
+    c.abort(0.0)
+    assert c.state == S.CLOSED and c.poll(1e6) is None
 
 
 @pytest.mark.parametrize("lost", [1, 2, 3])

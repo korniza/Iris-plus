@@ -764,7 +764,9 @@ void bind_arq_link(py::module_& m) {
         .def("listen", &Session::listen)
         .def("connect", &Session::connect)
         .def("disconnect", &Session::disconnect)
-        .def("abort", &Session::abort)
+        .def("abort", &Session::abort, py::arg("now") = 0.0, py::arg("tell") = true, py::arg("air_end") = py::none(),
+             py::arg("mine") = false)
+        .def("drop_abort_disc", &Session::drop_abort_disc)
         .def("write", [](Session& s, const py::object& b) { s.write(bytes_of(b)); })
         .def("read", [](Session& s) { return pyb(s.read()); })
         .def("queued_bytes", [](const Session& s, bool vara) {

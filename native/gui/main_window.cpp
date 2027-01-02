@@ -346,7 +346,7 @@ MainWindow::MainWindow(app::Args args, QSettings& store, QWidget* parent)
     session->addLayout(state, 1);
     abort_ = new QPushButton(tr("&Abort"));
     abort_->setObjectName(QStringLiteral("abort"));
-    abort_->setToolTip(tr("Drop the session at once, without a disconnect handshake; the application is told DISCONNECTED"));
+    abort_->setToolTip(tr("Drop the session at once; the application is told DISCONNECTED, and one short burst tells the other station"));
     abort_->setEnabled(false);
     connect(abort_, &QPushButton::clicked, this, [this] { station_->abort_session(); });
     session->addWidget(abort_);

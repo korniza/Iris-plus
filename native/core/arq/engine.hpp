@@ -346,7 +346,7 @@ public:
     void listen(bool on = true);
     void set_call(const std::string& call, const std::vector<std::string>& aliases = {});
     void disconnect() { session_->disconnect(); }  // gracefully: the peer is told, what's queued still goes
-    void abort();
+    void abort(bool tell = true);  // tell: one DISC to the peer once the channel is free (Session::abort)
     // throws std::runtime_error while a session is under way. `tries`: CONNECTs sent before giving up
     // (nullopt: the session's tune, CONNECT_TRIES)
     void connect(const std::string& peer, int cap, std::optional<int> tries = std::nullopt);
