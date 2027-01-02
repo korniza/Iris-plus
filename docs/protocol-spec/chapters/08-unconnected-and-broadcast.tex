@@ -18,6 +18,7 @@ Digital \code{CQ} and \code{ID} transmissions are control-only ARQ-format bursts
   \begin{equation*}
     \bigl[\,\code{type=16}\ (1\text{ B})\;\big|\;\code{len=10}\ (1\text{ B})\;\big|\;\code{pack\_call(call)}\ (8\text{ B})\;\big|\;\code{session\_key}\ (2\text{ B big-endian})\,\bigr].
   \end{equation*}
+  QRQ-Delta also transmits one immediately ahead of a called station's first answer, on the same PTT and in the answer's own mode (a \code{CONNECT\_NAK} outside a session: \code{session\_key} $= 0$).
   Transmitted periodically during a session (default every $10\text{ minutes}$ when digital ID is selected) and once upon session close, allowing regulatory identification and enabling third-party passive monitors that missed the initial \code{CONNECT} to associate \code{session\_key} with the participating callsigns.
 
   Since 1.1 the frame also carries \code{T\_ID\_SIDE = 24}, which says which side of the session sent it:

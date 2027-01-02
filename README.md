@@ -101,7 +101,7 @@ There is also an experimental option to detect connected-mode AX.25 over KISS an
 
 ## Monitorable
 
-The spec is open, and QRQ-Delta comes with a built-in monitor mode that shows all decoded packets, with session reconstruction, and sender and receiver callsigns if you've heard the CONNECT or ID bursts. In the GUI, monitoring is a switch that runs whether or not the Monitor page is showing, and it includes your own transmissions (in their own color), so both sides of your sessions are followed.
+The spec is open ([HF](docs/protocol-spec/README.md), [FM, a draft](docs/fm-protocol.md)), and QRQ-Delta comes with a built-in monitor mode that shows all decoded packets, with session reconstruction, and sender and receiver callsigns if you've heard the CONNECT or ID bursts. In the GUI, monitoring is a switch that runs whether or not the Monitor page is showing, and it includes your own transmissions (in their own color), so both sides of your sessions are followed.
 
 ## Under the hood
 

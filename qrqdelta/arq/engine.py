@@ -287,6 +287,8 @@ class Engine:
         self._kiss_slot = 0  # next p-persistence slot, samples
         self.id_interval_s = ID_INTERVAL_S
         self._id_for = None  # the session ID frames are being sent for
+        self._id_station = None  # its link
+        self._id_answer = False  # the station called: its ID goes ahead of its first answer
         self._id_due: float | None = None  # its next ID (None: closed, its last ID pending or sent)
         self._id_pending: list | None = None  # [session, earliest time]: its last ID, after it closed
         self._closing: B.TxBurst | None = None  # my DISC_ACK with my last ID after it: at its end, _peer_id_hold
@@ -848,11 +850,11 @@ class Engine:
                 self._ping_sent.discard(frm)
                 self._events += [f"PINGVERDICT {frm} {v}" for v in PR.verdict(far, modem.TX_PATH)]
 
-    def _open_frame(self, cap: int, ext: int, body: bytes, more: tuple = ()) -> B.TxBurst:
-        """A control-only burst anyone can read (frame type SESSION, mask 0),
-        in the cap's connect mode. more: (extension, body)s, the first that leaves it one codeword goes too."""
+    def _open_frame(self, cap: int, ext: int, body: bytes, more: tuple = (), mode: str | None = None) -> B.TxBurst:
+        """A control-only burst anyone can read (frame type SESSION, mask 0), in the cap's connect mode
+        unless `mode` is given. more: (extension, body)s, the first that leaves it one codeword goes too."""
         policy = self.session.policy
-        mode = policy.connect_mode(cap)
+        mode = mode or policy.connect_mode(cap)
         room = policy.ctl_payload_bytes(mode)
         payloads = F.Control(F.Core(ftype=F.SESSION), {ext: body}).pack(room)
         for e, b in more:
@@ -862,19 +864,20 @@ class Engine:
                 break
         return B.TxBurst(mode, [B.Slot(B.ctl_mask(0, i, 0), 0, p) for i, p in enumerate(payloads)], 0, cap)
 
-    def _id_frame(self, s: S.Session) -> B.TxBurst:
+    def _id_frame(self, s: S.Session, mode: str | None = None) -> B.TxBurst:
         log.info("TX ID %s", s.call)
         side = s.station.direction
         return self._open_frame(s.cap, F.T_ID, F.pack_id(s.call, s.station.key),
-                                ((F.T_ID_SIDE, F.pack_id_side(side, s.peer)), (F.T_ID_SIDE, F.pack_id_side(side))))
+                                ((F.T_ID_SIDE, F.pack_id_side(side, s.peer)), (F.T_ID_SIDE, F.pack_id_side(side))), mode)
 
     def _id_check(self, t: float):
         """Track the session ID frames are owed for; once it closes, its last ID is pending."""
         s = self.session
         if s.station is None:
             return
-        if s is not self._id_for:
-            self._id_for, self._id_due = s, t + self.id_interval_s
+        if s is not self._id_for or s.station is not self._id_station:  # (a caller that dials again: the same Session)
+            self._id_for, self._id_station, self._id_due = s, s.station, t + self.id_interval_s
+            self._id_answer = not s.station.master
         if s.state == S.CLOSED and self._id_due is not None:
             self._id_due = None
             self._id_pending = [s, t + ID_GUARD_S]
@@ -899,9 +902,22 @@ class Engine:
         log.info("TX CW ID %s", call)
         return cwid.CwBurst(cwid.id_text(call), self.cw_wpm)
 
+    def _answer_id(self, burst: B.TxBurst) -> list:
+        """The ID ahead of the called station's first answer (docs/arq.md §7a), in the answer's mode: the one
+        its caller was just heard in. A refusal outside a session says key 0. cw_id "only": a CW ID instead;
+        "add"'s CW waits for the next ID, so that a connection doesn't wait for the Morse."""
+        s = self.session
+        if self.cw_id == "only":
+            return [self._cw_burst(s.call)]
+        if burst is s._nak:
+            log.info("TX ID %s", s.call)
+            return [self._open_frame(s.cap, F.T_ID, F.pack_id(s.call, 0), mode=burst.submode)]
+        return [self._id_frame(s, burst.submode)]
+
     def _with_id(self, burst: B.TxBurst, t: float) -> tuple[list, B.TxBurst]:
         """A session's burst -> (the bursts to send back to back, the session's
-        among them): an ID first when one is due, or the pending last ID after
+        among them): an ID first when one is due or it is the first answer to a
+        call, or the pending last ID after
         a closed session's final burst (its DISC_ACK; a CONNECT_NAK goes after
         it). A nod behind an ID
         would miss its slot (on air 2026-11-15: 3.1 s past the peer's burst,
@@ -913,6 +929,11 @@ class Engine:
                 return [*self._ids(s, True), burst], burst
             self._closing = burst
             return [burst, *self._ids(s, False)], burst
+        # a refusal during a session: that one's IDs are its own
+        first = s.state in (S.IDLE, S.LISTEN, S.CLOSED) if burst is s._nak else self._id_answer
+        if first:
+            self._id_answer = False
+            return [*self._answer_id(burst), burst], burst
         if s is self._id_for and self._id_due is not None and t >= self._id_due:
             self._id_due = t + self.id_interval_s
             if burst.nod is not None:
@@ -1062,6 +1083,8 @@ class Engine:
                 elif self._id_pending is not None and ((t >= self._id_pending[1] and hand_free)
                                                        or (owed and self._id_first(t))):
                     bursts, self._id_pending = self._ids(self._id_pending[0], False), None
+                    if owed:  # the answer that waits for it follows my call already
+                        self._id_answer = False
                     self._tx_kiss = True  # not the current session's: no reply timer
                 elif self._extra and free:
                     main = self._extra.pop(0)

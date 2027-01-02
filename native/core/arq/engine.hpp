@@ -376,7 +376,8 @@ public:
     bool sounding() const;
     // A control-only burst anyone can read (frame type SESSION, mask 0), in the cap's connect mode.
     // more: the first of these extensions that leaves it one codeword goes too
-    TxBurstPtr open_frame(int cap, int ext, const Bytes& body, const std::vector<std::pair<int, Bytes>>& more = {}) const;
+    TxBurstPtr open_frame(int cap, int ext, const Bytes& body, const std::vector<std::pair<int, Bytes>>& more = {},
+                          const std::string& in_mode = {}) const;  // in_mode: empty, the cap's connect mode
     double id_interval_s = ID_INTERVAL_S;
     std::string cw_id = "off";  // "off", "add", "only" (CW_PLAN_S)
     double cw_wpm = cwid::WPM;
@@ -519,7 +520,8 @@ private:
     TxBurstPtr ping_burst(const std::string& to, const std::optional<Bytes>& report) const;
     void on_ping(ByteView body, const receiver::BurstEvent* ev);
     void probe_check(double t);
-    TxBurstPtr id_frame(const Session& s) const;
+    TxBurstPtr id_frame(const Session& s, const std::string& in_mode = {}) const;
+    TxBurstPtr answer_id(const TxBurstPtr& burst) const;  // the ID ahead of the called station's first answer
     void id_check(double t);
     bool id_first(double t);
     std::pair<std::vector<TxBurstPtr>, TxBurstPtr> with_id(TxBurstPtr burst, double t);
@@ -587,6 +589,8 @@ private:
     bool kiss_deferred_ = false;  // ... and it has waited on BUSY
     std::int64_t kiss_slot_ = 0;  // next p-persistence slot, samples
     std::shared_ptr<Session> id_for_;      // the session ID frames are being sent for
+    std::shared_ptr<Station> id_station_;  // its link
+    bool id_answer_ = false;               // the station called: its ID goes ahead of its first answer
     std::optional<double> id_due_;         // its next ID (nullopt: closed, its last ID pending or sent)
     std::shared_ptr<Session> id_pending_;  // its last ID, after it closed, from id_pending_t_
     double id_pending_t_ = 0.0;
