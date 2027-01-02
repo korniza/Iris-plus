@@ -75,7 +75,7 @@ RULES = [
     (r"data2g", "qrqdelta"),
     (r"DATA2G", "QRQDELTA"),
     # The Android app's QML module: an identifier, so no hyphen.
-    (r'(?<=^import )Data2G|(?<=\bURI )Data2G|(?<=loadFromModule\(")Data2G', "QRQDelta"),
+    (r'(?<=^import )Data2G|(?<=/qt/qml/)Data2G|(?<=\bURI )Data2G|(?<=loadFromModule\(")Data2G', "QRQDelta"),
     # The name in text, and HF's folders.
     (r"Data2G(?=\.[aA]pp)", "QRQ-Delta-HF"),
     (r"(?<=[/\\])Data2G(?![\w-])|Data2G(?=[/\\](?!n))", "QRQ-Delta HF"),
