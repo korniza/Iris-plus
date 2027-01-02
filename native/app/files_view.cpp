@@ -119,6 +119,15 @@ QString when_text(std::int64_t ms, std::int64_t now_ms) {
     return locale().toString(t.date(), t.date().year() == now.date().year() ? QStringLiteral("d MMMM") : QStringLiteral("d MMMM yyyy"));
 }
 
+// The commonest reason in plain words: the interface was left unplugged, which
+// the core (audio::select_device) tells in a command line's terms.
+static QString stopped_text(const QString& why) {
+    if (why.isEmpty()) return text("The modem isn't running.");
+    if (why.startsWith(QStringLiteral("no input device")) || why.startsWith(QStringLiteral("no output device")))
+        return text("The radio's cable isn't connected. Connect it to a USB port and start QRQ-Delta again.");
+    return text("The modem isn't running: %1").arg(why);
+}
+
 QJsonObject files_view(const Files& f, const QString& stopped_why) {
     using State = FileTransfer::State;
     const std::int64_t now = QDateTime::currentMSecsSinceEpoch();
@@ -159,7 +168,7 @@ QJsonObject files_view(const Files& f, const QString& stopped_why) {
             o["title"] = r == Files::Ready::YES ? text("Ready") : text("Not ready");
             o["hint"] = r == Files::Ready::NO_CALLSIGN     ? text("Enter your callsign in Settings first.")
                         : r == Files::Ready::OTHER_PROGRAM ? text("Another program is using the radio. Close it to send files from here.")
-                        : r == Files::Ready::STOPPED       ? stopped_why.isEmpty() ? text("The modem isn't running.") : text("The modem isn't running: %1").arg(stopped_why)
+                        : r == Files::Ready::STOPPED       ? stopped_text(stopped_why)
                                                            : QString();
             break;
         }

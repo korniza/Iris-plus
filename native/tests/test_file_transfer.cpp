@@ -31,6 +31,7 @@
 #include "app/files_view.hpp"
 #include "app/settings.hpp"
 #include "app/station.hpp"
+#include "audio/audio.hpp"
 #include "check.hpp"
 
 using namespace data2g;
@@ -317,6 +318,17 @@ void contacts() {
     {
         app::Files f(dir.filePath(QStringLiteral("data")), dir.filePath(QStringLiteral("rx")));
         check::is_true(f.ready() == app::Files::Ready::STOPPED, "no modem");
+        // As the core says it, so that a change of its words is noticed here.
+        for (const char* kind : {"input", "output"}) {
+            std::string why;
+            try {
+                audio::select_device({}, "USB PnP Sound Device", kind);
+            } catch (const std::exception& e) {
+                why = e.what();
+            }
+            const QString hint = app::files_view(f, QString::fromStdString(why))[QStringLiteral("hint")].toString();
+            check::is_true(hint.contains(QStringLiteral("cable")) && !hint.contains(QStringLiteral("list-audio")), "an unplugged interface, in plain words");
+        }
         check::is_true(f.set_contact(QStringLiteral(" sv1xyz "), QStringLiteral("Νίκος ")), "added");
         check::is_true(!f.set_contact(QStringLiteral("hello"), {}) && !f.set_contact(QStringLiteral("NOCALL"), {}) && !f.set_contact({}, {}) &&
                            !f.set_contact(QStringLiteral("SV1 XYZ"), {}) && !f.set_contact(QStringLiteral("12345"), {}),
