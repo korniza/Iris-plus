@@ -22,9 +22,13 @@ rm "$app"/bin/data2g-* "$app/data2g"
 desktop="$app/share/applications"
 rm "$desktop/org.cleverdomain.data2g.desktop"
 rm -r "$app/share/metainfo"  # upstream's store entry
-for icon in "$app"/share/icons/hicolor/*/apps/org.cleverdomain.data2g.*; do
-    mv "$icon" "$(dirname "$icon")/io.github.korniza.irisplus.${icon##*.}"
+icons="$app/share/icons/hicolor"
+rm "$icons"/*/apps/org.cleverdomain.data2g.*
+for png in "$ROOT"/native/packaging/icons/iris-plus-*.png; do
+    size="${png##*-}"; size="${size%.png}"
+    cp "$png" "$icons/${size}x${size}/apps/io.github.korniza.irisplus.png"
 done
+cp "$ROOT/native/packaging/iris-plus.svg" "$icons/scalable/apps/io.github.korniza.irisplus.svg"
 sed -i 's/^Icon=.*/Icon=io.github.korniza.irisplus/' "$desktop/io.github.korniza.irisplus.desktop"
 for prog in iris-plus iris-plus-host iris-plus-web; do
     cat > "$app/$prog" <<LAUNCH

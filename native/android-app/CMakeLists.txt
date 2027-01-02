@@ -65,6 +65,9 @@ function(data2g_stage_package_dir from into)
   endforeach()
 endfunction()
 data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android" "${_pkg_dir}")
+if(DATA2G_PROFILE STREQUAL "fm")  # Iris-plus's icons over HF's
+  data2g_stage_package_dir("${CMAKE_CURRENT_SOURCE_DIR}/android-fm" "${_pkg_dir}")
+endif()
 foreach(_java IN ITEMS "${DATA2G_ANDROID_AUDIO_JAVA_DIR}" "${DATA2G_ANDROID_RIG_JAVA_DIR}"
                        "${DATA2G_ANDROID_USBSERIAL_JAVA_DIR}" "${DATA2G_ANDROID_USBSERIAL_SHIM_DIR}")
   data2g_stage_package_dir("${_java}" "${_pkg_dir}/src")

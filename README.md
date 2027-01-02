@@ -1,3 +1,5 @@
+<img src="native/packaging/icons/iris-plus-128.png" width="96" alt="">
+
 # Iris-plus
 
 Iris-plus is a data modem for VHF/UHF FM: connected sessions, file transfer, chat and broadcast over an ordinary analog FM channel, for any station. Base, mobile or handheld, run from a PC, a Raspberry Pi or an Android phone.

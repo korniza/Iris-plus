@@ -66,7 +66,11 @@ constexpr std::size_t MAX_SESSIONS = 64;  // ponytail: past this, all are droppe
 WebUi::Reply page(int code, const char* name) {
     QFile f(QStringLiteral(":/web/") + QLatin1String(name));
     if (!f.open(QIODevice::ReadOnly)) return error(500, QStringLiteral("the page is missing from the build"));
-    return {code, "text/html; charset=utf-8", QByteArray::fromStdString(config::brand(f.readAll().toStdString()))};
+    QByteArray html = QByteArray::fromStdString(config::brand(f.readAll().toStdString()));
+    QFile icon(QStringLiteral(":/web/iris-plus.svg"));  // FM builds only; inlined, so the login page needs no open route
+    if (icon.open(QIODevice::ReadOnly))
+        html.replace("</title>", "</title>\n<link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml;base64," + icon.readAll().toBase64() + "\">");
+    return {code, "text/html; charset=utf-8", html};
 }
 
 QJsonArray points(const std::vector<std::complex<float>>& zs) {
