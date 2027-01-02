@@ -436,14 +436,18 @@ class Engine:
         """End the session gracefully: the peer is told, and what's queued still goes."""
         self.session.disconnect()
 
-    def abort(self):
-        """Drop the session and anything on air, at once (no DISC). One that
-        had a link still answers its peer's DISC for LINK_LOST_S, by when
-        the peer has given up anyway (_aborted_disc, #439)."""
+    def abort(self, tell: bool = True):
+        """Drop the session and anything on air, at once. One that had a link
+        sends its peer one DISC once the channel is free, unless another
+        session starts first (`tell`: Session.abort, upstream #491), and still
+        answers its peer's DISC for LINK_LOST_S, by when the peer has given up
+        anyway (_aborted_disc, #439)."""
         old = self.session
         self._aborted = None
         if old.station is not None:
-            old.abort()
+            mine = self.tx is not None
+            end = self.now + (len(self.tx[1]) - self.tx[2]) / FS if mine else self._span[1] if self._span is not None else None
+            old.abort(self.now, tell, end, mine)
             self._aborted = (old, self.now + S.LINK_LOST_S)
         self.tx = None
         self._tx_kiss = False  # a Hand or KISS burst cut short: the next burst's end is the session's
@@ -987,7 +991,7 @@ class Engine:
             self.n = end_n
             if was in (S.IDLE, S.LISTEN, S.CLOSED):
                 self.session.station = None
-            self.abort()
+            self.abort(tell=False)  # a stage that failed once: nothing more is built on it
             if self._pend is not None:
                 self._pend[1] = True
             if was == S.LISTEN:
@@ -1033,6 +1037,8 @@ class Engine:
             free = (t >= self._hold and t >= self._cw_until and hand_free
                     and t >= self._peer_id_hold and self._id_pending is None)
             busy = self.receiver.busy or cw
+            if self._aborted is not None and self.session.state not in (S.IDLE, S.LISTEN, S.CLOSED):
+                self._aborted[0].drop_abort_disc()
             if busy and self._id_pending is not None:
                 # the peer's trailing ID runs past ID_GUARD_S: its CW after its ID frame
                 # (cw_id "add"), which CwSense needs ~1 s to hear, so a gap opened there
@@ -1050,7 +1056,7 @@ class Engine:
                 if burst is not None:
                     bursts, main = self._with_id(burst, t)
                 elif self._aborted is not None and (ack := self._aborted[0].poll(t)) is not None:
-                    # an aborted session's DISC_ACK, its ID after it
+                    # an aborted session's DISC or DISC_ACK, its ID after it
                     bursts, main = [ack, *self._ids(self._aborted[0], False)], ack
                     self._tx_kiss = True  # not the current session's: no reply timer
                 elif self._id_pending is not None and ((t >= self._id_pending[1] and hand_free)

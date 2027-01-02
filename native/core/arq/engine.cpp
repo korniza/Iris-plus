@@ -481,12 +481,15 @@ void Engine::set_record_dir(const std::string& dir) {
     cfg_.record_dir = dir;
 }
 
-void Engine::abort() {
-    // one that had a link still answers its peer's DISC for LINK_LOST_S, by when the peer has given up
+void Engine::abort(bool tell) {
+    // one that had a link sends its peer one DISC, unless another session starts first, and still answers its peer's DISC for LINK_LOST_S, by when the peer has given up
     // anyway (aborted_disc, engine.py abort)
     aborted_.reset();
     if (session_->station) {
-        session_->abort();
+        std::optional<double> end;
+        if (tx_) end = now() + static_cast<double>(tx_->audio->size() - tx_->pos) / config::FS;
+        else if (span_) end = span_->end;
+        session_->abort(now(), tell, end, tx_.has_value());
         aborted_ = session_;
         aborted_until_ = now() + session_->tune.link_lost_s;
     }
@@ -992,7 +995,7 @@ Engine::Done Engine::process_safe(Block& b) {
         n_ = end_n;
         if (was == SessionState::IDLE || was == SessionState::LISTEN || was == SessionState::CLOSED)
             session_->station.reset();
-        abort();
+        abort(false);  // a stage that failed once: nothing more is built on it
         if (pend_) pend_->heard = true;
         if (was == SessionState::LISTEN) {
             session_->listen();
@@ -1052,6 +1055,7 @@ Engine::Done Engine::process(Block& b) {
         const bool hand_free = t >= hand_hold && !hand_tx_;
         if (t < call_hold_) kiss_deferred_ = true;  // every station that heard the call holds to the same moment: p-persistent after it
         bool free = t >= hold_ && t >= cw_until_ && hand_free && t >= peer_id_hold_ && !id_pending_;
+        if (aborted_ && !idle()) aborted_->drop_abort_disc();
         if (!busy && !held) {  // a burst still arriving holds any reply (half duplex)
             // an ID owed for an earlier session ends that one's transmissions: nothing of a new session goes first
             const bool owed = id_pending_ && id_pending_ != session_;
@@ -1067,7 +1071,7 @@ Engine::Done Engine::process(Block& b) {
             if (burst) {
                 std::tie(bursts, main) = with_id(burst, t);
             } else if (aborted_ && (ack = aborted_->poll(t))) {
-                // an aborted session's DISC_ACK, its ID after it
+                // an aborted session's DISC or DISC_ACK, its ID after it
                 bursts = {ack};
                 for (auto& id : ids(*aborted_, false)) bursts.push_back(std::move(id));
                 main = ack;

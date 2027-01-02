@@ -740,7 +740,7 @@ def test_an_aborted_session_still_answers_its_peers_disc():
     b.listen()
     a.connect("K2XYZ", 2)
     assert link(a, b, 12, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED)
-    b.abort()
+    b.abort(tell=False)  # (its own DISC, #491, unheard)
     b.listen()
     b.events()
     a.session.disconnect()
@@ -749,6 +749,52 @@ def test_an_aborted_session_still_answers_its_peers_disc():
     assert b.session.state == S.LISTEN and not b.events()
     a.connect("K2XYZ", 2)
     assert link(a, b, 12, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED, seed=2)
+
+
+@pytest.mark.parametrize("on_air", ["nobody", "me", "peer"])
+def test_an_abort_tells_the_peer(on_air):
+    """#491: ABORT closes at once, and the peer closes on its DISC, not by
+    LINK_LOST_S of silence, also when the abort cuts a burst short or comes
+    under one of the peer's, which cannot hear the DISC then."""
+    a, b = Engine("W1AW", seed=1), Engine("K2XYZ", seed=2)
+    b.listen()
+    a.connect("K2XYZ", 2)
+    assert link(a, b, 25, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED)
+    if on_air == "nobody":
+        link(a, b, 25, 4, lambda: False, seed=1)
+    else:
+        e = a if on_air == "me" else b
+        e.session.write(np.random.default_rng(3).bytes(20000))
+        left = lambda: e.tx_samples > 3 * FS and FS < e.tx[-1] < 2 * FS  # a second into a long burst
+        assert link(a, b, 25, 60, left, seed=1)
+    a.events()
+    t = b.now
+    a.abort()
+    a.listen()
+    assert a.session.state == S.LISTEN
+    assert link(a, b, 25, 60, lambda: b.session.state == S.CLOSED, seed=2)
+    assert b.session.close_reason == "PEER" and b.now - t < S.LINK_LOST_S / 2
+    link(a, b, 25, 15, lambda: False, seed=3)
+    assert a.tx is None and a.session.state == S.LISTEN  # one DISC, no retry
+
+
+def test_a_call_made_after_an_abort_drops_its_disc():
+    """#491: another session has the air: the aborted one's DISC would key
+    over its replies."""
+    a, b = Engine("W1AW", seed=1), Engine("K2XYZ", seed=2)
+    b.listen()
+    a.connect("K2XYZ", 2)
+    assert link(a, b, 25, 60, lambda: a.session.state == S.CONNECTED and b.session.state == S.CONNECTED)
+    a.abort()
+    a.connect("N0CALL", 2, tries=1)
+    sent, keyed = [], False
+    for _ in range(int(20 * FS / BLOCK)):  # nobody answers
+        a.step(np.random.default_rng(0).normal(0, 0.1, BLOCK))
+        if a.tx is not None and not keyed:
+            sent.append(a.tx[0])
+        keyed = a.tx is not None
+    assert a.session.state == S.CLOSED
+    assert sum(getattr(s, "connect_callee", "") == "N0CALL" for s in sent) == 1 and len(sent) <= 2  # (an ID at most)
 
 
 def test_cleantxbuffer_then_abort():
