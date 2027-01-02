@@ -35,6 +35,28 @@ Net throughput in simulation, with a strong signal, fixed stations and a 25 kHz 
 
 Weak signals and moving stations are slower.
 
+## How much noise it stands
+
+Also simulation, not measured on the air. The signal is the carrier over the noise in a 15 kHz receiver, and the speeds are what a file transfer gets over two minutes, connecting included:
+
+| Signal over noise | Microphone input, NARROW | 9600 port, WIDE | NARROW, driving in town |
+|---|---|---|---|
+| 30 dB | 10.5 kbps | 20.9 kbps | 4.5 kbps |
+| 20 dB | 9.5 kbps | 17.6 kbps | 2.2 kbps |
+| 15 dB | 7.4 kbps | 13.4 kbps | 1.3 kbps |
+| 10 dB | 6.1 kbps | 8.4 kbps | 0.5 kbps |
+| 4 dB | 1.2 kbps | 1.7 kbps | 0.1 kbps |
+| 0 dB | 0.24 kbps | 0.42 kbps | under 0.05 kbps |
+| -2 dB | 0.09 kbps | 0.10 kbps | not simulated |
+| -4 dB | connects, but carries almost nothing | connects, but carries almost nothing | not simulated |
+| -6 dB | no connection | no connection | not simulated |
+
+- **A fixed link carries data down to about -2 dB**, roughly 7 dB below the level where the same simulated receiver gives 12 dB SINAD, the usual measure of an FM radio's sensitivity.
+- **If the signal drops in the middle of a session**, the modem slows down and carries on. When it hears nothing for 90 seconds, it closes the connection. In every run, the data that arrived was correct.
+- **Keep the squelch open.** A closed squelch mutes weak signals that the modem could still decode.
+
+The [noise study](docs/fm-noise-study.md) has every level, 12.5 kHz channels, and what the simulation leaves out.
+
 ## Status
 
 QRQ-Delta is experimental. The FM profile has run in simulation and over cross-connected audio, but these figures have not been measured on the air yet. The on-air format may still change, so keep both stations on the same build.
