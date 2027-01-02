@@ -1,7 +1,7 @@
 """Gear-shifter phase G: whole ARQ sessions through the real modem.
 
 scripts/linksim.py's event loop and sessions, with SimPhy swapped for
-RealPhy: every burst is modulated (data2g.arq.phy.tx_audio), passed
+RealPhy: every burst is modulated (qrqdelta.arq.phy.tx_audio), passed
 through one continuous Watterson process for the session (hfchannel's
 taps, generated once at a low rate and read at each burst's time) plus
 noise, then received by the real receiver; slots decode with masked CRCs
@@ -14,7 +14,7 @@ correctness test of the ARQ layer on the modem.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -28,12 +28,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import agc as AGC
-from data2g import front, hfchannel, modem, neural, singlecarrier
-from data2g import interference as INTF
-from data2g.arq import phy as PHY
-from data2g.config import BANDS, FS, LEADIN_SAMPLES, SNR_REF_BW_HZ, SUBMODES
-from data2g.receiver import NoiseProfile, ReplySlot, receive_any
+from qrqdelta import agc as AGC
+from qrqdelta import front, hfchannel, modem, neural, singlecarrier
+from qrqdelta import interference as INTF
+from qrqdelta.arq import phy as PHY
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES, SNR_REF_BW_HZ, SUBMODES
+from qrqdelta.receiver import NoiseProfile, ReplySlot, receive_any
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -42,10 +42,10 @@ import linksim as L  # noqa: E402
 PRESETS = {**L.PRESETS, **{k: (p.doppler_hz, p.delay_ms)
                            for k, p in {**hfchannel.FADING_PRESETS, **hfchannel.ITU_PRESETS}.items()}}
 PAD_S = 0.3  # noise the receiver sees around a burst
-# DATA2G_PEP_REF_DB (studies): SNR against each burst's envelope peak, as the
+# QRQDELTA_PEP_REF_DB (studies): SNR against each burst's envelope peak, as the
 # average-power SNR of a burst whose peak-to-average is this many dB (PEP-fair
 # between modes of different clip headroom); unset: against its own average
-PEP_REF_DB = float(os.environ["DATA2G_PEP_REF_DB"]) if os.environ.get("DATA2G_PEP_REF_DB") else None
+PEP_REF_DB = float(os.environ["QRQDELTA_PEP_REF_DB"]) if os.environ.get("QRQDELTA_PEP_REF_DB") else None
 
 
 def header_time(r: dict, t0: float) -> float:
@@ -63,7 +63,7 @@ WANDER_TAU_S = 20.0  # the floor's wander: its time constant
 
 class ContinuousChannel:
     """Two-path Watterson fading (or hfchannel.RAY_PRESETS' four rays) for a whole session, read at any time, and
-    each receiving station's own interference (data2g.interference)."""
+    each receiving station's own interference (qrqdelta.interference)."""
 
     def __init__(self, chan: str, snr_db: float, seed: int, horizon: float, doppler=None, delay_ms=None,
                  interference=None, recorded=None, wander_db: float = 0.0, wander_tau: float = WANDER_TAU_S,
@@ -75,7 +75,7 @@ class ContinuousChannel:
         `wander_tau`, s) about the cell's level; its interference doesn't.
         `wander_shared`: one wander for both stations, as a slow fade of the
         signal itself (propagation) moves the SNR both ways at once.
-        `agc`: (station 0's, station 1's) receiver AGC (data2g.agc.Spec or
+        `agc`: (station 0's, station 1's) receiver AGC (qrqdelta.agc.Spec or
         None), applied to each burst it hears with its noise; None: none."""
         self.recorded = recorded
         self.agc = agc or (None, None)
@@ -142,7 +142,7 @@ class ContinuousChannel:
 
     def floor_sigma(self) -> float:
         """The floor's standard deviation between bursts: a full-scale burst's
-        (peak 1, as data2g-host sends), against its peak with PEP_REF_DB."""
+        (peak 1, as qrq-delta-hf-host sends), against its peak with PEP_REF_DB."""
         return self.sigma(0.5 / 10 ** ((PEP_REF_DB or 3.0) / 10))
 
     def apply(self, x: np.ndarray, t0: float, rx: int | None = None) -> np.ndarray:
@@ -151,7 +151,7 @@ class ContinuousChannel:
         s_power = hfchannel.active_power(x)
         z = hfchannel._analytic(x)
         if PEP_REF_DB is not None:
-            # a peak-limited transmitter (data2g-host sends every burst at a
+            # a peak-limited transmitter (qrq-delta-hf-host sends every burst at a
             # full-scale peak): noise against the peak, so a burst whose
             # peak-to-average is REF has the cell's SNR, a lower one more
             s_power = np.max(np.abs(z) ** 2) / 2 / 10 ** (PEP_REF_DB / 10)
@@ -188,7 +188,7 @@ class ContinuousChannel:
 
 class FmSessionChannel(ContinuousChannel):
     """An FM link for whole sessions (FM profile): every burst through
-    data2g.fmchannel (both radios `radio`, condition `condition`, CNR fixed),
+    qrqdelta.fmchannel (both radios `radio`, condition `condition`, CNR fixed),
     PAD_S of the receiver's open-squelch hiss either side. The station's audio
     level is fixed: FmChannel scales each burst to its drive, so the drive is
     scaled by the burst's rms against the session's first burst's (a connect
@@ -206,7 +206,7 @@ class FmSessionChannel(ContinuousChannel):
         self.n_bursts = 0
 
     def apply(self, x: np.ndarray, t0: float, rx: int | None = None) -> np.ndarray:
-        from data2g import fmchannel
+        from qrqdelta import fmchannel
 
         pad = np.zeros(int(PAD_S * FS))
         y = np.concatenate([pad, x, pad])
@@ -358,8 +358,8 @@ class RealPhy:
         self.last_y = y = self.ch.apply(x, t0, rx)
         self.last_rx = rx
         try:
-            from data2g import front
-            from data2g.arq.modes import single_band
+            from qrqdelta import front
+            from qrqdelta.arq.modes import single_band
 
             s = self.sessions.get(rx) if rx is not None and front.ENABLED else None
             kw = dict(band_search=s.band_search()) if s is not None else {}
@@ -388,9 +388,9 @@ class RealPhy:
         rx's session expects its peer's reply, the CPM grids it may come in,
         the peer's CFO; cpm.prime_lock there, as the engine's receiver does
         once its window has passed with no lock."""
-        from data2g import cpm
-        from data2g.arq import link as LK
-        from data2g.arq.modes import MODES, is_cpm
+        from qrqdelta import cpm
+        from qrqdelta.arq import link as LK
+        from qrqdelta.arq.modes import MODES, is_cpm
 
         s = self.sessions.get(rx)
         w = self.slots[rx].window(self.tx_end[rx]) if rx in self.tx_end else None
@@ -398,7 +398,7 @@ class RealPhy:
             return None
         grids = dict.fromkeys(MODES[m].grid for m in s.expecting() if m in MODES and is_cpm(MODES[m]))
         lo, hi = (max(0, int(round((t - t0) * FS)) + int(PAD_S * FS)) for t in w)
-        from data2g import front
+        from qrqdelta import front
 
         if front.ENABLED:  # the floor head for the floor grids, a light grid's own copies (front.prime_any)
             lock = front.prime_any(y, lo, hi, self.slots[rx].cfo, tuple(grids)) if grids else None
@@ -410,7 +410,7 @@ class RealPhy:
         return None
 
     def burst_energy_db(self, burst, floor_db: float | None = None) -> float | None:
-        """The last burst heard, as the engine measures it (data2g.arq.engine
+        """The last burst heard, as the engine measures it (qrqdelta.arq.engine
         Engine._energy): its blocks' in-band power over the receiving
         station's noise floor (NoiseProfile.span_snr_db), against its peak
         (PHY.peak_db). Every burst sent gets one; the engine reports a missed
@@ -418,7 +418,7 @@ class RealPhy:
         exact span; and a reply never sent gets none here). `floor_db`: the
         burst's snr_est if measured, the reading at least that less
         engine.ENERGY_FLOOR_DB (the engine's floor)."""
-        from data2g.arq import predictor as P
+        from qrqdelta.arq import predictor as P
 
         prof = self.noise.profile[self.last_rx or 0]
         pad, y = int(PAD_S * FS), self.last_y
@@ -432,7 +432,7 @@ class RealPhy:
         snr = prof.span_snr_db(blocks(y[pad:len(y) - pad]), lo, hi, floor)
         e = None if snr is None else snr + PHY.peak_db(burst.submode, burst.cap)
         if e is not None and floor_db is not None:  # a reading floored, never one made up
-            from data2g.arq.engine import ENERGY_FLOOR_DB
+            from qrqdelta.arq.engine import ENERGY_FLOOR_DB
             e = max(e, floor_db - ENERGY_FLOOR_DB)
         return e
 
@@ -440,8 +440,8 @@ class RealPhy:
         """A nod in the audio just heard where station rx's link looks for
         one (docs/arq.md §3b): its peer's reply in the expected slot. -> its
         meaning, or None."""
-        from data2g.arq import nod as N
-        from data2g.arq import session as SS
+        from qrqdelta.arq import nod as N
+        from qrqdelta.arq import session as SS
 
         s = self.sessions.get(rx)
         st = getattr(s, "station", None)
@@ -465,7 +465,7 @@ class RealPhy:
         got = self.nod(rx, t0) if rx is not None else None
         if got is None:
             return None
-        from data2g.arq import link as LK
+        from qrqdelta.arq import link as LK
 
         st = self.sessions[rx].station
         # no header to hear: known at its end; no receiver measurements (meas None)

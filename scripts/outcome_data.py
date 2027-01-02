@@ -21,7 +21,7 @@ P(codeword ok | burst ok) per submode from these.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -34,13 +34,13 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, cpm, front, modem, receiver
-from data2g.arq import phy as PHY
-from data2g.arq import policy as G
-from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
-from data2g.arq.modes import MODES, burst_seconds, ctl_spec, is_cpm
-from data2g.config import FS
-from data2g.receiver import search_span
+from qrqdelta import codes, cpm, front, modem, receiver
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import policy as G
+from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.arq.modes import MODES, burst_seconds, ctl_spec, is_cpm
+from qrqdelta.config import FS
+from qrqdelta.receiver import search_span
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ir_study as I  # noqa: E402
@@ -234,11 +234,11 @@ def main():
     ap.add_argument("--first", type=int, default=0, help="first sample number (another dataset's seeds: past its end)")
     ap.add_argument("--sustained", action="store_true", help="the sustained-low-SNR supplement (see SUSTAINED)")
     ap.add_argument("--average-snr", action="store_true",
-                    help="allow SNR against each burst's average power (without DATA2G_PEP_REF_DB)")
+                    help="allow SNR against each burst's average power (without QRQDELTA_PEP_REF_DB)")
     ap.add_argument("--cands", default="", help="comma-separated: every candidate one of these (see ONLY)")
     a = ap.parse_args()
     if PS.PEP_REF_DB is None and not a.average_snr:
-        ap.error("DATA2G_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as data2g-host "
+        ap.error("QRQDELTA_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as qrq-delta-hf-host "
                  "transmits) or pass --average-snr")
     global SUSTAINED, ONLY
     SUSTAINED = a.sustained

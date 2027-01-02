@@ -19,7 +19,7 @@ Random start, CFO uniform +-50 Hz, 10 ppm.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -29,8 +29,8 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, hfchannel, modem
-from data2g.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
 
 # the short burst each band is measured with (one codeword)
 BURST = {"w": "ack-1f", "n10": "n10-ack-4f", "n4": "n4-ack-2f", "w48": "w48-qpsk-r1/2"}

@@ -1,11 +1,11 @@
-"""scripts/floor_code_study.py's kernels against the installed floor header (data2g.front)."""
+"""scripts/floor_code_study.py's kernels against the installed floor header (qrqdelta.front)."""
 
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from data2g import front
+from qrqdelta import front
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 import design_floor_header as old

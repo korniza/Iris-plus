@@ -11,9 +11,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5 DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
-export DATA2G_OUTCOME_GATE=data2g/codes_data/outcome_predictor_gate.npz:0.5:12
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
+export QRQDELTA_OUTCOME_GATE=qrqdelta/codes_data/outcome_predictor_gate.npz:0.5:12
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 J=${JOBS:-16}
 

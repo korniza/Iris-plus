@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5 DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-export DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
 C9=awgn:0,mpg:0,mpg:8,mpp:-4,mpp:0,mpp:8,mpd:-4,mpd:0,mpd:8
 C12=mpd:-6,mpp:-8,awgn:15,mpp:-6,mpg:8,mpg:0,mpp:0,mpd:20,mpg:15,mpp:15,mpp:-4,mpg:-4
 for c in 9 12; do

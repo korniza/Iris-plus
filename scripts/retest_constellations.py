@@ -10,7 +10,7 @@ can go through prune.py alongside the old ones.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -23,7 +23,7 @@ import torch
 
 torch.set_num_threads(4)
 
-from data2g.config import SubmodeSpec, clip_peak_db  # noqa: E402
+from qrqdelta.config import SubmodeSpec, clip_peak_db  # noqa: E402
 from thresholds import Sim, threshold  # noqa: E402
 
 BURST_FRAMES = 16

@@ -3,14 +3,14 @@ highest in noise and OFDM data (0.2 h of each band).
 
     python -m scripts.single_carrier_combine JOBS OUT.json
 """
-from data2g import threads
+from qrqdelta import threads
 threads.limit(1)
 import json, sys
 from multiprocessing import Pool
 import numpy as np
-from data2g import codes, config, front, hfchannel, modem
-from data2g import singlecarrier as sc
-from data2g.config import FS
+from qrqdelta import codes, config, front, hfchannel, modem
+from qrqdelta import singlecarrier as sc
+from qrqdelta.config import FS
 # 10% points, dB PEP, awgn mpg mpp mpd
 M = {"sc24-4-r1/12": (1, (-5.6, .4, -2.4, -2.4)), "sc24-4-r1/6": (2, (-2.8, 3.1, .4, .1)), "sc24-4-r1/4": (1, (-1.1, 4.8, 2.1, 1.8)),
      "sc24-4-r1/3": (1, (.2, 6.2, 3.8, 3.4)), "sc5-4-r1/5": (3, (-7, -1, -5, -4)), "sc5-4-r1/3": (3, (-6.6, .5, -4.2, -4.3))}

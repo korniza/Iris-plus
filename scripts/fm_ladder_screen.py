@@ -1,9 +1,9 @@
 """FM ladder screen (FM plan M4/M5): predict each candidate mode's 10% CNR
-from BICM BMI through the FM training channel (data2g.fmtorch, within 0.01
+from BICM BMI through the FM training channel (qrqdelta.fmtorch, within 0.01
 bit/cell of the full receiver), then propose a ladder per band.
 
-    DATA2G_PROFILE=fm python scripts/fm_ladder_screen.py bmi [--bursts 24] [--workers 8]
-    DATA2G_PROFILE=fm python scripts/fm_ladder_screen.py propose --knees runs/fm_ladder/<calib>.csv
+    QRQDELTA_PROFILE=fm python scripts/fm_ladder_screen.py bmi [--bursts 24] [--workers 8]
+    QRQDELTA_PROFILE=fm python scripts/fm_ladder_screen.py propose --knees runs/fm_ladder/<calib>.csv
 
 `bmi`: BMI per cell over a CNR grid for f55 on mic and flat radios and f108
 on flat, on static (146 MHz), flutter (440) and mobile-rural (146), for
@@ -65,15 +65,15 @@ def family(const: str) -> str:
 
 
 def bits_of(const: str) -> int:
-    from data2g import constellation
+    from qrqdelta import constellation
 
     return int(np.log2(len(constellation.load(const))))
 
 
 def register(name: str):
     """band:constellation:frames:k:headroom -> a registered SubmodeSpec (index 15)."""
-    from data2g import config
-    from data2g.config import SubmodeSpec
+    from qrqdelta import config
+    from qrqdelta.config import SubmodeSpec
 
     band, const, frames, k, hr = name.split(":")
     s = SubmodeSpec(15, name, "ldpc", const, int(frames), k=int(k), band=band, clip_headroom_db=float(hr))
@@ -89,8 +89,8 @@ def bmi_job(args):
     torch.set_num_threads(1)
     import fm_bmi_check as B
 
-    from data2g.config import SUBMODES
-    from data2g.fmtorch import FmBurstChannel
+    from qrqdelta.config import SUBMODES
+    from qrqdelta.fmtorch import FmBurstChannel
 
     base = next(s for s in SUBMODES.values() if s.band == band)
     from dataclasses import replace
@@ -111,10 +111,10 @@ def _bmi(spec, radio, cond, mhz, cnr, drive, bursts):
     """fm_bmi_check.torch_bmi with the carrier frequency (flutter at 440)."""
     import torch
 
-    from data2g import config, constellation, fmchannel
-    from data2g.channel_torch import bmi, llr
-    from data2g.config import DATA_SYMS_PER_FRAME
-    from data2g.fmtorch import FmBurstChannel
+    from qrqdelta import config, constellation, fmchannel
+    from qrqdelta.channel_torch import bmi, llr
+    from qrqdelta.config import DATA_SYMS_PER_FRAME
+    from qrqdelta.fmtorch import FmBurstChannel
 
     ch = FmBurstChannel(spec, N_F, radio, cond, drive_dev_hz=drive or 1000.0, carrier_mhz=mhz, dtype=torch.float64)
     pts = constellation.load(spec.constellation)
@@ -155,8 +155,8 @@ def run_bmi(a):
 
 def candidates(band: str, radio: str):
     """(name, const, rate) for every buildable (constellation, rate) on band."""
-    from data2g import ldpc
-    from data2g.config import BANDS, DATA_SYMS_PER_FRAME
+    from qrqdelta import ldpc
+    from qrqdelta.config import BANDS, DATA_SYMS_PER_FRAME
 
     cu = BANDS[band].nc * DATA_SYMS_PER_FRAME
     out = []
@@ -183,8 +183,8 @@ def candidates(band: str, radio: str):
 
 def bps(name: str) -> tuple[float, int]:
     """Payload bps at the most codewords a burst of at most BURST_S carries."""
-    from data2g import codes, modem
-    from data2g.config import max_codewords
+    from qrqdelta import codes, modem
+    from qrqdelta.config import max_codewords
 
     s = register(name)
     n = max(1, max(c for c in range(1, max_codewords(s.sync_band) + 1) if modem.burst_seconds(s, c) <= BURST_S)
@@ -217,7 +217,7 @@ def propose(a):
         return float(np.interp(cnr, [p[0] for p in pts], [p[1] for p in pts]))
 
     # the gap per family, from streamed knees of modes in it (static)
-    from data2g.config import SUBMODES
+    from qrqdelta.config import SUBMODES
 
     gaps = {}
     with open(a.knees or OUT / f"calib{SUFFIX}.csv") as fh:

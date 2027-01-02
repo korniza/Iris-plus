@@ -1,4 +1,4 @@
-// data2g.arq values <-> Python, shared by the arq bindings: bytes, mask
+// qrqdelta.arq values <-> Python, shared by the arq bindings: bytes, mask
 // ids, link.TxBurst, predictor measurement dicts, received bursts.
 #pragma once
 
@@ -8,7 +8,7 @@
 #include "arq/session.hpp"
 #include "convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 // bind_arq_link's adapters: a Python policy object, a random.Random, and a
 // Session whose stations see a test's build override.
@@ -49,7 +49,7 @@ inline MaskId mask_of(const py::handle& t) {
     return {s[0].cast<int>(), s[1].cast<int>(), s[2].cast<int>()};
 }
 
-inline py::object link_attr(const char* name) { return py::module_::import("data2g.arq.link").attr(name); }
+inline py::object link_attr(const char* name) { return py::module_::import("qrqdelta.arq.link").attr(name); }
 
 inline py::object burst_py(const TxBurstPtr& b) {
     if (!b) return py::none();
@@ -138,4 +138,4 @@ inline py::dict to_dict(const arq::Measured& m) {
     return d;
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

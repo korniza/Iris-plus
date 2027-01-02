@@ -7,9 +7,9 @@ import random
 
 import pytest
 
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import session as S
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import session as S
 
 from test_arq import MODES, FakeRx
 from conftest import cpm_rx
@@ -62,7 +62,7 @@ def run(seed, p_burst=0.0, p_cw=0.0, n_a=2000, n_b=800, die_at=None, horizon=300
     stats = {"mismatch": 0, "collisions": 0, "bursts": 0}
     air = []  # (start, end, sender) of every transmission
     events = []  # (time, kind, target, payload)
-    # as data2g.arq.engine: no poll (nothing built) while the other's burst is
+    # as qrqdelta.arq.engine: no poll (nothing built) while the other's burst is
     # on air or pending decode; a burst built earlier and deferred past it
     # could act on a stale ACK
     held = {id(a): set(), id(b): set()}
@@ -175,8 +175,8 @@ def test_own_cap_bounds_every_answer():
     """A BW500 station's answers to a wider CONNECT are 500 Hz: the refusal and
     the CONNECT_ACK, which says the cap. A caller's redial is answered by the
     station's own cap, not the one of the session it replaces."""
-    from data2g.arq import modes as M
-    from data2g.arq import policy as G
+    from qrqdelta.arq import modes as M
+    from qrqdelta.arq import policy as G
     from test_tx_const_env import FullRx
 
     def dial(cap, t, seed):
@@ -226,7 +226,7 @@ def test_connect_retries_in_the_robust_mode_and_is_answered_in_it():
     """A lost CONNECT is retried in ROBUST_CONNECT; the callee answers in
     the mode the CONNECT came in (MPP -4 dB: 9 of 12 loss-study sessions
     never connected when every try went in qpsk-r1/5)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class Good(G.GearShifter):  # recommends a real data mode, not the fallback's 4 B
         def recommend(self, station):
@@ -256,7 +256,7 @@ def test_connect_retries_end_in_the_fast_fading_robust_mode():
     (RRRWW), whose wider 50 Hz bins survive fast fading and extreme Doppler
     (hilat-d -16 dB: 0.82 vs 0.20; 60 Hz / 7 ms -12 dB: 0.97 vs 0.00).
     One mode on FM."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     g = G.GearShifter()
     want = [G.CONNECT[2], *G.ROBUST_CONNECTS]
@@ -296,7 +296,7 @@ def test_a_session_connected_in_the_robust_mode_starts_at_the_robust_floor(first
     as a good path (the first CONNECT lost to QRM, or to a callee that was
     scanning), both start at the bottom, as a session made by the first try
     does."""
-    from data2g.arq import link as L, policy as G
+    from qrqdelta.arq import link as L, policy as G
     from test_arq_policy import measured
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
@@ -347,7 +347,7 @@ def test_callee_follows_when_its_first_connect_ack_was_lost():
     follows the caller's first burst all the same: left at the bottom it
     answered in the OFDM fallback, which a caller at the robust floor on
     such a path does not read."""
-    from data2g.arq import link as L, policy as G
+    from qrqdelta.arq import link as L, policy as G
     from test_arq_policy import measured
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
@@ -385,7 +385,7 @@ def test_a_policy_with_no_opinion_starts_neither_side_robust():
     """link.Policy's defaults agree: weak_path() False and robust() False,
     so a policy that overrides neither starts both stations at the bottom
     (weak_path() True with robust() False started the caller alone)."""
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     p = Policy(random.Random(1))
     assert p.weak_path() is False and p.robust(p.connect_mode(2, 1)) is False
@@ -396,7 +396,7 @@ def test_robust_start_counts_any_retry_mode():
     ROBUST_FAST, say). A session made by such a later try starts at the
     robust floor as one made by the first retry does: its mode is a robust
     one and not the cap's connect mode, whichever try sent it."""
-    from data2g.arq import link as L, policy as G
+    from qrqdelta.arq import link as L, policy as G
 
     class LastTryFast(G.GearShifter):
         def connect_mode(self, cap, tries=0, *a, **kw):  # whatever more the interface passes (a last-try flag)
@@ -435,7 +435,7 @@ def test_robust_start_counts_any_retry_mode():
 def test_disconnect_drops_a_connect_not_yet_on_air(when):
     """DISCONNECT with no CONNECT on air ends the dial at the next poll, with
     nothing sent (#215: BPQ32 sends ABORT 30 s after its DISCONNECT)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     a.connect("K2XYZ", 2, 0.0)
@@ -452,7 +452,7 @@ def test_disconnect_drops_a_connect_not_yet_on_air(when):
 
 def test_disconnect_lets_the_connect_on_air_finish_then_stops():
     """The CONNECT on air has its reply window run, and no retry follows."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     a.connect("K2XYZ", 2, 0.0)
@@ -467,7 +467,7 @@ def test_disconnect_lets_the_connect_on_air_finish_then_stops():
 
 
 def test_a_callee_that_answers_a_given_up_dial_gets_the_disc_next():
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     b = S.Session("K2XYZ", G.GearShifter(), rng=random.Random(2))
@@ -489,7 +489,7 @@ def test_a_callee_that_answers_a_given_up_dial_gets_the_disc_next():
 def test_disconnect_with_a_refusal_queued_still_waits_for_the_answer():
     """A NAK to a third station in _out is not a CONNECT to drop: it goes,
     and the CONNECT on air keeps its reply window."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     b = S.Session("K2XYZ", G.GearShifter(), rng=random.Random(2))
@@ -513,7 +513,7 @@ def test_a_refusal_sent_leaves_the_reply_timer_alone():
     """A NAK BUSY sent while dialing is not the session's burst: its end
     arms nothing. on_tx_end knows it by identity, so the burst handed back
     must be the one poll gave (the native binding once rebuilt it)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     c = S.Session("N0CALL", G.GearShifter(), rng=random.Random(2))
@@ -623,7 +623,7 @@ def test_an_abort_sends_its_peer_one_disc():
     """#491: the DISC left by an ABORT closes the peer as if disconnected. It
     waits out a burst on air and, after one of mine, the start of the peer's
     reply; not sent with `tell` off, without a link, or once dropped."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     def pair():
         r = run(3, n_a=200, n_b=40, disc_at=1e9, horizon=40.0)
@@ -680,7 +680,7 @@ def test_chat_wakes_back_off():
 def test_short_write_coalesces(chat):
     """CHAT OFF: short writes to an idle caller hold its idle poll
     COALESCE_S for more; a full burst's worth, or CHAT ON, sends at once."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class Good(G.GearShifter):  # recommends a real data mode, not the fallback's 4 B
         def recommend(self, station):
@@ -715,7 +715,7 @@ def test_short_write_coalesces(chat):
 def _idle_link(hint=1):
     """A connected pair, the caller idling: -> (caller, callee, now, step). step(src, dst, t)
     sends src's next burst (1 s on air, heard 0.5 s after) and returns the time dst heard it."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class Good(G.GearShifter):  # recommends a real data mode, not the fallback's 4 B
         def recommend(self, station):
@@ -903,7 +903,7 @@ def test_a_connect_without_a_usable_caller_is_dropped(caller):
     """A CONNECT whose caller is empty or has a space in it is malformed: the
     host's CONNECTED line can't carry it (an empty one raised out of the
     host, after the session stage's own handler)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session(caller, G.GearShifter(), rng=random.Random(1))
     b = S.Session("K2XYZ", G.GearShifter(), rng=random.Random(2))
@@ -921,12 +921,12 @@ def test_compact_connect_over_the_cpm_modem():
     in it."""
     import numpy as np
 
-    from data2g import cpm
-    from data2g.arq import frames as F
-    from data2g.arq import phy as PHY
-    from data2g.arq import link as L
-    from data2g.arq import policy as G
-    from data2g.arq.modes import MODES as REAL
+    from qrqdelta import cpm
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq import link as L
+    from qrqdelta.arq import policy as G
+    from qrqdelta.arq.modes import MODES as REAL
 
     a = S.Session("VE3/W1AW-1", G.GearShifter(), rng=random.Random(1), t_turn=2.5)
     b = S.Session("K2XYZ", G.GearShifter(), rng=random.Random(2))
@@ -953,7 +953,7 @@ def test_compact_connect_over_the_cpm_modem():
 
 
 def test_compact_connect_round_trip():
-    from data2g.arq import frames as F
+    from qrqdelta.arq import frames as F
 
     c = F.Connect(S.VERSION, "W1AW", "K2XYZ/P", 0xBEEF, 2, 63, F.CAP_NODS | 0x4200, 0x05)
     p = c.pack()
@@ -1163,7 +1163,7 @@ def _robust_connected(cap, fast=False):
     retry is answered: it starts at the robust floor, nothing measured (a
     weak path). `fast`: the policy reads fast fading, its session's robust
     mode ROBUST_FAST (FakeRx measures no spread)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     class P(G.GearShifter):
         def robust_mode(self):
@@ -1190,7 +1190,7 @@ def _robust_connected(cap, fast=False):
 def _exchange(a, b, t, disc_by, after, drop_disc=0, horizon=900.0):
     """Every burst delivered but the first `drop_disc` DISCs; `disc_by`'s host
     disconnects after `after` bursts. -> [(who, mode, state after poll)]."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     pol, log, dropped, who, asked = G.GearShifter(), [], 0, {"a": a, "b": b}, False
     while t < horizon:
@@ -1226,7 +1226,7 @@ def test_a_session_at_the_robust_floor_disconnects_in_its_robust_mode(cap, by, a
     first DISC goes in that mode, not the cap's connect mode (which a weak
     path does not carry: a 5.2 s timeout before the robust retry, E9), and
     the DISC_ACK answers in it."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a, b, t = _robust_connected(cap)
     log = _exchange(a, b, t, by, after)
@@ -1243,11 +1243,11 @@ def test_every_try_of_a_robust_disc_keeps_its_mode():
     """An unanswered DISC is retried in its own mode: ROBUST_FAST, if the
     session runs in it, is not dropped for the retries' connect_mode
     (ROBUST_CONNECT, whose 25 Hz tones decode nothing on fast fading)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     if G.ROBUST_FAST == G.ROBUST_CONNECT:
         pytest.skip("one robust mode on this profile")
-    from data2g import front
+    from qrqdelta import front
 
     drop = 1 if front.ENABLED else 2  # (two tries fit DISC_BUDGET_S behind the front: the second answered)
     a, b, t = _robust_connected(2, fast=True)
@@ -1261,7 +1261,7 @@ def test_every_try_of_a_robust_disc_keeps_its_mode():
 def test_a_session_on_a_good_path_still_disconnects_in_the_connect_mode():
     """A session made by the first CONNECT, its bursts not robust: the DISC
     goes in the cap's connect mode as before, the retries robust."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))
     b = S.Session("K2XYZ", G.GearShifter(), rng=random.Random(2))
@@ -1293,7 +1293,7 @@ def test_a_first_turn_disc_follows_the_robust_start_not_the_connect_frames(ack, 
     the retry was on air (its DISC follows the CONNECT_ACK at once). (A
     caller's host disconnecting at CONNECTED still sends the link burst
     queued at connect first.)"""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
     from test_arq_policy import measured
 
     a = S.Session("W1AW", G.GearShifter(), rng=random.Random(1))

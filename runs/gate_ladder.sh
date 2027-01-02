@@ -8,7 +8,7 @@ HERE=$(cd "$(dirname "$0")/.." && pwd)
 BASE=${BASE:-$HERE/../gate-base}
 PY=${PY:-python}  # the project's venv python (a worktree has no .venv of its own)
 JOBS=${JOBS:-2}  # pool workers per tree; both trees run at once
-MODES=$(cd "$HERE" && "$PY" -c "from data2g.arq.modes import MODES; print(' '.join(m for m in MODES if not m.startswith('fsk')))")
+MODES=$(cd "$HERE" && "$PY" -c "from qrqdelta.arq.modes import MODES; print(' '.join(m for m in MODES if not m.startswith('fsk')))")
 run() {  # tree out
     (cd "$1" && "$PY" tools/with_native.py --dd-budget inf scripts/ladder_study.py \
         --fail 0.1 --jobs "$JOBS" --seed 0 --start "$HERE/runs/ladder_dd_10pct.csv" --modes $MODES --out "$2")

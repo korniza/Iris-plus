@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material
 import QtQuick.Layouts
-import Data2G
+import QRQ-Delta
 
 // Two screens behind a bottom tab bar: the modem (waterfall, level, start and
 // stop, activity log) and its settings (callsign, audio, rig).

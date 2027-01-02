@@ -1,10 +1,10 @@
-// data2g.audio's filters over native/core/audio/filters.hpp: Decimator,
+// qrqdelta.audio's filters over native/core/audio/filters.hpp: Decimator,
 // Interpolator and Blanker, each a callable keeping its state across blocks
 // (tests/native_subs/audio.py substitutes them).
 #include "audio/filters.hpp"
 #include "convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_audio(py::module_& m) {
     auto a = m.def_submodule("audio");
@@ -25,4 +25,4 @@ void bind_audio(py::module_& m) {
         .def_readwrite("n_blanked", &audio::Blanker::n_blanked);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

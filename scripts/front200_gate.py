@@ -79,7 +79,7 @@ passing setting on its own reads was tot>32 (one grid step, within noise),
 so #508's rule stands: lf > 10 * 24 / 16, then lf + lh > 34.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -91,9 +91,9 @@ from pathlib import Path
 
 import numpy as np
 
-import data2g
-from data2g import cpm, front, hfchannel, interference
-from data2g.config import FS
+import qrqdelta
+from qrqdelta import cpm, front, hfchannel, interference
+from qrqdelta.config import FS
 from scripts import front_floor as F
 
 G = F.front_grid(16, 25.0)  # the floor grid's tones (f0 1300 Hz, as c16r25)
@@ -373,7 +373,7 @@ def main():
     ap.add_argument("--held", default=None, help="report: prefix of held-out false reads (--i0) to check settings on")
     ap.add_argument("--out", required=True, help="prefix: <out>_<arm>_false.csv, <out>_<arm>_detect.csv")
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
     if a.kinds == ["report"]:
         report(a.out, a.arms, a.channels, a.held)
         return

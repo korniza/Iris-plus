@@ -8,11 +8,11 @@
 #include "arq/frames.hpp"
 #include "codes/codes.hpp"
 
-namespace data2g::kisslink {
+namespace qrqdelta::kisslink {
 
 namespace {
 
-constexpr const char* LOG = "data2g.kiss";
+constexpr const char* LOG = "qrqdelta.kiss";
 
 std::string call_of(const std::uint8_t* b) {
     std::string call;
@@ -903,4 +903,4 @@ void KissLink::learn(const Bytes& rep, const std::vector<Frame>& frames, const a
         if (me.count(be16(&rep[j]))) p->report = {{rep[j + 2], now}};
 }
 
-}  // namespace data2g::kisslink
+}  // namespace qrqdelta::kisslink

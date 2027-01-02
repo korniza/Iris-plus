@@ -12,16 +12,16 @@ import random
 import numpy as np
 import pytest
 
-from data2g import codes, config, constellation, cpm, kisslink, modem, receiver
-from data2g.arq import burst as B
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import modes as M
-from data2g.arq import phy as PHY
-from data2g.arq import session as S
-from data2g.config import BANDS, FS, PROFILE, SUBMODES
-from data2g.waveform import ofdm
-from data2g.waveform.dsp import tx_condition
+from qrqdelta import codes, config, constellation, cpm, kisslink, modem, receiver
+from qrqdelta.arq import burst as B
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import modes as M
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import session as S
+from qrqdelta.config import BANDS, FS, PROFILE, SUBMODES
+from qrqdelta.waveform import ofdm
+from qrqdelta.waveform.dsp import tx_condition
 
 from test_arq import RandomPolicy
 from test_nod import FullRx

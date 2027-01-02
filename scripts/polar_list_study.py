@@ -8,7 +8,7 @@ codeword, and false accepts (a CRC16 match on noise: about L / 65536).
     uv run --no-sync python scripts/polar_list_study.py --out runs/polar_list.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -21,11 +21,11 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, hfchannel
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES, ctl_spec
-from data2g.config import FS
-from data2g.receiver import receive_any
+from qrqdelta import codes, hfchannel
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES, ctl_spec
+from qrqdelta.config import FS
+from qrqdelta.receiver import receive_any
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402
@@ -46,7 +46,7 @@ def _decoder(spec, device):
         return _ldpc(spec, device)
     key = (spec, device, _L[0])
     if key not in _decoders:
-        from data2g import decoders_torch, polar
+        from qrqdelta import decoders_torch, polar
 
         code = codes.polar_code(spec)
         _decoders[key] = (polar.SCLDecoder(code, _L[0]) if device is None

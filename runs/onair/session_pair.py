@@ -1,5 +1,5 @@
 """runs/onair/session_pair.py CALLER_PORT CALLER_CALL CALLEE_PORT CALLEE_CALL [BYTES] [BW] [LIMIT_S]: an ARQ
-session between two data2g-hosts (VARA-style command port P, data port P+1): the callee listens, the
+session between two qrq-delta-hosts (VARA-style command port P, data port P+1): the callee listens, the
 caller connects and sends BYTES random bytes (default 30000) on its data port; prints every command line
 both sides emit, and the time from CONNECTED to the callee holding every byte, then disconnects."""
 import os

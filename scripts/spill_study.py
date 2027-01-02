@@ -1,7 +1,7 @@
 """CPM soft values on fast fading (2026-11-23): candidates for cpm.tone_metric's
 Doppler-spill handling, judged on fixed bursts (control + one data codeword;
 c32_rate_study's channel: CFO +-50 Hz, 10 ppm, random lead, PEP-referenced
-SNR as DATA2G_PEP_REF_DB=5 cells).
+SNR as QRQDELTA_PEP_REF_DB=5 cells).
 
 Every trial is received once by the shipped receiver (its locks untouched),
 and each arm remakes the soft values from that result's energies and bins,
@@ -16,9 +16,9 @@ the same lock, fades and noise.
 
 import os
 
-os.environ.setdefault("DATA2G_CPM_R23", "1")  # fsk32r62-r2/3 offered: not a mode by default
+os.environ.setdefault("QRQDELTA_CPM_R23", "1")  # fsk32r62-r2/3 offered: not a mode by default
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -31,12 +31,12 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, hfchannel  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.modes import MODES, ctl_spec  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import receive_any  # noqa: E402
-from data2g.waveform import dsp  # noqa: E402
+from qrqdelta import codes, cpm, hfchannel  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.modes import MODES, ctl_spec  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import receive_any  # noqa: E402
+from qrqdelta.waveform import dsp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402
@@ -215,7 +215,7 @@ ARMS = {
     "leak2n.5": with_n0(leak(2), 0.5), "w0.5n": with_n0(weighted(dict(data=0.5)), 1.0),
 }
 def shipped_leak(uses, ctl_sq=0.15):
-    """cpm.leak_metric as cpm.tone_metric makes it under DATA2G_CPM_LEAK=`uses` (the port of leak(1, k=0.5))."""
+    """cpm.leak_metric as cpm.tone_metric makes it under QRQDELTA_CPM_LEAK=`uses` (the port of leak(1, k=0.5))."""
     def f(g, E, use="lock"):
         old = cpm.LEAK
         cpm.LEAK = frozenset(uses)

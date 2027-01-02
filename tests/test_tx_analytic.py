@@ -3,8 +3,8 @@
 import numpy as np
 from scipy import signal
 
-from data2g import config
-from data2g.waveform import dsp
+from qrqdelta import config
+from qrqdelta.waveform import dsp
 
 
 def _tx_like(n: int, seed: int = 1) -> np.ndarray:

@@ -12,7 +12,7 @@
 #include <cstring>
 #include <mutex>
 
-#ifdef DATA2G_HAVE_QTDBUS
+#ifdef QRQDELTA_HAVE_QTDBUS
 #include <QDBusConnection>
 #include <QDBusError>
 #include <QDBusInterface>
@@ -21,7 +21,7 @@
 #endif
 #endif
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 #if defined(__linux__)
 namespace {
@@ -38,7 +38,7 @@ void limit_rttime() {
     setrlimit(RLIMIT_RTTIME, &rl);  // lowering a hard limit is allowed
 }
 
-#ifdef DATA2G_HAVE_QTDBUS
+#ifdef QRQDELTA_HAVE_QTDBUS
 // One RealtimeKit exchange at a time. Every blocking call writes QDBusConnectionPrivate::lastError on the shared
 // system bus connection without a lock (Qt 6.12's sendWithReply), so concurrent refusals corrupt the heap (#604).
 std::mutex rtkit_mu;
@@ -52,7 +52,7 @@ RealtimeResult request_realtime(int priority) {
     sp.sched_priority = priority;
     const int direct_error = pthread_setschedparam(pthread_self(), SCHED_FIFO | SCHED_RESET_ON_FORK, &sp);  // an errno value
     if (direct_error == 0) return {true, "SCHED_FIFO " + std::to_string(priority)};
-#ifdef DATA2G_HAVE_QTDBUS
+#ifdef QRQDELTA_HAVE_QTDBUS
     std::lock_guard lock(rtkit_mu);
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) return {false, "no system bus for RealtimeKit (direct: " + std::string(std::strerror(direct_error)) + ")"};
@@ -73,7 +73,7 @@ RealtimeResult request_high_priority(int nice) {
     const auto tid = static_cast<id_t>(syscall(SYS_gettid));
     if (setpriority(PRIO_PROCESS, tid, nice) == 0) return {true, "nice " + std::to_string(nice)};
     const int direct_error = errno;
-#ifdef DATA2G_HAVE_QTDBUS
+#ifdef QRQDELTA_HAVE_QTDBUS
     std::lock_guard lock(rtkit_mu);
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) return {false, "no system bus for RealtimeKit (direct: " + std::string(std::strerror(direct_error)) + ")"};
@@ -97,4 +97,4 @@ RealtimeResult request_high_priority(int) { return {false, "thread priorities ar
 
 #endif
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

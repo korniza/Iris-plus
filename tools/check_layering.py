@@ -2,7 +2,7 @@
 
 - core/ includes no Qt and no <jni.h>, except under core/*/qt/ and
   core/*/android/ (device backends, split at the device boundary).
-- Qt Widgets only under gui/ (data2g-gui); app/ (the station runtime both
+- Qt Widgets only under gui/ (qrq-delta-hf-gui); app/ (the station runtime both
   apps share) and apps/ stay Core/Network, so a mobile front end can reuse
   them. Widgets headers are known by the QtWidgets/ prefix or by name.
 - generated files are only written by tools/gen_native_tables.py: each

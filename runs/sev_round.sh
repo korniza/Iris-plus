@@ -5,7 +5,7 @@
 # installed model (cohc4, runs/sev/shipped_cohc4.npz), env runs/sev_env.sh
 # (as runs/cohm/cohm_round.sh). Then twelve outcome-trained CNPs (--labels,
 # seeds 1-12) on the cohm sets + the severe set, ensembled (sevle12), for
-# routing at high spread_est (DATA2G_OUTCOME_FAST). Output in the main
+# routing at high spread_est (QRQDELTA_OUTCOME_FAST). Output in the main
 # checkout's runs/sev.   runs/sev_round.sh [data|members|all]
 set -euo pipefail
 T=$(cd "$(dirname "$0")/.." && pwd)

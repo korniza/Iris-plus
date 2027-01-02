@@ -8,17 +8,17 @@
 # that would mean teaching install() rules to deploy Qt, for containers that
 # are three lines of hdiutil, appimagetool and makensis.
 #
-# Stages data2g-host (required), and data2g-gui, data2g-web, data2g-monitor
-# and data2g-audio-check when they were built. Layout:
-#   Windows  dist/data2g/*.exe, flat, windeployqt beside them
-#   macOS    dist/Data2G.app: the GUI bundle, or a bundle made here around
-#            data2g-host when there is no GUI; other tools in Contents/MacOS
-#   Linux    dist/data2g/{bin,lib,plugins,share} and a `data2g` launcher
+# Stages qrq-delta-hf-host (required), and qrq-delta-hf-gui, qrq-delta-hf-web, qrq-delta-monitor
+# and qrq-delta-audio-check when they were built. Layout:
+#   Windows  dist/qrq-delta-hf/*.exe, flat, windeployqt beside them
+#   macOS    dist/QRQ-Delta-HF.app: the GUI bundle, or a bundle made here around
+#            qrq-delta-hf-host when there is no GUI; other tools in Contents/MacOS
+#   Linux    dist/qrq-delta-hf/{bin,lib,plugins,share} and a `qrq-delta-hf` launcher
 #
-# With fm-build-dir (a -DDATA2G_PROFILE=fm build), the FM profile's programs
+# With fm-build-dir (a -DQRQDELTA_PROFILE=fm build), the FM profile's programs
 # too, beside HF's: qrq-delta-host, qrq-delta, qrq-delta-web. Windows: in
 # the same folder; macOS: a second bundle, "QRQ-Delta.app"; Linux: in the same
-# bin/, run as `data2g fm [host|web] ...` or the `qrq-delta` launcher, with a
+# bin/, run as `qrq-delta-hf fm [host|web] ...` or the `qrq-delta` launcher, with a
 # "QRQ-Delta" desktop entry.
 
 set -euo pipefail
@@ -33,25 +33,25 @@ PKG="$ROOT/native/packaging"
 
 # Pinned dependency locations, read back from the configure, not guessed.
 cache_value() { sed -n "s|^$1:[A-Z]*=||p" "$BUILD_DIR/CMakeCache.txt" | head -1; }
-HAMLIB_RUNTIME_DIR="$(cache_value DATA2G_HAMLIB_RUNTIME_DIR || true)"
+HAMLIB_RUNTIME_DIR="$(cache_value QRQDELTA_HAMLIB_RUNTIME_DIR || true)"
 
-# Which executables exist. data2g-host is the product; refuse without it.
-# On macOS the GUI is a bundle (MACOSX_BUNDLE): data2g-gui.app, a directory,
-# with no data2g-gui file beside it. Testing only for the file packaged the
-# host as Data2G.app in v0.1.0.
+# Which executables exist. qrq-delta-hf-host is the product; refuse without it.
+# On macOS the GUI is a bundle (MACOSX_BUNDLE): qrq-delta-hf-gui.app, a directory,
+# with no qrq-delta-hf-gui file beside it. Testing only for the file packaged the
+# host as QRQ-Delta-HF.app in v0.1.0.
 exe_suffix=""
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) exe_suffix=.exe ;; esac
 built() { [ -f "$BUILD_DIR/$1$exe_suffix" ] || [ -d "$BUILD_DIR/$1.app" ]; }
 apps=()
-for a in data2g-host data2g-gui data2g-web data2g-monitor data2g-audio-check; do
+for a in qrq-delta-hf-host qrq-delta-hf-gui qrq-delta-hf-web qrq-delta-monitor qrq-delta-audio-check; do
     built "$a" && apps+=("$a")
 done
-if [ ! -f "$BUILD_DIR/data2g-host$exe_suffix" ]; then
-    echo "package_app: $BUILD_DIR/data2g-host$exe_suffix was not built" >&2
+if [ ! -f "$BUILD_DIR/qrq-delta-hf-host$exe_suffix" ]; then
+    echo "package_app: $BUILD_DIR/qrq-delta-hf-host$exe_suffix was not built" >&2
     exit 1
 fi
-main=data2g-host
-built data2g-gui && main=data2g-gui
+main=qrq-delta-hf-host
+built qrq-delta-hf-gui && main=qrq-delta-hf-gui
 echo "package_app: staging ${apps[*]} (main: $main)"
 # The FM profile's: host, GUI and web, all required (one package holds both profiles).
 fm_apps=()
@@ -73,11 +73,11 @@ mkdir -p "$STAGE_DIR"
 case "$(uname -s)" in
 # ---------------------------------------------------------------- Windows
 MINGW*|MSYS*|CYGWIN*)
-    app="$STAGE_DIR/data2g"
+    app="$STAGE_DIR/qrq-delta-hf"
     mkdir -p "$app"
     # Its logs then go beside the program (native/app/log_dir.cpp). The installer
     # and the AppImage leave it out.
-    touch "$app/data2g-portable"
+    touch "$app/qrq-delta-hf-portable"
     for a in "${apps[@]}"; do cp "$BUILD_DIR/$a.exe" "$app/"; done
     for a in ${fm_apps[@]+"${fm_apps[@]}"}; do cp "$FM_DIR/$a.exe" "$app/"; done
     # Ours first, so windeployqt sees complete executables.
@@ -91,7 +91,7 @@ MINGW*|MSYS*|CYGWIN*)
     # System32's MSVCP140 14.32 and crashed in std::mutex::lock: binaries from
     # MSVC 14.40+ need a runtime at least that new. VCToolsRedistDir comes
     # from the MSVC environment (vcvars, ilammy/msvc-dev-cmd in CI).
-    if grep -aqi 'msvcp140\.dll' "$app/data2g-host.exe"; then
+    if grep -aqi 'msvcp140\.dll' "$app/qrq-delta-hf-host.exe"; then
         [ -n "${VCToolsRedistDir:-}" ] || { echo "package_app: VCToolsRedistDir unset; run from an MSVC developer environment" >&2; exit 1; }
         crt=("$(cygpath -u "$VCToolsRedistDir")"/x64/Microsoft.VC*.CRT)
         [ -d "${crt[0]}" ] || { echo "package_app: no MSVC runtime under $VCToolsRedistDir/x64" >&2; exit 1; }
@@ -102,23 +102,23 @@ MINGW*|MSYS*|CYGWIN*)
 
 # ------------------------------------------------------------------ macOS
 Darwin)
-    app="$STAGE_DIR/Data2G.app"
-    if [ "$main" = data2g-gui ] && [ -d "$BUILD_DIR/data2g-gui.app" ]; then
-        cp -R "$BUILD_DIR/data2g-gui.app" "$app"
+    app="$STAGE_DIR/QRQ-Delta-HF.app"
+    if [ "$main" = qrq-delta-hf-gui ] && [ -d "$BUILD_DIR/qrq-delta-hf-gui.app" ]; then
+        cp -R "$BUILD_DIR/qrq-delta-hf-gui.app" "$app"
     else
         # No GUI bundle: make one around the host, so macdeployqt (which only
         # takes bundles) can deploy Qt and the result can be signed.
         mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
         cp "$BUILD_DIR/$main" "$app/Contents/MacOS/"
-        cp "$PKG/data2g.icns" "$app/Contents/Resources/"
-        version="$(sed -n 's/^set(DATA2G_VERSION "\([^"]*\)").*/\1/p' "$ROOT/native/CMakeLists.txt")"
+        cp "$PKG/qrq-delta.icns" "$app/Contents/Resources/"
+        version="$(sed -n 's/^set(QRQDELTA_VERSION "\([^"]*\)").*/\1/p' "$ROOT/native/CMakeLists.txt")"
         version="${version%%-*}"  # Apple's bundle versions are numbers only
         sed -e "s|@MACOSX_BUNDLE_EXECUTABLE_NAME@|$main|" \
-            -e "s|@MACOSX_BUNDLE_GUI_IDENTIFIER@|org.cleverdomain.data2g|" \
-            -e "s|@MACOSX_BUNDLE_BUNDLE_NAME@|Data2G|" \
+            -e "s|@MACOSX_BUNDLE_GUI_IDENTIFIER@|io.github.korniza.qrqdelta.hf|" \
+            -e "s|@MACOSX_BUNDLE_BUNDLE_NAME@|QRQ-Delta HF|" \
             -e "s|@MACOSX_BUNDLE_SHORT_VERSION_STRING@|$version|" \
             -e "s|@MACOSX_BUNDLE_BUNDLE_VERSION@|$version|" \
-            -e "s|@MACOSX_BUNDLE_ICON_FILE@|data2g.icns|" \
+            -e "s|@MACOSX_BUNDLE_ICON_FILE@|qrq-delta.icns|" \
             -e "s|@CMAKE_OSX_DEPLOYMENT_TARGET@|$(cache_value CMAKE_OSX_DEPLOYMENT_TARGET || true)|" \
             "$ROOT/native/cmake/MacOSXBundleInfo.plist.in" > "$app/Contents/Info.plist"
     fi
@@ -159,31 +159,31 @@ Darwin)
 
 # ------------------------------------------------------------------ Linux
 *)
-    app="$STAGE_DIR/data2g"
+    app="$STAGE_DIR/qrq-delta-hf"
     mkdir -p "$app/bin" "$app/lib" "$app/plugins" "$app/share/applications" "$app/share/metainfo"
     # As on Windows: a portable copy.
-    touch "$app/data2g-portable"
-    cp "$PKG/org.cleverdomain.data2g.desktop" "$app/share/applications/"
-    cp "$PKG/org.cleverdomain.data2g.metainfo.xml" "$app/share/metainfo/"
-    for png in "$PKG"/icons/data2g-*.png; do
+    touch "$app/qrq-delta-hf-portable"
+    cp "$PKG/io.github.korniza.qrqdelta.hf.desktop" "$app/share/applications/"
+    cp "$PKG/io.github.korniza.qrqdelta.hf.metainfo.xml" "$app/share/metainfo/"
+    for png in "$PKG"/icons/qrq-delta-*.png; do
         size="${png##*-}"; size="${size%.png}"
         mkdir -p "$app/share/icons/hicolor/${size}x${size}/apps"
-        cp "$png" "$app/share/icons/hicolor/${size}x${size}/apps/org.cleverdomain.data2g.png"
+        cp "$png" "$app/share/icons/hicolor/${size}x${size}/apps/io.github.korniza.qrqdelta.hf.png"
     done
     mkdir -p "$app/share/icons/hicolor/scalable/apps"
-    cp "$PKG/data2g.svg" "$app/share/icons/hicolor/scalable/apps/org.cleverdomain.data2g.svg"
+    cp "$PKG/qrq-delta.svg" "$app/share/icons/hicolor/scalable/apps/io.github.korniza.qrqdelta.hf.svg"
 
     for a in "${apps[@]}"; do cp "$BUILD_DIR/$a" "$app/bin/"; done
     for a in ${fm_apps[@]+"${fm_apps[@]}"}; do cp "$FM_DIR/$a" "$app/bin/"; done
     if [ -n "$FM_DIR" ]; then
         # "QRQ-Delta": its own desktop entry, through the qrq-delta launcher below.
-        sed -e 's/^Name=Data2G$/Name=QRQ-Delta/' \
+        sed -e 's/^Name=QRQ-Delta HF$/Name=QRQ-Delta/' \
             -e 's|^GenericName=.*|GenericName=VHF/UHF FM Data Modem|' \
             -e 's|^Comment=.*|Comment=Data modem for VHF/UHF FM radios (VARA-compatible host ports, KISS)|' \
-            -e 's/^Exec=data2g$/Exec=qrq-delta/' \
-            -e 's/^StartupWMClass=data2g-gui$/StartupWMClass=qrq-delta/' \
+            -e 's/^Exec=qrq-delta-hf$/Exec=qrq-delta/' \
+            -e 's/^StartupWMClass=qrq-delta-hf-gui$/StartupWMClass=qrq-delta/' \
             -e 's/^Keywords=.*/Keywords=modem;ham;amateur;radio;FM;VHF;UHF;VARA;KISS;Winlink;/' \
-            "$PKG/org.cleverdomain.data2g.desktop" > "$app/share/applications/io.github.korniza.qrqdelta.desktop"
+            "$PKG/io.github.korniza.qrqdelta.hf.desktop" > "$app/share/applications/io.github.korniza.qrqdelta.desktop"
     fi
     if [ -n "$HAMLIB_RUNTIME_DIR" ]; then cp -P "$HAMLIB_RUNTIME_DIR"/libhamlib.so* "$app/lib/"; fi
 
@@ -215,14 +215,14 @@ Darwin)
     # plugins. Copying the GUI set unconditionally would ship xcb for a
     # headless binary, so it is chosen by what was built.
     kinds="multimedia tls"
-    if [ "$main" = data2g-gui ]; then
+    if [ "$main" = qrq-delta-hf-gui ]; then
         kinds="$kinds platforms xcbglintegrations imageformats styles iconengines platformthemes
                wayland-shell-integration wayland-decoration-client wayland-graphics-integration-client"
     fi
     for kind in $kinds; do
         if [ -d "$plugins/$kind" ]; then cp -R "$plugins/$kind" "$app/plugins/"; fi
     done
-    if [ "$main" = data2g-gui ] && [ ! -d "$app/plugins/platforms" ]; then
+    if [ "$main" = qrq-delta-hf-gui ] && [ ! -d "$app/plugins/platforms" ]; then
         echo "package_app: no Qt platform plugin found (looked in '${plugins:-nowhere}')" >&2
         exit 1
     fi
@@ -285,21 +285,21 @@ Darwin)
     [ "$fatal" -eq 0 ] || exit 1
 
     # The launcher: points the loader and Qt at the bundled copies. Runs the
-    # GUI when there is one, the host otherwise; `data2g host ARGS` and
-    # `data2g web ARGS` always run the host or the web station (the
-    # AppImage's ways in for headless use). `data2g fm ...` the same for the
-    # FM profile's programs (qrq-delta*), also as the `qrq-delta` launcher.
-    cat > "$app/data2g" <<'LAUNCH'
+    # GUI when there is one, the host otherwise; `qrq-delta-hf host ARGS` and
+    # `qrq-delta-hf web ARGS` always run the host or the web station (the
+    # AppImage's ways in for headless use). `qrq-delta-hf fm ...` the same for the
+    # FM profile's programs (qrq-delta, qrq-delta-host, qrq-delta-web), also as the `qrq-delta` launcher.
+    cat > "$app/qrq-delta-hf" <<'LAUNCH'
 #!/bin/sh
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export LD_LIBRARY_PATH="$here/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export QT_PLUGIN_PATH="$here/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"
-gui=data2g-gui host=data2g-host web=data2g-web
+gui=qrq-delta-hf-gui host=qrq-delta-hf-host web=qrq-delta-hf-web
 if [ "${1:-}" = fm ]; then
     shift
     gui=qrq-delta host=qrq-delta-host web=qrq-delta-web
     if [ ! -x "$here/bin/qrq-delta-host" ]; then
-        echo "data2g: this build has no FM profile" >&2
+        echo "qrq-delta-hf: this build has no FM profile" >&2
         exit 1
     fi
 fi
@@ -310,7 +310,7 @@ fi
 if [ "${1:-}" = web ]; then
     shift
     if [ ! -x "$here/bin/$web" ]; then
-        echo "data2g: this build has no $web" >&2
+        echo "qrq-delta-hf: this build has no $web" >&2
         exit 1
     fi
     exec "$here/bin/$web" "$@"
@@ -325,11 +325,11 @@ if [ -x "$here/bin/$gui" ]; then
 fi
 exec "$here/bin/$host" "$@"
 LAUNCH
-    chmod +x "$app/data2g"
+    chmod +x "$app/qrq-delta-hf"
     if [ -n "$FM_DIR" ]; then
         cat > "$app/qrq-delta" <<'LAUNCH'
 #!/bin/sh
-exec "$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/data2g" fm "$@"
+exec "$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/qrq-delta-hf" fm "$@"
 LAUNCH
         chmod +x "$app/qrq-delta"
     fi

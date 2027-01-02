@@ -6,7 +6,7 @@
 - gray QAM at each rung's knee (the learned sets' gain over it).
 In bits per cell; at these knees about 0.3-0.7 bit per dB.
 
-    DATA2G_PROFILE=fm FM_TX=1 python scripts/fm_const_cross.py
+    QRQDELTA_PROFILE=fm FM_TX=1 python scripts/fm_const_cross.py
 """
 
 import sys

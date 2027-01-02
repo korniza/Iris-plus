@@ -15,11 +15,11 @@ Nothing is salvaged: the sessions run as master does. Per discarded burst:
 Truth comes from the sender's burst, so every count is an upper bound on
 what a receiver could verify. Run the Station in Python (the audit reads it):
 
-    DATA2G_PEP_REF_DB=5 python tools/with_native.py --skip arq --dd-budget inf \\
+    QRQDELTA_PEP_REF_DB=5 python tools/with_native.py --skip arq --dd-budget inf \\
         scripts/salvage_yield.py --out runs/salvage_yield.jsonl --policy shift+cpm
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -32,11 +32,11 @@ from collections import defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
-from data2g import codes
-from data2g.arq import frames as F
-from data2g.arq import link as LK
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES
+from qrqdelta import codes
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as LK
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -288,7 +288,7 @@ def main():
     ap.add_argument("--callee-sends", action="store_true", help="the callee sends the bulk data (default the caller)")
     a = ap.parse_args()
     if G.PEP_REF_DB is None:
-        ap.error("DATA2G_PEP_REF_DB is unset: set it (5: noise against each burst's peak)")
+        ap.error("QRQDELTA_PEP_REF_DB is unset: set it (5: noise against each burst's peak)")
     if LK.Station.handle is not _handle:
         ap.error("link.Station is substituted: run tools/with_native.py with --skip arq")
     cells = [(f[0], float(f[1])) for f in (x.split(":") for x in a.cells.split(","))] if a.cells else CELLS

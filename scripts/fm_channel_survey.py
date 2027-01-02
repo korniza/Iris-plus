@@ -25,8 +25,8 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, fmchannel as F, modem
-from data2g.config import FS, SUBMODES
+from qrqdelta import codes, fmchannel as F, modem
+from qrqdelta.config import FS, SUBMODES
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "runs" / "fm_survey"

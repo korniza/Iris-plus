@@ -2,12 +2,12 @@
 with #401's detector or the fragile one before it (coherent score alone, THR
 37.0), so the hold is judged where nods are lost too.
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.nod_hold_study --hold on --detector fragile -- --out x.csv ...
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.nod_hold_study --hold on --detector fragile -- --out x.csv ...
 
 Everything after `--` goes to loss_study. Pool workers fork after the patch.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -16,7 +16,7 @@ import sys  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g.arq import link, nod  # noqa: E402
+from qrqdelta.arq import link, nod  # noqa: E402
 from scripts import loss_study  # noqa: E402
 
 

@@ -6,7 +6,7 @@
 set -euo pipefail
 R=$1 FROM=$2 INIT=$3 NEW=$4
 PY=/home/andrew/code/Data2G/.venv/bin/python; O=runs/sc_outcome; A=/home/andrew/code/Data2G/runs
-export DATA2G_SINGLE_CARRIER=1 PYTHONPATH=. OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export QRQDELTA_SINGLE_CARRIER=1 PYTHONPATH=. OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=$NEW,$A/retrain533/session_data_r4_train.csv
 for s in pilot ctl r2; do D=$D,$A/pilot487/session_data_${s}_train.csv; done
 for s in "" _slow _high _awgnhigh _fastlow _floor _sev _short; do D=$D,$A/r427/session_data_r427$s.csv; done
@@ -18,6 +18,6 @@ for k in $(seq 12); do
 done
 wait
 $PY -m scripts.train_outcome x --ensemble $(printf "$O/${R}l%d.npz," $(seq 11))$O/${R}l12.npz --out $O/${R}le12.npz
-OMP_NUM_THREADS=12 DATA2G_OUTCOME_LCB=0.5 $PY -m scripts.cnp_outcome $D --teacher $O/${R}le12.npz --init $INIT --lr 2e-4 \
+OMP_NUM_THREADS=12 QRQDELTA_OUTCOME_LCB=0.5 $PY -m scripts.cnp_outcome $D --teacher $O/${R}le12.npz --init $INIT --lr 2e-4 \
   --epochs 20 --out $O/${R}s.npz > $O/${R}s.log 2>&1
 tail -n 3 $O/${R}l*.log; cat $O/${R}s.log

@@ -1,5 +1,5 @@
 """native phy and kisslink (native/core/arq/phy, native/core/kisslink)
-against data2g/arq/phy.py and data2g/kisslink.py.
+against qrqdelta/arq/phy.py and qrqdelta/kisslink.py.
 
 Decisions are compared for equality: which slots decode, under which
 masks, with or without DD, and every KISS burst built. Floats (audio, soft
@@ -11,12 +11,12 @@ passes than numpy within DD_BUDGET_S, so results may legitimately differ.
 import numpy as np
 import pytest
 
-from data2g import codes, config, cpm, hfchannel, modem
-from data2g import kisslink as KL
-from data2g.arq import phy as PHY
-from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask
-from data2g.config import FS, SUBMODES
-from data2g.hfchannel import FadingPreset
+from qrqdelta import codes, config, cpm, hfchannel, modem
+from qrqdelta import kisslink as KL
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.config import FS, SUBMODES
+from qrqdelta.hfchannel import FadingPreset
 from conftest import cpm_rx
 
 TOL = 1e-9  # audio, soft bits, buffers: relative to the largest value
@@ -295,7 +295,7 @@ def test_data_framing(native, pure):
 def test_kiss_links_match(native, pure):
     """Two Python TNCs and two native ones exchange the same frames over the
     same channel: every burst and every frame heard is the same."""
-    from data2g.receiver import receive_any
+    from qrqdelta.receiver import receive_any
 
     t = [0.0]
     clock = lambda: t[0]  # noqa: E731
@@ -332,7 +332,7 @@ def test_kiss_links_match(native, pure):
 def test_kiss_dup_links_match(native, pure):
     """DUP ports (control sent twice), OFDM and CPM, near where control
     fails alone: Python and native send and hear the same."""
-    from data2g.receiver import receive_any
+    from qrqdelta.receiver import receive_any
 
     for mode, snrs in (("qpsk-r1/5", (-6.0, -8.0, -9.0)), ("fsk8r50-r1/2", (-6.0, -8.0)))[:1 if config.PROFILE == "fm" else 2]:  # FM: no CPM
         links = []
@@ -383,7 +383,7 @@ def test_partial_receive_and_advance_match(native, pure, snr, fading):
     points (frames_in, the equalizer's output), ready_slots and slot_cells,
     then ModemRx.advance over each cut and the whole: native as Python, the
     same slots decoded each time, ending on the whole burst's payloads."""
-    from data2g.config import LEADIN_SAMPLES
+    from qrqdelta.config import LEADIN_SAMPLES
 
     name, n = "w48-16qam-r1/2", 7  # 28 frames: three 8-frame windows and a short one
     b, pl = ofdm_burst(name, n, seed=3)
@@ -433,7 +433,7 @@ def test_partial_receive_and_advance_match(native, pure, snr, fading):
 def test_data_mer_and_measure_data_match(native, pure):
     """Issue #290: native data_mer and ModemRx.measure_data match Python across
     clean (all decoded), distorted (0 decoded -> blind EM), and partial (semi-blind EM)."""
-    from data2g.arq import policy as G
+    from qrqdelta.arq import policy as G
 
     name = "f108-256l-r87" if config.PROFILE == "fm" else "w48-256l-r5/8"
     b, pl = ofdm_burst(name, 6, seed=9)

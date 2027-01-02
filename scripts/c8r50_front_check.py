@@ -1,5 +1,5 @@
 """Check a c8r50 front (scripts/c8r50_front_search.py) with the real
-detector: cpm.FRONTS's, or --front's patched into data2g.cpm in this process.
+detector: cpm.FRONTS's, or --front's patched into qrqdelta.cpm in this process.
 
   edge     find with its range ending 0.5-7.5 symbols before a clean burst's
            start (the period-early lock): wrong locks
@@ -12,7 +12,7 @@ detector: cpm.FRONTS's, or --front's patched into data2g.cpm in this process.
     uv run python scripts/c8r50_front_check.py --front 2,1,5,... --workers 8
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, cpm, hfchannel
+from qrqdelta import codes, cpm, hfchannel
 
 G = cpm.GRIDS["c8r50"]
 FS = 8000

@@ -14,14 +14,14 @@ import random
 import numpy as np
 import pytest
 
-from data2g import codes, cpm
-from data2g.config import FS, SUBMODES
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import phy as PHY
-from data2g.arq import modes as M
-from data2g.arq.burst import Slot, TxBurst, ctl_mask
-from data2g.arq.policy import ROBUST_CONNECT
+from qrqdelta import codes, cpm
+from qrqdelta.config import FS, SUBMODES
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import modes as M
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask
+from qrqdelta.arq.policy import ROBUST_CONNECT
 
 from test_arq import FakeRx, RandomPolicy, payload
 from test_native_arq_link import _burst, logged
@@ -476,7 +476,7 @@ def connect(cls, forge=None, t_turn_b=1.0):
 def turnarounds(cls):
     """(caller's and callee's peer_turn, an idle session's, how much later the
     caller's reply deadline falls for a callee advertising 2.5 s than 1.0 s)."""
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
 
     def deadline(t_turn_b):
         a, b = connect(cls, t_turn_b=t_turn_b)
@@ -494,7 +494,7 @@ def test_reply_timers_allow_the_peers_t_turn():
     """t_turn is a station's own turnaround, advertised in its CONNECT or
     CONNECT_ACK: the other side's reply timers allow it (before a session,
     their own)."""
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
     assert turnarounds(S.Session) == (2.5, 1.0, 1.0, 1.5)
 
 
@@ -506,7 +506,7 @@ def test_primed_connect_and_connect_ack():
     """Neither connect frame decodes blind: the callee primes the CONNECT with
     its own call, the caller its CONNECT_ACK with its nonce, and they connect.
     A callee with another t_turn still gets through (its second hypothesis)."""
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
     assert handshake(S.Session)[:2] == (S.CONNECTED, S.CONNECTED)
     assert handshake(S.Session, t_turn_b=2.5)[:2] == (S.CONNECTED, S.CONNECTED)
 
@@ -515,14 +515,14 @@ def test_forged_connect_frames_rejected():
     """Forged primed frames (random where unknown): a base-40 caller unpacks only
     for 39^10 / 2^54 (~45%) of 54-bit values, and a CONNECT_ACK's cap over 2 is
     dropped; whatever is accepted is a well-formed frame."""
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
     rng = random.Random(9)
     states = [handshake(S.Session, forge=rng)[1] for _ in range(200)]
     assert 0 < states.count(S.CONNECTED) < 120  # 39^10 / 2^54 (~45%) unpack; ~55% rejected by base-40 check
 
 
 def test_cpp_sessions_prime_connect_identically(native, pure):
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
     for kw in (dict(), dict(t_turn_b=2.5)):
         assert handshake(native.arq.Session, **kw) == handshake(S.Session, **kw)
     for seed in range(20):
@@ -543,7 +543,7 @@ def _faded_cpm(seed):
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import phy_session as PS
 
-    from data2g.receiver import receive_any
+    from qrqdelta.receiver import receive_any
     rng = np.random.default_rng(seed)
     b = TxBurst("fsk16r25-r1/3", [Slot(ctl_mask(1, 0, 7), 0, bytes(rng.integers(0, 256, 20, dtype=np.uint8)))], 0, 2)
     y = PS.ContinuousChannel("mpp", -17.0, seed, 60.0).apply(PHY.tx_audio(b), 10.0)
@@ -571,7 +571,7 @@ def test_prime_lock_on_noise():
 
 
 def test_reply_slot():
-    from data2g.receiver import ReplySlot
+    from qrqdelta.receiver import ReplySlot
     s = ReplySlot()
     assert s.window(10.0) is None
     s.heard(0.35, None)
@@ -621,14 +621,14 @@ def _stream(rcv, y, expect=None):
 def test_receiver_expected_slot():
     """The streaming receiver: seed 2's burst, which no blind path locks,
     is found in the expected slot (and decodes), and not without it."""
-    from data2g.arq.engine import receive_accept
-    from data2g.receiver import Receiver
+    from qrqdelta.arq.engine import receive_accept
+    from qrqdelta.receiver import Receiver
     y, _, p0, cfo = _faded_cpm(2)
     y = np.concatenate([y, np.random.default_rng(1).normal(0, np.std(y[:p0]), 2 * FS)])
     assert not _stream(Receiver(receive_accept(), cpm_grids=tuple(cpm.GRIDS)), y)
     ev = _stream(Receiver(receive_accept(), cpm_grids=tuple(cpm.GRIDS)), y, (["c16r25"], p0 - WIN, p0 + WIN, cfo))
     assert [k for k, _ in ev] == ["header", "burst"]
-    from data2g import front
+    from qrqdelta import front
 
     step = cpm.GRIDS["c16r25"].T // 32 if front.ENABLED else 0  # (the front's refine grid: front.refine)
     assert abs(ev[0][1]["start"] - (p0 + front.cpm_lead("c16r25"))) <= step and ev[1][1]["rx"] is not None and ev[1][1]["rx"]["spec"].name == "fsk16r25-r1/3"
@@ -641,8 +641,8 @@ def test_receiver_expected_slot_one_grid_a_hop(monkeypatch):
     budget): the burst's grid tried last is still found in its window, and
     the queue is gone once it is. Noise alone: each grid tried once, then
     nothing queued."""
-    from data2g.arq.engine import receive_accept
-    from data2g.receiver import Receiver
+    from qrqdelta.arq.engine import receive_accept
+    from qrqdelta.receiver import Receiver
     y, _, p0, cfo = _faded_cpm(2)
     y = np.concatenate([y, np.random.default_rng(1).normal(0, np.std(y[:p0]), 2 * FS)])
     calls, prime = [], cpm.prime_lock

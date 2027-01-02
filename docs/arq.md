@@ -16,8 +16,8 @@ a control word first, then resent codewords, then new ones.
 
 ## Code map
 
-data2g/arq/__init__.py lists the modules and how they layer. By section (Python in
-`data2g/arq/`, native in `native/core/arq/` under the same names):
+qrqdelta/arq/__init__.py lists the modules and how they layer. By section (Python in
+`qrqdelta/arq/`, native in `native/core/arq/` under the same names):
 
 | section | where |
 |---|---|
@@ -28,7 +28,7 @@ data2g/arq/__init__.py lists the modules and how they layer. By section (Python 
 | §7 session frames, §7a ID frames, §7b CW ID | `frames.py` (`Connect`, `ConnectAck`, `ConnectNak`, `pack_cq`, `pack_id`); `session.py`; `engine.py`; `cwid.py` |
 | §8 gear shifter | `policy.py` (`GearShifter`); `predictor.py`; `modes.py` (the recommendation code) |
 | §8a T_REPLY only on change | `link.py` (`Station._reply_held`) |
-| §9 host interface | `data2g/host.py` (native: `native/core/host/`) |
+| §9 host interface | `qrqdelta/host.py` (native: `native/core/host/`) |
 | §9a stream framing, compression | `frames.py` (`to_records`, `deflate`); `link.py` (`TxSide`, `RxSide`) |
 | §3a primed reception | `link.py` (`Station.expect`, `_primed`, `_implausible`, `expected_modes`), `phy.py` (`ModemRx.decode_known`), `session.py` (`_primed_frame`, `expecting`), `cpm.py` (`prime_lock`), `receiver.py` (`ReplySlot`, `Receiver.expect`), `engine.py` (`_expect_reply`) |
 | §3b nods | `nod.py` (`family`, `detect`, `CODEBOOK`, `NodRx`); `frames.py` (`CAP_NODS`); `link.py` (`Station._nod_of`, `_nod_fate`, `nod_family`, `nod_payload`, `nod_peer`); `session.py` (`nods`, `local_caps`, direct replies `build(nod=True)`); `engine.py` (`_watch_nods`, `_nod_feed`) |
@@ -129,7 +129,7 @@ A station waiting for its peer's burst knows much of it: when it should start, w
 control will say, which modes it may come in. At the bottom of the ladder the CPM control
 codeword and the CPM lock fail before the data does (forced fsk16r25-r1/3 sessions died on
 them at awgn -19, mpp/mpd -17), so the receiver uses what it knows there. Nothing on air
-changes; `DATA2G_PRIME=0` (`link.PRIME`) turns all of it off for A/B runs. Adapted from
+changes; `QRQDELTA_PRIME=0` (`link.PRIME`) turns all of it off for A/B runs. Adapted from
 ion-hf's primed reception (docs/net.md "Primed reception"; its author relicensed the code
 for QRQ-Delta).
 
@@ -208,7 +208,7 @@ for QRQ-Delta).
     (mpg's long fades most); the expected slot then takes the narrow grids to within
     0.0-0.9 dB of a known start and word. ACK modes: ack-1f and n4-ack-2f were control-limited and gain 2-3 dB; the
     4f/8f ACKs and the LDPC modes are header-limited (0.0-0.6 dB).
-- **Measured, sessions** (loss studies, 48 paired seeds, DATA2G_PEP_REF_DB=5, shift+cpm,
+- **Measured, sessions** (loss studies, 48 paired seeds, QRQDELTA_PEP_REF_DB=5, shift+cpm,
   runs/primed-rx/loss5_paired.txt): the cell SNR where 10 bps is delivered moves -0.34 dB
   (SE 0.08) awgn, -0.96 (0.16) mpp, -0.84 (0.13) mpd, -0.84 (0.14) mpg; 40 bps -0.12 to
   -0.48. Floor cells +10-30% (mpp -13 +25.9% SE 5.6, mpd -13 +27.8% SE 4.4), mid cells
@@ -254,7 +254,7 @@ sequences, L = 64 tones (2.56 s), detected where the listener expects the reply,
 decoded. The native host's "Nods" setting (`--no-nods`; default on, from the next session:
 `Engine::set_nods`) turns them off for a station, both directions: it clears `CAP_NODS` in
 its `CONNECT`/`CONNECT_ACK` and does not listen, so its peer sends it none. For a link whose reply timing is too
-unsteady for the slot (K2CR's TX playout lag on air, 2026-11-13). `DATA2G_NOD=0` turns them off
+unsteady for the slot (K2CR's TX playout lag on air, 2026-11-13). `QRQDELTA_NOD=0` turns them off
 everywhere (Python too) for A/B runs.
 
 - **Who nods to whom.** Negotiated at connect via `CAP_NODS` (bit 0 of `caps` in `CONNECT`
@@ -329,12 +329,12 @@ everywhere (Python too) for A/B runs.
     hilat-d +12: 82/248 -> 323/324 (callee sends 136/394 -> 329/329). awgn -16/-18,
     mpp -14/-16, mpg -12, mpd -13, hilat-m -8/0, lowlat-d -4/0: identical sessions, every
     nod decided the same.
-- **CPU** (`data2g-bench-rx --nod 50`: one search of the ±0.15 s slot, after each of my
+- **CPU** (`qrq-delta-bench-rx --nod 50`: one search of the ±0.15 s slot, after each of my
   bursts, on the session stage): x86 desktop 4 ms (C++), 6-13 ms (Python); Raspberry
   Pi 4 10.6-11 ms (17.6 ms with the governor still ramping), whether a nod is there or
   not. Under 0.3% of a core at one burst every 5 s; the receiver's own listening on the
   Pi is ~3.2 ms per 20 ms feed (docs/pi-bench-cpm.md). The full ±0.6 s window costs
-  +9% (x86 C++ 4.28 -> 4.68 ms; `DATA2G_NOD_BENCH_W` sets the bench's half-width): the
+  +9% (x86 C++ 4.28 -> 4.68 ms; `QRQDELTA_NOD_BENCH_W` sets the bench's half-width): the
   per-start search is small next to the bins and the coherent rescoring. The slot's
   audio is held until searched: ~0.18 MB (~0.25 MB at ±0.6 s).
 - **Monitor.** A nod sent or heard shows as the control-only burst it stands for, its
@@ -409,7 +409,7 @@ in a session, so there is no state to disagree about.
 
 Where the rest comes from:
 
-- **CPM modes (`data2g.cpm`) carry control in a short codeword:** polar k=176,
+- **CPM modes (`qrqdelta.cpm`) carry control in a short codeword:** polar k=176,
   a 20 B payload, one per burst (twice under `ARQ_DUP`: the CPM header can
   announce only that). When control doesn't fit 20 B, the sender drops, in
   order: resends, then the optional extensions (`T_BUFFER`, `T_CHAT`,
@@ -467,7 +467,7 @@ Where the rest comes from:
   toward zero to its soft bit (`codes.pad_prior`, `codes.add_prior`), CRC-checked under
   the slot's mask as usual. Receiver only: nothing on air changes. An `ARQ_DUP` pair that
   fails combined gets the same in its IR buffer (`codes.add_prior_buffer`).
-  `DATA2G_PIN_EST=0` (`phy.PIN_EST`) pins at fixed cuts instead, 16 then 32 B
+  `QRQDELTA_PIN_EST=0` (`phy.PIN_EST`) pins at fixed cuts instead, 16 then 32 B
   (`phy.PIN_CUTS`, `codes.pin`), for A/B runs.
   - Polar sends no info bits: known ones are frozen instead (`codes.decode_raw_pinned`), and
     a polar codeword's info bits enter its info set ordered by Gaussian-approximation synthetic-
@@ -509,7 +509,7 @@ Where the rest comes from:
     station's state, and not scored as a usable burst.
   - Kept until a control decodes or the mode changes. Connect frames: until one decodes
     or 30 s pass (`REPEAT_GAP_S`).
-  - Only codeword 0, and not DISC. `DATA2G_REPEAT=0` turns it off.
+  - Only codeword 0, and not DISC. `QRQDELTA_REPEAT=0` turns it off.
   - A compact CONNECT's four robust tries (fsk16r25-r1/2, 150 a cell), heard by try 4
     alone -> combined: AWGN -15 dB 0% -> 97%, -14 dB 33% -> 100%; MPP -14 dB 5% -> 61%,
     -12 dB 61% -> 98%; MPD -12 dB 50% -> 100%. No wrong frame in 1650 runs.
@@ -657,7 +657,7 @@ without). So the last codeword of a write rides in the control's padding when it
     exact length wins back 3.0 dB median there, and the estimate (§3) gets within 0.0
     dB median of that in one decode: 2.4-3.5 dB over the fixed cuts at 48-96 B, 1.2-2.3
     at 128-264 (AWGN, Rayleigh).
-  - Sessions, 2026-10-27 (paired, DATA2G_PEP_REF_DB=5, native, `chat_probe.py`, first
+  - Sessions, 2026-10-27 (paired, QRQDELTA_PEP_REF_DB=5, native, `chat_probe.py`, first
     message excluded; mean latency change, SE): chat 50-200 B (48 seeds) awgn 10
     -0.51 s (0.02), mpp 5 -0.32 (0.10), mpp 0 -0.93 (0.16), awgn 0 -1.01 (0.08),
     awgn -6 -0.56 (0.06), mpp -6 -1.05 (0.27), awgn -12 and mpp -10 within noise
@@ -669,7 +669,7 @@ without). So the last codeword of a write rides in the control's padding when it
     16 seeds, 9 cells incl. awgn -10 and mpp -8): bit-identical, its tail is never
     reached in the horizon. Inlining only when no data slot is left took most of the
     chat gain away (awgn 0: -0.03 s against -0.89).
-- **Off switch:** `DATA2G_INLINE=0` (`link.INLINE`) never sends one, for A/B runs. A
+- **Off switch:** `QRQDELTA_INLINE=0` (`link.INLINE`) never sends one, for A/B runs. A
   station always receives them. A version 3 peer ignores the TLV, and each inline
   codeword then waits for its resend in a slot.
 
@@ -710,7 +710,7 @@ without). So the last codeword of a write rides in the control's padding when it
 - **Listen before talk** applies only to turns that don't follow a peer burst: idle
   starts, connects, probes. The shifter's own turns keep the protocol's timing.
 
-## 6a. v1 implementation choices (data2g/arq/session.py)
+## 6a. v1 implementation choices (qrqdelta/arq/session.py)
 
 - **Idle:** the caller keeps the link alive with a poll a random 15-30 s after the
   last exchange.
@@ -882,7 +882,7 @@ queued sends that instead, and refuses the caller's next try.
 
 ## 7a. ID frames
 
-Station identification, readable by anyone listening (data2g/arq/engine.py).
+Station identification, readable by anyone listening (qrqdelta/arq/engine.py).
 
 - **Frame:** a control-only burst, frame type SESSION, mask 0, in the cap's connect mode, as a
   CQ frame is. It carries a `T_ID` = 16 extension: the packed callsign (8 B), then the
@@ -926,12 +926,12 @@ Station identification, readable by anyone listening (data2g/arq/engine.py).
 
 ## 7b. CW ID (session version 5)
 
-A Morse ID in addition to the ID frames, or in their place (data2g/cwid.py,
-data2g/arq/engine.py). Off by default.
+A Morse ID in addition to the ID frames, or in their place (qrqdelta/cwid.py,
+qrqdelta/arq/engine.py). Off by default.
 
 - **Setting:** `Engine.cw_id`: `off` (ID frames only, as before), `add` (a CW ID
   with each ID frame), `only` (a CW ID in place of each). Speed `cw_wpm`, 15-40,
-  default 20. data2g-host and data2g-gui: `--cw-id {off,add,only}`,
+  default 20. qrq-delta-hf-host and qrq-delta-hf-gui: `--cw-id {off,add,only}`,
   `--cw-wpm WPM`, Settings > Station > CW ID; a client with DATA2G ON:
   `CWID OFF|ON|ONLY [wpm]`. A plain VARA client's `CWID ON|OFF` is accepted and
   ignored: the operator's setting stands.
@@ -1055,7 +1055,7 @@ data2g/arq/engine.py). Off by default.
       under crashes of 20-150 ms.
     - A mute less than 30 dB under the band noise is not covered.
 
-## 8. Gear-shift loop (summary; details in data2g/arq/policy.py)
+## 8. Gear-shift loop (summary; details in qrqdelta/arq/policy.py)
 
 1. The receiver predicts P(decode) per candidate submode, using the link predictor on
    its measured features plus the survey.
@@ -1067,7 +1067,7 @@ data2g/arq/engine.py). Off by default.
    that band (`sound`), and recommends it only if the reply measured well.
    (Not implemented yet.)
 
-As built (data2g/arq/policy.py):
+As built (qrqdelta/arq/policy.py):
 
 - **Post-decode data-aided MER (`phy.data_mer`, issue #290):** repeating low-PAPR
   pilots absorb transmitter audio-path distortion into the channel estimate `h`,
@@ -1086,7 +1086,7 @@ As built (data2g/arq/policy.py):
   effective SNR by their constellation's MIESM equivalent SNR from `mi_*` plus
   `FM_MER_OFFSET_DB` (2.0 dB, matching the 15 kHz IF filter's offset in
   `mode_thresholds.json`), catching frequency-selective rolloff alongside
-  nonlinear distortion. `DATA2G_DATA_MER=0` disables it (Python and native) for
+  nonlinear distortion. `QRQDELTA_DATA_MER=0` disables it (Python and native) for
   paired studies.
 - The predictor sees the peer's last two bursts, not one. One burst can't tell a steady
   channel from 0.1 Hz fading. Two can: average them, or read the change between them.
@@ -1108,8 +1108,8 @@ As built (data2g/arq/policy.py):
     `min_success` gate), where $p_{\text{comb}}$ evaluates `q_cw` under the effective
     per-cell SNR boost of the exact mother-buffer slice MI (`predictor.harq_boost_db`,
     `HARQ_IR_LOSS = 0.06`, capped at 8 dB and quantized to `HARQ_BOOST_STEP_DB = 0.25` dB).
-    `DATA2G_HARQ_CREDIT=0` disables it in Python for paired A/B studies.
-  - Measured on `master` (`scripts/loss_study.py`, `shift+cpm`, `DATA2G_PEP_REF_DB=5`,
+    `QRQDELTA_HARQ_CREDIT=0` disables it in Python for paired A/B studies.
+  - Measured on `master` (`scripts/loss_study.py`, `shift+cpm`, `QRQDELTA_PEP_REF_DB=5`,
     `--dd-budget inf`, 24 paired seeds 0..23 x 600 s; delivered bps): `awgn/slow +4` +5.5%
     (SE 0.5, 24/0),
     `mpp/slow 0` +5.2% (1.0, 21/2), `mpg/slow +8` +4.7% (1.5, 18/6), `mpd/slow 0` +4.6%
@@ -1122,7 +1122,7 @@ As built (data2g/arq/policy.py):
   are candidates like any other, `sc24` at 2400 Hz and `sc5` at 500 and 1200 (`modes.single_band`): the outcome model knows them, and nothing else treats them apart.
   - A single-carrier burst's readings are kept as `w48-16qam-r1/2`'s sent at the same peak would be (`SINGLE_AS`), one
     scale for the shifter's rules. The model is told the band they came from (`s24`, `s5`).
-  - `sc24` measured (`scripts/loss_study.py`, native modem, `DATA2G_PEP_REF_DB=5`, `--dd-budget inf`, 12 paired seeds
+  - `sc24` measured (`scripts/loss_study.py`, native modem, `QRQDELTA_PEP_REF_DB=5`, `--dd-budget inf`, 12 paired seeds
     32000..32011 x 600 s that nothing was tuned on; delivered bps with the switch on against off, standard error in
     brackets):
 
@@ -1214,7 +1214,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
   fallback hypotheses. The expected reply slot listens for the reply mode the peer holds:
   the one said, or where `T_REPLY` was shed, those said since the last burst the peer
   acted on.
-- **Measured** (shift+cpm, DATA2G_PEP_REF_DB=5, paired by seed against `DATA2G_KEEP=0`).
+- **Measured** (shift+cpm, QRQDELTA_PEP_REF_DB=5, paired by seed against `QRQDELTA_KEEP=0`).
   Bulk (`scripts/loss_study.py`, 16 seeds x 300 s, delivered bps): awgn -10 +1.3% (SE
   0.7; 3 seeds better, 0 worse), awgn -6 +3.9% (0.3; 16/0), awgn -4 +4.9% (0.7; 14/0),
   awgn 5 +4.5% (16/0); mpp -6 +6.3% (5.6; 10/4), mpp -3 +6.0% (3.9; 10/5), mpp 0 +2.6%
@@ -1259,7 +1259,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
     way.
   - Any station that hears one, listening or not, notifies its host with
     `CQFRAME call bw`.
-  - **HAND** (QRQ-Delta: the D2G net's show of hands; waveform in data2g/hand.py,
+  - **HAND** (QRQ-Delta: the D2G net's show of hands; waveform in qrqdelta/hand.py,
     design in docs/hand-burst.md, measured on the hand-burst-sim
     branch). Like the BCAST statuses, the hand lines go only to a client that
     has sent DATA2G ON or a HAND command. A command client that leaves
@@ -1332,7 +1332,7 @@ ack-1f x2 (0.76 s) where the core alone is x1 (1.05 s, 0.43 s).
       are the same; HAND SEND keys in its channel's slot and the windows run
       to the last listed channel's end (docs/hand-burst.md, "FM").
     - **HAND CALL d tag n client FAST|NORMAL|DUP [WIDE]** (HF only, issue #504):
-      send a Hand call (data2g/handcall.py), a burst of 3.24, 4.84 or 6.44 s
+      send a Hand call (qrqdelta/handcall.py), a burst of 3.24, 4.84 or 6.44 s
       whose only job is to open a round, and open the window it asks for:
       channels 0 to n - 1, d seconds after the call's own end. It carries my
       callsign (MYCALL), `tag`, d (1 to 15.5 s, sent to the nearest 0.5), n

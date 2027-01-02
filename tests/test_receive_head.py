@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import modem
-from data2g.arq import link as L
-from data2g.arq import phy as PHY
-from data2g.arq.engine import MAX_BURST_S
-from data2g.config import LEADIN_SAMPLES
+from qrqdelta import modem
+from qrqdelta.arq import link as L
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.engine import MAX_BURST_S
+from qrqdelta.config import LEADIN_SAMPLES
 
 
 @pytest.mark.hf_only("an 8 kHz HF recording, HF protocol headers")
@@ -24,7 +24,7 @@ def test_weak_header_at_the_burst_end_is_received(protocol):
     decoded in the order they were sent: no reversal, the CRC checked as
     sent."""
     protocol(12)  # recorded under it
-    from data2g import codes, polar
+    from qrqdelta import codes, polar
 
     seg = np.load(Path(__file__).parent / "data" / "ag7ew_ack4f.npz")["audio"].astype(np.float64)
     head = LEADIN_SAMPLES + modem.receive_head("w")

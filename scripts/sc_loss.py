@@ -2,9 +2,9 @@
 one row a job: connects made by a robust-mode retry (robust_connects), of them the caller's starts at the robust
 floor (floor_starts: session._robust_start with policy.weak_path() true). Same arguments as loss_study.
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.sc_loss --out runs/x.csv --cells mpp:-8 ...
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.sc_loss --out runs/x.csv --cells mpp:-8 ...
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -12,7 +12,7 @@ import csv  # noqa: E402
 import os  # noqa: E402
 import sys  # noqa: E402
 
-from data2g.arq import session as S  # noqa: E402
+from qrqdelta.arq import session as S  # noqa: E402
 from scripts import loss_study as LS  # noqa: E402
 
 _COUNT = {"robust_connects": 0, "floor_starts": 0}

@@ -12,7 +12,7 @@ Unicode true
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Data2G"
+!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\QRQ-Delta HF"
 
 !ifndef VERSION
   !error "VERSION is required (see tools/make_installer.sh)"
@@ -29,48 +29,48 @@ Unicode true
 !endif
 
 ; The Start Menu entry opens the GUI when the build has one; a host-only
-; build gets a shortcut that opens a console running data2g-host.
-!if /FileExists "${SRCDIR}\data2g-gui.exe"
-  !define MAINEXE "data2g-gui.exe"
+; build gets a shortcut that opens a console running qrq-delta-hf-host.
+!if /FileExists "${SRCDIR}\qrq-delta-hf-gui.exe"
+  !define MAINEXE "qrq-delta-hf-gui.exe"
 !else
-  !define MAINEXE "data2g-host.exe"
+  !define MAINEXE "qrq-delta-hf-host.exe"
 !endif
 ; The FM profile's GUI, when the package holds it (tools/package_app.sh): its own shortcut.
 !if /FileExists "${SRCDIR}\qrq-delta.exe"
   !define FMEXE "qrq-delta.exe"
 !endif
 
-Name "Data2G ${VERSION}"
+Name "QRQ-Delta HF ${VERSION}"
 OutFile "${OUTFILE}"
-InstallDir "$PROGRAMFILES64\Data2G"
-InstallDirRegKey HKLM "Software\Data2G" "InstallDir"
+InstallDir "$PROGRAMFILES64\QRQ-Delta HF"
+InstallDirRegKey HKLM "Software\QRQ-Delta HF" "InstallDir"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 VIProductVersion "${VERSION_CORE}.0"
-; Same placeholder publisher as data2g.rc.in; both must match the signing
+; Same placeholder publisher as qrq-delta.rc.in; both must match the signing
 ; certificate's subject once there is one.
-VIAddVersionKey "CompanyName" "Data2G"
-VIAddVersionKey "ProductName" "Data2G"
+VIAddVersionKey "CompanyName" "QRQ-Delta"
+VIAddVersionKey "ProductName" "QRQ-Delta HF"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION_CORE}.0"
-VIAddVersionKey "FileDescription" "Data2G installer"
+VIAddVersionKey "FileDescription" "QRQ-Delta installer"
 
-!define MUI_ICON "${__FILEDIR__}\data2g.ico"
-!define MUI_UNICON "${__FILEDIR__}\data2g.ico"
+!define MUI_ICON "${__FILEDIR__}\qrq-delta.ico"
+!define MUI_UNICON "${__FILEDIR__}\qrq-delta.ico"
 !define MUI_ABORTWARNING
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 ; The uninstaller removes $INSTDIR recursively, so the install folder is always
-; one of ours: a picked "C:\Tools" becomes "C:\Tools\Data2G".
+; one of ours: a picked "C:\Tools" becomes "C:\Tools\QRQ-Delta HF".
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE DirLeave
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 ; Launched through explorer.exe so the app gets the user's token, not this
 ; elevated installer's (SSTVAE: wrong LOCALAPPDATA, UIPI-blocked drops).
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run Data2G"
+!define MUI_FINISHPAGE_RUN_TEXT "Run QRQ-Delta HF"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchAsUser
 !insertmacro MUI_PAGE_FINISH
 
@@ -80,31 +80,31 @@ VIAddVersionKey "FileDescription" "Data2G installer"
 !insertmacro MUI_LANGUAGE "English"
 
 Function DirLeave
-  StrCpy $0 $INSTDIR 7 -7
-  StrCmp $0 "\Data2G" +2
-  StrCpy $INSTDIR "$INSTDIR\Data2G"
+  StrCpy $0 $INSTDIR 13 -13  ; the length of "\QRQ-Delta HF"
+  StrCmp $0 "\QRQ-Delta HF" +2
+  StrCpy $INSTDIR "$INSTDIR\QRQ-Delta HF"
 FunctionEnd
 
-Section "Data2G (required)" SecMain
+Section "QRQ-Delta (required)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
   ; `\*`, not `\*.*`: the latter skips files without an extension.
   ; The marker makes a portable copy keep its logs beside the program (app/log_dir.cpp).
-  File /r /x data2g-portable "${SRCDIR}\*"
+  File /r /x qrq-delta-hf-portable "${SRCDIR}\*"
 
-  WriteRegStr HKLM "Software\Data2G" "InstallDir" "$INSTDIR"
+  WriteRegStr HKLM "Software\QRQ-Delta HF" "InstallDir" "$INSTDIR"
 
-  CreateDirectory "$SMPROGRAMS\Data2G"
-  CreateShortcut "$SMPROGRAMS\Data2G\Data2G.lnk" "$INSTDIR\${MAINEXE}"
-  CreateShortcut "$SMPROGRAMS\Data2G\Uninstall Data2G.lnk" "$INSTDIR\uninstall.exe"
+  CreateDirectory "$SMPROGRAMS\QRQ-Delta HF"
+  CreateShortcut "$SMPROGRAMS\QRQ-Delta HF\QRQ-Delta HF.lnk" "$INSTDIR\${MAINEXE}"
+  CreateShortcut "$SMPROGRAMS\QRQ-Delta HF\Uninstall QRQ-Delta HF.lnk" "$INSTDIR\uninstall.exe"
 !ifdef FMEXE
-  CreateShortcut "$SMPROGRAMS\Data2G\QRQ-Delta.lnk" "$INSTDIR\${FMEXE}"
+  CreateShortcut "$SMPROGRAMS\QRQ-Delta HF\QRQ-Delta.lnk" "$INSTDIR\${FMEXE}"
 !endif
 
-  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "Data2G"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "QRQ-Delta HF"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${MAINEXE}"
-  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "Data2G"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "QRQ-Delta"
   WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
   WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
   WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
@@ -118,7 +118,7 @@ Section "Data2G (required)" SecMain
 SectionEnd
 
 Section /o "Desktop shortcut" SecDesktop
-  CreateShortcut "$DESKTOP\Data2G.lnk" "$INSTDIR\${MAINEXE}"
+  CreateShortcut "$DESKTOP\QRQ-Delta HF.lnk" "$INSTDIR\${MAINEXE}"
 !ifdef FMEXE
   CreateShortcut "$DESKTOP\QRQ-Delta.lnk" "$INSTDIR\${FMEXE}"
 !endif
@@ -131,7 +131,7 @@ SectionEnd
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "Data2G needs 64-bit Windows."
+    MessageBox MB_ICONSTOP "QRQ-Delta needs 64-bit Windows."
     Abort
   ${EndIf}
   SetRegView 64
@@ -144,16 +144,16 @@ FunctionEnd
 
 Section "Uninstall"
   SetRegView 64
-  Delete "$DESKTOP\Data2G.lnk"
+  Delete "$DESKTOP\QRQ-Delta HF.lnk"
   Delete "$DESKTOP\QRQ-Delta.lnk"
-  Delete "$SMPROGRAMS\Data2G\Data2G.lnk"
-  Delete "$SMPROGRAMS\Data2G\QRQ-Delta.lnk"
-  Delete "$SMPROGRAMS\Data2G\Uninstall Data2G.lnk"
-  RMDir "$SMPROGRAMS\Data2G"
+  Delete "$SMPROGRAMS\QRQ-Delta HF\QRQ-Delta HF.lnk"
+  Delete "$SMPROGRAMS\QRQ-Delta HF\QRQ-Delta.lnk"
+  Delete "$SMPROGRAMS\QRQ-Delta HF\Uninstall QRQ-Delta HF.lnk"
+  RMDir "$SMPROGRAMS\QRQ-Delta HF"
   ; Guarded: an empty $INSTDIR would make this delete the drive root.
   ${If} $INSTDIR != ""
     RMDir /r "$INSTDIR"
   ${EndIf}
   DeleteRegKey HKLM "${UNINST_KEY}"
-  DeleteRegKey HKLM "Software\Data2G"
+  DeleteRegKey HKLM "Software\QRQ-Delta HF"
 SectionEnd

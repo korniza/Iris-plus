@@ -1,4 +1,4 @@
-// data2g/receiver.py: the live receive front end. Receiver: feed() audio
+// qrqdelta/receiver.py: the live receive front end. Receiver: feed() audio
 // at FS as it arrives, get events back: a burst's header as it is found
 // (preamble search over the StreamDetectors' statistics, a CPM early lock,
 // or the header copy of a burst whose head faded), BUSY while it arrives,
@@ -28,7 +28,7 @@
 #include "singlecarrier/singlecarrier.hpp"
 #include "waveform/sync.hpp"
 
-namespace data2g::receiver {
+namespace qrqdelta::receiver {
 
 inline constexpr double SILENCE_RMS = 1e-4;  // -80 dBFS: digital silence, no search
 
@@ -163,7 +163,7 @@ public:
     static constexpr double PRESENCE_S = 1.75;
     static constexpr double CPM_PRESENCE_S = 3.0;
     // receiver.Receiver.SENSE_BLIND_S: audio after a reset before a presence reading can say "none"
-    // (cpm::PRESENCE_MIN_S, the longest one needs); blind_ holds data2g_on_air until then.
+    // (cpm::PRESENCE_MIN_S, the longest one needs); blind_ holds qrqdelta_on_air until then.
     static constexpr double SENSE_BLIND_S = 1.0;
     // receiver.Receiver.REOPEN_BACK: how far behind the newest audio sense_on_air's detectors may be before they skip
     static constexpr std::int64_t REOPEN_BACK = 2 * HOP;
@@ -174,7 +174,7 @@ public:
     // PartialRequests (decoding while the burst arrives): config::DECODE_EARLY, with interleaving windows
     // (config::SPREAD_WINDOW). A member so a bench can compare without them.
     bool decode_early = config::DECODE_EARLY;
-    // Read data2g_on_air (arq::Engine turns it on; offline searches leave it off).
+    // Read qrqdelta_on_air (arq::Engine turns it on; offline searches leave it off).
     bool sense = false;
     bool calls = false;  // lock on Hand calls (hand/handcall.hpp; arq::Engine turns it on)
     // Under the universal front (front::enabled()): the band searches too (a CAP_NOFRONT session; the engine sets it).
@@ -227,7 +227,7 @@ public:
 
     bool busy() const { return pending_.has_value(); }
     bool channel_busy() const { return hold_to_ > stream_end() || (pending_ ? (pilots_ok_ || on_air()) : present_); }
-    bool data2g_on_air() const { return pending_.has_value() || present_ || blind_; }
+    bool qrqdelta_on_air() const { return pending_.has_value() || present_ || blind_; }
     void clear_presence() { present_ = blind_ = false; }
     bool on_air() const;
     const std::optional<Pending>& pending() const { return pending_; }
@@ -251,7 +251,7 @@ private:
         std::string_view band;
         waveform::StreamDetector d;
         modem::FoldTrack copy_fold;      // find_copy's, kept running
-        modem::FoldTrack presence_fold;  // data2g_on_air's, kept running (non-SC bands)
+        modem::FoldTrack presence_fold;  // qrqdelta_on_air's, kept running (non-SC bands)
         // a scattered-pilot copy band's: find_copy's coherent comb outputs kept for the stream, and their folds
         std::optional<modem::CombStream> comb;
         modem::FoldTrack comb_fold;
@@ -322,8 +322,8 @@ private:
     double ps_ = 0.0;
     int pn_ = 0;
     std::int64_t fresh_ = HOP, last_start_ = NO_START;
-    bool present_ = false;      // data2g_on_air's latest reading with nothing locked
-    bool blind_ = false;        // receiver.Receiver._blind: data2g_on_air held after a reset until SENSE_BLIND_S is in
+    bool present_ = false;      // qrqdelta_on_air's latest reading with nothing locked
+    bool blind_ = false;        // receiver.Receiver._blind: qrqdelta_on_air held after a reset until SENSE_BLIND_S is in
     std::int64_t heard_to_ = 0; // stream index where the last burst handled ended (sense_on_air reads past it)
     std::map<std::string_view, std::int64_t> decided_;
     std::map<std::string_view, std::int64_t> decided_mid_;  // per CPM grid, its mid block's (Python's "<grid>/mid")
@@ -383,4 +383,4 @@ private:
 };
 
 
-}  // namespace data2g::receiver
+}  // namespace qrqdelta::receiver

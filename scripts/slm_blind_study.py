@@ -15,7 +15,7 @@ sign patterns (slm_study's measure).
     uv run --no-sync python scripts/slm_blind_study.py
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -27,10 +27,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from data2g import constellation
-from data2g.channel_torch import CHANNELS
-from data2g.config import BANDS, SubmodeSpec
-from data2g.waveform import ofdm
+from qrqdelta import constellation
+from qrqdelta.channel_torch import CHANNELS
+from qrqdelta.config import BANDS, SubmodeSpec
+from qrqdelta.waveform import ofdm
 
 sys.path.insert(0, str(Path(__file__).parent))
 from slm_study import N_F, AceChannel, measure  # noqa: E402

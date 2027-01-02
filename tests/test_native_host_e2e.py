@@ -1,4 +1,4 @@
-"""Two data2g-host processes (the C++ app) cross-connected through two named
+"""Two qrq-delta-hf-host processes (the C++ app) cross-connected through two named
 pipes (--audio-io pipe:IN,OUT): a VARA session driven over the TCP ports
 as a client would (LISTEN ON, CONNECT, ~2 kB each way, DISCONNECT), then
 KISS frames both ways. Neither host may log an audio overflow, underrun,
@@ -15,16 +15,16 @@ import time
 import numpy as np
 import pytest
 
-from data2g import config
+from qrqdelta import config
 
 import native_subs
 
-from data2g import host, kisslink, tnc
-from data2g.arq.modes import BW_NAME
+from qrqdelta import host, kisslink, tnc
+from qrqdelta.arq.modes import BW_NAME
 
 # this profile's build; FM's programs are QRQ-Delta's
-NAMES = {a: a for a in ("data2g-host", "data2g-gui")} if config.PROFILE == "hf" else {"data2g-host": "qrq-delta-host", "data2g-gui": "qrq-delta"}
-BINARY = native_subs.MODULE_DIR.parent / (NAMES["data2g-host"] + (".exe" if os.name == "nt" else ""))
+NAMES = {a: a for a in ("qrq-delta-hf-host", "qrq-delta-hf-gui")} if config.PROFILE == "hf" else {"qrq-delta-hf-host": "qrq-delta-host", "qrq-delta-hf-gui": "qrq-delta"}
+BINARY = native_subs.MODULE_DIR.parent / (NAMES["qrq-delta-hf-host"] + (".exe" if os.name == "nt" else ""))
 BAD = re.compile(r"overflow|underrun|behind the card|dropped|CRITICAL|Traceback")
 
 
@@ -188,7 +188,7 @@ def test_two_hosts_over_named_pipes(tmp_path, request, worker):
         base = ports[name]
         logs[name] = tmp_path / f"{name}.log"
         procs[name] = subprocess.Popen(
-            [str(BINARY), "--config", str(tmp_path / "data2g.conf"), "--mycall", name,
+            [str(BINARY), "--config", str(tmp_path / "qrq-delta-hf.conf"), "--mycall", name,
              "--command-port", str(base), "--kiss-port", str(base + 2),
              "--audio-io", f"pipe:{inp},{out}", "--no-rig", "--record-dir", str(tmp_path / f"rec{name}"),
              "--stats-interval", "0", "--log-dir", str(tmp_path / f"logs{name}"), worker,
@@ -321,7 +321,7 @@ def test_two_hosts_over_named_pipes(tmp_path, request, worker):
                 p.kill()
                 codes[n] = f"killed after SIGTERM was ignored for 20 s ({p.wait()})"
         # shown by pytest only on failure
-        print(f"\n{worker}: data2g-host --help took {t_help:.1f} s; exit codes {codes}")
+        print(f"\n{worker}: qrq-delta-hf-host --help took {t_help:.1f} s; exit codes {codes}")
         for n in logs:
             print(f"--- host {n} stderr ---\n{logs[n].read_text()[-4000:]}")
     text = {n: logs[n].read_text() for n in logs}
@@ -334,12 +334,12 @@ def test_two_hosts_over_named_pipes(tmp_path, request, worker):
         assert codes[n] == 0, (n, codes[n], t[-2000:])
 
 
-# host.py's flags data2g-host replaces: --listen for both addresses, and
+# host.py's flags qrq-delta-hf-host replaces: --listen for both addresses, and
 # --rig-device (empty for model 2: rigctld on localhost:4532) or --no-rig.
 DROPPED_HOST_PY_FLAGS = {"--host", "--kiss-address", "--rigctld-host", "--rigctld-port"}
 
 def test_cli_has_every_host_py_flag(request):
-    """data2g-host takes host.py's command line: every flag in its --help, but the ones it replaces."""
+    """qrq-delta-hf-host takes host.py's command line: every flag in its --help, but the ones it replaces."""
     import sys
 
     if not BINARY.exists():
@@ -347,14 +347,14 @@ def test_cli_has_every_host_py_flag(request):
             pytest.fail(f"--native: {BINARY} not built (tools/build_native.sh)")
         pytest.skip(f"{BINARY} not built")
     flags = re.compile(r"--[a-z][a-z0-9-]*")
-    py = subprocess.run([sys.executable, "-m", "data2g.host", "--help"], capture_output=True, text=True, check=True).stdout
+    py = subprocess.run([sys.executable, "-m", "qrqdelta.host", "--help"], capture_output=True, text=True, check=True).stdout
     cpp = subprocess.run([str(BINARY), "--help"], capture_output=True, text=True, check=True).stdout
     assert set(flags.findall(py)) - set(flags.findall(cpp)) == DROPPED_HOST_PY_FLAGS
     bad = subprocess.run([str(BINARY), "--kiss-bw", "600"], capture_output=True, text=True)
     assert bad.returncode == 2 and "invalid choice" in bad.stderr
     # (--single-carrier: the binary starts from this machine's saved settings)
     out = subprocess.run([str(BINARY), "--list-modes", "--kiss-bw", "500", "--single-carrier"], capture_output=True, text=True, check=True).stdout
-    ref = subprocess.run([sys.executable, "-m", "data2g.host", "--list-modes", "--kiss-bw", "500"], capture_output=True,
+    ref = subprocess.run([sys.executable, "-m", "qrqdelta.host", "--list-modes", "--kiss-bw", "500"], capture_output=True,
                          text=True, check=True).stdout
     assert out == ref
 
@@ -368,7 +368,7 @@ def test_cli_rig_flags(request, tmp_path):
         pytest.skip(f"{BINARY} not built")
 
     def run(*args):
-        return subprocess.run([str(BINARY), "--config", str(tmp_path / "data2g.conf"), "--log-dir", str(tmp_path / "logs"), *args], capture_output=True, text=True,
+        return subprocess.run([str(BINARY), "--config", str(tmp_path / "qrq-delta-hf.conf"), "--log-dir", str(tmp_path / "logs"), *args], capture_output=True, text=True,
                               timeout=60)
 
     rigs = run("--list-rigs")
@@ -402,18 +402,18 @@ def test_cli_rig_flags(request, tmp_path):
 
 
 @pytest.mark.skipif(not hasattr(signal, "SIGHUP"), reason="POSIX signals")
-@pytest.mark.parametrize("app,sig", [("data2g-host", "SIGINT"), ("data2g-host", "SIGHUP"), ("data2g-gui", "SIGINT")])
+@pytest.mark.parametrize("app,sig", [("qrq-delta-hf-host", "SIGINT"), ("qrq-delta-hf-host", "SIGHUP"), ("qrq-delta-hf-gui", "SIGINT")])
 def test_signal_while_keyed_unkeys(tmp_path, request, app, sig):
     """A signal mid-burst (^C, a closed terminal) still ends with PTT off: Hamlib's dummy rig, keyed by a CONNECT."""
     binary = BINARY.with_name(NAMES[app])
     if not binary.exists():
-        if app == "data2g-host" and request.config.getoption("--native"):  # the GUI is optional (no Qt Widgets)
+        if app == "qrq-delta-hf-host" and request.config.getoption("--native"):  # the GUI is optional (no Qt Widgets)
             pytest.fail(f"--native: {binary} not built (tools/build_native.sh)")
         pytest.skip(f"{binary} not built")
     port = free_ports(3)
     log = tmp_path / "log"
     env = dict(os.environ, OMP_NUM_THREADS="1", QT_QPA_PLATFORM="offscreen", XDG_CONFIG_HOME=str(tmp_path))
-    p = subprocess.Popen([str(binary), "--config", str(tmp_path / "data2g.conf"), "--mycall", "A",
+    p = subprocess.Popen([str(binary), "--config", str(tmp_path / "qrq-delta-hf.conf"), "--mycall", "A",
                           "--command-port", str(port), "--kiss-port", str(port + 2),
                           "--audio-io", "pipe:/dev/zero,/dev/null", "--rig-model", "1", "--log-level", "DEBUG",
                           "--stats-interval", "0", "--log-dir", str(tmp_path / "logs")], stdout=subprocess.DEVNULL, stderr=open(log, "w"), env=env)

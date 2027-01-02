@@ -1,5 +1,5 @@
 #!/bin/sh
-# runs/pi_gen_all.sh TREE OUT: the CPM sweep and the OFDM sanity bursts with TREE's data2g.
+# runs/pi_gen_all.sh TREE OUT: the CPM sweep and the OFDM sanity bursts with TREE's qrqdelta.
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 tree=$1; out=$2
 gen=$(dirname "$0")/../scripts/pi_genburst.py

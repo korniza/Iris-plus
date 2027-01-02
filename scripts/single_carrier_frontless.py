@@ -7,7 +7,7 @@ NU + HDR symbols on, and the header between, against the front's lock on the sam
 """
 
 if __name__ == "__main__":
-    from data2g import threads
+    from qrqdelta import threads
 
     threads.limit(1)
 
@@ -20,10 +20,10 @@ from multiprocessing import Pool
 
 import numpy as np
 
-os.environ.setdefault("DATA2G_SINGLE_CARRIER", "1")
-from data2g import codes, config, front, hfchannel, modem  # noqa: E402
-from data2g import singlecarrier as sc  # noqa: E402
-from data2g.config import FS  # noqa: E402
+os.environ.setdefault("QRQDELTA_SINGLE_CARRIER", "1")
+from qrqdelta import codes, config, front, hfchannel, modem  # noqa: E402
+from qrqdelta import singlecarrier as sc  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 BAND = sc.BANDS["s24"]
 HOP = 2000  # receiver.Receiver's: a search hop's starts
@@ -64,7 +64,7 @@ COLS = "mode n_cw channel snr seed front words wrong".split()
 
 def sweep(a):
     s0, n = map(int, a.seeds.split(":"))
-    from data2g.arq import policy
+    from qrqdelta.arq import policy
 
     # "+0": dB over the mode's own 10% point there (nvis-d: mpd's), PEP
     limit = lambda m, c: policy.pep_db(m) + policy.MODE_THRESHOLDS[m][("awgn", "mpg", "mpp", "mpd").index("mpd" if c == "nvis-d" else c)]  # noqa: E731

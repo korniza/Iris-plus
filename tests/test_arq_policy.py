@@ -7,15 +7,15 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
-from data2g import singlecarrier
-from data2g.arq.modes import MODES
-from data2g.config import SUBMODES
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
+from qrqdelta import singlecarrier
+from qrqdelta.arq.modes import MODES
+from qrqdelta.config import SUBMODES
 
 
 def test_recommend_roundtrip_every_submode():
-    from data2g.arq.modes import SELECTABLE
+    from qrqdelta.arq.modes import SELECTABLE
 
     for name in SELECTABLE:  # what the ARQ may name on air (every mode on HF)
         assert G.decode(G.encode(name)) == name
@@ -23,7 +23,7 @@ def test_recommend_roundtrip_every_submode():
 
 def test_500hz_cap_only_narrow_modes():
     assert all(G.width_hz(s) <= 500 for s in G.allowed(0))
-    from data2g import config
+    from qrqdelta import config
 
     # FM: n10 alone (no n4, no CPM: plan Q2)
     assert {s.band for s in G.allowed(0)} == ({"n10"} if config.PROFILE == "fm" else {"n10", "n4", "c16r25", "c8r50", "c8w50", "s5"})
@@ -168,8 +168,8 @@ def test_cpm_airtime_counts_a_duplicated_control_as_control():
     fsk32r62-r1/2 x10 burst is 28.1 s on air, not the 30.1 s of 9 data (28.0
     and 29.9 behind the universal front: c32r62's light front is shorter than
     its own front block)."""
-    from data2g.arq.link import Slot, TxBurst, ctl_mask, data_mask, dup_ctl
-    from data2g import front
+    from qrqdelta.arq.link import Slot, TxBurst, ctl_mask, data_mask, dup_ctl
+    from qrqdelta import front
 
     g = G.GearShifter()
     dup, single = (28.0, 29.9) if front.ENABLED else (28.1, 30.1)
@@ -192,7 +192,7 @@ def test_control_is_not_a_decoded_data_codeword():
 
 
 def test_cpm_cap_reply_hold_and_link_lost_price():
-    from data2g.arq.modes import burst_seconds
+    from qrqdelta.arq.modes import burst_seconds
 
     for m in ("fsk32r62-r1/2", "fsk8r50-r1/2"):
         s = G.MODES[m]
@@ -342,7 +342,7 @@ def test_gate_takes_the_second_model_on_flat_low_snr_channels():
     if P.GATE is None:
         import pytest
 
-        pytest.skip("gate off (DATA2G_OUTCOME_GATE / DATA2G_OUTCOME_MODEL)")
+        pytest.skip("gate off (QRQDELTA_OUTCOME_GATE / QRQDELTA_OUTCOME_MODEL)")
     sh = G.GearShifter()
     for _ in range(P.GATE_HIST):
         sh.observe(measured(5.0, 0.05), "qpsk-r1/2", 1.0)
@@ -361,7 +361,7 @@ def test_fast_region_takes_the_third_model_on_fast_fading():
     if P.FAST is None:
         import pytest
 
-        pytest.skip("fast region off (DATA2G_OUTCOME_FAST / DATA2G_OUTCOME_MODEL / FM)")
+        pytest.skip("fast region off (QRQDELTA_OUTCOME_FAST / QRQDELTA_OUTCOME_MODEL / FM)")
     sh = G.GearShifter()
     for t in range(P.GATE_HIST):
         sh.observe(measured(5.0, P.FAST_SPREAD_HZ + 1), "qpsk-r1/2", float(t))
@@ -388,7 +388,7 @@ def test_fast_ofdm_rule_keeps_ofdm_data_off_fast_fading():
 
 
 @pytest.mark.hf_only("HF's outcome model (FM predicts from thresholds, M6)")
-@pytest.mark.python_only("DATA2G_FAST_OFDM_LOGIT, a study switch, is Python's alone")
+@pytest.mark.python_only("QRQDELTA_FAST_OFDM_LOGIT, a study switch, is Python's alone")
 def test_fast_ofdm_rule_is_what_keeps_ofdm_off(monkeypatch):
     """Without the rule the model alone picks w48-qpsk-r1/5 at 0 dB and 30 Hz,
     which decodes nothing there; at 10 Hz the rule is off: the same pick."""
@@ -414,7 +414,7 @@ def test_cpm_floor_is_off_by_default():
     assert not _after_cpm_bursts().cpm_floor()
 
 
-@pytest.mark.python_only("DATA2G_CPM_FLOOR, a study switch, is Python's alone")
+@pytest.mark.python_only("QRQDELTA_CPM_FLOOR, a study switch, is Python's alone")
 def test_cpm_floor_when_on_latches_cpm_on_a_flat_channel(monkeypatch):
     """Turned on (snr:-4:1), a CPM burst counts as FLOOR_CPM_SPREAD_HZ, so on a
     flat channel the floor holds once CPM bursts read under -4 dB."""
@@ -474,7 +474,7 @@ def test_robust_mode_follows_measured_spread():
     assert g.choose(st, 4) == (G.ROBUST_CONNECT, 1)
     g.observe(measured(10, 12.0), G.ROBUST_FAST, 2.0)
     assert g.choose(st, 1) == (G.ROBUST_FAST, 1)
-    from data2g.arq.modes import burst_seconds
+    from qrqdelta.arq.modes import burst_seconds
 
     hold = g.reply_hold(SimpleNamespace(cap=0, misses=0, esc_floor=0), SimpleNamespace(submode=G.ROBUST_FAST))
     assert hold >= max(burst_seconds(G.MODES[m], 1) for m in G.ROBUST_MODES)
@@ -550,7 +550,7 @@ def test_harq_credit_holds_mode_on_marginal_loss_and_drops_on_deep_fade():
     bias[cur] down; without HARQ credit recommend() switches down and abandons
     the M stored RV0 codewords, while with HARQ credit RV1's combining gain
     keeps cur. On a deep SNR drop where RV1 also fails, recommend() drops."""
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     class FakeRx:
         def __init__(self, submode, slots, ok_set):
@@ -675,7 +675,7 @@ def test_harq_credit_applies_before_min_success():
     """With min_success > 0, a mode whose RV0 probability alone dropped below
     min_success still passes the gate when pending HARQ resends lift the
     burst's effective per-slot decode probability above min_success."""
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     class FakeRx:
         def __init__(self, submode, slots, ok_set):
@@ -725,7 +725,7 @@ def test_harq_credit_applies_before_min_success():
 def test_note_harq_requires_all_mi_keys_without_skipping_refine_measured():
     """A Policy.measured dict missing one of the four MI keys skips rx.harq
     without throwing, while refine_measured still runs update_measured."""
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     class PartialPolicy(L.Policy):
         def __init__(self, measured_dict):
@@ -829,7 +829,7 @@ def test_shortest_burst_with_duplicated_control_carries_data(mode, size):
     """On air 2027-01-01 (recordings/20270101-031917): asked for sc24-8-r1/2 at size 0 with
     its control twice, both stations sent bursts of control alone with data queued, six in a
     row, until the request changed."""
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     class Asks(G.GearShifter):
         def choose(self, station, escalation):

@@ -17,7 +17,7 @@
 #include "waveform/dsp.hpp"
 #include "util/pool.hpp"
 
-namespace data2g::front {
+namespace qrqdelta::front {
 
 namespace {
 
@@ -558,4 +558,4 @@ std::optional<cpm::Lock> prime_any(std::span<const double> x, std::int64_t lo, s
     return std::nullopt;
 }
 
-}  // namespace data2g::front
+}  // namespace qrqdelta::front

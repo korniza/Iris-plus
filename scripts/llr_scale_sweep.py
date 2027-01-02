@@ -15,7 +15,7 @@ variance is right; > 1 = overconfident), over all bursts and the worst 10%.
     PYTHONPATH=. python scripts/llr_scale_sweep.py --out runs/llr_scale_sweep.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -28,9 +28,9 @@ import torch
 
 torch.set_num_threads(4)
 
-from data2g import constellation, modem  # noqa: E402
-from data2g.channel_torch import CHANNELS, BurstChannel, llr  # noqa: E402
-from data2g.config import DATA_SYMS_PER_FRAME, SUBMODES  # noqa: E402
+from qrqdelta import constellation, modem  # noqa: E402
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, llr  # noqa: E402
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SUBMODES  # noqa: E402
 
 ALPHAS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25]
 BETAS = [1.0, 3.0, 10.0, 30.0]

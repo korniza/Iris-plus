@@ -6,7 +6,7 @@ bands), on the C++ core (tools/build_native.sh): bursts missed against a search 
 """
 
 if __name__ == "__main__":
-    from data2g import threads
+    from qrqdelta import threads
 
     threads.limit(1)
 
@@ -19,17 +19,17 @@ from pathlib import Path
 
 import numpy as np
 
-import data2g
-from data2g import codes, config, cpm, front, hfchannel, modem
-from data2g import singlecarrier as sc
-from data2g.arq import policy
-from data2g.arq.engine import receive_accept
-from data2g.config import FS
+import qrqdelta
+from qrqdelta import codes, config, cpm, front, hfchannel, modem
+from qrqdelta import singlecarrier as sc
+from qrqdelta.arq import policy
+from qrqdelta.arq.engine import receive_accept
+from qrqdelta.config import FS
 
 ROOT = Path(__file__).resolve().parent.parent
-assert Path(data2g.__file__).is_relative_to(ROOT)
+assert Path(qrqdelta.__file__).is_relative_to(ROOT)
 sys.path.insert(0, str(ROOT / "native/build/python"))
-import data2g_native as native  # noqa: E402
+import qrqdelta_native as native  # noqa: E402
 
 MISS_SEED, FALSE_SEED = 1_010_000, 1_020_000
 HOP = 2000  # receiver.Receiver's

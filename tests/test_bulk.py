@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from data2g import bulk, codes, hfchannel, modem
-from data2g.arq import phy as PHY
-from data2g.config import FS
+from qrqdelta import bulk, codes, hfchannel, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.config import FS
 
 TEXT = open(__file__.replace("tests/test_bulk.py", "docs/arq.md"), "rb").read()[:3000]
 
@@ -45,7 +45,7 @@ def test_cpm_round_trip_with_a_front_lost(mid_lost):
     burst whose front sync and first header are gone received from its mid
     block (cpm.find_mid), or with that and the second header gone too, by
     its timing."""
-    from data2g import cpm
+    from qrqdelta import cpm
 
     mode, h = "fsk32r62-r1/2", 2
     text = TEXT[:900]
@@ -70,12 +70,12 @@ def test_cpm_round_trip_with_a_front_lost(mid_lost):
 
 
 def test_listen_prints_in_order_as_blocks_finalize(monkeypatch):
-    """Printer (data2g-bulk listen): text in block order while audio still
+    """Printer (qrq-delta-bulk listen): text in block order while audio still
     arrives; a burst lost whole (an r1/2 copy at RV 1 can't decode alone)
     shows as its blocks' markers. The DD cap reaches every ModemRx."""
     import io
 
-    from data2g.arq import frames as F
+    from qrqdelta.arq import frames as F
 
     mode, h = "qpsk-r1/2", 6
     blocks = bulk.pack(TEXT, codes.payload_bytes(bulk.MODES[mode]))

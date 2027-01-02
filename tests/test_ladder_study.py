@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from data2g.config import PROFILE
+from qrqdelta.config import PROFILE
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 

@@ -10,7 +10,7 @@ have the same peak, so the difference is PEP-fair too.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -23,8 +23,8 @@ import torch
 torch.set_num_threads(4)
 
 import thresholds  # noqa: E402
-from data2g import equalizer  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import equalizer  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 from llr_scale_sweep import POINTS  # noqa: E402
 from thresholds import Sim, threshold  # noqa: E402
 

@@ -1,4 +1,4 @@
-// data2g/singlecarrier.py: the single-carrier modes (#555, #609): the transmitter, the lock and the turbo decoder's
+// qrqdelta/singlecarrier.py: the single-carrier modes (#555, #609): the transmitter, the lock and the turbo decoder's
 // passes. A prototype: receiver:: takes these bursts only where Accept::single_s asks, and the ARQ knows the modes
 // (arq::Mode::single) only where enabled().
 //
@@ -26,7 +26,7 @@
 #include "tables/singlecarrier.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::singlecarrier {
+namespace qrqdelta::singlecarrier {
 
 using cf = std::complex<float>;
 using Band = tables::ScBand;
@@ -39,7 +39,7 @@ inline constexpr int TURBO = 10;          // passes at most
 inline constexpr double LLR_SURE = 30.0;  // a decoded codeword's LLRs, again()'s
 inline constexpr double HDR_MIN = 0.12, HDR_SURE = 0.3;
 
-bool default_on();  // singlecarrier.py DEFAULT_ON: HF, and DATA2G_SINGLE_CARRIER=1 (studies; read once)
+bool default_on();  // singlecarrier.py DEFAULT_ON: HF, and QRQDELTA_SINGLE_CARRIER=1 (studies; read once)
 const Mode* mode(std::string_view name);  // nullptr if none
 const Band& band(const Mode& m);
 const Band* band_of_front(int family_index);  // nullptr: not a single-carrier front
@@ -192,4 +192,4 @@ private:
     std::vector<cf> seen_;  // symbols()'s
 };
 
-}  // namespace data2g::singlecarrier
+}  // namespace qrqdelta::singlecarrier

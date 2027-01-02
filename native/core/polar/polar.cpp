@@ -14,7 +14,7 @@
 // vectorizer cost model leaves the f and g loops scalar; -O3 vectorizes
 // them, 1.7x on the whole decode. Clang and MSVC vectorize at -O2 already.
 
-namespace data2g::polar {
+namespace qrqdelta::polar {
 
 namespace {
 
@@ -224,4 +224,4 @@ SclResult SCLDecoder::decode(const Mat<float>& llr) const {
     return res;
 }
 
-}  // namespace data2g::polar
+}  // namespace qrqdelta::polar

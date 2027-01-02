@@ -32,7 +32,7 @@ before any protocol change is made from it.
 - **Where:** the start of the receive path, `tnc.Receiver.feed` (it already
   sees every block), vectorized in numpy over each block with the state
   carried across calls. Never on transmit.
-- **Test:** add an impulsive-noise option to `data2g/hfchannel.py` (Poisson
+- **Test:** add an impulsive-noise option to `qrqdelta/hfchannel.py` (Poisson
   clicks: rate, amplitude relative to the signal, 0.1-2 ms bursts).
 - **Measure:**
   - The decode rate with and without the blanker at a few (SNR, click rate)
@@ -48,9 +48,9 @@ before any protocol change is made from it.
 - **Source:** modem73 `kiss_tnc.hh` (CMD_TXDELAY 0x01, P 0x02,
   SLOTTIME 0x03, TXTAIL 0x04; `p_persistence` default 128).
 - **Where:**
-  - `data2g/tnc.py` `_KissHandler`: parse KISS commands 1-4 (today it only
+  - `qrqdelta/tnc.py` `_KissHandler`: parse KISS commands 1-4 (today it only
     logs "ignored") into a shared parameter set.
-  - `data2g/arq/engine.py`: when a KISS burst is ready and the channel is
+  - `qrqdelta/arq/engine.py`: when a KISS burst is ready and the channel is
     free, send with probability (P+1)/256, else wait SLOTTIME and retry.
     TXDELAY adds to the PTT delay for KISS bursts; TXTAIL is accepted and
     ignored (our bursts end cleanly).
@@ -66,7 +66,7 @@ before any protocol change is made from it.
 - **Where:** the engine's KISS send path. If `channel_busy` has held a
   queued KISS burst longer than the cap, send anyway and log it. ARQ keeps
   its own timers, unchanged.
-- **Default:** 60 s, a `data2g-host` option (`--kiss-busy-limit`).
+- **Default:** 60 s, a `qrq-delta-hf-host` option (`--kiss-busy-limit`).
 - **Test:** engine test where BUSY is stuck on (a fake receiver), and the
   burst goes out after the cap.
 

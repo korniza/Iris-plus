@@ -23,7 +23,7 @@
 #include "util/linalg.hpp"
 #include "util/pool.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 namespace sc = singlecarrier;
 using cd = std::complex<double>;
 

@@ -1,14 +1,14 @@
-"""Decision-directed re-estimation (arq.phy DATA2G_DD): a burst whose second
+"""Decision-directed re-estimation (arq.phy QRQDELTA_DD): a burst whose second
 codeword fails on the pilot estimate decodes once the first's bits and
 its own decoder posterior join the pilots."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, hfchannel, modem
-from data2g.arq import phy
-from data2g.config import SUBMODES
-from data2g.hfchannel import FadingPreset
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.arq import phy
+from qrqdelta.config import SUBMODES
+from qrqdelta.hfchannel import FadingPreset
 
 # HF's mpd (a 4 ms echo, past FM's 2 ms CP) and a seed picked there: FM needs its own DD case on fmchannel
 pytestmark = pytest.mark.hf_only("DD rescue on a seed picked on HF mpd")
@@ -62,7 +62,7 @@ def test_dar_rescues_clipped_codeword(monkeypatch):
     r, mids, pays = _clipped_burst(snr_db=4.2, seed=0)  # (4.5 before #581's window: DD alone reads them all there now)
     rx = phy.ModemRx({k: v for k, v in r.items() if k != "_soft"}, {})
     assert [rx.decode(i, m, 0, None) for i, m in enumerate(mids)] == pays
-    if phy.ModemRx.__module__ == "data2g.arq.phy":
+    if phy.ModemRx.__module__ == "qrqdelta.arq.phy":
         monkeypatch.setattr(phy, "DAR", False)
         rx0 = phy.ModemRx({k: v for k, v in r.items() if k != "_soft"}, {})
         assert [rx0.decode(i, m, 0, None) for i, m in enumerate(mids)] == [None, None, pays[2], pays[3]]

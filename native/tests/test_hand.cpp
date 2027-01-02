@@ -1,4 +1,4 @@
-// Hand burst round trips that need no Python. Parity with data2g/hand.py is
+// Hand burst round trips that need no Python. Parity with qrqdelta/hand.py is
 // tests/test_native_hand.py's job.
 
 #include <algorithm>
@@ -10,7 +10,7 @@
 #include "check.hpp"
 #include "hand/hand.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     check::report_crashes_instead_of_prompting();

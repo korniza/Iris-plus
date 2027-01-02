@@ -1,6 +1,6 @@
 # QRQ-Delta broadcast
 
-Status: accepted 2026-10-02; implemented in `data2g/kisslink.py` (link) and `data2g/host.py` (commands).
+Status: accepted 2026-10-02; implemented in `qrqdelta/kisslink.py` (link) and `qrqdelta/host.py` (commands).
 
 TLDR: KISS grows into named broadcast groups. Each group is a KISS port, opened by a
 command on the command port. A group's bursts carry its name in the control codeword,
@@ -229,7 +229,7 @@ and reads any codeword. A mask only decides whose CRC check passes.
   SLOTTIME apply to all ports. Broadcast still goes only between ARQ sessions.
 - **Channel access:** a queued burst waits while a burst is locked, and also while a
   QRQ-Delta burst is on the air that we never locked: one that began while we were
-  transmitting, or under another burst (`Receiver.data2g_on_air`).
+  transmitting, or under another burst (`Receiver.qrqdelta_on_air`).
   - Missing those, two stations that each missed the other's start talked over
     each other, and every later station joined in.
   - OFDM: the frame pilots, folded over the last 1.75 s, must peak at one frame

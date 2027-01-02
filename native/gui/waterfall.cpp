@@ -17,7 +17,7 @@
 #include "generated/config.hpp"
 #include "theme.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 namespace {
 
@@ -233,4 +233,4 @@ void Waterfall::mousePressEvent(QMouseEvent* event) {
     QWidget::mousePressEvent(event);
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

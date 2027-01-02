@@ -11,8 +11,8 @@ for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from multiprocessing import Pool
 import numpy as np
-from data2g import ldpc, codes
-from data2g.config import SUBMODES
+from qrqdelta import ldpc, codes
+from qrqdelta.config import SUBMODES
 
 DATA, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 OUT.mkdir(exist_ok=True)

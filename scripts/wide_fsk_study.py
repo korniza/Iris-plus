@@ -2,7 +2,7 @@
 
     python -m scripts.wide_fsk_study front --grid c8w50 --n 16
     python -m scripts.wide_fsk_study cal --grids c8w50 c8r50
-    DATA2G_CPM_WIDE=1 DATA2G_PEP_REF_DB=5 python -m scripts.wide_fsk_study e2e --out runs/wide_e2e.csv
+    QRQDELTA_CPM_WIDE=1 QRQDELTA_PEP_REF_DB=5 python -m scripts.wide_fsk_study e2e --out runs/wide_e2e.csv
 
 `front`: a non-periodic front of n symbols (cpm.FRONTS): tones used evenly,
 the fewest coincidences with itself at any other time shift and whole-bin
@@ -18,7 +18,7 @@ every mode), arms base (find / late lock / mid lock, cpm.receive) and genie
 (known start, CFO and header). Rows: data and control codeword decoded.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -30,14 +30,14 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 # A steady carrier inside every CPM grid (c8w50 / c8r50's fifth tone + 7 Hz), 18 dB over the floor in 50 Hz: a
 # channel named "<chan>/incar" has it (master's per-tone floors, #295).
-from data2g import interference as INTF  # noqa: E402
+from qrqdelta import interference as INTF  # noqa: E402
 
 INTF.PRESETS["incar"] = INTF.Spec(qrm=(INTF.Qrm("carrier", 1507.0, 50.0, 18.0, 1e6, 1.0),))
 
@@ -137,8 +137,8 @@ def trial(args):
     import outcome_data as O
     import phy_session as PS
     from dataclasses import replace
-    from data2g.arq import phy as PHY
-    from data2g.arq.modes import MODES
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.modes import MODES
     from scripts.cpm_floor_study import receive_traced
 
     mode, chan, snr, seed = args[:4]
@@ -229,7 +229,7 @@ def connect_trial(args):
     import random
     import linksim as L
     import phy_session as G
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
 
     chan, snr, seed, horizon = args
     at = {}
@@ -252,7 +252,7 @@ def connect_trial(args):
 def connect(a):
     import os
 
-    rule = os.environ.get("ARM") or os.environ.get("DATA2G_ROBUST_RULE", "") or ("today" if not cpm.ON_AIR_WIDE else "today+grid")
+    rule = os.environ.get("ARM") or os.environ.get("QRQDELTA_ROBUST_RULE", "") or ("today" if not cpm.ON_AIR_WIDE else "today+grid")
     cells = [ln.split() for ln in open(a.plan) if ln.strip()]  # chan lo hi step [attempts]
     jobs = [(c, float(s), 70000 + i, a.horizon) for c, lo, hi, step, *n in cells
             for s in np.arange(float(lo), float(hi) + 0.01, float(step)) for i in range(int(n[0]) if n else a.trials)]
@@ -281,7 +281,7 @@ def connect_table(a):
 def cpu(a):
     """Listening CPU on noise: the streaming Receiver, CPM grids only."""
     import time
-    from data2g import modem, receiver
+    from qrqdelta import modem, receiver
 
     y = np.random.default_rng(3).normal(size=int(a.seconds * FS))
 
@@ -306,9 +306,9 @@ def acq_one(args):
     import outcome_data as O
     import phy_session as PS
     from dataclasses import replace
-    from data2g.arq import phy as PHY
-    from data2g.arq.modes import MODES
-    from data2g.receiver import search_span
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.modes import MODES
+    from qrqdelta.receiver import search_span
 
     mode, chan, snr, seed = args
     spec = MODES[mode]

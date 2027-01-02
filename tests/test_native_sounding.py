@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g.arq.modes import MODES
-from data2g.config import FS, PROFILE
+from qrqdelta.arq.modes import MODES
+from qrqdelta.config import FS, PROFILE
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))  # as the other tests reach scripts/
 import sounding as S  # noqa: E402

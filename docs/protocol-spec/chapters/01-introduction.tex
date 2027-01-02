@@ -37,10 +37,10 @@ The QRQ-Delta reference codebase also contains an experimental VHF/UHF FM profil
 
 The key words \MUST, \MUSTNOT, \REQUIRED, \SHALL, \SHALLNOT, \SHOULD, \SHOULDNOT, \RECOMMENDED, \MAY, and \OPTIONAL{} in this document are to be interpreted as described in RFC~2119.
 
-A guiding principle of QRQ-Delta is clean separation between \emph{on-air compatibility} (which binds every compliant implementation) and \emph{modem/link policy} (where an independent implementation is free to trade CPU complexity against sensitivity or throughput). Table~\ref{tab:normative-boundary} summarizes this boundary. Where QRQ-Delta's reference implementation (\code{data2g/} in Python and \code{native/} in C++20) employs specific signal-processing or rate-adaptation techniques that substantially improve HF performance, those choices are described in clearly marked informative sections.
+A guiding principle of QRQ-Delta is clean separation between \emph{on-air compatibility} (which binds every compliant implementation) and \emph{modem/link policy} (where an independent implementation is free to trade CPU complexity against sensitivity or throughput). Table~\ref{tab:normative-boundary} summarizes this boundary. Where QRQ-Delta's reference implementation (\code{qrqdelta/} in Python and \code{native/} in C++20) employs specific signal-processing or rate-adaptation techniques that substantially improve HF performance, those choices are described in clearly marked informative sections.
 
 \paragraph{Normative Reference and Resolution of Conflicts:}
-QRQ-Delta's Python implementation (\code{data2g/}) is the normative reference for the QRQ-Delta~1.1 wire protocol. In case of any unintentional conflict or ambiguity between this specification document and the Python implementation, the benefit of the doubt goes to the Python implementation, while the protocol's author (\code{KC2G}) retains the right to decide between them or specify an interoperable compromise.
+QRQ-Delta's Python implementation (\code{qrqdelta/}) is the normative reference for the QRQ-Delta~1.1 wire protocol. In case of any unintentional conflict or ambiguity between this specification document and the Python implementation, the benefit of the doubt goes to the Python implementation, while the protocol's author (\code{KC2G}) retains the right to decide between them or specify an interoperable compromise.
 
 \begin{table}[htbp]
 \centering

@@ -1,5 +1,5 @@
 // Rate conversion and input conditioning between the sound card and the
-// modem: data2g/audio.py's Decimator, Interpolator and Blanker. Each keeps its
+// modem: qrqdelta/audio.py's Decimator, Interpolator and Blanker. Each keeps its
 // state across calls, so a stream cut into chunks comes out as if it had
 // been processed whole (per-chunk filtering clicks at every edge).
 #pragma once
@@ -10,7 +10,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 // scipy.signal.lfilter(b, 1.0, x, zi=zi) for an FIR b, as direct form II
 // transposed. scipy takes a = 1 through np.convolve, whose dot products are
@@ -67,4 +67,4 @@ public:
     std::int64_t n_blanked = 0;  // samples zeroed or limited
 };
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

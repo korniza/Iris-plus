@@ -3,7 +3,7 @@
 per burst, flag off and on (modem.SC_BANDS patched in one process), clean
 channel at 25 dB. `on cold`: the joint estimator's weights not yet cached."""
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -11,10 +11,10 @@ import time  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, hfchannel, modem  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import codes, hfchannel, modem  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 
-from data2g.waveform import ofdm  # noqa: E402, F401
+from qrqdelta.waveform import ofdm  # noqa: E402, F401
 
 FADE = hfchannel.ITU_PRESETS["hilat-m"]
 for name, n_cw, fade in (("ack-1f", 1, 0), ("qpsk-r1/2", 3, 0), ("qpsk-r1/2", 10, 0), ("qpsk-r1/2", 10, 1), ("w48-16qam-r1/2", 12, 0),
@@ -32,7 +32,7 @@ for name, n_cw, fade in (("ack-1f", 1, 0), ("qpsk-r1/2", 3, 0), ("qpsk-r1/2", 10
             pl = [rng.bytes(codes.payload_bytes(spec)) for _ in range(n_cw)]
             x = np.concatenate([np.zeros(2000), modem.modulate(pl, name), np.zeros(2000)])
             y = hfchannel.awgn(hfchannel.fading(x, FADE, seed=i) if fade else x, 25, seed=i, s_power=1.0)
-            from data2g.config import LEADIN_SAMPLES
+            from qrqdelta.config import LEADIN_SAMPLES
 
             known = dict(start=2000 + LEADIN_SAMPLES, cfo=0.0, spec=spec, n_cw=n_cw)
             t = time.perf_counter()

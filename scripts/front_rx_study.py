@@ -1,6 +1,6 @@
 """Universal front (#375) through the streaming receiver: the Python
 receiver.Receiver with the front against without, run as two processes on the same seeds. The without arm
-was DATA2G_FRONT=0, gone with the switch (#375, after 061bd8f): check out 061bd8f or earlier to run it.
+was QRQDELTA_FRONT=0, gone with the switch (#375, after 061bd8f): check out 061bd8f or earlier to run it.
 
   hold   false locks: seconds the receiver stays BUSY with nothing on air,
          and headers raised, per source (scripts/false_lock_study.py's,
@@ -12,7 +12,7 @@ was DATA2G_FRONT=0, gone with the switch (#375, after 061bd8f): check out 061bd8
          transmitter sends them, so the front arm's carry fronts
 
     python -m scripts.front_rx_study hold --out runs/front_rx_hold_on.csv
-    DATA2G_FRONT=0 python -m scripts.front_rx_study hold --out runs/front_rx_hold_off.csv   (061bd8f or earlier)
+    QRQDELTA_FRONT=0 python -m scripts.front_rx_study hold --out runs/front_rx_hold_off.csv   (061bd8f or earlier)
     (valid likewise; then `compare OFF.csv ON.csv`)
 
 Found (2026-11-29, next + front-impl, Python receivers, 12 workers):
@@ -34,7 +34,7 @@ Found (2026-11-29, next + front-impl, Python receivers, 12 workers):
   has one head; today's has two header copies 2.5 s apart and a mid block.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -45,12 +45,12 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-import data2g  # noqa: E402
-from data2g import codes, cpm, cwid, front, hfchannel, interference, modem, receiver  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import BANDS, FS, LEADIN_SAMPLES, SUBMODES  # noqa: E402
-from data2g.modem import header_samples  # noqa: E402
+import qrqdelta  # noqa: E402
+from qrqdelta import codes, cpm, cwid, front, hfchannel, interference, modem, receiver  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES, SUBMODES  # noqa: E402
+from qrqdelta.modem import header_samples  # noqa: E402
 
 BLK = FS // 50
 GAP_S = 20.0
@@ -60,9 +60,9 @@ VALID_MODES = ("ack-1f", "n10-ack-4f", "n4-ack-2f", "qpsk-r1/2", "w48-qpsk-r1/2"
                "fsk16r25-r1/2", "fsk8w50-r1/2", "fsk32r62-r1/2")
 CHANNELS = ("awgn", "mpg", "mpp", "mpd")
 SNRS = tuple(range(4, -19, -2))
-# DATA2G_PEP_REF_DB (valid): SNR against each burst's envelope peak, as phy_session's, so a constant-envelope
+# QRQDELTA_PEP_REF_DB (valid): SNR against each burst's envelope peak, as phy_session's, so a constant-envelope
 # floor burst and its head read alike; unset, against the burst's average power (its OFDM front left out)
-PEP_REF_DB = float(os.environ["DATA2G_PEP_REF_DB"]) if os.environ.get("DATA2G_PEP_REF_DB") else None
+PEP_REF_DB = float(os.environ["QRQDELTA_PEP_REF_DB"]) if os.environ.get("QRQDELTA_PEP_REF_DB") else None
 # hfchannel.apply_channel's order (clock, CFO, fading, noise), with the noise's reference given
 
 
@@ -175,7 +175,7 @@ def main():
     a = ap.parse_args()
     if a.what == "compare":
         return compare(*a.files)
-    print("data2g:", data2g.__file__, "front:", front.ENABLED, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, "front:", front.ENABLED, flush=True)
     with Pool(a.jobs) as p, open(a.out, "w", newline="") as fh:
         w = csv.writer(fh)
         if a.what == "hold":

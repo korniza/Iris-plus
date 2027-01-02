@@ -1,11 +1,11 @@
-"""data2g.interference: the session sim's interference."""
+"""qrqdelta.interference: the session sim's interference."""
 
 import numpy as np
 import pytest
 
-from data2g import interference as I
-from data2g.config import FS
-from data2g.receiver import NoiseProfile
+from qrqdelta import interference as I
+from qrqdelta.config import FS
+from qrqdelta.receiver import NoiseProfile
 
 SIGMA = 0.01
 

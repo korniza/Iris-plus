@@ -1,4 +1,4 @@
-// data2g/arq/frames.py: the 32-bit core control word, extension TLVs,
+// qrqdelta/arq/frames.py: the 32-bit core control word, extension TLVs,
 // bitmaps, callsigns, stream records and compression (docs/arq.md §4, §5,
 // §7, §9a).
 //
@@ -18,7 +18,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 using Bytes = std::vector<std::uint8_t>;
 using ByteView = std::span<const std::uint8_t>;
@@ -201,4 +201,4 @@ public:
     Bytes feed(ByteView b);
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

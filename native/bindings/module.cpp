@@ -1,4 +1,4 @@
-// data2g_native: the C++ core as Python functions, for `pytest --native`'s
+// qrqdelta_native: the C++ core as Python functions, for `pytest --native`'s
 // substitutions (tests/native_subs/) and the tests/test_native_*.py parity
 // tests. Never installed: tests/native_subs/__init__.py puts build/python on
 // sys.path.
@@ -12,7 +12,7 @@
 
 #include "config/config.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 void bind_codes(py::module_&);
 void bind_config(py::module_&);
 void bind_constellation(py::module_&);
@@ -41,40 +41,40 @@ void bind_front(py::module_&);
 void bind_singlecarrier(py::module_&);
 }
 
-PYBIND11_MODULE(data2g_native, m) {
+PYBIND11_MODULE(qrqdelta_native, m) {
     // Bumped when the module's Python-facing signatures change, so
     // tests/native_subs (its ABI) refuses a stale build instead of failing
     // confusingly.
     m.attr("__abi__") = 22;
-    // The radio service it was built for (cmake -DDATA2G_PROFILE): tests/native_subs
-    // refuses a build of another profile than DATA2G_PROFILE.
-    m.attr("__profile__") = std::string(data2g::config::PROFILE);
-    data2g::bind::bind_codes(m);
-    data2g::bind::bind_config(m);
-    data2g::bind::bind_constellation(m);
-    data2g::bind::bind_cpm(m);
-    data2g::bind::bind_polar(m);
-    data2g::bind::bind_equalizer(m);
-    data2g::bind::bind_dsp(m);
-    data2g::bind::bind_cwid(m);
-    data2g::bind::bind_waveform(m);
-    data2g::bind::bind_ldpc(m);
-    data2g::bind::bind_timing(m);
-    data2g::bind::bind_arq(m);
-    data2g::bind::bind_arq_link(m);
-    data2g::bind::bind_audio(m);
-    data2g::bind::bind_modem(m);
-    data2g::bind::bind_tnc(m);
-    data2g::bind::bind_receiver(m);
-    data2g::bind::bind_arq_phy(m);
-    data2g::bind::bind_kisslink(m);
-    data2g::bind::bind_engine(m);
-    data2g::bind::bind_host(m);
-    data2g::bind::bind_hand(m);
-    data2g::bind::bind_neural(m);
-    data2g::bind::bind_sounding(m);
-    data2g::bind::bind_front(m);
-    data2g::bind::bind_singlecarrier(m);
-    m.def("set_threads", &data2g::pool::set_threads, pybind11::arg("n"), "Shared pool size, caller included; < 1: default.");
-    m.def("threads", &data2g::pool::threads);
+    // The radio service it was built for (cmake -DQRQDELTA_PROFILE): tests/native_subs
+    // refuses a build of another profile than QRQDELTA_PROFILE.
+    m.attr("__profile__") = std::string(qrqdelta::config::PROFILE);
+    qrqdelta::bind::bind_codes(m);
+    qrqdelta::bind::bind_config(m);
+    qrqdelta::bind::bind_constellation(m);
+    qrqdelta::bind::bind_cpm(m);
+    qrqdelta::bind::bind_polar(m);
+    qrqdelta::bind::bind_equalizer(m);
+    qrqdelta::bind::bind_dsp(m);
+    qrqdelta::bind::bind_cwid(m);
+    qrqdelta::bind::bind_waveform(m);
+    qrqdelta::bind::bind_ldpc(m);
+    qrqdelta::bind::bind_timing(m);
+    qrqdelta::bind::bind_arq(m);
+    qrqdelta::bind::bind_arq_link(m);
+    qrqdelta::bind::bind_audio(m);
+    qrqdelta::bind::bind_modem(m);
+    qrqdelta::bind::bind_tnc(m);
+    qrqdelta::bind::bind_receiver(m);
+    qrqdelta::bind::bind_arq_phy(m);
+    qrqdelta::bind::bind_kisslink(m);
+    qrqdelta::bind::bind_engine(m);
+    qrqdelta::bind::bind_host(m);
+    qrqdelta::bind::bind_hand(m);
+    qrqdelta::bind::bind_neural(m);
+    qrqdelta::bind::bind_sounding(m);
+    qrqdelta::bind::bind_front(m);
+    qrqdelta::bind::bind_singlecarrier(m);
+    m.def("set_threads", &qrqdelta::pool::set_threads, pybind11::arg("n"), "Shared pool size, caller included; < 1: default.");
+    m.def("threads", &qrqdelta::pool::threads);
 }

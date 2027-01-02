@@ -1,7 +1,7 @@
 // Rig control that never blocks the thread that called it.
 //
 // Lifted from SSTVAE (native/core/rig/controller.hpp, docs/native-app.md
-// "Bundling Hamlib"). Data2G's Python host speaks to rigctld over a socket
+// "Bundling Hamlib"). QRQ-Delta's Python host speaks to rigctld over a socket
 // (tnc.Rigctld); here libhamlib is linked in-process, and an external
 // rigctld is reached as Hamlib model 2 (NET rigctl), so the default setup
 // (rigctld on localhost:4532) works unchanged.
@@ -35,13 +35,13 @@
 //     worker's frequency or status. The reference achieves this by
 //     passing locals into the thread; same idea, enforced by ownership.
 //
-// Qt-free, like the rest of data2g_core: a front end adapts the callbacks
+// Qt-free, like the rest of qrqdelta_core: a front end adapts the callbacks
 // to signals. Blocking calls (`set_ptt`) are for worker threads only --
 // the station's transmit thread (app::Transmitter, through rig::Keyer) is
 // one.
 
-#ifndef DATA2G_RIG_CONTROLLER_HPP
-#define DATA2G_RIG_CONTROLLER_HPP
+#ifndef QRQDELTA_RIG_CONTROLLER_HPP
+#define QRQDELTA_RIG_CONTROLLER_HPP
 
 #include <atomic>
 #include <functional>
@@ -53,7 +53,7 @@
 
 #include "rig/backend.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // Everything the worker thread touches, co-owned by it and the
 // controller. Defined in the .cpp; at namespace scope rather than
@@ -70,7 +70,7 @@ inline constexpr double MAX_BACKOFF_S = 60.0;
 double next_interval(double current, double base, bool ok);
 
 struct RigConfig {
-    // 0: never poll (data2g's host only keys; tnc.Rigctld never polled).
+    // 0: never poll (qrqdelta's host only keys; tnc.Rigctld never polled).
     double poll_interval_s = 5.0;
     // Ceiling on a single blocking operation, so `set_ptt` reports
     // rather than hanging the transmit sequence. The backend's own
@@ -187,13 +187,13 @@ private:
     std::shared_ptr<RigSession> session_;
     // Set (release) by the stopped session's destructor once it closed the
     // backend. Not a weak_ptr's expired(): that load is relaxed and orders
-    // nothing the worker did before it (TSan found this in data2g).
+    // nothing the worker did before it (TSan found this in qrqdelta).
     std::shared_ptr<std::atomic<bool>> departing_closed_;
     OnFrequency on_frequency_;
     OnStatus on_status_;
     mutable std::mutex mutex_;
 };
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif

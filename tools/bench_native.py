@@ -12,14 +12,14 @@ import time
 
 import numpy as np
 
-import data2g_native
-from data2g import codes, hfchannel, modem, receiver
-from data2g.arq import phy
-from data2g.config import BANDS, FS, SUBMODES
-from data2g.hfchannel import FadingPreset
-from data2g.waveform import dsp, ofdm, sync
+import qrqdelta_native
+from qrqdelta import codes, hfchannel, modem, receiver
+from qrqdelta.arq import phy
+from qrqdelta.config import BANDS, FS, SUBMODES
+from qrqdelta.hfchannel import FadingPreset
+from qrqdelta.waveform import dsp, ofdm, sync
 
-set_threads = getattr(data2g_native, "set_threads", lambda n: None)  # before the pool existed
+set_threads = getattr(qrqdelta_native, "set_threads", lambda n: None)  # before the pool existed
 
 
 def best(fn, reps, setup=None):

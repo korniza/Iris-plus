@@ -14,7 +14,7 @@
 #include "rig/backend.hpp"
 #include "rig/cm108.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 namespace fs = std::filesystem;
 
 namespace {
@@ -66,7 +66,7 @@ void add_hidraw(const fs::path& root, const std::string& name, const std::string
 }
 
 fs::path fresh_root(const std::string& name) {
-    const fs::path root = fs::temp_directory_path() / ("data2g-test-cm108-" + name);
+    const fs::path root = fs::temp_directory_path() / ("qrq-delta-test-cm108-" + name);
     fs::remove_all(root);
     fs::create_directories(root);
     return root;

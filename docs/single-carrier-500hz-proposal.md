@@ -15,7 +15,7 @@
 > - Doppler is the limit: good to 4 Hz, worse than `n10` at 6 Hz, dead at 10 Hz.
 > - It shares `CAP_SINGLE`, so it is in the 1.1.0 final or it is dropped. The go/no-go needs Python only and comes first.
 
-Background: [single-carrier-study.md](single-carrier-study.md) (the 2400 Hz modes, `sc24-*`), `data2g/singlecarrier.py`. The new modes
+Background: [single-carrier-study.md](single-carrier-study.md) (the 2400 Hz modes, `sc24-*`), `qrqdelta/singlecarrier.py`. The new modes
 are called `sc5-*` here. SNR is PEP in 2500 Hz throughout, the displayed scale (threshold + `peak_db`).
 
 ## Decisions for the owner
@@ -211,13 +211,13 @@ Sizes are estimates. For scale, the ARQ step of `sc24` (f875b33) was 49 files an
 
 | Part | Files | Lines, about |
 |---|---|---:|
-| Layout constants become the band's, not the module's | `data2g/singlecarrier.py` (98 of 1215 lines use one) | 120 |
+| Layout constants become the band's, not the module's | `qrqdelta/singlecarrier.py` (98 of 1215 lines use one) | 120 |
 | The same in C++, where they are compile-time and size arrays | `native/core/singlecarrier/singlecarrier.{cpp,hpp}` (183 of 2118 lines) | 250 |
 | Equalizer frame and leakage, header CFO search, both languages | the same files | 120 |
 | Bands, modes, word, tables | `tools/gen_native_tables.py`, `native/core/tables/singlecarrier.hpp`, generated files | 50 |
-| Widths, codes by cap | `data2g/arq/{modes,policy,link}.py`, `data2g/kisslink.py` and their C++ | 150 |
-| Shifter readings (`SINGLE_AS` is a `w48` mode), predictor band | `data2g/arq/{policy,predictor}.py`, `native/core/arq/{policy,predictor}.cpp`, `scripts/cnp_outcome.py` | 100 |
-| Dropped fronts, if wanted | `data2g/{receiver,singlecarrier}.py` and their C++ | 80 |
+| Widths, codes by cap | `qrqdelta/arq/{modes,policy,link}.py`, `qrqdelta/kisslink.py` and their C++ | 150 |
+| Shifter readings (`SINGLE_AS` is a `w48` mode), predictor band | `qrqdelta/arq/{policy,predictor}.py`, `native/core/arq/{policy,predictor}.cpp`, `scripts/cnp_outcome.py` | 100 |
+| Dropped fronts, if wanted | `qrqdelta/{receiver,singlecarrier}.py` and their C++ | 80 |
 | Tests | `tests/test_singlecarrier.py`, `test_native_singlecarrier.py`, `test_single_arq.py`, `native/tests/test_singlecarrier.cpp` | 250 |
 | Text: "2300 Hz or wider" is no longer true | settings dialog, web page, `options.cpp`, user guide, arq.md, universal-front.md | 60 |
 

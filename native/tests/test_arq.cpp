@@ -10,7 +10,7 @@
 #include "front/front.hpp"
 #include "modem/timing.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

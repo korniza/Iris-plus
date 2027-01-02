@@ -33,7 +33,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 namespace {
 
 using socket_t = int;
@@ -358,4 +358,4 @@ void LoopbackBridge::pump_out() {
     cv_.notify_all();
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

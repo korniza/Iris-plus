@@ -1,11 +1,11 @@
-// data2g.cwid over native/core/cwid, for tests/test_native_cwid.py.
+// qrqdelta.cwid over native/core/cwid, for tests/test_native_cwid.py.
 #include "convert.hpp"
 #include "cwid/cwid.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_cwid(py::module_& m) {
-    auto c = m.def_submodule("cwid", "data2g.cwid");
+    auto c = m.def_submodule("cwid", "qrqdelta.cwid");
     c.def("id_text", &cwid::id_text);
     c.def("keying", &cwid::keying);
     c.def("audio", [](const std::string& text, double wpm, double freq) { return np(cwid::audio(text, wpm, freq)); },
@@ -20,4 +20,4 @@ void bind_cwid(py::module_& m) {
         .def_property_readonly("hits_from", &cwid::CwSense::hits_from);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

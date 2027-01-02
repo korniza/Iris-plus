@@ -28,7 +28,7 @@ true locks under the floor (decoded whole) | cut under it | data under it:
 1734 / 1956 / 1858 true locks decoded whole. cpm.CONFIRM_LLR = -2.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -38,7 +38,7 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g.config import FS  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 FLOOR_DB = {"c16r25": -16.0, "c8r50": -13.0, "c32r62": -11.0}  # about each grid's AWGN floor
 SPAN_DB = 12.0
@@ -47,7 +47,7 @@ CHANS = (None, "mpp", "mpd")
 
 def trial(args):
     grid, seed = args
-    from data2g import codes, cpm, hfchannel
+    from qrqdelta import codes, cpm, hfchannel
 
     g = cpm.GRIDS[grid]
     rng = np.random.default_rng([seed, list(cpm.GRIDS).index(grid)])
@@ -101,7 +101,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="runs/cpm_confirm.csv")
     a = ap.parse_args()
-    from data2g import cpm
+    from qrqdelta import cpm
 
     jobs = [(g, 70000 + k) for g in cpm.GRIDS for k in range(a.trials)]
     with Pool(a.workers) as pool:

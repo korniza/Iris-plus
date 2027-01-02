@@ -2,11 +2,11 @@
 wide band; 2 * carriers * header symbols per band), the generator
 with the largest minimum distance (then fewest minimum-weight words)
 among random draws. Exact: k = 16 means all 65535 nonzero codewords are
-enumerated. Writes data2g/codes_data/header_code.npy (the on-air format;
+enumerated. Writes qrqdelta/codes_data/header_code.npy (the on-air format;
 committed, never regenerated at import).
 
     uv run python scripts/design_header.py --draws 400
-    uv run python scripts/design_header.py --n 200 --out data2g/codes_data/header_code_n10.npy
+    uv run python scripts/design_header.py --n 200 --out qrqdelta/codes_data/header_code_n10.npy
 """
 
 import argparse
@@ -25,7 +25,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--draws", type=int, default=400)
     ap.add_argument("--n", type=int, default=192, help="code length: 2 * carriers * header symbols")
-    ap.add_argument("--out", default="data2g/codes_data/header_code.npy")
+    ap.add_argument("--out", default="qrqdelta/codes_data/header_code.npy")
     a = ap.parse_args()
     best = None
     for seed in range(a.draws):

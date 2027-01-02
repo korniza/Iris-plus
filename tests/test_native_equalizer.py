@@ -1,4 +1,4 @@
-"""native equalizer (native/core/equalizer) against data2g/equalizer.py.
+"""native equalizer (native/core/equalizer) against qrqdelta/equalizer.py.
 
 Integer decisions (support, window shift, rank, hot carriers) must match
 exactly. Floats are compared relative to the array's scale at RTOL: the
@@ -13,18 +13,18 @@ import numpy as np
 import pytest
 from native_subs.base import EQUALIZER_NATIVE
 
-from data2g import codes, equalizer, hfchannel, modem
-from data2g.arq import phy
-from data2g.config import BANDS, FS, NCP, SC_BANDS, SUBMODES
-from data2g.hfchannel import FadingPreset
-from data2g.waveform import ofdm
+from qrqdelta import codes, equalizer, hfchannel, modem
+from qrqdelta.arq import phy
+from qrqdelta.config import BANDS, FS, NCP, SC_BANDS, SUBMODES
+from qrqdelta.hfchannel import FadingPreset
+from qrqdelta.waveform import ofdm
 
 RTOL = 1e-10
 
 
 @pytest.fixture
 def py(reference, monkeypatch):
-    """data2g.equalizer with every --native substitution undone."""
+    """qrqdelta.equalizer with every --native substitution undone."""
     for name in EQUALIZER_NATIVE:
         monkeypatch.setattr(equalizer, name, reference(equalizer, name))
     return equalizer

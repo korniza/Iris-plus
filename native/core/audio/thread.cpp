@@ -4,7 +4,7 @@
 #include <mutex>
 #include <utility>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 namespace {
 
 std::mutex mu;
@@ -26,4 +26,4 @@ void thread_init(const char* role) {
     if (h) (*h)(role);
 }
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

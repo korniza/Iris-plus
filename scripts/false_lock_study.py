@@ -14,7 +14,7 @@ same audio (release_s 0 = the old behaviour).
     uv run python scripts/false_lock_study.py hold|valid [--jobs 6] [--n 4]
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -27,13 +27,13 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 
 sys.path.insert(0, "native/build/python")
-import data2g_native as N  # noqa: E402
+import qrqdelta_native as N  # noqa: E402
 
-from data2g import codes, cpm, cwid, hfchannel, modem  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import BANDS, FS, LEADIN_SAMPLES  # noqa: E402
-from data2g.modem import header_samples  # noqa: E402
+from qrqdelta import codes, cpm, cwid, hfchannel, modem  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES  # noqa: E402
+from qrqdelta.modem import header_samples  # noqa: E402
 
 ARMS = (0.0, 1.0, 2.0, 3.0)
 BLK = FS // 50

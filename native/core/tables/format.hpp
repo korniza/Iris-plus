@@ -1,4 +1,4 @@
-// Every submode's frozen on-air format (data2g/format/*.npz), compiled in:
+// Every submode's frozen on-air format (qrqdelta/format/*.npz), compiled in:
 // generated/format.cpp.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 #include "generated/config.hpp"
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
 // A submode's interleaver (perm[i] = code bit at mapping position i) and,
 // on polar submodes, its info set. Empty info_pos: LDPC.
@@ -21,4 +21,4 @@ struct Format {
 // Row i belongs to config::SUBMODES[i].
 extern const std::array<Format, config::SUBMODES.size()> FORMATS;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

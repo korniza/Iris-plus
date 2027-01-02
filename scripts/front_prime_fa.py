@@ -5,7 +5,7 @@ windows with no floor burst in them: white noise, and other grids' CPM data
     python -m scripts.front_prime_fa --windows 6000
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -14,9 +14,9 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm, front, hfchannel  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import ReplySlot  # noqa: E402
+from qrqdelta import cpm, front, hfchannel  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import ReplySlot  # noqa: E402
 
 
 def job(seed):

@@ -4,9 +4,9 @@
 #include <cstdint>
 #include <span>
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
-// Deflate's priming dictionary (data2g/arq/frames.py ZDICT, zdict.bin).
+// Deflate's priming dictionary (qrqdelta/arq/frames.py ZDICT, zdict.bin).
 extern const std::span<const std::uint8_t> ZDICT;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

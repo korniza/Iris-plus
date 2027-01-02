@@ -7,10 +7,10 @@ scripts/mf_detect_study.py and scripts/sync_floor.py, not asserted here.
 import numpy as np
 import pytest
 
-from data2g.config import FS, M, PREAMBLE_CP
-from data2g.hfchannel import freq_shift
-from data2g.waveform import ofdm, sync
-from data2g.waveform.dsp import to_baseband
+from qrqdelta.config import FS, M, PREAMBLE_CP
+from qrqdelta.hfchannel import freq_shift
+from qrqdelta.waveform import ofdm, sync
+from qrqdelta.waveform.dsp import to_baseband
 
 
 def test_the_preamble_is_periodic_with_M_throughout():
@@ -44,7 +44,7 @@ def test_acquire_finds_a_noisy_preamble_exactly(band, offset_hz):
     """Timing to the sample (a few on the narrow bands, whose correlation
     main lobe is FS / bandwidth wide) and CFO to a fraction of a Hz, on
     every band, off the CFO grid and several bins out."""
-    from data2g.config import ACQUIRE_REACH_HZ
+    from qrqdelta.config import ACQUIRE_REACH_HZ
 
     if abs(offset_hz) > ACQUIRE_REACH_HZ:
         pytest.skip(f"outside this profile's +-{ACQUIRE_REACH_HZ:g} Hz search (FM audio has no offset)")
@@ -69,8 +69,8 @@ def test_noise_alone_is_not_a_preamble():
 
 def test_search_reaches_the_profiles_reach_and_no_further():
     """HF +-150 Hz; FM +-12.5 Hz (config.ACQUIRE_REACH_HZ)."""
-    from data2g.config import ACQUIRE_REACH_HZ, PROFILE
-    from data2g.waveform import sync
+    from qrqdelta.config import ACQUIRE_REACH_HZ, PROFILE
+    from qrqdelta.waveform import sync
 
     reach = {"hf": 150.0, "fm": 12.5}[PROFILE]
     g = sync.cfo_grid()

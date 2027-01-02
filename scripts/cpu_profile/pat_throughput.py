@@ -6,7 +6,7 @@ B2F is half duplex, so host_a.log alternates turns of new data: K2XYZ's
 banner, W1AW's proposals, K2XYZ's FS, then W1AW's messages. The window is
 that 4th turn: from its first data burst's TX to the RX that acks its last
 codeword. Excludes connect, handshake, proposals, B's turn and disconnect.
-Bytes: "wire" is the new codeword bytes data2g carried in the window (B2F
+Bytes: "wire" is the new codeword bytes qrqdelta carried in the window (B2F
 blocks, framing included); "B2F" and "orig" are the compressed and
 uncompressed sizes from W1AW's FD proposals in pat/a/pat.log."""
 

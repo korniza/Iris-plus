@@ -31,7 +31,7 @@
 #include "generated/config.hpp"
 #include "rig/keyer.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 using namespace std::chrono_literals;
 
 namespace {
@@ -554,7 +554,7 @@ void test_pipe_io() {
     // Regular files: the input read at real time into the capture FIFO, the
     // output written at real time, silence around what was played.
     const auto dir = std::filesystem::temp_directory_path() /
-                     ("data2g_test_pipe_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+                     ("qrqdelta_test_pipe_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     std::filesystem::create_directories(dir);
     const auto in = (dir / "in.f32").string(), out = (dir / "out.f32").string();
     const auto x = noise(config::FS / 2, 7);  // half a second

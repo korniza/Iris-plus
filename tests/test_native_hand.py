@@ -1,4 +1,4 @@
-"""native/core/hand against data2g/hand.py: the frozen tables, Hand audio
+"""native/core/hand against qrqdelta/hand.py: the frozen tables, Hand audio
 (including a payload with every bit set), and a two-channel window's decodes
 (payloads, SNR, landing time, both --hand-decoder grids, and a round under the
 wrong tag), and the channel layout and widths. The shipped Hand and WIDE."""
@@ -6,7 +6,7 @@ wrong tag), and the channel layout and widths. The shipped Hand and WIDE."""
 import numpy as np
 import pytest
 
-from data2g import hand, hfchannel
+from qrqdelta import hand, hfchannel
 
 forms = pytest.mark.parametrize("wide", [False, pytest.param(True, marks=pytest.mark.hf_only("WIDE Hands are HF's"))])
 

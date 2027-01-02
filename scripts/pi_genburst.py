@@ -1,4 +1,4 @@
-"""Bursts for data2g-bench-rx (D2GB files), made with the data2g on PYTHONPATH
+"""Bursts for qrq-delta-bench-rx (D2GB files), made with the qrqdelta on PYTHONPATH
 (each tree its own: protocol 13 vs 14).
 
     PYTHONPATH=<tree>:<tree>/scripts python scripts/pi_genburst.py OUT MODE:N_CW:CHAN:SNR:SEED[:dup] ...
@@ -12,12 +12,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, cpm, front
-from data2g.arq import phy as PHY
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
-from data2g.arq.modes import MODES, ctl_spec, is_cpm
-from data2g.config import FS
-from data2g.receiver import search_span
+from qrqdelta import codes, cpm, front
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.arq.modes import MODES, ctl_spec, is_cpm
+from qrqdelta.config import FS
+from qrqdelta.receiver import search_span
 
 import phy_session as PS
 

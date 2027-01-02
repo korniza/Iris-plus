@@ -22,13 +22,13 @@
 // per platform is exactly what `native/cmake/hamlib.cmake` pins a
 // version to avoid.
 //
-// **Qt-free and Hamlib-free on purpose**, and in `data2g_core` rather
-// than `data2g_rig`: the whole mechanism is then testable in a
+// **Qt-free and Hamlib-free on purpose**, and in `qrqdelta_core` rather
+// than `qrqdelta_rig`: the whole mechanism is then testable in a
 // `--no-rig` build against a fake transport, which is the same trade
 // `rx::Decoder` makes so the receive loop tests need no onnxruntime.
 
-#ifndef DATA2G_RIG_TRANSPORT_HPP
-#define DATA2G_RIG_TRANSPORT_HPP
+#ifndef QRQDELTA_RIG_TRANSPORT_HPP
+#define QRQDELTA_RIG_TRANSPORT_HPP
 
 #include <cstddef>
 #include <cstdint>
@@ -36,7 +36,7 @@
 
 #include "rig/backend.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // One end of a serial-shaped link: USB CDC/FTDI/CP210x through the
 // Android USB host API, or an RFCOMM socket to a Bluetooth radio.
@@ -105,8 +105,8 @@ struct SerialParams {
 };
 
 // What a given Hamlib backend would have configured a serial port with.
-// Filled by `rig::serial_defaults(model)` in `data2g_rig`; a plain
-// struct of ints here so `data2g_core` can carry it with no libhamlib.
+// Filled by `rig::serial_defaults(model)` in `qrqdelta_rig`; a plain
+// struct of ints here so `qrqdelta_core` can carry it with no libhamlib.
 // The `parity` and `flow` encodings are `SerialParams`'s.
 struct SerialDefaults {
     int baud = 9600;
@@ -163,6 +163,6 @@ public:
     virtual std::string description() const = 0;
 };
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif

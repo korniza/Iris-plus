@@ -24,7 +24,7 @@
 #include "util/simd.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::singlecarrier {
+namespace qrqdelta::singlecarrier {
 namespace {
 
 using cd = std::complex<double>;
@@ -34,7 +34,7 @@ constexpr double DELAY_DB = -15.0;           // singlecarrier.DELAY_DB: Reading'
 constexpr std::size_t MEASURE_BINS = 32;
 constexpr double N0_STEPS[] = {0.4, 0.63, 1, 1.6, 2.5};
 
-// data2g/singlecarrier.py's, where they are explained
+// qrqdelta/singlecarrier.py's, where they are explained
 constexpr double SKIRT_NEAR_HZ = 12.0, SKIRT_FAR_HZ = 15.0;  // SKIRT_HZ
 constexpr std::array<double, 6> SPREADS = {0.15, 0.5, 1.2, 2.5, 5.0, 10.0};
 constexpr int CG_STEPS = 12;
@@ -360,7 +360,7 @@ std::shared_ptr<const Eig> doppler_eig(int n, double span, double spread) {
     return cache.emplace(key, std::move(e)).first->second;
 }
 
-DATA2G_SIMD_CLONES void add_scaled(double* __restrict o, const double* __restrict a, double x, std::size_t n) {
+QRQDELTA_SIMD_CLONES void add_scaled(double* __restrict o, const double* __restrict a, double x, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i) o[i] += a[i] * x;
 }
 
@@ -414,7 +414,7 @@ inline void axpy4(float* __restrict o, const float* __restrict a, std::size_t st
 
 // V = P (x sq), Gs V, P^T of it: x's rows are the functions, its columns the L taps in use. Four segments and four
 // functions at a time, for the loads and stores that saves.
-DATA2G_SIMD_CLONES void apply_normal(const Mat<float>& P, const std::vector<cf>& Gs, bool same, const std::vector<float>& sq,
+QRQDELTA_SIMD_CLONES void apply_normal(const Mat<float>& P, const std::vector<cf>& Gs, bool same, const std::vector<float>& sq,
                                      const std::vector<cf>& x, std::vector<cf>& out, int L) {
     const std::size_t R = P.cols, l = static_cast<std::size_t>(L), row = 2 * l;
     std::vector<cf> xs(x.size()), v(4 * l), w(4 * l);
@@ -444,7 +444,7 @@ DATA2G_SIMD_CLONES void apply_normal(const Mat<float>& P, const std::vector<cf>&
 }
 
 // z = ((q conj(Q)) inv) Q^T: the problem solved at the mean S^H S. Qt: Q's transpose
-DATA2G_SIMD_CLONES void precondition(const std::vector<cf>& Q, const std::vector<cf>& Qt, const std::vector<float>& inv,
+QRQDELTA_SIMD_CLONES void precondition(const std::vector<cf>& Q, const std::vector<cf>& Qt, const std::vector<float>& inv,
                                      const std::vector<cf>& q, std::vector<cf>& z, int R, int L) {
     const auto l = static_cast<std::size_t>(L);
     std::vector<cf> y(l);
@@ -457,7 +457,7 @@ DATA2G_SIMD_CLONES void precondition(const std::vector<cf>& Q, const std::vector
 }
 
 // o += (ur + i ui) (re + i im)
-DATA2G_SIMD_CLONES void add_turned(double* __restrict o_re, double* __restrict o_im, const double* __restrict re, const double* __restrict im,
+QRQDELTA_SIMD_CLONES void add_turned(double* __restrict o_re, double* __restrict o_im, const double* __restrict re, const double* __restrict im,
                                    double ur, double ui, std::size_t n) {
     for (std::size_t j = 0; j < n; ++j) {
         o_re[j] += ur * re[j] - ui * im[j];
@@ -474,7 +474,7 @@ struct Whitened {
 };
 
 // to = from by g and row's elements; sum += to
-DATA2G_SIMD_CLONES void scale_row(float* __restrict to, double* __restrict sum, const float* __restrict from, const float* __restrict row, float g, std::size_t n) {
+QRQDELTA_SIMD_CLONES void scale_row(float* __restrict to, double* __restrict sum, const float* __restrict from, const float* __restrict row, float g, std::size_t n) {
     for (std::size_t j = 0; j < n; ++j) {
         to[j] = from[j] * (g * row[j]);
         sum[j] += to[j];
@@ -680,7 +680,7 @@ inline void point_logs(const Points& p, const float* xr, const float* xi, const 
 }
 
 // demap (ext, mu, pv; each may be null) of n symbols x, variances v, prior LLRs L (n, m); x null: moments(L).
-DATA2G_SIMD_CLONES void demap(const Points& p, const cf* x, const float* v, const float* L, int n, float* ext, cf* mu, float* pv) {
+QRQDELTA_SIMD_CLONES void demap(const Points& p, const cf* x, const float* v, const float* L, int n, float* ext, cf* mu, float* pv) {
     float d[MAX_POINTS][LANES], l[MAX_BITS][LANES], xr[LANES], xi[LANES], iv[LANES], best[LANES];
     for (int i = 0; i < n; i += LANES) {
         for (int k = 0; k < LANES; ++k) {
@@ -806,7 +806,7 @@ constexpr int PASSES = 12;       // clip and filter
 inline int coded_of(int pos, int n) { return (pos % n - pos / n + n) % n; }
 
 // x limited to `top`; whether any of it was over
-DATA2G_SIMD_CLONES bool clip_envelope(std::vector<cf>& xc, float top) {
+QRQDELTA_SIMD_CLONES bool clip_envelope(std::vector<cf>& xc, float top) {
     float* x = fl(xc.data());
     float most = 0.0f;
     const float top2 = top * top;
@@ -879,7 +879,7 @@ std::vector<cf> shape(const std::vector<cf>& a, double headroom, const Band& b) 
 
 bool default_on() {
     static const bool on = [] {
-        const char* v = std::getenv("DATA2G_SINGLE_CARRIER");
+        const char* v = std::getenv("QRQDELTA_SINGLE_CARRIER");
         return config::PROFILE == "hf" && v && std::string_view(v) == "1";
     }();
     return on;
@@ -922,11 +922,11 @@ std::vector<double> modulate_coded(const Mat<std::uint8_t>& coded, const Mode& m
 constexpr double LINE_RATIO = 16.0, LINE_NEAR_HZ = 60.0, LINE_S = 0.4;
 constexpr int LINES = 4, LINE_EDGE = 7;
 
-DATA2G_SIMD_CLONES void window(cf* __restrict o, const cf* __restrict z, const float* __restrict w, std::size_t n) {
+QRQDELTA_SIMD_CLONES void window(cf* __restrict o, const cf* __restrict z, const float* __restrict w, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i) o[i] = {z[i].real() * w[i], z[i].imag() * w[i]};
 }
 
-DATA2G_SIMD_CLONES void powers(float* __restrict p, const cf* __restrict f, std::size_t n) {
+QRQDELTA_SIMD_CLONES void powers(float* __restrict p, const cf* __restrict f, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i) p[i] = f[i].real() * f[i].real() + f[i].imag() * f[i].imag();
 }
 
@@ -1325,7 +1325,7 @@ void Rx::take(std::span<const Seen> after) {  // Rx.after
 }
 
 // symbols at gain a (data) through the pulse, from receiver sample 0
-DATA2G_SIMD_CLONES void pulse_through(const cf* a, int n_sym, const float* g, int ng, cf* out, int n, int PAD, int SPAN) {
+QRQDELTA_SIMD_CLONES void pulse_through(const cf* a, int n_sym, const float* g, int ng, cf* out, int n, int PAD, int SPAN) {
     for (int k = 0; k < n_sym; ++k) {
         const int j0 = PAD + OS * (k - SPAN), lo = std::max(0, -j0), hi = std::min(ng, n - j0);
         const float re = a[k].real(), im = a[k].imag();
@@ -1342,7 +1342,7 @@ std::vector<cf> Rx::sent(std::span<const cf> a) const {
     return s;
 }
 
-DATA2G_SIMD_CLONES void add_path(cf* __restrict out, const cf* __restrict s, cf h, cf dh, float f0, int n, float step) {
+QRQDELTA_SIMD_CLONES void add_path(cf* __restrict out, const cf* __restrict s, cf h, cf dh, float f0, int n, float step) {
     float* __restrict o = fl(out);
     const float* __restrict q = fl(s);
     for (int j = 0; j < n; ++j) {
@@ -1488,7 +1488,7 @@ struct Solver {
 };
 
 // z = w * (d through the channel), a frame a block
-DATA2G_SIMD_CLONES void frames_through(Solver& s, const cf* d) {
+QRQDELTA_SIMD_CLONES void frames_through(Solver& s, const cf* d) {
     const int FRAME = s.FRAME;
     const auto NF = static_cast<std::size_t>(FRAME);
     const int M = s.M;
@@ -1518,7 +1518,7 @@ DATA2G_SIMD_CLONES void frames_through(Solver& s, const cf* d) {
 }
 
 // out = the adjoint of the channel on s.z, zero past each block's own symbols
-DATA2G_SIMD_CLONES void frames_back(Solver& s, cf* out) {
+QRQDELTA_SIMD_CLONES void frames_back(Solver& s, cf* out) {
     const int FRAME = s.FRAME;
     const auto NF = static_cast<std::size_t>(FRAME);
     const int M = s.M;
@@ -1548,7 +1548,7 @@ DATA2G_SIMD_CLONES void frames_back(Solver& s, cf* out) {
 }
 
 // out = pre applied to q in the frame's spectrum, zero past each block's own symbols
-DATA2G_SIMD_CLONES void frames_solve(Solver& s, const cf* q, const float* pre, cf* out) {
+QRQDELTA_SIMD_CLONES void frames_solve(Solver& s, const cf* q, const float* pre, cf* out) {
     const int FRAME = s.FRAME;
     const auto NF = static_cast<std::size_t>(FRAME);
     dsp::fft_rows_into(q, s.D.data(), static_cast<std::size_t>(s.k), NF, true);
@@ -1571,7 +1571,7 @@ inline float sum_inverse(const float* x, float a, int n) {
 }
 
 // A mark's `own` (equalize): from the channel's snr a symbol there, and the variances vb (inverses ivb) of the n symbols
-DATA2G_SIMD_CLONES float own_precision(const float* snr, int FRAME, const float* vb, int n, float* even_out) {
+QRQDELTA_SIMD_CLONES float own_precision(const float* snr, int FRAME, const float* vb, int n, float* even_out) {
     float mean = 0;
     for (int i = 0; i < n; ++i) mean += vb[i];
     float even = static_cast<float>(n) / mean;
@@ -2001,7 +2001,7 @@ struct Copy {
     double energy = 0.0;  // mean over the delays
 };
 
-DATA2G_SIMD_CLONES void hadamard(float* a) {  // over VALUES complex, in place
+QRQDELTA_SIMD_CLONES void hadamard(float* a) {  // over VALUES complex, in place
     for (int h = 1; h < VALUES; h *= 2)
         for (int i = 0; i < VALUES; i += 2 * h) {
             float* __restrict p = a + 2 * i;
@@ -2013,7 +2013,7 @@ DATA2G_SIMD_CLONES void hadamard(float* a) {  // over VALUES complex, in place
         }
 }
 
-DATA2G_SIMD_CLONES void header_powers(const float* x, float cr, float ci, float k, float* __restrict out) {
+QRQDELTA_SIMD_CLONES void header_powers(const float* x, float cr, float ci, float k, float* __restrict out) {
     for (int v = 0; v < VALUES; ++v) {
         const float a = cr + x[2 * v] * static_cast<float>(std::numbers::sqrt2 / 2), b = ci + x[2 * v + 1] * static_cast<float>(std::numbers::sqrt2 / 2);
         out[v] = (a * a + b * b) * k;
@@ -2085,7 +2085,7 @@ Copy look_at(std::span<const double> y, std::int64_t at, double cfo, const Band&
 }
 
 // _path_energy: per header, its strongest delay's energy and the strongest other's a symbol or more away
-DATA2G_SIMD_CLONES void path_energy(const Mat<float>& c, float* out) {
+QRQDELTA_SIMD_CLONES void path_energy(const Mat<float>& c, float* out) {
     std::vector<float> top(VALUES, -1.0f), rest(VALUES, 0.0f);
     std::vector<std::int32_t> at(VALUES, 0);
     const auto delays = static_cast<std::int32_t>(c.rows);
@@ -2107,7 +2107,7 @@ DATA2G_SIMD_CLONES void path_energy(const Mat<float>& c, float* out) {
     for (std::size_t v = 0; v < VALUES; ++v) out[v] = top[v] + rest[v];
 }
 
-DATA2G_SIMD_CLONES float most(const float* x) {  // of VALUES
+QRQDELTA_SIMD_CLONES float most(const float* x) {  // of VALUES
     float top[16];
     for (int i = 0; i < 16; ++i) top[i] = x[i];
     for (int v = 16; v < VALUES; v += 16)
@@ -2225,7 +2225,7 @@ constexpr double WIDE_STEP_HZ = 24.0;  // WIDE_CFO_HZ: this far apart, WIDE_SIDE
 constexpr int WIDE_SIDE = 6;
 
 // o += (wr + i wi) (re + i im)
-DATA2G_SIMD_CLONES void add_word(float* __restrict o_re, float* __restrict o_im, const float* __restrict re, const float* __restrict im, float wr, float wi, std::size_t n) {
+QRQDELTA_SIMD_CLONES void add_word(float* __restrict o_re, float* __restrict o_im, const float* __restrict re, const float* __restrict im, float wr, float wi, std::size_t n) {
     for (std::size_t j = 0; j < n; ++j) {
         o_re[j] += wr * re[j] - wi * im[j];
         o_im[j] += wr * im[j] + wi * re[j];
@@ -2377,4 +2377,4 @@ Received Stream::finish(std::size_t n) {
     return std::move(r_);
 }
 
-}  // namespace data2g::singlecarrier
+}  // namespace qrqdelta::singlecarrier

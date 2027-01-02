@@ -19,7 +19,7 @@
 #include "tables/format.hpp"
 #include "tables/polar_ga.hpp"
 
-namespace data2g::codes {
+namespace qrqdelta::codes {
 
 namespace {
 
@@ -1006,4 +1006,4 @@ std::vector<std::uint8_t> crc_ok(const Spec& s, const Mat<std::uint8_t>& bits, s
     return out;
 }
 
-}  // namespace data2g::codes
+}  // namespace qrqdelta::codes

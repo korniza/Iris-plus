@@ -1,11 +1,11 @@
-// data2g.arq frames, link and session over the C++ core. Station and
+// qrqdelta.arq frames, link and session over the C++ core. Station and
 // Session are wrapped to look like the Python dataclasses to everything
 // that reads them (policies, the engine, the host, the tests):
 // - the policy, the received burst and the session's random.Random stay
 //   Python objects, called through adapters in the same order and with the
 //   same arguments as the Python, so seeded runs draw the same numbers;
-// - a TxBurst crosses as data2g.arq.link.TxBurst / Slot;
-// - logging goes to Python's "data2g.link" / "data2g.session" loggers.
+// - a TxBurst crosses as qrqdelta.arq.link.TxBurst / Slot;
+// - logging goes to Python's "qrqdelta.link" / "qrqdelta.session" loggers.
 
 #include <pybind11/functional.h>
 #include <pybind11/numpy.h>
@@ -15,9 +15,9 @@
 #include "arq/session.hpp"
 #include "arq_convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
-using namespace data2g::arq;
+using namespace qrqdelta::arq;
 
 namespace {
 
@@ -240,7 +240,7 @@ public:
 
 // session.py's tunables as Python has them now (a study patches the module).
 SessionTuning py_tuning() {
-    auto S = py::module_::import("data2g.arq.session");
+    auto S = py::module_::import("qrqdelta.arq.session");
     auto d = [&](const char* n) { return S.attr(n).cast<double>(); };
     auto i = [&](const char* n) { return S.attr(n).cast<int>(); };
     auto pair = [&](const char* n) { return S.attr(n).cast<std::pair<double, double>>(); };
@@ -595,7 +595,7 @@ void bind_arq_link(py::module_& m) {
         })
         .def("nod_rx", [](const Station& s, int meaning) {
             const auto p = s.nod_payload(meaning);
-            return py::module_::import("data2g.arq.nod").attr("NodRx")(
+            return py::module_::import("qrqdelta.arq.nod").attr("NodRx")(
                 NOD_MODE, mask_tuple(ctl_mask(s.peer(), 0, s.key)), p ? py::object(pyb(*p)) : py::none());
         })
         .def_readonly("direction", &Station::direction)
@@ -799,4 +799,4 @@ void bind_arq_link(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

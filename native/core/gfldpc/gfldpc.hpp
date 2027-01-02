@@ -1,7 +1,7 @@
-// data2g/gfldpc.py: nonbinary LDPC over GF(2^p) (the CPM modes' data code,
+// qrqdelta/gfldpc.py: nonbinary LDPC over GF(2^p) (the CPM modes' data code,
 // one symbol per M-FSK tone) and its FFT-BP decoder on symbol
 // likelihoods. The codes are generated tables (tables::CpmSpec's gf_*,
-// from data2g/codes_data/gf_codes.npz); the echelon encoder is built here
+// from qrqdelta/codes_data/gf_codes.npz); the echelon encoder is built here
 // as gfldpc.GFCode builds it, so both pick the same information set.
 // Parity: tests/test_native_codes.py (through codes::), native/tests/test_gfldpc.cpp.
 #pragma once
@@ -12,7 +12,7 @@
 
 #include "util/mat.hpp"
 
-namespace data2g::gfldpc {
+namespace qrqdelta::gfldpc {
 
 // GF(2^p), p = 3, 4 or 5: mul (q * q, row-major) and inv (q).
 struct GF {
@@ -85,4 +85,4 @@ private:
 Mat<std::uint8_t> pack(const Mat<std::uint8_t>& bits, int p, int k);
 Mat<std::uint8_t> unpack(const Mat<std::uint8_t>& x, int p);
 
-}  // namespace data2g::gfldpc
+}  // namespace qrqdelta::gfldpc

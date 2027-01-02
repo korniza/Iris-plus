@@ -1,13 +1,13 @@
-"""`pytest --native` substitutions for data2g.host.Host. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.host.Host. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.host.Host: the C++ Host (native/bindings/bind_host.cpp) when
+    """qrqdelta.host.Host: the C++ Host (native/bindings/bind_host.cpp) when
     its engine is the C++ one (the engine provider's Engine); over a Python
     Engine it stays Python. out_cmd and out_data are this wrapper's list and
     bytearray, filled after each call, so tests read and clear them as
     host.py's."""
-    from data2g import host
+    from qrqdelta import host
 
     from . import originals
 

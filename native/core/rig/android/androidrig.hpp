@@ -1,11 +1,11 @@
 // USB and Bluetooth serial on Android, as a `rig::SerialTransport`.
 //
-// The Java half of this is `java/org/cleverdomain/data2g/SerialBridge.java`;
+// The Java half of this is `java/io/github/korniza/qrqdelta/SerialBridge.java`;
 // this is the JNI shim in front of it. It is a **separate library**
-// (`DATA2G_BUILD_ANDROIDRIG`), for the same reason `core/audio/qt/` and
+// (`QRQDELTA_BUILD_ANDROIDRIG`), for the same reason `core/audio/qt/` and
 // `core/audio/android/` are: everything with logic in it -- the bridge,
 // the composition, the PTT routing, the line-setting resolution --
-// lives in `data2g_core` and is tested against fakes on a desktop, and
+// lives in `qrqdelta_core` and is tested against fakes on a desktop, and
 // what is left here is only the code that talks to the platform.
 //
 // **Why Java at all.** Android hands an unprivileged app no
@@ -32,8 +32,8 @@
 // `androidrig.cpp` attaches each calling thread once and detaches when
 // it exits.
 
-#ifndef DATA2G_RIG_ANDROID_ANDROIDRIG_HPP
-#define DATA2G_RIG_ANDROID_ANDROIDRIG_HPP
+#ifndef QRQDELTA_RIG_ANDROID_ANDROIDRIG_HPP
+#define QRQDELTA_RIG_ANDROID_ANDROIDRIG_HPP
 
 #include <functional>
 #include <memory>
@@ -42,7 +42,7 @@
 
 #include "rig/transport.hpp"
 
-namespace data2g::rig::android {
+namespace qrqdelta::rig::android {
 
 // Must be called once from the UI thread before anything else here,
 // exactly like `audio::android::set_java_vm` and for the same reason:
@@ -97,6 +97,6 @@ void set_permission_callback(PermissionResult callback);
 // `RigController` requires it.
 std::shared_ptr<SerialTransport> make_transport(const SerialParams& params);
 
-}  // namespace data2g::rig::android
+}  // namespace qrqdelta::rig::android
 
 #endif

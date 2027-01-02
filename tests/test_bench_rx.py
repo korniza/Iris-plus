@@ -1,4 +1,4 @@
-"""native data2g-bench-rx (native/apps): a burst it can't receive is reported lost, not a crash. Skips if the
+"""native qrq-delta-bench-rx (native/apps): a burst it can't receive is reported lost, not a crash. Skips if the
 build has no bench (tools/build_native.sh builds it)."""
 
 import struct
@@ -8,10 +8,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-BENCH = Path(__file__).parent.parent / "native" / "build" / "data2g-bench-rx"
+BENCH = Path(__file__).parent.parent / "native" / "build" / "qrq-delta-bench-rx"
 
 
-@pytest.mark.skipif(not BENCH.exists(), reason="data2g-bench-rx not built")
+@pytest.mark.skipif(not BENCH.exists(), reason="qrq-delta-bench-rx not built")
 def test_a_burst_whose_header_cannot_be_read_is_lost(tmp_path):
     """A burst file holding noise alone: modem::receive throws SyncError, which aborted the whole run
     (std::terminate) where receiver::Receiver reports the burst lost (a mix qpsk-r1/2 hilat-m burst, 2026-11-25)."""
@@ -25,7 +25,7 @@ def test_a_burst_whose_header_cannot_be_read_is_lost(tmp_path):
     assert "0/2" in r.stdout and r.stdout.rstrip().endswith("lost")
 
 
-@pytest.mark.skipif(not BENCH.exists(), reason="data2g-bench-rx not built")
+@pytest.mark.skipif(not BENCH.exists(), reason="qrq-delta-bench-rx not built")
 def test_a_listen_run_no_longer_than_its_warm_up_is_refused():
     """--listen leaves its first 5 s of feeds out as warm-up: a run of 5 s left none, and its quantiles read
     before the empty list's start (a segfault, 2026-11-26). The Receiver itself had fed all 250 feeds."""
@@ -33,7 +33,7 @@ def test_a_listen_run_no_longer_than_its_warm_up_is_refused():
     assert r.returncode == 2 and "warm-up" in r.stderr
 
 
-@pytest.mark.skipif(not BENCH.exists(), reason="data2g-bench-rx not built")
+@pytest.mark.skipif(not BENCH.exists(), reason="qrq-delta-bench-rx not built")
 def test_t_turn_is_accepted_with_cold_runs(tmp_path):
     """--t-turn S (DD within a session's turn, as arq::Engine::dd_budget) runs with --cold, a burst it can't read
     still reported lost."""

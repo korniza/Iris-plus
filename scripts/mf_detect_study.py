@@ -6,7 +6,7 @@ statistic at the true start on signals (misses at a threshold).
     uv run python scripts/mf_detect_study.py signal --band n4 --chan awgn --snr -8 -6 --thr 40
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -14,10 +14,10 @@ import argparse
 from multiprocessing import Pool
 
 import numpy as np
-from data2g import codes, hfchannel, modem
-from data2g.config import FS, LEADIN_SAMPLES, SUBMODES
-from data2g.waveform import ofdm, sync
-from data2g.waveform.dsp import to_baseband
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import FS, LEADIN_SAMPLES, SUBMODES
+from qrqdelta.waveform import ofdm, sync
+from qrqdelta.waveform.dsp import to_baseband
 
 BURST = {"w": "ack-1f", "n10": "n10-ack-4f", "n4": "n4-ack-2f", "w48": "w48-qpsk-r1/2"}
 
@@ -34,7 +34,7 @@ def noise_audio(source: str, seed: int, secs: float) -> np.ndarray:
     `fm-<radio>-idle<cnr>` an unmodulated carrier at that CNR (clicks)."""
     if source == "white":
         return np.random.default_rng(seed).normal(size=int(secs * FS))
-    from data2g import fmchannel
+    from qrqdelta import fmchannel
 
     _, radio, *idle = source.split("-")
     cnr = float(idle[0].removeprefix("idle")) if idle else 0.0
@@ -47,7 +47,7 @@ def noise_peak(args):
     band, seed, secs, repeats, source, reach, blank = args
     x = noise_audio(source, seed, secs)
     if blank:  # as the live receiver: audio.Blanker ahead of detection
-        from data2g import audio
+        from qrqdelta import audio
 
         x = audio.Blanker()(x)
     z = to_baseband(x)

@@ -1,8 +1,8 @@
-"""`pytest --native` substitutions for data2g.arq.engine.Engine. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.arq.engine.Engine. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.arq.engine.Engine: the C++ Engine in its deterministic (sync)
+    """qrqdelta.arq.engine.Engine: the C++ Engine in its deterministic (sync)
     mode behind engine.Engine's interface (native/bindings/bind_engine.cpp).
     The policy factory, random.Random(seed), the session's Python view and
     phy.tx_audio stay the Python objects, called as engine.py calls them; a
@@ -12,9 +12,9 @@ def substitutions(native):
 
     import numpy as np
 
-    from data2g import host, modem, neural
-    from data2g.arq import engine as E
-    from data2g.arq import phy as PHY
+    from qrqdelta import host, modem, neural
+    from qrqdelta.arq import engine as E
+    from qrqdelta.arq import phy as PHY
 
     PyEngine, N, KL = E.Engine, native.engine, native.kisslink.KissLink
 

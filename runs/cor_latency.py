@@ -8,13 +8,13 @@ import time
 import numpy as np
 
 sys.path.insert(0, "tests")
-import data2g_native  # noqa: E402
+import qrqdelta_native  # noqa: E402
 from test_native_arq import random_measured, station  # noqa: E402
 
-from data2g.arq import modes  # noqa: E402
-from data2g.arq import policy as G  # noqa: E402
+from qrqdelta.arq import modes  # noqa: E402
+from qrqdelta.arq import policy as G  # noqa: E402
 
-A = data2g_native.arq
+A = qrqdelta_native.arq
 rng, nrng = random.Random(1), np.random.default_rng(1)
 g = A.GearShifter()
 now, ts = 0.0, []

@@ -1,5 +1,5 @@
 // A promiscuous receiver: every burst heard as a packet dump, whoever it is
-// for (data2g-monitor, the GUI's Monitor window). Nothing here transmits.
+// for (qrq-delta-monitor, the GUI's Monitor window). Nothing here transmits.
 //
 // Everything on air is plain (docs/arq.md §2): the scrambler is unkeyed and
 // a mask only decides whose CRC check passes. So a burst is read under every
@@ -33,7 +33,7 @@
 
 #include "arq/engine.hpp"
 
-namespace data2g::monitor {
+namespace qrqdelta::monitor {
 
 using arq::Bytes;
 using arq::ByteView;
@@ -170,4 +170,4 @@ private:
     std::optional<arq::CallWindow> window_;               // feed()'s last heard call's
 };
 
-}  // namespace data2g::monitor
+}  // namespace qrqdelta::monitor

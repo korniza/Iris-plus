@@ -7,7 +7,7 @@
 #include <cstring>
 #include <stdexcept>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 namespace {
 
@@ -149,4 +149,4 @@ void CapturePipeline::operator()(std::span<const std::byte> raw) {
     fifo_.write(dec_(x));
 }
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

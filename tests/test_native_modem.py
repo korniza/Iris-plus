@@ -1,4 +1,4 @@
-"""data2g.modem: C++ (native/core/modem) against the Python reference.
+"""qrqdelta.modem: C++ (native/core/modem) against the Python reference.
 Skips if the module isn't built; `pytest --native` errors instead.
 
 Decisions must match exactly: header words and their order, which
@@ -14,12 +14,12 @@ import contextlib
 import numpy as np
 import pytest
 
-from data2g import codes, config, hfchannel, modem
-from data2g.config import ACQUIRE_REACH_HZ, BANDS, FS, SUBMODES
+from qrqdelta import codes, config, hfchannel, modem
+from qrqdelta.config import ACQUIRE_REACH_HZ, BANDS, FS, SUBMODES
 
 # 41 Hz on HF; inside FM's +-12.5 Hz search there (FM audio has no offset)
 CFO_HZ = min(41.0, 0.8 * ACQUIRE_REACH_HZ)
-from data2g.waveform import dsp
+from qrqdelta.waveform import dsp
 
 CORR_TOL = 1e-6
 TOL = 1e-9
@@ -70,7 +70,7 @@ def _payloads(spec, n, seed):
 
 def _burst(name, n_cw=2, snr=12.0, preset=None, seed=1, cfo=23.0, pad=3000):
     spec = SUBMODES[name]
-    from data2g import front  # (the burst behind its universal front: these read it at fixed offsets)
+    from qrqdelta import front  # (the burst behind its universal front: these read it at fixed offsets)
 
     x = np.concatenate([np.zeros(pad), modem.modulate(_payloads(spec, n_cw, seed), spec)[front.ofdm_lead():],
                         np.zeros(pad)])
@@ -225,7 +225,7 @@ def test_receive_matches(native, py, name, n_cw, snr, preset):
 def test_receive_matches_with_a_tone(native, py, tone_hz, preset):
     """A steady tone 25 dB over the floor in 50 Hz: the residual CFO's hot carriers, and with HF scattered pilots
     the hot carriers' noise and pilot weights."""
-    from data2g.config import FS
+    from qrqdelta.config import FS
 
     y = _burst("w48-qpsk-r1/3", 3, 8.0, preset, seed=4)
     sigma = np.sqrt(np.mean(y[3000:-3000] ** 2) / 10**0.8 / (2500 / (FS / 2)))  # the burst's noise, roughly
@@ -299,7 +299,7 @@ def test_search_parts_match(native, py):
     replay = np.array([0, 1, 1, 0, -1, 0, 0, 2, 2, 2], float)
     close(native.modem.demod_frames(z, hd["p0"], 9, 0, 0.0, replay)[0], py._demod_frames(z, hd["p0"], 9, 0, 0.0, replay)[0])
     # a slip found (the sliding DFT against the matrix) and replayed (whole pilot rows)
-    from data2g.waveform import ofdm
+    from qrqdelta.waveform import ofdm
     bw = ofdm.band("w")
     rng_s = np.random.default_rng(3)
     syms_s = np.tile(bw.pilot, (9 * config.SYMS_PER_FRAME + 1, 1))
@@ -380,7 +380,7 @@ def test_find_copy_matches(native, py, reference, name, n_cw):
 
 def test_pair_products_match(native, py):
     """pair_products, and find_copy from them (as from C): a burst, a tone, noise."""
-    from data2g.waveform import ofdm, sync
+    from qrqdelta.waveform import ofdm, sync
 
     n = 3 * config.FS
     rng = np.random.default_rng(7)
@@ -442,7 +442,7 @@ def test_presence_matches(native, py):
     """OFDM presence helpers (presence_window, fold_presence, presence_verdict,
     pilot_presence, fold_verify, pilot_present) match Python across bursts,
     tones and noise."""
-    from data2g.waveform import ofdm, sync
+    from qrqdelta.waveform import ofdm, sync
 
     n = 3 * config.FS
     win = int(1.75 * config.FS)
@@ -530,7 +530,7 @@ def test_connect_header_parity(native, py):
 def test_header_wiener_matches(native, py, monkeypatch, band):
     """read_header with HEADER_WIENER on, from slow fading to 10 Hz and noise alone: the same word, score and
     verdict; and not simply the switch-off result (the scores move)."""
-    from data2g.hfchannel import FadingPreset
+    from qrqdelta.hfchannel import FadingPreset
 
     spec = next(s for s in config.SUBMODES.values() if s.band == band)
     moved = 0
@@ -548,7 +548,7 @@ def test_header_wiener_matches(native, py, monkeypatch, band):
             native.modem.set_header_wiener(True)
             a = native.modem.read_header(z, start, sb)
         finally:
-            native.modem.set_header_wiener(was)  # (DATA2G_HEADER_WIENER=1 runs the whole suite with it on)
+            native.modem.set_header_wiener(was)  # (QRQDELTA_HEADER_WIENER=1 runs the whole suite with it on)
         b = py._read_header(z, start, sb)
         assert (a["word"], a["hdr"] is None, a["pending_copy"]) == (b["word"], b["hdr"] is None, b["pending_copy"])
         close(a["score"], b["score"], CORR_TOL)
@@ -557,6 +557,6 @@ def test_header_wiener_matches(native, py, monkeypatch, band):
 
 
 def test_header_wiener_default_matches(native):
-    """Both sides start from the same default (or DATA2G_HEADER_WIENER): were they to differ, --native would
+    """Both sides start from the same default (or QRQDELTA_HEADER_WIENER): were they to differ, --native would
     quietly run modem in Python."""
     assert native.modem.header_wiener() == modem.HEADER_WIENER

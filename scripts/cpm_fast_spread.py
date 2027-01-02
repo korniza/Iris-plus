@@ -5,7 +5,7 @@ Per cell: the new reading's median and 10/90% points, and the share of bursts wh
 
     python -m scripts.cpm_fast_spread --seeds 60 --jobs 12
 """
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -14,7 +14,7 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, front, hfchannel  # noqa: E402
+from qrqdelta import codes, cpm, front, hfchannel  # noqa: E402
 
 MODES = ["fsk32r62-r2/3", "fsk8r50-r1/3", "fsk16r25-r1/2"]
 CHANNELS = [("awgn", None, 0.0), ("0.5 Hz / 2 ms", 0.5, 2.0), ("2 Hz / 4 ms", 2.0, 4.0), ("5 Hz / 7 ms", 5.0, 7.0),

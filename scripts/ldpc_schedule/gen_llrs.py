@@ -3,7 +3,7 @@ waterfall into the floor (scripts/thresholds.py's Sim). The native decoder (exac
 up from where FER < 90%, 0.5 dB steps, until zero errors or a flat floor. Each point keeps up to NMAX
 codewords or NERR errors.
 
-    DATA2G_EXACT_PHI=1 python scripts/ldpc_schedule/gen_llrs.py OUT w48-16qam-r2/3,n10-64l-r3/4 awgn,mpp,mpd 20000 200
+    QRQDELTA_EXACT_PHI=1 python scripts/ldpc_schedule/gen_llrs.py OUT w48-16qam-r2/3,n10-64l-r3/4 awgn,mpp,mpd 20000 200
 
 Used for the fast-phi check (PR #106) and the layered-schedule study (decode.py, compare.py).
 """
@@ -11,16 +11,16 @@ import sys, json, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "scripts")]
-from data2g import threads
+from qrqdelta import threads
 threads.limit(4)
 import numpy as np, torch
 torch.set_num_threads(4)
 import native_subs
 nat, why = native_subs.import_native()
 assert nat, why
-from data2g import codes
-from data2g.config import SUBMODES, DATA_SYMS_PER_FRAME
-from data2g.channel_torch import CHANNELS, llr as llr_fn
+from qrqdelta import codes
+from qrqdelta.config import SUBMODES, DATA_SYMS_PER_FRAME
+from qrqdelta.channel_torch import CHANNELS, llr as llr_fn
 from thresholds import Sim, _payloads
 
 OUT = Path(sys.argv[1]); modes = sys.argv[2].split(","); chans = sys.argv[3].split(",")

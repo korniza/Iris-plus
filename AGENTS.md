@@ -1,4 +1,4 @@
-# AGENTS.md: Data2G
+# AGENTS.md: QRQ-Delta
 
 Instructions for AI coding agents working in this repository, whoever is
 running them. Humans: start with README.md and docs/README.md. If the person you
@@ -110,12 +110,12 @@ your work.
 
 See ARCHITECTURE.md "The parity contract". In practice:
 
-- A change to the format or the receiver lands in `data2g/` first, then in
+- A change to the format or the receiver lands in `qrqdelta/` first, then in
   `native/` under the same names. Private names that are substitution keys are
   part of the contract.
 - Never hand-edit `native/core/generated/`. Run `tools/gen_native_tables.py`
   and commit its output. CI runs `--check`.
-- Installing an outcome model (`data2g/codes_data/outcome_predictor*.npz`)
+- Installing an outcome model (`qrqdelta/codes_data/outcome_predictor*.npz`)
   means regenerating `native/core/generated/predictor.cpp` too. The C++ compiles
   the weights in, so a new npz alone leaves the app on the old model.
 - Before pushing a change to native code, generated tables or config constants,
@@ -130,7 +130,7 @@ See ARCHITECTURE.md "The parity contract". In practice:
   what they decode). Mark feature tests that native lacks
   `@pytest.mark.python_only("why")`.
 - Native LDPC uses a single-precision phi by default, so native and Python
-  differ at marginal decodes. Set `DATA2G_EXACT_PHI=1` for a bit-for-bit
+  differ at marginal decodes. Set `QRQDELTA_EXACT_PHI=1` for a bit-for-bit
   cross-check. Any value turns it on, even an empty one.
 - Use `.venv/bin/python` (or `uv run`). A bare `python` may be a different
   interpreter: the native parity tests then skip silently, or `--native` fails
@@ -139,16 +139,16 @@ See ARCHITECTURE.md "The parity contract". In practice:
 ## 7. Wire changes, versions and code origins
 
 - An incompatible on-air change bumps a version in the same PR, and the PR says
-  so. PHY (sync, headers, codes): `PROTOCOL_VERSION` in `data2g/config.py`, with
+  so. PHY (sync, headers, codes): `PROTOCOL_VERSION` in `qrqdelta/config.py`, with
   a history note in its comment. It seeds the header CRC, so every header word
   changes, and so does anything designed against them (CPM fronts searched
   against valid words). ARQ session changes: `VERSION` in
-  `data2g/arq/session.py` and its mirror in `native/core/arq/session.hpp`.
+  `qrqdelta/arq/session.py` and its mirror in `native/core/arq/session.hpp`.
 - A submode change needs `tools/freeze_format.py`, the clip constants and the
   generated tables. The outcome model knows modes by name: see
   `docs/outcome-training-data.md`.
 - The LDPC circulant shifts are the project's own
-  (`data2g/codes_data/ldpc_shifts.npz`). Don't add 3GPP/ETSI/5G NR tables,
+  (`qrqdelta/codes_data/ldpc_shifts.npz`). Don't add 3GPP/ETSI/5G NR tables,
   names or citations to code, comments or docs: those are patent-encumbered.
 - Never copy code from another project without checking that its license is
   compatible with ours (Artistic 2.0, `LICENSE`, plus `LICENSE_exception`).
@@ -223,7 +223,7 @@ by reasoning. Studies are noisy, and several rounds have been lost to a check
 that couldn't fail.
 
 - **PEP-fair.** Hosts send every burst at full-scale peak, so compare at equal
-  peak power. Set `DATA2G_PEP_REF_DB=5` for `scripts/loss_study.py`,
+  peak power. Set `QRQDELTA_PEP_REF_DB=5` for `scripts/loss_study.py`,
   `phy_session.py` and anything on `ContinuousChannel`. For thresholds the score
   is threshold + `peak_db`. Say which convention a number uses.
 - **SNR scales.** Displayed SNR (log, GUI, monitor) is PEP, i.e. average-power
@@ -258,8 +258,8 @@ that couldn't fail.
   - In a worktree, `python dir/script.py` imports the editable install, which
     is the main checkout. Run from the worktree root with `python -m` (or
     `exec`), and have equality checks
-    `assert "<worktree>" in data2g.__file__`.
-- **Resources.** Study scripts call `data2g.threads.limit(n)` before numpy or
+    `assert "<worktree>" in qrqdelta.__file__`.
+- **Resources.** Study scripts call `qrqdelta.threads.limit(n)` before numpy or
   torch load (it raises if they already did), and wrappers export the thread
   caps in the shell. Before a pool of N workers, run one job and check its peak
   RSS; N times that must fit.

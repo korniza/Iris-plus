@@ -22,7 +22,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
 
-namespace data2g::audio::ma {
+namespace qrqdelta::audio::ma {
 
 namespace {
 
@@ -49,10 +49,10 @@ struct Context {
         check(ma_get_enabled_backends(enabled, ma_backend_null + 1, &n), "audio backends");
         // What the sound server shows (pavucontrol, qpwgraph), not "miniaudio".
         ma_context_config c = ma_context_config_init();
-        static const std::string name = config::brand("Data2G");
+        static const std::string name = config::brand("QRQ-Delta");
         c.pulse.pApplicationName = name.c_str();
         c.jack.pClientName = name.c_str();
-        const char* want = std::getenv("DATA2G_AUDIO_BACKEND");
+        const char* want = std::getenv("QRQDELTA_AUDIO_BACKEND");
         if (want == nullptr || *want == '\0') {
             if (const int b = g_backend; b >= 0) {
                 const auto same = static_cast<ma_backend>(b);
@@ -71,7 +71,7 @@ struct Context {
             }
             names += std::string(i ? ", " : "") + ma_get_backend_name(enabled[i]);
         }
-        throw std::runtime_error(std::string("DATA2G_AUDIO_BACKEND=") + want + ": not one of " + names);
+        throw std::runtime_error(std::string("QRQDELTA_AUDIO_BACKEND=") + want + ": not one of " + names);
     }
     ~Context() { ma_context_uninit(&ctx); }
     Context(const Context&) = delete;
@@ -314,4 +314,4 @@ void Playback::stop() { impl_->s.close(); }
 std::string Playback::device_name() const { return impl_->s.description(); }
 int Playback::channels() const { return impl_->s.channels(); }
 
-}  // namespace data2g::audio::ma
+}  // namespace qrqdelta::audio::ma

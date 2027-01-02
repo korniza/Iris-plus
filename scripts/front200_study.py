@@ -65,7 +65,7 @@ Found (2026-12-15, master 57b05f5, 400 trials a point, seeds 375000..375399;
   (p16; p6's is the same shape): +2-7%, no FFT of its own.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -77,9 +77,9 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import data2g
-from data2g import cpm, front, hfchannel, interference
-from data2g.config import FS
+import qrqdelta
+from qrqdelta import cpm, front, hfchannel, interference
+from qrqdelta.config import FS
 from scripts import front_floor as F
 
 import os  # noqa: E402
@@ -283,7 +283,7 @@ def main():
     ap.add_argument("--fronts", nargs="+", default=list(FRONTS))
     ap.add_argument("--sources", nargs="+", default=FALSE_SRCS)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
     with Pool(a.jobs) as pool:
         if "cpu" in a.kinds:
             for k, v in cpu_part().items():

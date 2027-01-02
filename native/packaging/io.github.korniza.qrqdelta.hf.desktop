@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=QRQ-Delta HF
+GenericName=HF Data Modem
+Comment=Data modem for HF radio (VARA-compatible host ports, KISS)
+# The staged launcher: runs qrq-delta-hf-gui, or qrq-delta-hf-host in a build without
+# the GUI. Bare name: valid both inside the AppImage and from a prefix.
+Exec=qrq-delta-hf
+Icon=io.github.korniza.qrqdelta.hf
+Terminal=false
+# HamRadio is an additional category and needs exactly one main one.
+Categories=Network;HamRadio;
+Keywords=modem;ham;amateur;radio;HF;VARA;KISS;Winlink;
+StartupWMClass=qrq-delta-hf-gui
+StartupNotify=true

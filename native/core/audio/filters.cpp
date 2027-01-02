@@ -7,7 +7,7 @@
 #include "dsp/dsp.hpp"
 #include "generated/config.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 namespace {
 
@@ -162,4 +162,4 @@ std::vector<double> Blanker::operator()(std::span<const double> x) {
     return y;
 }
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

@@ -8,7 +8,7 @@
 
 #include "app/mode_ladder.hpp"
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class ModeLadderView : public QWidget {
     Q_OBJECT
@@ -26,4 +26,4 @@ private:
     int at_ = -1;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

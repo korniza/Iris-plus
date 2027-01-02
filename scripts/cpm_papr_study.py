@@ -18,7 +18,7 @@ Per variant: envelope peak over average (per-burst max, median of bursts),
 99% occupied bandwidth, and the 10% end-to-end failure point of a data
 codeword (sync, header, codeword) on AWGN and MPP through
 phy_session.ContinuousChannel with noise against each burst's envelope
-peak (DATA2G_PEP_REF_DB=5): thresholds are PEP-fair as they stand. Seeded:
+peak (QRQDELTA_PEP_REF_DB=5): thresholds are PEP-fair as they stand. Seeded:
 the same trials at every SNR and in every variant.
 
     uv run python scripts/cpm_papr_study.py --out runs/cpm_papr.csv
@@ -26,10 +26,10 @@ the same trials at every SNR and in every variant.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
-os.environ.setdefault("DATA2G_PEP_REF_DB", "5")
+os.environ.setdefault("QRQDELTA_PEP_REF_DB", "5")
 
 import argparse  # noqa: E402
 import csv  # noqa: E402
@@ -40,9 +40,9 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm, hfchannel  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm, hfchannel  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402
@@ -138,7 +138,7 @@ def main():
     ap.add_argument("--shift", type=float, default=0.0, help="dB added to the SNR grids (a lower mode: negative)")
     a = ap.parse_args()
     if PS.PEP_REF_DB is None:
-        ap.error("DATA2G_PEP_REF_DB must be set (PEP-fair thresholds)")
+        ap.error("QRQDELTA_PEP_REF_DB must be set (PEP-fair thresholds)")
     variants = a.variants.split(",")
     MODE, CAP = a.mode, a.cap
     for c in SNRS:

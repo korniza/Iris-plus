@@ -6,7 +6,7 @@ reference (docs/native-port-plan.md, "What must be frozen, not ported").
 
 The HF profile's tables are native/core/generated/. Another profile's
 (config.PROFILES) are native/profiles/<profile>/generated/, holding only the
-files that differ from HF's: a build with -DDATA2G_PROFILE=<profile> compiles
+files that differ from HF's: a build with -DQRQDELTA_PROFILE=<profile> compiles
 those in place of HF's and finds its headers first.
 
 Python is normative: these files are only ever regenerated, never edited.
@@ -24,15 +24,15 @@ sys.path.insert(0, str(ROOT))
 HF_OUT = ROOT / "native" / "core" / "generated"
 MODEL = None  # --model: a measurement build's outcome model, no regions
 
-for var in ("DATA2G_PREAMBLE_REPEATS", "DATA2G_OUTCOME_MODEL", "DATA2G_RS", "DATA2G_NCP", "DATA2G_ACQUIRE_REACH_HZ", "DATA2G_SYMBOL_NOISE", "DATA2G_SPREAD_WINDOW", "DATA2G_EST_WINDOW", "DATA2G_DECODE_EARLY", "DATA2G_FCENTER", "DATA2G_SYMS_PER_FRAME", "DATA2G_DEFAULT_SPREAD_HZ",
-            "DATA2G_CARRIER0"):  # DATA2G_PROFILE: main() sets it
+for var in ("QRQDELTA_PREAMBLE_REPEATS", "QRQDELTA_OUTCOME_MODEL", "QRQDELTA_RS", "QRQDELTA_NCP", "QRQDELTA_ACQUIRE_REACH_HZ", "QRQDELTA_SYMBOL_NOISE", "QRQDELTA_SPREAD_WINDOW", "QRQDELTA_EST_WINDOW", "QRQDELTA_DECODE_EARLY", "QRQDELTA_FCENTER", "QRQDELTA_SYMS_PER_FRAME", "QRQDELTA_DEFAULT_SPREAD_HZ",
+            "QRQDELTA_CARRIER0"):  # QRQDELTA_PROFILE: main() sets it
     if var in os.environ:
         sys.exit(f"{var} is set: the generated tables must hold the on-air defaults")
 
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, config, constellation  # noqa: E402
+from qrqdelta import codes, config, constellation  # noqa: E402
 
 OUT = HF_OUT if config.PROFILE == "hf" else ROOT / "native" / "profiles" / config.PROFILE / "generated"
 
@@ -66,8 +66,8 @@ FILES = {}  # output name -> generator; each generator registers itself below it
 
 
 def config_hpp() -> str:
-    out = [HEADER.format(src="data2g/config.py"), "#pragma once\n\n#include <array>\n#include <span>\n",
-           "#include <string_view>\n\nnamespace data2g::config {\n\n"]
+    out = [HEADER.format(src="qrqdelta/config.py"), "#pragma once\n\n#include <array>\n#include <span>\n",
+           "#include <string_view>\n\nnamespace qrqdelta::config {\n\n"]
     for name, v in vars(config).items():
         if not name.isupper() or name.startswith("_") or name in SKIP:
             continue
@@ -119,7 +119,7 @@ def config_hpp() -> str:
     out.append(f"inline constexpr std::array<AceBbGain, {len(bb)}> ACE_BB_GAIN = {{{{\n")
     for (m, h), g in bb:
         out.append(f"    {{{m}, {h}, {{{cxx(float(g[0]))}, {cxx(float(g[1]))}, {cxx(float(g[2]))}}}}},\n")
-    out.append("}};\n\n}  // namespace data2g::config\n")
+    out.append("}};\n\n}  // namespace qrqdelta::config\n")
     return "".join(out)
 
 
@@ -131,9 +131,9 @@ def ints(values) -> str:
 
 
 def format_cpp() -> str:
-    """Every submode's frozen interleaver and polar info set (data2g/format)."""
-    out = [HEADER.format(src="data2g/format/*.npz"), '#include "tables/format.hpp"\n\n',
-           "namespace data2g::tables {\nnamespace {\n\n"]
+    """Every submode's frozen interleaver and polar info set (qrqdelta/format)."""
+    out = [HEADER.format(src="qrqdelta/format/*.npz"), '#include "tables/format.hpp"\n\n',
+           "namespace qrqdelta::tables {\nnamespace {\n\n"]
     rows = []
     for i, s in enumerate(config.SUBMODES.values()):
         f = codes.frozen(s)
@@ -148,7 +148,7 @@ def format_cpp() -> str:
             info = f"info_{i}"
         rows.append(f'    {{"{s.name}", perm_{i}, {info}}},\n')
     out.append("\n}  // namespace\n\n")
-    out.append(f"const std::array<Format, {len(rows)}> FORMATS = {{{{\n{''.join(rows)}}}}};\n\n}}  // namespace data2g::tables\n")
+    out.append(f"const std::array<Format, {len(rows)}> FORMATS = {{{{\n{''.join(rows)}}}}};\n\n}}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -163,8 +163,8 @@ def constellation_cpp() -> str:
     """Every loadable constellation's points and frozen ACE directions
     (constellation.ace_dirs runs scipy's ConvexHull on learned sets)."""
     names = [f"gray-qam{4**k}" for k in range(1, 5)] + sorted(p.stem for p in constellation.DIR.glob("*.npy"))
-    out = [HEADER.format(src="data2g/constellation.py, data2g/constellations/*.npy"),
-           '#include "tables/constellation.hpp"\n\n', "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/constellation.py, qrqdelta/constellations/*.npy"),
+           '#include "tables/constellation.hpp"\n\n', "namespace qrqdelta::tables {\nnamespace {\n\n"]
     rows = []
     for i, name in enumerate(names):
         pts, dirs = constellation.load(name), constellation.ace_dirs(name)
@@ -175,7 +175,7 @@ def constellation_cpp() -> str:
         rows.append(f'    {{"{name}", {m}, points_{i}, ace_{i}}},\n')
     out.append(f"\nconstexpr std::array<Constellation, {len(rows)}> TABLE = {{{{\n{''.join(rows)}}}}};\n\n"
                "}  // namespace\n\nconst std::span<const Constellation> CONSTELLATIONS = TABLE;\n\n"
-               "}  // namespace data2g::tables\n")
+               "}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -186,7 +186,7 @@ def _cpm_tables(grids, specs, ctls) -> list:
     """The arrays behind cpm_cpp's CpmGrid / CpmSpec tables: per grid its
     sync blocks and header tones, per spec its interleaver and GF(M) code,
     then the rows (grids, specs, ctl)."""
-    from data2g import cpm, modem
+    from qrqdelta import cpm, modem
 
     out, rows = [], []
     for i, g in enumerate(grids):
@@ -236,13 +236,13 @@ def _cpm_tables(grids, specs, ctls) -> list:
 
 def cpm_cpp() -> str:
     """CPM grids, specs, and every on-air tone pattern: the sync blocks
-    (Costas / Welch arrays) and the header tones, which data2g.cpm draws
+    (Costas / Welch arrays) and the header tones, which qrqdelta.cpm draws
     from numpy's PCG64 (frozen per grid for all 1024 header values, so no
     RNG is ported)."""
-    from data2g import cpm
+    from qrqdelta import cpm
 
-    out = [HEADER.format(src="data2g/cpm.py"), '#include "tables/cpm.hpp"\n\n',
-           "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/cpm.py"), '#include "tables/cpm.hpp"\n\n',
+           "namespace qrqdelta::tables {\nnamespace {\n\n"]
     out += _cpm_tables(list(cpm.GRIDS.values()), list(cpm.SPECS.values()), [cpm.CTL[g] for g in cpm.GRIDS])
     out.append("\n}  // namespace\n\n")
     out.append("const std::span<const CpmGrid> CPM_GRIDS = grids;\nconst std::span<const CpmSpec> CPM_SPECS = specs;\n"
@@ -251,7 +251,7 @@ def cpm_cpp() -> str:
     out.append(f"const CpmParams CPM = {{{c.PREAMBLE_S!r}, {c.BLOCK_S!r}, {c.SPACING_S!r}, {c.HDR_S!r}, {c.HDR_COPIES}, "
                f"{c.MAX_DATA}, {c.PEAK_RATIO!r}, {c.RAMP_S!r}, {c.DATA_N}, {c.CTL_K}, {c.CTL_N}, "
                f"{c.HDR_MARGIN[0]!r}, {c.HDR_MARGIN[1]!r}, {c.LLR_EPS!r}, {c.REFINE_SYMBOLS}}};\n\n")
-    out.append("}  // namespace data2g::tables\n")
+    out.append("}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -264,11 +264,11 @@ def polar_ga_cpp() -> str:
     one: the CPM control codewords, the Hand burst's K=79 polar and the Hand
     call's (its other is the Hand's). Keyed by (k, e); hand.py and
     handcall.py build their codes the same live way."""
-    from data2g import cpm, hand, handcall, polar
+    from qrqdelta import cpm, hand, handcall, polar
 
-    out = [HEADER.format(src="data2g/polar.py (codes.polar_code of cpm.CTL)"), '#include "tables/polar_ga.hpp"\n\n',
+    out = [HEADER.format(src="qrqdelta/polar.py (codes.polar_code of cpm.CTL)"), '#include "tables/polar_ga.hpp"\n\n',
            f"// Design SNR {cxx(float(codes.POLAR_DESIGN_SNR_DB))} dB.\n",
-           "namespace data2g::tables {\nnamespace {\n\n"]
+           "namespace qrqdelta::tables {\nnamespace {\n\n"]
     rows, seen = [], set()
     for s in cpm.CTL.values():
         if s.code != "polar" or (s.k, s.coded_bits) in seen:
@@ -294,7 +294,7 @@ def polar_ga_cpp() -> str:
         ord_rows.append(f'    {{"{s.name}", ord_{len(ord_rows)}}},\n')
     out.append(f"\nconstexpr PolarOrder orders[] = {{\n{''.join(ord_rows)}}};\n\n}}  // namespace\n\n"
                "const std::span<const PolarDesign> POLAR_GA = designs;\n"
-               "const std::span<const PolarOrder> POLAR_ORDERS = orders;\n\n}  // namespace data2g::tables\n")
+               "const std::span<const PolarOrder> POLAR_ORDERS = orders;\n\n}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -302,15 +302,15 @@ FILES["polar_ga.cpp"] = polar_ga_cpp
 
 
 def hand_cpp() -> str:
-    """Hand burst frozen random bits (data2g/hand.py): the interleaver
+    """Hand burst frozen random bits (qrqdelta/hand.py): the interleaver
     (rng seed 0) and the Costas order-6 sync order (the native core has no
     costas(); cpm.costas(8) takes its Welch branch, p=7, giving
     {0, 2, 1, 5, 3, 4}). And the Hand call's interleaver for its 324 coded
-    bits (data2g/handcall.py; for 162 it is the Hand's)."""
-    from data2g import hand, handcall
+    bits (qrqdelta/handcall.py; for 162 it is the Hand's)."""
+    from qrqdelta import hand, handcall
 
     assert (handcall.interleaver(1) == hand.interleaver()).all()
-    return (HEADER.format(src="data2g/hand.py and handcall.py") + '#include "tables/hand.hpp"\n\nnamespace data2g::tables {\nnamespace {\n\n'
+    return (HEADER.format(src="qrqdelta/hand.py and handcall.py") + '#include "tables/hand.hpp"\n\nnamespace qrqdelta::tables {\nnamespace {\n\n'
             f"constexpr std::uint8_t interleaver[] = {{{ints(hand.interleaver())}}};\n"
             f"constexpr std::uint8_t sync[] = {{{ints(hand.SYNC)}}};\n"
             f"constexpr std::uint16_t call_interleaver[] = {{{ints(handcall.interleaver(0))}}};\n"
@@ -318,7 +318,7 @@ def hand_cpp() -> str:
             "const std::span<const std::uint8_t> HAND_INTERLEAVER = interleaver;\n"
             "const std::span<const std::uint8_t> HAND_SYNC = sync;\n"
             "const std::span<const std::uint16_t> HAND_CALL_INTERLEAVER = call_interleaver;\n\n"
-            "}  // namespace data2g::tables\n")
+            "}  // namespace qrqdelta::tables\n")
 
 
 FILES["hand.cpp"] = hand_cpp
@@ -337,17 +337,17 @@ def gamma_q99_cpp() -> str:
     n = np.arange(1, GAMMA_Q99_MAX + 1)
     q = gamma.ppf(0.99, n) / n
     rows = ",\n".join(", ".join(repr(float(v)) for v in q[i:i + 4]) for i in range(0, len(q), 4))
-    return (HEADER.format(src="scipy.stats.gamma") + '#include "tables/gamma_q99.hpp"\n\nnamespace data2g::tables {\n\n'
-            f"const std::array<double, GAMMA_Q99_MAX> GAMMA_Q99 = {{{{\n{rows}}}}};\n\n}}  // namespace data2g::tables\n")
+    return (HEADER.format(src="scipy.stats.gamma") + '#include "tables/gamma_q99.hpp"\n\nnamespace qrqdelta::tables {\n\n'
+            f"const std::array<double, GAMMA_Q99_MAX> GAMMA_Q99 = {{{{\n{rows}}}}};\n\n}}  // namespace qrqdelta::tables\n")
 
 
 FILES["gamma_q99.cpp"] = gamma_q99_cpp
 def ldpc_cpp() -> str:
-    """Every QC-LDPC shift table (data2g/codes_data/ldpc_shifts.npz)."""
-    from data2g import ldpc
+    """Every QC-LDPC shift table (qrqdelta/codes_data/ldpc_shifts.npz)."""
+    from qrqdelta import ldpc
 
-    out = [HEADER.format(src="data2g/codes_data/ldpc_shifts.npz"), '#include "tables/ldpc.hpp"\n\n',
-           "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/codes_data/ldpc_shifts.npz"), '#include "tables/ldpc.hpp"\n\n',
+           "namespace qrqdelta::tables {\nnamespace {\n\n"]
     rows = []
     for key, base in ldpc.tables().items():
         if key.startswith("mask"):
@@ -357,7 +357,7 @@ def ldpc_cpp() -> str:
         out.append(f"constexpr std::int16_t {key}[] = {{{ints(base.reshape(-1))}}};\n")
         rows.append(f"    {{{bg}, {z}, {base.shape[0]}, {base.shape[1]}, {key}}},\n")
     out.append(f"\nconstexpr ShiftTable shifts[] = {{\n{''.join(rows)}}};\n\n}}  // namespace\n\n")
-    out.append("const std::span<const ShiftTable> LDPC_SHIFTS = shifts;\n\n}  // namespace data2g::tables\n")
+    out.append("const std::span<const ShiftTable> LDPC_SHIFTS = shifts;\n\n}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -377,16 +377,16 @@ def floats(values) -> str:
 
 def predictor_cpp() -> str:
     """The gear shifter's outcome model (codes_data/outcome_predictor.npz,
-    the installed ensemble; DATA2G_OUTCOME_MODEL is study-only) and the AWGN
+    the installed ensemble; QRQDELTA_OUTCOME_MODEL is study-only) and the AWGN
     BICM capacity tables its MI features interpolate (capacity_tables.npz)."""
-    from data2g.arq import policy as G
-    from data2g.arq import predictor as P
+    from qrqdelta.arq import policy as G
+    from qrqdelta.arq import predictor as P
 
     model = P.outcome_model(MODEL) if MODEL else P.outcome_model()
     cnp = isinstance(model, P.OutcomeCNP)
     members = [] if cnp else model.members if isinstance(model, P.OutcomeEnsemble) else [model]
-    out = [HEADER.format(src="data2g/codes_data/{outcome_predictor,outcome_predictor_gate,outcome_predictor_fast,capacity_tables}.npz"),
-           '#include "tables/predictor.hpp"\n\n', "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/codes_data/{outcome_predictor,outcome_predictor_gate,outcome_predictor_fast,capacity_tables}.npz"),
+           '#include "tables/predictor.hpp"\n\n', "namespace qrqdelta::tables {\nnamespace {\n\n"]
 
     def emit(tag, ms, order=None):
         """Members as C++ arrays; `order`: output columns reordered to it (the installed model's modes)."""
@@ -485,7 +485,7 @@ def predictor_cpp() -> str:
                f"const bool OUTCOME_ENERGY = {cxx(bool(model.energy))};\n"
                f"const bool OUTCOME_GATE_ENERGY = {cxx(bool(regions['gate'] and regions['gate'].energy))};\n"
                f"const bool OUTCOME_FAST_ENERGY = {cxx(bool(regions['fast'] and regions['fast'].energy))};\n"
-               "\n}  // namespace data2g::tables\n")
+               "\n}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -494,8 +494,8 @@ FILES["predictor.cpp"] = predictor_cpp
 
 def neural_cpp() -> str:
     """The neural channel estimator's weights (codes_data/neural_{lite,full}.npz), half floats as stored."""
-    out = [HEADER.format(src="data2g/codes_data/neural_{lite,full}.npz"),
-           '#include "tables/neural.hpp"\n\n', "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/codes_data/neural_{lite,full}.npz"),
+           '#include "tables/neural.hpp"\n\n', "namespace qrqdelta::tables {\nnamespace {\n\n"]
     for net in ("lite", "full"):
         with np.load(config.data_path(f"neural_{net}.npz")) as d:
             ws = {k: d[k] for k in sorted(d.files)}
@@ -510,7 +510,7 @@ def neural_cpp() -> str:
                    f"constexpr std::uint64_t {net}_halves[] = {{\n"
                    + ",\n".join(", ".join(f"0x{w:x}u" for w in words[i:i + 6]) for i in range(0, len(words), 6)) + "};\n\n")
     out.append("}  // namespace\n\nconst NeuralNet NEURAL_LITE = {lite_tensors, lite_halves};\n"
-               "const NeuralNet NEURAL_FULL = {full_tensors, full_halves};\n\n}  // namespace data2g::tables\n")
+               "const NeuralNet NEURAL_FULL = {full_tensors, full_halves};\n\n}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -523,15 +523,15 @@ def mode_peaks_cpp() -> str:
     builds its own) and the outcome model does not. Measured on the burst
     without its universal front (phy.peak_db), so the front moves only the CPM
     floor bursts' rows (their own sync and header rows give way to the head)."""
-    from data2g.arq import phy as PHY
-    from data2g.arq.modes import MODES as ALL_MODES
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.modes import MODES as ALL_MODES
 
     def rows():
         return ",\n".join(f"    {{{cxx(m)}, {{{', '.join(repr(PHY.peak_db(m, c)) for c in range(3))}}}}}"
                           for m in ALL_MODES)
 
     # config.tx_regrowth_db (codes_data/tx_regrowth.json; FM has none: one fixed TX scale)
-    from data2g import config
+    from qrqdelta import config
 
     def table(name, d):
         body = ",\n".join(f"    {{{cxx(m)}, {{{', '.join(repr(float(v)) for v in ks)}}}}}" for m, ks in d.items())
@@ -539,40 +539,40 @@ def mode_peaks_cpp() -> str:
 
     reg = bool(config._TX_REGROWTH)
     regrowth = table("regrowth", config._TX_REGROWTH) + table("front", config._TX_FRONT)
-    return (HEADER.format(src="data2g/arq/phy.py, data2g/codes_data/tx_regrowth.json") +
-            '#include "tables/predictor.hpp"\n\nnamespace data2g::tables {\n\n'
+    return (HEADER.format(src="qrqdelta/arq/phy.py, qrqdelta/codes_data/tx_regrowth.json") +
+            '#include "tables/predictor.hpp"\n\nnamespace qrqdelta::tables {\n\n'
             f"namespace {{\nconstexpr ModePeak peaks[] = {{\n{rows()}}};\n{regrowth}}}  // namespace\n\n"
             "const std::span<const ModePeak> MODE_PEAK_DB = peaks;\n"
             f"const std::span<const ModePeak> TX_REGROWTH_DB{' = regrowth' if reg else ''};\n"
             f"const std::span<const ModePeak> TX_FRONT_DB{' = front' if reg else ''};\n\n"
-            "}  // namespace data2g::tables\n")
+            "}  // namespace qrqdelta::tables\n")
 
 
 FILES["mode_peaks.cpp"] = mode_peaks_cpp
 
 def zdict_cpp() -> str:
     """Deflate's priming dictionary (frames.ZDICT)."""
-    from data2g.arq import frames
+    from qrqdelta.arq import frames
 
     z = frames.ZDICT
     rows = ",\n".join(", ".join(str(b) for b in z[i:i + 24]) for i in range(0, len(z), 24))
-    return (HEADER.format(src="data2g/arq/zdict.bin") + '#include "tables/zdict.hpp"\n\nnamespace data2g::tables {\n\n'
+    return (HEADER.format(src="qrqdelta/arq/zdict.bin") + '#include "tables/zdict.hpp"\n\nnamespace qrqdelta::tables {\n\n'
             f"namespace {{\nconstexpr std::uint8_t zdict[{len(z)}] = {{\n{rows}}};\n}}  // namespace\n\n"
-            "const std::span<const std::uint8_t> ZDICT = zdict;\n\n}  // namespace data2g::tables\n")
+            "const std::span<const std::uint8_t> ZDICT = zdict;\n\n}  // namespace qrqdelta::tables\n")
 
 
 FILES["zdict.cpp"] = zdict_cpp
 
 def modem_hpp() -> str:
-    """data2g/modem.py's constants, header codes and the clip constants its
+    """qrqdelta/modem.py's constants, header codes and the clip constants its
     receiver reads (config.clip_consts, from clip_constants.json). A header
     code (16, N) is emitted as N 16-bit column masks: coded bit j of word w
     is the parity of w & col[j] (bit 15 = the code's row 0)."""
-    from data2g import modem
+    from qrqdelta import modem
 
-    out = [HEADER.format(src="data2g/modem.py, data2g/codes_data/{header_code*.npy,clip_constants.json}"),
+    out = [HEADER.format(src="qrqdelta/modem.py, qrqdelta/codes_data/{header_code*.npy,clip_constants.json}"),
            "#pragma once\n\n#include <array>\n#include <cstdint>\n#include <span>\n#include <string_view>\n"
-           "#include <utility>\n\nnamespace data2g::modem {\n\n"]
+           "#include <utility>\n\nnamespace qrqdelta::modem {\n\n"]
     for name in ("REF_REPEATS", "HEADER_BACKOFF", "STREAM_COMMIT_SCORE", "COPY_COMMIT_SCORE", "ALT_PENALTY",
                  "SLIP_MIN", "SLIP_MAX", "SLIP_TRIGGER", "SLIP_ACCEPT", "PILOT_PAIRS", "COPY_PAIRS", "COPY_GRIDS",
                  "COPY_COHERENCE", "COPY_PATTERN", "COPY_DETECT", "PRESENCE_PEAK", "PRESENCE_MIN_M",
@@ -633,7 +633,7 @@ def modem_hpp() -> str:
     rows = ", ".join(f'{{"{b}", TX_TILT_{b}}}' for b in tilt)
     out.append(f"inline constexpr std::array<std::pair<std::string_view, std::span<const double>>, {len(tilt)}> "
                f"TX_TILT = {{{{{rows}}}}};\n")
-    out.append("\n}  // namespace data2g::modem\n")
+    out.append("\n}  // namespace qrqdelta::modem\n")
     return "".join(out)
 
 
@@ -641,20 +641,20 @@ FILES["modem.hpp"] = modem_hpp
 
 
 def front_hpp() -> str:
-    """data2g/front.py's patterns, thresholds and floor header code (#375). The
+    """qrqdelta/front.py's patterns, thresholds and floor header code (#375). The
     generator rows as 4-bit symbol masks: row i of word w's codeword is
     included when w's bit (19 - i) is set, symbol j's value the XOR of the
     included rows' GEN[i][j], its tone gray(value)."""
-    from data2g import front as F
+    from qrqdelta import front as F
 
     g, b = F.OFDM_GRID, F.FLOOR_GRID.bits
     k = F.HDR_K + F.HDR_CRC
     G = F.floor_code()
     gen = [[int(G[i, j * b:(j + 1) * b] @ (1 << np.arange(b - 1, -1, -1))) for j in range(F.FLOOR_HDR_SYMS)]
            for i in range(k)]
-    out = [HEADER.format(src="data2g/front.py"),
+    out = [HEADER.format(src="qrqdelta/front.py"),
            "#pragma once\n\n#include <array>\n#include <cstdint>\n#include <string_view>\n\n"
-           '#include "tables/cpm.hpp"\n\nnamespace data2g::front {\n\n']
+           '#include "tables/cpm.hpp"\n\nnamespace qrqdelta::front {\n\n']
     for name in ("REACH_HZ", "LAMBDA_THR", "FLOOR_LAMBDA_THR", "FLOOR_LLR", "COARSE_LLR", "FLOOR_MARGIN", "PRIME_MARGIN", "FLOOR_MID_AT", "FLOOR_HDR_SYMS", "HDR_K", "HDR_CRC", "CRC8_POLY",
                  "CRC8_INIT", "MODE_CALL", "MODE_CONNECT", "VERSION", "HOLD_BITS", "HOLD_MARGIN", "PRIME_TOP", "PRIME_THR", "NARROW_LO", "NARROW_M",
                  "NARROW_HDR_SYMS", "NARROW_OFFSET_HZ", "NARROW_LAMBDA_THR", "NARROW_LLR", "NARROW_MARGIN",
@@ -685,7 +685,7 @@ def front_hpp() -> str:
                f'inline constexpr tables::CpmGrid OFDM_GRID = {{"{g.name}", {g.m}, {cxx(float(g.rate))}, '
                f"{cxx(float(g.center))}, {cxx(float(g.bp))}, {cxx(float(g.clip_db))}, {g.T}, {g.bits}, "
                f"{cxx(float(g.f0))}, 0, 0, 0, 0, 0, 0, 0, 0, 0, {{}}, {{}}, {{}}, {{}}}};\n")
-    out.append("\n}  // namespace data2g::front\n")
+    out.append("\n}  // namespace qrqdelta::front\n")
     return "".join(out)
 
 
@@ -693,13 +693,13 @@ FILES["front.hpp"] = front_hpp
 
 
 def singlecarrier_cpp() -> str:
-    """data2g/singlecarrier.py's bands and modes, the known word, the header code's generator (its symbols' I and Q
+    """qrqdelta/singlecarrier.py's bands and modes, the known word, the header code's generator (its symbols' I and Q
     bits, a row per bit of a header's value) and what each mode's clipper leaves of a symbol (clipper)."""
-    from data2g import singlecarrier as sc
+    from qrqdelta import singlecarrier as sc
 
     assert all(b.hdr == sc.HDR for b in sc.BANDS.values())  # (one header length compiled in)
-    out = [HEADER.format(src="data2g/singlecarrier.py"), '#include "tables/singlecarrier.hpp"\n\n',
-           "namespace data2g::tables {\nnamespace {\n\n"]
+    out = [HEADER.format(src="qrqdelta/singlecarrier.py"), '#include "tables/singlecarrier.hpp"\n\n',
+           "namespace qrqdelta::tables {\nnamespace {\n\n"]
     rows = []
     for i, s in enumerate(sc.MODES.values()):
         perm = codes.interleaver(s)
@@ -723,7 +723,7 @@ def singlecarrier_cpp() -> str:
     out.append(f"constexpr std::uint16_t hdr_i[] = {{{ints(I)}}};\nconstexpr std::uint16_t hdr_q[] = {{{ints(Q)}}};\n")
     out.append("\n}  // namespace\n\nconst std::span<const ScBand> SC_BANDS = bands;\n"
                "const std::span<const ScMode> SC_MODES = modes;\n"
-               "const std::span<const std::uint16_t> SC_HDR_I = hdr_i, SC_HDR_Q = hdr_q;\n\n}  // namespace data2g::tables\n")
+               "const std::span<const std::uint16_t> SC_HDR_I = hdr_i, SC_HDR_Q = hdr_q;\n\n}  // namespace qrqdelta::tables\n")
     return "".join(out)
 
 
@@ -738,15 +738,15 @@ def main():
     ap.add_argument("--profile", choices=config.PROFILES,
                     help="this profile only (default: every profile, HF first)")
     args = ap.parse_args()
-    if args.profile is None:  # each profile in its own process: config reads DATA2G_PROFILE at import
+    if args.profile is None:  # each profile in its own process: config reads QRQDELTA_PROFILE at import
         import subprocess
 
         fails = [p for p in config.PROFILES if subprocess.run(
             [sys.executable, __file__, *sys.argv[1:], "--profile", p],
-            env={**os.environ, "DATA2G_PROFILE": p}).returncode]
+            env={**os.environ, "QRQDELTA_PROFILE": p}).returncode]
         sys.exit(1 if fails else 0)
     if args.profile != config.PROFILE:
-        sys.exit(f"--profile {args.profile} needs DATA2G_PROFILE={args.profile} (config is {config.PROFILE})")
+        sys.exit(f"--profile {args.profile} needs QRQDELTA_PROFILE={args.profile} (config is {config.PROFILE})")
     global MODEL
     MODEL = args.model
     stale = []

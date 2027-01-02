@@ -10,7 +10,7 @@
 #include "generated/config.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 
 namespace {
 
@@ -141,4 +141,4 @@ std::size_t TxStream::produce(std::size_t want) {
     return ready_;
 }
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

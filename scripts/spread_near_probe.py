@@ -4,7 +4,7 @@ wide grids' near lags at the tone spacing (g.rate) instead of the symbol rate (g
 
     python -m scripts.spread_near_probe --out runs/spread_near.csv [--lags rate]
 """
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -14,7 +14,7 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, hfchannel  # noqa: E402
+from qrqdelta import codes, cpm, hfchannel  # noqa: E402
 
 CELLS = [("awgn", None, 0.0, 2.0), ("flat 1 Hz", 1.0, 0.0, 2.0), ("2 ms / 0.1 Hz", 0.1, 2.0, 2.0),
          ("2 ms / 1 Hz", 1.0, 2.0, 2.0), ("2 ms / 1 Hz -6", 1.0, 2.0, -6.0), ("7 ms / 1 Hz -8", 1.0, 7.0, -8.0),

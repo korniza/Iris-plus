@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data2G</title>
-<!-- data2g-web's page (web/web_ui.hpp): data2g-gui's main window, monitor
+<title>QRQ-Delta</title>
+<!-- qrq-delta-hf-web's page (web/web_ui.hpp): qrq-delta-hf-gui's main window, monitor
      window, sounding dialog and settings dialog as tabs. Self-contained: no CDN, so it
      works on a shack network with no internet. -->
 <script>
 // Light or dark (Settings, Appearance): the system's, or this browser's own choice. Here, before anything is drawn.
 const systemLight = matchMedia("(prefers-color-scheme: light)");
 let appearance = "system";
-try { appearance = localStorage.getItem("data2g-appearance") || "system"; } catch (e) {}
+try { appearance = localStorage.getItem("qrq-delta-appearance") || "system"; } catch (e) {}
 function showAppearance() {
   const light = appearance === "light" || (appearance !== "dark" && systemLight.matches);
   document.documentElement.dataset.theme = light ? "light" : "dark";
@@ -176,7 +176,7 @@ input[type=range] { flex: 1; min-width: 120px; }
 </head>
 <body>
 <header>
-  <div class="brand"><!-- logo --><h1>Data2G</h1></div>
+  <div class="brand"><!-- logo --><h1>QRQ-Delta</h1></div>
   <nav role="tablist" aria-label="Pages">
     <button role="tab" id="tab-btn-monitor" aria-controls="tab-monitor" aria-selected="true" data-tab="monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.5-7 4 14 3-10 1.5 3h4"/></svg>Modem</button>
     <button role="tab" id="tab-btn-packets" aria-controls="tab-packets" aria-selected="false" tabindex="-1" data-tab="packets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Monitor</button>
@@ -266,12 +266,12 @@ input[type=range] { flex: 1; min-width: 120px; }
 <section id="tab-settings" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
   <form id="settings" autocomplete="off">
   <!-- docs/ui-guidelines.md section 5: three parts from the air inward, as
-       data2g-gui's tabs (Station, Radio, Computer), here on one page. -->
+       qrq-delta-hf-gui's tabs (Station, Radio, Computer), here on one page. -->
   <section class="part" aria-labelledby="part-station"><h2 class="part-title" id="part-station">Station</h2>
   <div class="groups">
     <fieldset><legend>Station</legend>
       <div class="row"><label for="mycall">Callsign</label><input id="mycall" data-kind="str" placeholder="NOCALL"></div>
-      <div class="check"><input type="checkbox" id="busy_sense" data-kind="bool"><label for="busy_sense" title="Detect ongoing Data2G transmissions whose start was missed and light BUSY. Turn off if interference keeps BUSY stuck on.">Mid-burst BUSY</label></div>
+      <div class="check"><input type="checkbox" id="busy_sense" data-kind="bool"><label for="busy_sense" title="Detect ongoing QRQ-Delta transmissions whose start was missed and light BUSY. Turn off if interference keeps BUSY stuck on.">Mid-burst BUSY</label></div>
       <div class="row"><label for="cw_id">CW ID</label><span class="inline">
         <select id="cw_id" data-kind="str" title="A CW (Morse) ID on 1500 Hz: ahead of the station's turn every 10 minutes in a session and once after it, and after KISS or CQ transmissions. Peers need session version 5 to wait it out.">
           <option value="off">Off (ID frames only)</option><option value="add">With the ID frames</option><option value="only">In place of the ID frames</option></select>
@@ -308,7 +308,7 @@ input[type=range] { flex: 1; min-width: 120px; }
     </fieldset>
 
     <fieldset data-show="card"><legend>PTT</legend>
-      <div class="row"><label for="ptt_method">Keyed by</label><select id="ptt_method" data-kind="str" title="None: Data2G never keys. The radio keys itself on the audio (VOX), or the application keys it on PTT ON and PTT OFF. CAT: a command to the radio above. DTR, RTS: a serial port's control line. CM108: a GPIO pin of a CM108 USB sound interface (DRA, AIOC, TOADs DI...)"></select></div>
+      <div class="row"><label for="ptt_method">Keyed by</label><select id="ptt_method" data-kind="str" title="None: QRQ-Delta never keys. The radio keys itself on the audio (VOX), or the application keys it on PTT ON and PTT OFF. CAT: a command to the radio above. DTR, RTS: a serial port's control line. CM108: a GPIO pin of a CM108 USB sound interface (DRA, AIOC, TOADs DI...)"></select></div>
       <div class="row" id="ptt_device-row"><label for="ptt_device">Port</label><input id="ptt_device" data-kind="str" class="grow"></div>
       <div class="row" id="lines-row" title="Held for the whole session, on the PTT port (DTR/RTS PTT) or else the CAT port: how an interface powered from the control lines stays fed"><label>Hold</label><span class="inline"><span id="rig_dtr-set">DTR <select id="rig_dtr" data-kind="str"></select></span> <span id="rig_rts-set">RTS <select id="rig_rts" data-kind="str"></select></span></span></div>
       <div class="row" data-cm108><label for="cm108_device">Interface</label><select id="cm108_device" data-kind="str" class="grow" title="Saved by the USB port it is plugged into"></select> <button type="button" id="cm108-refresh" title="List the CM108 interfaces plugged in now">Refresh</button></div>
@@ -375,13 +375,13 @@ input[type=range] { flex: 1; min-width: 120px; }
 
     <fieldset><legend>Recording</legend>
       <div class="check"><input type="checkbox" id="record" data-kind="bool"><label for="record" title="For replaying a session offline; each run in a timestamped folder of its own">Record every burst heard and sent</label></div>
-      <div class="row"><label for="record_dir">Folder</label><input id="record_dir" data-kind="str" class="grow" title="On the machine running data2g-web"></div>
+      <div class="row"><label for="record_dir">Folder</label><input id="record_dir" data-kind="str" class="grow" title="On the machine running qrq-delta-hf-web"></div>
     </fieldset>
 
     <fieldset><legend>Log</legend>
       <div class="check"><input type="checkbox" id="log_files"><label for="log_files" title="The program's messages, for a problem report. A new file starts each day">Save the log to files</label></div>
       <div class="row"><label for="log_max_kb">Size limit</label><span class="inline"><input type="number" id="log_max_kb" data-kind="num" required min="64" max="1048576" title="The oldest log files are deleted to stay under this"> KB</span></div>
-      <div class="row"><label for="log_dir">Folder</label><input id="log_dir" data-kind="str" class="grow" title="On the machine running data2g-web"></div>
+      <div class="row"><label for="log_dir">Folder</label><input id="log_dir" data-kind="str" class="grow" title="On the machine running qrq-delta-hf-web"></div>
     </fieldset>
   </div>
   </section>
@@ -415,7 +415,7 @@ function selectTab(b) {
   if (b.dataset.tab === "monitor") resizeScope();
   if (b.dataset.tab === "packets") $("dumps").scrollTop = $("dumps").scrollHeight;
   if (b.dataset.tab === "sounding") loadSounding();
-  try { localStorage.setItem("data2g-tab", b.dataset.tab); } catch (e) {}
+  try { localStorage.setItem("qrq-delta-tab", b.dataset.tab); } catch (e) {}
 }
 for (const b of tabButtons) {
   b.onclick = () => selectTab(b);
@@ -520,7 +520,7 @@ function drawOverlay() {
 // server sends this browser the newest row once a period. Kept per browser:
 // a phone on a slow link may want less than the desk.
 let fps = 10;
-try { fps = Number(localStorage.getItem("data2g-fps")) || 10; } catch (e) {}
+try { fps = Number(localStorage.getItem("qrq-delta-fps")) || 10; } catch (e) {}
 // The menu (WAI-ARIA menu pattern): a right-click, or Shift+F10 or the menu
 // key with the waterfall focused; arrows, Home and End move, Escape or Tab
 // closes, and focus goes back to the waterfall.
@@ -572,7 +572,7 @@ fpsMenu.onclick = e => {
     clearClip();
   } else {
     fps = Number(item.dataset.fps);
-    try { localStorage.setItem("data2g-fps", fps); } catch (err) {}
+    try { localStorage.setItem("qrq-delta-fps", fps); } catch (err) {}
     send({cmd: "fps", fps});
   }
   closeFpsMenu(true);
@@ -775,20 +775,20 @@ $("appearance").value = appearance;
 if (!$("appearance").value) $("appearance").value = appearance = "system";
 $("appearance").onchange = e => {
   appearance = e.target.value;
-  try { localStorage.setItem("data2g-appearance", appearance); } catch (err) {}
+  try { localStorage.setItem("qrq-delta-appearance", appearance); } catch (err) {}
   showAppearance();
 };
 
 // ---- screen reader announcements (docs/ui-guidelines.md section 3), as
-// data2g-gui's: "session" (the default) tells link state changes and the
+// qrq-delta-hf-gui's: "session" (the default) tells link state changes and the
 // modem stopping; "all" adds BUSY and TX, which change every turn. Kept per
 // browser. Nothing on the first state, which only sets the baseline.
 let announceLevel = "session";
-try { announceLevel = localStorage.getItem("data2g-announce") || "session"; } catch (e) {}
+try { announceLevel = localStorage.getItem("qrq-delta-announce") || "session"; } catch (e) {}
 $("announce").value = announceLevel;
 $("announce").onchange = e => {
   announceLevel = e.target.value;
-  try { localStorage.setItem("data2g-announce", announceLevel); } catch (err) {}
+  try { localStorage.setItem("qrq-delta-announce", announceLevel); } catch (err) {}
 };
 function announce(text) {
   if (announceLevel === "off" || !text) return;
@@ -819,8 +819,8 @@ function connect() {
   };
   ws.onmessage = e => show(JSON.parse(e.data));
   ws.onclose = async () => {
-    if ($("conn").className !== "down") announce("No connection to data2g-web.");
-    $("conn").textContent = "no connection to data2g-web"; $("conn").className = "down";
+    if ($("conn").className !== "down") announce("No connection to qrq-delta-hf-web.");
+    $("conn").textContent = "no connection to qrq-delta-hf-web"; $("conn").className = "down";
     try {  // logged out, or the password changed: the login page
       if ([401, 503].includes((await fetch("/api/session")).status)) { location.reload(); return; }
     } catch (e) {}
@@ -971,7 +971,7 @@ $("settings").onsubmit = async e => {
     $("save-msg").className = r.running ? "" : "err";
     $("save-msg").textContent = r.running ? "Saved; the modem is running." : "Saved, but the modem is stopped: " + r.error;
   } catch (err) {
-    $("save-msg").className = "err"; $("save-msg").textContent = "No connection to data2g-web.";
+    $("save-msg").className = "err"; $("save-msg").textContent = "No connection to qrq-delta-hf-web.";
     $("save").disabled = false;
   }
 };
@@ -1001,7 +1001,7 @@ $("logout").onclick = async () => {
 };
 
 // ---- start
-try { const t = localStorage.getItem("data2g-tab"), b = t && document.querySelector(`nav [data-tab=${t}]`); if (b) selectTab(b); } catch (e) {}
+try { const t = localStorage.getItem("qrq-delta-tab"), b = t && document.querySelector(`nav [data-tab=${t}]`); if (b) selectTab(b); } catch (e) {}
 resizeScope();
 connect();
 </script>

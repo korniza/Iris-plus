@@ -43,7 +43,7 @@ import argparse
 import csv
 from collections import defaultdict
 
-from data2g.config import FRAME_SAMPLES, FS
+from qrqdelta.config import FRAME_SAMPLES, FS
 
 JUDGED = ("awgn", "mpg", "mpd")
 INF = float("inf")
@@ -90,8 +90,8 @@ def peak_db(name: str, bursts: int = 5) -> float:
 
     import numpy as np
 
-    from data2g import hfchannel
-    from data2g.arq import phy as PHY
+    from qrqdelta import hfchannel
+    from qrqdelta.arq import phy as PHY
 
     sys.path.insert(0, str(Path(__file__).parent))
     import outcome_data as O
@@ -111,8 +111,8 @@ def load_modes(path) -> tuple[dict, dict, set]:
     import sys
     from pathlib import Path
 
-    from data2g import codes
-    from data2g.arq.modes import MODES
+    from qrqdelta import codes
+    from qrqdelta.arq.modes import MODES
 
     sys.path.insert(0, str(Path(__file__).parent))
     import ladder_page as LP
@@ -201,8 +201,8 @@ def prune_one(c: dict) -> tuple[list, dict]:
 
 def min_burst_ms(band: str, frames: int) -> float:
     """On-air signal of a one-codeword burst, lead-in/out silence excluded."""
-    from data2g.config import BANDS, NSYM
-    from data2g.modem import header_samples
+    from qrqdelta.config import BANDS, NSYM
+    from qrqdelta.modem import header_samples
 
     sb = BANDS[band].sync_band
     return (BANDS[sb].preamble_samples + header_samples(sb) + frames * FRAME_SAMPLES + NSYM) / FS * 1000

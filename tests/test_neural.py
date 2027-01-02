@@ -1,16 +1,16 @@
-"""data2g.neural: the neural channel estimator, and phy.NeuralRx's second try without it."""
+"""qrqdelta.neural: the neural channel estimator, and phy.NeuralRx's second try without it."""
 
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from data2g import codes, hfchannel, modem, neural
-from data2g.arq import phy as PHY
-from data2g.arq import session as S
-from data2g.arq.engine import Engine
-from data2g.arq.link import Slot, TxBurst
-from data2g.config import SUBMODES
+from qrqdelta import codes, hfchannel, modem, neural
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import session as S
+from qrqdelta.arq.engine import Engine
+from qrqdelta.arq.link import Slot, TxBurst
+from qrqdelta.config import SUBMODES
 from test_engine import link
 
 pytestmark = pytest.mark.hf_only("the nets are for HF's scattered pilots")
@@ -149,5 +149,5 @@ def test_a_session_with_the_net_at_both_ends(monkeypatch):
         return len(got) >= len(up)
 
     assert link(a, b, 14, 120, done, seed=1) and bytes(got) == up
-    if type(b).__module__ == "data2g.arq.engine":  # (the C++ engine calls its own)
+    if type(b).__module__ == "qrqdelta.arq.engine":  # (the C++ engine calls its own)
         assert "full" in used

@@ -18,7 +18,7 @@
 #include "util/pool.hpp"
 #include "util/simd.hpp"
 
-namespace data2g::equalizer {
+namespace qrqdelta::equalizer {
 
 using config::FS;
 using config::NCP;
@@ -657,7 +657,7 @@ std::shared_ptr<const DopplerBasis> doppler_eigen_cached(const std::vector<doubl
 }
 
 // Accumulate U^T D^-1 U (lower triangle) and U^T D^-1 v across nc carriers for one observation u.
-DATA2G_SIMD_CLONES void accum_lowrank_row(const double* __restrict uu, const double* __restrict d0,
+QRQDELTA_SIMD_CLONES void accum_lowrank_row(const double* __restrict uu, const double* __restrict d0,
                                           const double* __restrict d1, const double* __restrict d2, size_t r, size_t nc,
                                           double* __restrict mall, double* __restrict qall) {
     for (size_t k = 0, kl = 0; k < r; ++k) {
@@ -947,4 +947,4 @@ std::pair<Mat<cd>, Mat<double>> refine(const Mat<cd>& h_pilot, std::span<const d
     return {std::move(h), std::move(mse)};
 }
 
-}  // namespace data2g::equalizer
+}  // namespace qrqdelta::equalizer

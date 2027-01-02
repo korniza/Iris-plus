@@ -3,10 +3,10 @@ ITU presets. From the worktree's root, under tools/with_native.py, loss_study's 
 import runpy
 import sys
 
-from data2g import threads  # noqa: F401  (before numpy: loss_study limits them)
+from qrqdelta import threads  # noqa: F401  (before numpy: loss_study limits them)
 
 sys.path.insert(0, "scripts")
-from data2g import hfchannel as H  # noqa: E402
+from qrqdelta import hfchannel as H  # noqa: E402
 
 for d in (3, 4, 6):
     H.ITU_PRESETS[f"f{d}"] = H.FadingPreset(f"f{d}", float(d), 3.0)

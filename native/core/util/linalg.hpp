@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace data2g::linalg {
+namespace qrqdelta::linalg {
 
 using cd = std::complex<double>;
 
@@ -76,4 +76,4 @@ std::vector<double> hermitian_eigen(std::vector<cd>& a, std::vector<cd>& v, int 
 template <typename T>
 std::vector<double> eigh_ql(std::vector<T>& a, std::vector<T>& v, int n);
 
-}  // namespace data2g::linalg
+}  // namespace qrqdelta::linalg

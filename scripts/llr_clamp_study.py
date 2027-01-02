@@ -14,7 +14,7 @@ could cost first-transmission decodes.
     python scripts/llr_clamp_study.py --jobs 4 --out runs/llr_clamp_study.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -28,8 +28,8 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, ldpc  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import codes, ldpc  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ir_study as IR  # noqa: E402

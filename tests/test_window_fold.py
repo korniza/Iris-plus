@@ -4,9 +4,9 @@ equalizer.window_fold, and modem.receive's use of them."""
 import numpy as np
 import pytest
 
-from data2g import codes, config, equalizer, hfchannel, modem
-from data2g.config import DEMOD_BACKOFF, FS, M, NCP
-from data2g.waveform import ofdm
+from qrqdelta import codes, config, equalizer, hfchannel, modem
+from qrqdelta.config import DEMOD_BACKOFF, FS, M, NCP
+from qrqdelta.waveform import ofdm
 
 hf_only = pytest.mark.skipif(config.PROFILE != "hf", reason="FM folds nothing")
 START = 100
@@ -60,7 +60,7 @@ def test_window_fold_leaves_the_paths_alone():
 
 def test_fm_folds_nothing(monkeypatch):
     monkeypatch.setattr(equalizer, "PROFILE", "fm")
-    if equalizer.window_fold.__module__ == "data2g.equalizer":
+    if equalizer.window_fold.__module__ == "qrqdelta.equalizer":
         assert equalizer.window_fold((16, 16), config.NC) == 0
 
 

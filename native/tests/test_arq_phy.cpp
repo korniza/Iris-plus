@@ -1,7 +1,7 @@
 // Known answers and Python-free round trips through the modem: phy's
 // masked decodes, resend combining, the DD budget's clock, and two KISS
 // links shifting modes from each other's reports. Parity with
-// data2g/arq/phy.py and data2g/kisslink.py is tests/test_native_arq_phy.py's.
+// qrqdelta/arq/phy.py and qrqdelta/kisslink.py is tests/test_native_arq_phy.py's.
 
 #include <algorithm>
 #include <random>
@@ -14,8 +14,8 @@
 #include "kisslink/kisslink.hpp"
 #include "util/pool.hpp"
 
-using namespace data2g;
-using namespace data2g::arq;
+using namespace qrqdelta;
+using namespace qrqdelta::arq;
 
 namespace {
 

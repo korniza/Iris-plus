@@ -1,9 +1,9 @@
-// data2g.config's submode table as data2g_native.config.submodes(): the
+// qrqdelta.config's submode table as qrqdelta_native.config.submodes(): the
 // generated one (native/core/generated/config.hpp), for tests/test_native_parity.py to
 // compare with config.SUBMODES.
 #include "convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 void bind_config(py::module_& m) {
     auto cfg = m.def_submodule("config");
@@ -26,4 +26,4 @@ void bind_config(py::module_& m) {
     });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

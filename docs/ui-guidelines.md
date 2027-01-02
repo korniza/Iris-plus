@@ -1,7 +1,7 @@
 # QRQ-Delta UI guidelines
 
 Status: **draft**. These are rules for the operator-facing text and screens of
-data2g-gui (Qt Widgets, `native/gui/`), data2g-web (`native/web/`) and the
+qrq-delta-hf-gui (Qt Widgets, `native/gui/`), qrq-delta-hf-web (`native/web/`) and the
 Android app (Qt Quick, `native/android-app/`). They describe how the front ends
 *should* look and read. The last section lists where today's code doesn't match
 yet. Those are follow-up changes, not part of adopting this document.
@@ -72,7 +72,7 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   both meeting section 3's contrast rules. The waterfall, the constellation and
   the packet monitor stay dark in both, as test equipment and terminals do.
 
-### Desktop (data2g-gui)
+### Desktop (qrq-delta-hf-gui)
 
 - A header with the logo, the pages **Modem**, **Monitor** and **Settings**
   (Ctrl+1, 2 and 3), and the BUSY and TX lamps, which stay in view on every
@@ -99,7 +99,7 @@ it doesn't, or where the platforms disagree and one answer serves all three.
   isn't applied and the system's style and colours are used.
 - Restore window size and position where the user left them.
 
-### Web (data2g-web)
+### Web (qrq-delta-hf-web)
 
 - Self-contained: no CDN, no web fonts, no external requests. The shack network
   may have no internet.
@@ -261,7 +261,7 @@ release notes.
 | Use | Meaning | Not |
 |---|---|---|
 | **QRQ-Delta** | The program, on screen, in that spelling. **QRQ-Delta HF** in the HF build's titles. | Iris-plus (its name until January 2027), QRQ Delta, QRQDelta, QRQ |
-| `data2g-gui`, `data2g-web`, `data2g-host` | The programs, only where the executable matters (in monospace). Otherwise **the GUI**, **the web UI**, **the Android app**. | |
+| `qrq-delta-hf-gui`, `qrq-delta-hf-web`, `qrq-delta-hf-host` | The programs, only where the executable matters (in monospace). Otherwise **the GUI**, **the web UI**, **the Android app**. | |
 | **modem** | The running QRQ-Delta engine: "Start the modem", "The modem stopped". | station (for the program), TNC (except in the Android app's name), engine, service |
 | **station** | A radio station: "this station", "the other station". | node, peer (on screen) |
 | **callsign** | One word. | call sign, call, MYCALL |
@@ -476,7 +476,7 @@ For any change to operator-visible text or layout:
    one can't have it, say why in the PR.
 3. Update the user's guide (AGENTS.md section 14), and its screenshots if the
    change shows in one.
-4. Check light and dark mode (`DATA2G_GUI_THEME=light` or `dark` forces one on
+4. Check light and dark mode (`QRQDELTA_GUI_THEME=light` or `dark` forces one on
    the desktop), keyboard-only operation, and a screen reader
    (Orca or NVDA on desktop, VoiceOver or NVDA with a browser, TalkBack on
    Android) for anything you added that a screen reader would reach.

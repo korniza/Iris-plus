@@ -6,20 +6,20 @@ at the receiver (interference.Qrm "carrier", +25 dB over the floor in 50 Hz, alw
   received  that burst handed on with a receive result
   false     headers of anything else seen
 
-The pilot layout is read at import (DATA2G_PILOTS), so one process per arm; --native substitutes the native core as
+The pilot layout is read at import (QRQDELTA_PILOTS), so one process per arm; --native substitutes the native core as
 a session endpoint does (tests/native_subs, the arq/gear/engine/host providers kept in Python).
 
 Adapted from finitor's scripts/studies/ffi_qrm_carriers/stream_detect_tone.py (github.com/finitor/Data2G, 3b0f94b;
 same project and licence).
 
-    DATA2G_PEP_REF_DB=5 DATA2G_PILOTS=mix python -m scripts.sc_stream_tone --out runs/x_mix.csv
+    QRQDELTA_PEP_REF_DB=5 QRQDELTA_PILOTS=mix python -m scripts.sc_stream_tone --out runs/x_mix.csv
     python -m scripts.sc_stream_tone --compare runs/x_off.csv runs/x_mix.csv
 """
 
 import os
 import sys
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -38,12 +38,12 @@ if "--native" in sys.argv:
     _n.set_threads(1)
     native_subs.apply(native_subs.build(_n, skip={"arq", "gear", "engine", "host"}))
 
-from data2g import codes, cpm, modem  # noqa: E402
-from data2g import interference as I  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import FS, LEADIN_SAMPLES, SUBMODES  # noqa: E402
-from data2g.receiver import Receiver  # noqa: E402
+from qrqdelta import codes, cpm, modem  # noqa: E402
+from qrqdelta import interference as I  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import FS, LEADIN_SAMPLES, SUBMODES  # noqa: E402
+from qrqdelta.receiver import Receiver  # noqa: E402
 from scripts import phy_session as G  # noqa: E402
 
 BLK = FS // 50
@@ -76,7 +76,7 @@ def one(args):
                 false += not mine
             elif kind == "burst" and mine and d["rx"] is not None:
                 received = True
-    return dict(pilots=os.environ.get("DATA2G_PILOTS", ""), mode=name, chan=chan, snr=snr, tone=tone, seed=seed,
+    return dict(pilots=os.environ.get("QRQDELTA_PILOTS", ""), mode=name, chan=chan, snr=snr, tone=tone, seed=seed,
                 header=int(header), received=int(received), false=false)
 
 
@@ -111,7 +111,7 @@ def main():
     if a.compare:
         return compare(*a.compare)
     if G.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB=5")
+        ap.error("set QRQDELTA_PEP_REF_DB=5")
     jobs = [(m, c, float(s), t, seed) for m in a.modes.split(",") for c in a.chans.split(",")
             for s in a.snrs.split(",") for t in a.tones.split(",") for seed in range(a.bursts)]
     with Pool(a.jobs, maxtasksperchild=50) as pool, open(a.out, "w", newline="") as f:

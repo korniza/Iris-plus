@@ -40,10 +40,10 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 sys.path.insert(0, str(Path(__file__).parent))
 import ladder_page as L
 
-import data2g
-from data2g.arq import modes as M
-from data2g.arq.modes import MODES
-from data2g.arq.phy import peak_db
+import qrqdelta
+from qrqdelta.arq import modes as M
+from qrqdelta.arq.modes import MODES
+from qrqdelta.arq.phy import peak_db
 
 CH = L.CH
 BANDS = {200: 0, 500: 0, 1200: 1, 2400: 2}  # Hz -> the narrowest session cap that has its modes
@@ -85,7 +85,7 @@ def load(path=None) -> dict:
     if path:
         with open(path) as f:
             return {r["name"]: {c: (float(r[c]) if r.get(c) else math.nan) for c in CH} for r in csv.DictReader(f)}
-    t = json.loads((Path(data2g.__file__).parent / "codes_data/mode_thresholds.json").read_text())
+    t = json.loads((Path(qrqdelta.__file__).parent / "codes_data/mode_thresholds.json").read_text())
     return {m: {c: math.nan if v >= 99 else v for c, v in zip(t["channels"], vs)} for m, vs in t["modes"].items() if m in MODES}
 
 
@@ -266,7 +266,7 @@ def build(avg: dict) -> str:
         if major:
             ticks.append(f'<text class="tick" x="{x:.1f}" y="16">{f"{v // 1000}k" if v >= 1000 else v}</text>')
     axis = f'<text class="axtitle" x="{X0 - 14}" y="16" text-anchor="end">bps</text>'
-    doc = (f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Data2G submodes by band and '
+    doc = (f'<svg viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="QRQ-Delta submodes by band and '
            f'modulation against raw bits per second">{"".join(grid + svg + ticks)}{axis}</svg>')
 
     keep = ("band", "mod", "lane", "polar", "bps", "rate", "hz", "peak", "role", "on", "off")
@@ -286,8 +286,8 @@ def build(avg: dict) -> str:
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data2G Submode Map, 1.1</title>
-<meta name="claude:search" content="A strip chart of every HF submode in the Data2G 1.1 modem, grouped by bandwidth and modulation on a log bits-per-second axis. A switch shows the map with and without the single-carrier modes: small dots are OFDM modes that stand by while single carrier is on. Each dot is a code rate labelled with the peak-power SNR where 10% of bursts fail on AWGN. Hovering shows fading channels and what beats a mode; a table lists all {N}.">
+<title>QRQ-Delta Submode Map, 1.1</title>
+<meta name="claude:search" content="A strip chart of every HF submode in the QRQ-Delta 1.1 modem, grouped by bandwidth and modulation on a log bits-per-second axis. A switch shows the map with and without the single-carrier modes: small dots are OFDM modes that stand by while single carrier is on. Each dot is a code rate labelled with the peak-power SNR where 10% of bursts fail on AWGN. Hovering shows fading channels and what beats a mode; a table lists all {N}.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -385,7 +385,7 @@ summary{cursor:pointer;font-weight:600;font-size:14px}
 [data-sc=on] tr:is(.on-standby,.on-beaten) td,[data-sc=off] tr:is(.off-unused,.off-beaten) td{color:var(--muted)}
 </style></head><body>
 <main class="c" data-sc="on">
-<h1>Data2G Submode Map, 1.1</h1>
+<h1>QRQ-Delta Submode Map, 1.1</h1>
 <p class="lede">All {N} HF submodes by band and modulation on one raw-bps axis. Each dot is a code rate: rate above, the AWGN SNR where 10% of bursts fail below. SNR is at peak power (PEP), as the app shows it. Hover a dot for its bps and all four channels.</p>
 <div class="switch"><b>Single carrier</b>
 <div><button type="button" id="sc-on" aria-pressed="true">On at both stations</button><button type="button" id="sc-off" aria-pressed="false">Off at either</button></div>
@@ -402,7 +402,7 @@ summary{cursor:pointer;font-weight:600;font-size:14px}
 <div class="notes">
 <p>Single carrier: the sc5 and sc24 modes send one fast stream of symbols in place of many slow carriers. A session uses them when both stations have them on, as they are by default. A station may be running 1.0, which lacks them, or have them off to save CPU: then the session uses the OFDM modes, as the switch shows. A 2400 Hz session uses sc24, a 500 or 1200 Hz one sc5. The FSK modes are used either way.</p>
 <p>SNR: peak envelope power over noise in 2500 Hz, since a transmitter is limited by its peaks. The 1.0 map used average power, so its numbers are lower by each mode's peak over average: about 0.2 to 0.5 dB for FSK, 1.5 to 5 dB for single carrier, 2.5 to 8 dB for OFDM. The table and the hover box give each mode's.</p>
-<p>Thresholds: data2g/codes_data/mode_thresholds.json (scripts/ladder_study.py, seed 0, native; 200 trials a point on AWGN, 800 on fading channels). The smallest ARQ data burst (a control codeword plus one data codeword) through the receiver the ARQ uses, its front found but the front's power not counted. MPG, MPP and MPD are ITU-R F.1487 channels: 0.1/0.5, 1/2 and 2/4 Hz Doppler / ms delay. These are simulations.</p>
+<p>Thresholds: qrqdelta/codes_data/mode_thresholds.json (scripts/ladder_study.py, seed 0, native; 200 trials a point on AWGN, 800 on fading channels). The smallest ARQ data burst (a control codeword plus one data codeword) through the receiver the ARQ uses, its front found but the front's power not counted. MPG, MPP and MPD are ITU-R F.1487 channels: 0.1/0.5, 1/2 and 2/4 Hz Doppler / ms delay. These are simulations.</p>
 <p>Frontier: on each channel, a mode is beaten when another mode that its band's session can use, no wider, is at least as fast and at least as robust there, and better in one. Modes with a role (replies, connects, short blocks) are there for that, so they are never marked beaten. This compares bursts, not CPU, and the gear shifter can still choose a mode marked standby.</p>
 <p>Raw bps is payload rate without CRC or burst overhead. The FSK modes sit with their nearest band (32-FSK, 2300 Hz wide, at 2400 Hz). Constellations of 32 points and up are learned, not square, and so is single carrier's 16.</p>
 </div>

@@ -18,7 +18,7 @@ never duplicated (the model's P(usable) is without it).
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -31,13 +31,13 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import agc as AGC
-from data2g import hfchannel as HC
-from data2g import interference as INTF
-from data2g import neural
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
-from data2g.arq.modes import MODES, burst_seconds
+from qrqdelta import agc as AGC
+from qrqdelta import hfchannel as HC
+from qrqdelta import interference as INTF
+from qrqdelta import neural
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
+from qrqdelta.arq.modes import MODES, burst_seconds
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
@@ -103,15 +103,15 @@ LINK_COLS = ["link_lost", "link_miss", "link_n"]
 ENERGY_COLS = ["energy_db", "energy_n"]  # GearShifter.energy_features at the recommendation
 HIST_COLS = ["hist_spread", "hist_snr", "hist_n"]  # GearShifter.hist_features at the recommendation
 FIELDS = FIELDS + NOISE_COLS + ["intf"] + LINK_COLS + ENERGY_COLS + HIST_COLS
-# --interference [DRAWS]: each station's interference drawn from data2g.interference.draw()
+# --interference [DRAWS]: each station's interference drawn from qrqdelta.interference.draw()
 INTERFERENCE = None
 WANDER_DB = 0.0  # --wander: each station's floor wanders (phy_session.ContinuousChannel)
-# --agc: each station's receiver AGC drawn from data2g.agc.draw() (post-1990 rigs' AGC,
+# --agc: each station's receiver AGC drawn from qrqdelta.agc.draw() (post-1990 rigs' AGC,
 # issues #257 and #500); off: no AGC, as before
 AGC_ON = False
 FIELDS = FIELDS + ["agc"]
 # --estimators: each station's channel estimator (neural.SETTINGS) drawn, off a third of the time (#543). Off: every
-# station's is DATA2G_CHANNEL_ESTIMATOR's. The `estimator` column is the receiving station's: the one that read
+# station's is QRQDELTA_CHANNEL_ESTIMATOR's. The `estimator` column is the receiving station's: the one that read
 ESTIMATORS = False
 FIELDS = FIELDS + ["estimator"]
 # --cells: sessions held at loss-study cells (channel preset, SNR[, interference.PRESETS name]; SNR fixed within CELL_DB of the cell's, 600 s), for
@@ -312,16 +312,16 @@ def main():
     ap.add_argument("--interference", nargs="?", const="v1", default=None, choices=sorted(INTF.DRAWS),
                     help="each station's interference drawn from interference.DRAWS[this] (default v1)")
     ap.add_argument("--wander", type=float, default=0.0, help="each station's floor wanders by this (dB)")
-    ap.add_argument("--agc", action="store_true", help="each station's receiver AGC drawn from data2g.agc.draw()")
+    ap.add_argument("--agc", action="store_true", help="each station's receiver AGC drawn from qrqdelta.agc.draw()")
     ap.add_argument("--estimators", action="store_true", help="each station's channel estimator drawn: off, lite, full (ESTIMATORS)")
     ap.add_argument("--cells", default="", help="channel:snr[:interference],... sessions held at these loss-study cells (CELLS), or f<Hz>:snr")
     ap.add_argument("--caps", default="", help="bandwidth caps in turn, comma-separated codes: 0 (500 Hz), 1 (1200), 2 (2300) (CAPS)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--average-snr", action="store_true",
-                    help="allow SNR against each burst's average power (without DATA2G_PEP_REF_DB)")
+                    help="allow SNR against each burst's average power (without QRQDELTA_PEP_REF_DB)")
     a = ap.parse_args()
     if PS.PEP_REF_DB is None and not a.average_snr:
-        ap.error("DATA2G_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as data2g-host "
+        ap.error("QRQDELTA_PEP_REF_DB is unset: set it (5: noise against each burst's peak, as qrq-delta-hf-host "
                  "transmits) or pass --average-snr")
 
     global SLOW, HIGH, INTERFERENCE, WANDER_DB, KINDS_ONLY, FASTLOW, EXPLORE_FASTER, FLOOR, SEVERE, SHORT, AGC_ON, CELLS, ESTIMATORS, CAPS

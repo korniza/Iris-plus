@@ -7,9 +7,9 @@ Per mode, cell and arm:
   ctl_g   the same with genie timing (receive(known=)): what the data estimate gives when the header is not the loss
   est     channel estimate error on the first frame's data cells against the true channel (genie timing), dB
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.sc_short --arms off,mix --out runs/sc8_short.csv
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.sc_short --arms off,mix --out runs/sc8_short.csv
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -20,10 +20,10 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import signal  # noqa: E402
 
-from data2g import codes, constellation, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
-from data2g.waveform import dsp, ofdm  # noqa: E402
+from qrqdelta import codes, constellation, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm  # noqa: E402
 from scripts.sc_diag import cells as data_cells  # noqa: E402
 
 PRESETS = {**hfchannel.FADING_PRESETS, **hfchannel.ITU_PRESETS}

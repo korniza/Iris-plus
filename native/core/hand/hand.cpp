@@ -19,7 +19,7 @@
 #include "polar/polar.hpp"
 #include "tables/hand.hpp"
 
-namespace data2g::hand {
+namespace qrqdelta::hand {
 namespace {
 
 using cdouble = std::complex<double>;
@@ -257,11 +257,11 @@ double channel_freq(int c, const Form& form) {
 int slot_ms() {
     static const int ms = [] {
         if (!FM) return 0;
-        const char* v = std::getenv("DATA2G_HAND_SLOT_MS");
+        const char* v = std::getenv("QRQDELTA_HAND_SLOT_MS");
         char* end = nullptr;
         const long s = v ? std::strtol(v, &end, 10) : 1500;
         if ((v && (end == v || *end)) || s < SLOT_FIXED_MS || s > SLOT_MS_MAX)
-            throw std::invalid_argument("DATA2G_HAND_SLOT_MS: " + std::to_string(SLOT_FIXED_MS) + " to " + std::to_string(SLOT_MS_MAX));
+            throw std::invalid_argument("QRQDELTA_HAND_SLOT_MS: " + std::to_string(SLOT_FIXED_MS) + " to " + std::to_string(SLOT_MS_MAX));
         return static_cast<int>(s);
     }();
     return ms;
@@ -402,4 +402,4 @@ std::vector<Decoded> decode_window(std::span<const double> y, int tag, std::span
     return out;
 }
 
-}  // namespace data2g::hand
+}  // namespace qrqdelta::hand

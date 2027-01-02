@@ -20,13 +20,13 @@
 #include "arq/modes.hpp"
 #include "arq/session.hpp"
 #include "rig/config.hpp"
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/android/androidrig.hpp"
 #include "rig/bridged.hpp"
 #include "rig/hamlib/hamlib.hpp"
 #endif
 
-namespace data2g::androidapp {
+namespace qrqdelta::androidapp {
 
 namespace {
 
@@ -107,7 +107,7 @@ Modem::Modem() {
     });
     // Not app::open_log(), which sends Qt's messages to the log too: the sink above would log its own
     // qInfo() again and deadlock, and Qt warns dozens of times whenever a screen reader reads the page.
-    app::set_log_file(log_dir(), config::PROFILE == "fm" ? "qrq-delta" : "data2g", static_cast<std::uintmax_t>(app::Args{}.log_max_kb) * 1024);
+    app::set_log_file(log_dir(), config::brand("qrq-delta-hf"), static_cast<std::uintmax_t>(app::Args{}.log_max_kb) * 1024);
     const auto build = [](const char* cls, const char* field) {
         return QJniObject::getStaticObjectField<jstring>(cls, field).toString().toStdString();
     };
@@ -170,7 +170,7 @@ void Modem::start() {
         return fail("line keying needs the USB serial device: choose one in Settings");
     if (const auto bad = app::check(a)) return fail(*bad);
     station_ = std::make_unique<app::Station>(a);
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     // USB and Bluetooth radios through the loopback bridge (rig/bridged.hpp);
     // a network one is Hamlib's own host:port. Throws from start() for a
     // configuration that can't work (resolve_serial_params' line conflicts).
@@ -267,4 +267,4 @@ void Modem::clear_log() {
     log_.clear();
 }
 
-}  // namespace data2g::androidapp
+}  // namespace qrqdelta::androidapp

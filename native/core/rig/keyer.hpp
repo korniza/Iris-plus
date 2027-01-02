@@ -11,7 +11,7 @@
 
 #include "audio/fifo.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 class Keyer {
 public:
@@ -56,4 +56,4 @@ private:
     int off_failed_ = 0;  // consecutive failed PTT offs, retried on the next unkey() up to MAX_OFF_TRIES
 };
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

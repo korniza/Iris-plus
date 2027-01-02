@@ -1,15 +1,15 @@
-"""FM ping / level check (data2g.arq.ping, data2g.arq.probe; FM plan M7)."""
+"""FM ping / level check (qrqdelta.arq.ping, qrqdelta.arq.probe; FM plan M7)."""
 
 import numpy as np
 import pytest
 from scipy import signal
 
-from data2g import config, fmchannel
-from data2g.arq import frames as F
-from data2g.arq import ping as PG
-from data2g.arq import probe as PR
-from data2g.arq.engine import Engine
-from data2g.config import FS, SNR_REF_BW_HZ
+from qrqdelta import config, fmchannel
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import ping as PG
+from qrqdelta.arq import probe as PR
+from qrqdelta.arq.engine import Engine
+from qrqdelta.config import FS, SNR_REF_BW_HZ
 
 pytestmark = pytest.mark.skipif(config.PROFILE != "fm", reason="FM only")
 
@@ -121,7 +121,7 @@ def test_narrow_path_recognised():
 @pytest.mark.python_only("the profile is compiled into native (config::PROFILE)")
 def test_hf_ignores_t_ping(monkeypatch):
     """The frame is FM's: an engine on another profile never reads it."""
-    from data2g.arq import engine as E
+    from qrqdelta.arq import engine as E
 
     monkeypatch.setattr(E, "PROFILE", "hf")
     with pytest.raises(ValueError):
@@ -130,7 +130,7 @@ def test_hf_ignores_t_ping(monkeypatch):
 
 def test_host_ping_command():
     """PING call [NARROW|WIDE]: OK and a ping queued (f55 identity, probe behind); a callsign that won't pack is WRONG."""
-    from data2g import host
+    from qrqdelta import host
 
     h = host.Host(Engine("W1AW", seed=1))
     h.command("PING K2XYZ WIDE")

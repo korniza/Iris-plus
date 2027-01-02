@@ -6,8 +6,8 @@ from collections import Counter
 
 import pytest
 
-from data2g.arq import frames as F
-from data2g.arq import link as L
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
 
 
 # --- codecs -------------------------------------------------------------------------
@@ -371,7 +371,7 @@ def test_compression_fits_more_per_codeword():
 
 
 def test_compression_off_sends_raw_and_still_receives(monkeypatch):
-    """DATA2G_COMPRESS=0 (link.COMPRESS): a sender sends raw; its peer still
+    """QRQDELTA_COMPRESS=0 (link.COMPRESS): a sender sends raw; its peer still
     compresses, and each side takes what the other sends."""
     rng = random.Random(3)
     a = L.Station(0, RandomPolicy(random.Random(1), 0.0, ("m46",), 20), master=True)
@@ -915,7 +915,7 @@ def test_inline_capped_at_a_tlv():
 
 
 def test_inline_off_sends_slots(monkeypatch):
-    """DATA2G_INLINE=0 (link.INLINE): the A/B arm without it."""
+    """QRQDELTA_INLINE=0 (link.INLINE): the A/B arm without it."""
     monkeypatch.setattr(L, "INLINE", False)
     a, b = L.Station(0, Script([("m46", 4)]), master=True), L.Station(1, Script([("m46", 4)]))
     a.write(b"73")
@@ -929,7 +929,7 @@ def test_size_s_3_fits_scattered_pilot_ofdm_bursts():
     10 cws (qpsk-*) and 20 cws (w48-qpsk/16qam-*) instead of dropping 1 cw: a
     session's, which under the universal front go without it to a
     CAP_NOFRONT peer (front=False; 12.336 s with the front)."""
-    from data2g.arq import modes, policy
+    from qrqdelta.arq import modes, policy
 
     assert modes.burst_seconds(modes.MODES["qpsk-r1/3"], 10, front=False) <= policy.SIZE_S[3]
     assert modes.burst_seconds(modes.MODES["w48-16qam-r1/2"], 20, front=False) <= policy.SIZE_S[3]

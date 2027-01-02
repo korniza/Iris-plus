@@ -3,9 +3,9 @@ ROBUST_START_SPREAD_HZ, or unmeasured) would read from a connect-mode burst, fla
 one process), bursts through phy_session's channel at PEP 5. weak_path only runs on a session made by a robust
 retry, whose CONNECT_ACK is CPM on HF; this shows what an OFDM one would have read.
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.sc_weak --layout mix
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.sc_weak --layout mix
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -15,10 +15,10 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq import policy as POL  # noqa: E402
-from data2g.config import FS, SUBMODES  # noqa: E402
+from qrqdelta import codes, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq import policy as POL  # noqa: E402
+from qrqdelta.config import FS, SUBMODES  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import phy_session as G  # noqa: E402
@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--bursts", type=int, default=100)
     a = ap.parse_args()
     if G.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB=5")
+        ap.error("set QRQDELTA_PEP_REF_DB=5")
     print("mode cell arm: heard | weak | snr_est median [p10, p90] | spread_est median, unmeasured share | both arms agree")
     for name in a.modes.split(","):
         spec = SUBMODES[name]

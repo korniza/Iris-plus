@@ -17,8 +17,8 @@ import time
 import numpy as np
 import torch
 
-from data2g import codes
-from data2g.config import MAX_CODEWORDS, SUBMODES
+from qrqdelta import codes
+from qrqdelta.config import MAX_CODEWORDS, SUBMODES
 
 
 def timed(fn, reps=3):

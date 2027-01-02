@@ -1,9 +1,9 @@
-"""`pytest --native` substitutions for data2g.codes' codec: framing, encode,
+"""`pytest --native` substitutions for qrqdelta.codes' codec: framing, encode,
 IR combining and the decode entry points. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.codes' codec (encode, combine, decode) in C++. Specs go by
+    """qrqdelta.codes' codec (encode, combine, decode) in C++. Specs go by
     name: a frozen submode, a CPM mode or a CPM control codeword; any other
     spec, torch (decode_llrs' device) and dtypes the binding lacks stay in
     Python. codes.decode routes through decode_many; _decode_code_order
@@ -12,7 +12,7 @@ def substitutions(native):
 
     import numpy as np
 
-    from data2g import codes, config, cpm, singlecarrier
+    from qrqdelta import codes, config, cpm, singlecarrier
 
     n = native.codes
     n.set_ldpc_iters(codes.LDPC_ITERS)  # the C++ decodes' cap, as Python's stands now

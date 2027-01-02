@@ -1,10 +1,10 @@
-// data2g.singlecarrier over native/core/singlecarrier, for tests/test_native_singlecarrier.py's parity checks.
+// qrqdelta.singlecarrier over native/core/singlecarrier, for tests/test_native_singlecarrier.py's parity checks.
 #include "convert.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 
 #include <stdexcept>
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace sc = singlecarrier;
 
@@ -75,4 +75,4 @@ void bind_singlecarrier(py::module_& m) {
         .def_property_readonly("spread", &sc::Turbo::spread_hz);
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

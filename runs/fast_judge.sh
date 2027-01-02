@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 T1="env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1"
 J=${JOBS:-16}
 FAST=${FAST:-runs/outcome_gtp.npz:0.7:-2:8}
@@ -23,9 +23,9 @@ study() {  # tag, seed0, cells, env...
     --seeds 12 --horizon 600 --jobs $J --policy shift+cpm --cells $cells > runs/loss_gt_$tag.log 2>&1
   date
 }
-ROUTED=(DATA2G_OUTCOME_MODEL=data2g/codes_data/outcome_predictor.npz
-        DATA2G_OUTCOME_GATE=data2g/codes_data/outcome_predictor_gate.npz:0.5:12
-        DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 DATA2G_OUTCOME_FAST=$FAST)
+ROUTED=(QRQDELTA_OUTCOME_MODEL=qrqdelta/codes_data/outcome_predictor.npz
+        QRQDELTA_OUTCOME_GATE=qrqdelta/codes_data/outcome_predictor_gate.npz:0.5:12
+        QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 QRQDELTA_OUTCOME_FAST=$FAST)
 T=${TAG:-fast}
 for c in 9 12 x l; do
   cells=C$c; [ $c = x ] && cells=CX; [ $c = l ] && cells=CL

@@ -1,4 +1,4 @@
-// data2g.waveform (ofdm, dsp, sync) over native/core/waveform. Bands cross
+// qrqdelta.waveform (ofdm, dsp, sync) over native/core/waveform. Bands cross
 // by name; a band is a read-only view of the C++ one. StreamDetector's
 // statistics come back as numpy arrays without a copy.
 #include <pybind11/functional.h>
@@ -8,7 +8,7 @@
 #include "waveform/ofdm.hpp"
 #include "waveform/sync.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -188,4 +188,4 @@ void bind_waveform(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

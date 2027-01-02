@@ -1,13 +1,13 @@
 // The mode ladder on the main screens: every mode this station may use, slowest
-// first, by its net rate, and the one the traffic is in. data2g-gui and
-// data2g-web draw it; no Qt.
+// first, by its net rate, and the one the traffic is in. qrq-delta-hf-gui and
+// qrq-delta-hf-web draw it; no Qt.
 #pragma once
 
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 // What the mode carries in a burst of about 4 s, in bits per second on the air: the rate the documents give.
 double mode_bps(std::string_view name);  // 0: no such mode
@@ -39,4 +39,4 @@ private:
     std::string last_, before_;
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

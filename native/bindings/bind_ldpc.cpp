@@ -1,4 +1,4 @@
-// data2g.ldpc over native/core/ldpc: qc_code and the batched Decoder
+// qrqdelta.ldpc over native/core/ldpc: qc_code and the batched Decoder
 // (MinSumDecoder, its old name, as an alias), shaped where codes.py reads
 // them like the Python ones.
 #include <optional>
@@ -6,7 +6,7 @@
 #include "convert.hpp"
 #include "ldpc/ldpc.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -92,4 +92,4 @@ void bind_ldpc(py::module_& m) {
     l.attr("MinSumDecoder") = l.attr("Decoder");  // the old name, kept for scripts/
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

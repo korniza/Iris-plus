@@ -1,12 +1,12 @@
-"""data2g.arq.phy: masked CRCs and resend combining on the real modem."""
+"""qrqdelta.arq.phy: masked CRCs and resend combining on the real modem."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, hfchannel, modem
-from data2g.arq import phy as PHY
-from data2g.arq.link import Slot, TxBurst
-from data2g.config import SC_BANDS, SUBMODES
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.link import Slot, TxBurst
+from qrqdelta.config import SC_BANDS, SUBMODES
 from conftest import cpm_rx
 
 SPEC = SUBMODES["w48-qpsk-r1/2"]
@@ -99,8 +99,8 @@ def test_duplicated_control_pair_combines():
     """ARQ_DUP: control codeword 0 at RV 0 in slot 0 and RV 1 in slot 1. At
     an SNR where slot 0 alone mostly fails, the receiver's pair decode
     (link.Station._ctl_pair) mostly succeeds."""
-    from data2g.arq import link as L
-    from data2g.arq.policy import GearShifter
+    from qrqdelta.arq import link as L
+    from qrqdelta.arq.policy import GearShifter
 
     rng = np.random.default_rng(5)
     alone = paired = 0
@@ -122,8 +122,8 @@ def test_control_padding_is_pinned_when_a_control_fails():
     At -1 dB, where the plain decode fails, the receiver decodes the slot
     again with the padding pinned (phy.PIN_CUTS) and gets it; raw() offers
     the same candidate (a broadcast control's group is read from it)."""
-    from data2g.arq import frames as F
-    from data2g.arq.burst import ctl_mask, data_mask
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq.burst import ctl_mask, data_mask
 
     ctl = F.Control(F.Core(burst_seq=3, acted_on=2, cum=17, k=1, recommend=5), {F.T_REPLY: b"\x05"}).pack(
         codes.payload_bytes(SPEC))[0]
@@ -144,7 +144,7 @@ def test_long_control_is_pinned_where_its_padding_starts():
     """A control carrying an inline codeword (T_INLINE) ends past the fixed
     cuts: at 0 dB a 44 B one fails plain and with PIN_CUTS, and decodes
     leaning toward the padding its soft bits show (codes.pad_prior)."""
-    from data2g.arq.burst import ctl_mask, data_mask
+    from qrqdelta.arq.burst import ctl_mask, data_mask
 
     rng = np.random.default_rng(5)
     pb = codes.payload_bytes(SPEC)
@@ -169,7 +169,7 @@ def test_long_control_is_pinned_where_its_padding_starts():
 def test_data_slots_are_not_pinned(monkeypatch):
     """Only a control mask (burst.ctl_mask) earns the retry: a failed data
     slot costs no extra decode."""
-    from data2g.arq.burst import data_mask
+    from qrqdelta.arq.burst import data_mask
 
     pl = [bytes(codes.payload_bytes(SPEC))] * 2  # all padding: pinning would rescue it
     r = hear(TxBurst(SPEC.name, [Slot(data_mask(0, i, 7), 0, p) for i, p in enumerate(pl)], 0), snr=-1.0, seed=0)
@@ -185,9 +185,9 @@ def test_duplicated_control_pair_is_pinned_once_combined():
     """ARQ_DUP: at -4 dB a padded control fails alone even pinned, and the
     pair combined fails plain; combined and pinned (codes.pin_buffer), it
     decodes."""
-    from data2g.arq import frames as F
-    from data2g.arq import link as L
-    from data2g.arq.policy import GearShifter
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq import link as L
+    from qrqdelta.arq.policy import GearShifter
 
     ctl = F.Control(F.Core(burst_seq=3, acted_on=2, cum=17, k=1, recommend=5), {F.T_REPLY: b"\x05"}).pack(
         codes.payload_bytes(SPEC))[0]
@@ -235,11 +235,11 @@ def test_a_listener_connects_on_two_weak_tries_of_one_connect():
     the second is combined with the first (Session._repeated_frame)."""
     import random
 
-    from data2g.arq import burst as B
-    from data2g.arq import frames as F
-    from data2g.arq import session as S
-    from data2g.arq.policy import GearShifter
-    from data2g.config import FS
+    from qrqdelta.arq import burst as B
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq import session as S
+    from qrqdelta.arq.policy import GearShifter
+    from qrqdelta.config import FS
 
     mode = "fsk16r25-r1/2"  # the robust tries' mode: unified 20-byte CONNECT
     body = F.Connect(S.VERSION, "W1AW", "K2XYZ", 0x1234, 2, 10, F.DEFAULT_CAPS, 0).pack()
@@ -269,12 +269,12 @@ def test_data_mer_catches_tx_distortion_and_leaves_clean_links_unchanged():
     while higher-PAPR data symbols take it as noise. data_mer leaves a clean
     burst's snr_est/mi_* unchanged, and lowers both on a clipped burst whether
     decoded (exact symbols) or undecoded (EM)."""
-    from data2g.arq import predictor as P
+    from qrqdelta.arq import predictor as P
 
     spec = SUBMODES["w48-256l-r5/8"]
     rng = np.random.default_rng(7)
     pl = [bytes(rng.integers(0, 256, codes.payload_bytes(spec), dtype=np.uint8)) for _ in range(8)]
-    # (without the universal front: the clip level is the OFDM burst's RMS, data2g.front)
+    # (without the universal front: the clip level is the OFDM burst's RMS, qrqdelta.front)
     b = TxBurst(spec.name, [Slot((7, 0, i), 0, p) for i, p in enumerate(pl)], 0, front=False)
     x = PHY.tx_audio(b)
     pad = np.zeros(2400)

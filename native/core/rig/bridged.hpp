@@ -20,14 +20,14 @@
 // bytes on the link and the link is the only thing that changed.
 //
 // **The factory is a seam for the same reason `rx::Decoder` is.** It
-// keeps this file in `data2g_core`, so the composition, the PTT
+// keeps this file in `qrqdelta_core`, so the composition, the PTT
 // routing and the no-bridge shortcut are all tested in a build with no
 // libhamlib at all (`native/tests/test_rig_bridged.cpp`, against a stub
 // inner backend). `native/tests/test_rig_hamlib.cpp` is the complement
 // that holds the real thing.
 
-#ifndef DATA2G_RIG_BRIDGED_HPP
-#define DATA2G_RIG_BRIDGED_HPP
+#ifndef QRQDELTA_RIG_BRIDGED_HPP
+#define QRQDELTA_RIG_BRIDGED_HPP
 
 #include <functional>
 #include <memory>
@@ -38,14 +38,14 @@
 #include "rig/config.hpp"
 #include "rig/transport.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // Builds the backend that actually talks to Hamlib, given a config
 // whose `device` has been rewritten to point wherever it should.
 //
 // `rig/hamlib.hpp` is included above for `HamlibConfig` alone -- that
 // header declares plain structs and three free functions and pulls in
-// nothing from libhamlib, which is what lets `data2g_core` name the
+// nothing from libhamlib, which is what lets `qrqdelta_core` name the
 // configuration type without linking the implementation of it.
 using BackendFactory =
     std::function<std::unique_ptr<RigBackend>(const HamlibConfig&)>;
@@ -84,7 +84,7 @@ std::unique_ptr<RigBackend> make_bridged_backend(
 
 // Turn a `HamlibConfig` into the line settings a transport has to be
 // given, filling every `Default` from what that Hamlib backend would
-// have used (`rig::serial_defaults`, in `data2g_rig`).
+// have used (`rig::serial_defaults`, in `qrqdelta_rig`).
 //
 // **It also carries Hamlib's control-line conflict checks, and it has
 // to.** `rig_open` refuses -RIG_ECONF for RTS held with hardware
@@ -105,6 +105,6 @@ inline bool ptt_uses_control_line(PttMethod method) {
     return method == PttMethod::Dtr || method == PttMethod::Rts;
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif

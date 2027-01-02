@@ -274,7 +274,7 @@ wheels = [
 ]
 
 [[package]]
-name = "data2g"
+name = "qrqdelta"
 version = "1.0.1"
 source = { editable = "." }
 dependencies = [

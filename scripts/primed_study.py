@@ -1,7 +1,7 @@
 """Primed reception (docs/arq.md §3a): what a station waiting for a reply
 gains from knowing much of it, at code and PHY level.
 
-    DATA2G_PEP_REF_DB=5 python -m scripts.primed_study ctl --modes fsk16r25-r1/3 ack-4f --chans awgn mpp
+    QRQDELTA_PEP_REF_DB=5 python -m scripts.primed_study ctl --modes fsk16r25-r1/3 ack-4f --chans awgn mpp
     python -m scripts.primed_study summarize runs/primed_ctl.csv
 
 `ctl`: bursts (a reply's control, then one data codeword unless --ack)
@@ -30,7 +30,7 @@ Per arm: control decoded (every control codeword) of all bursts sent
 Found (2026-10-28, 200 bursts a point): docs/arq.md §3a; runs/primed-rx/.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -43,12 +43,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, cpm
-from data2g.arq import frames as F
-from data2g.arq import phy as PHY
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
-from data2g.arq.modes import MODES, ctl_spec, is_cpm
-from data2g.receiver import receive_any
+from qrqdelta import codes, cpm
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.arq.modes import MODES, ctl_spec, is_cpm
+from qrqdelta.receiver import receive_any
 
 sys.path.insert(0, str(Path(__file__).parent))
 import phy_session as PS  # noqa: E402
@@ -225,7 +225,7 @@ def main():
     if a.primed_paths is not None:
         PHY.PRIMED_PATHS = a.primed_paths
     if PS.PEP_REF_DB is None:
-        ap.error("set DATA2G_PEP_REF_DB (5, as the loss studies)")
+        ap.error("set QRQDELTA_PEP_REF_DB (5, as the loss studies)")
     jobs = [(m, c, float(s), 70000 + i, a.data, a.arms) for m in a.modes for c in a.chans for s in grid(m, c)
             for i in range(a.trials)]
     with Pool(a.jobs) as p, open(a.out, "w", newline="") as f:

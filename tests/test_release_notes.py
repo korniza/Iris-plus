@@ -26,16 +26,16 @@ REPO = "arodland/Data2G"
 # What CI actually attaches: an installer and a portable copy for each of
 # the five targets, named by tools/make_installer.sh's own suffix rule.
 ASSETS = [
-    "data2g-0.2.0-linux-x86_64.AppImage",
-    "data2g-0.2.0-linux-x86_64.tar.gz",
-    "data2g-0.2.0-linux-aarch64.AppImage",
-    "data2g-0.2.0-linux-aarch64.tar.gz",
-    "data2g-0.2.0-macos-arm64.dmg",
-    "data2g-0.2.0-macos-arm64.tar.gz",
-    "data2g-0.2.0-macos-x86_64.dmg",
-    "data2g-0.2.0-macos-x86_64.tar.gz",
-    "data2g-0.2.0-windows-x64-setup.exe",
-    "data2g-0.2.0-windows-x64-portable.zip",
+    "qrq-delta-hf-0.2.0-linux-x86_64.AppImage",
+    "qrq-delta-hf-0.2.0-linux-x86_64.tar.gz",
+    "qrq-delta-hf-0.2.0-linux-aarch64.AppImage",
+    "qrq-delta-hf-0.2.0-linux-aarch64.tar.gz",
+    "qrq-delta-hf-0.2.0-macos-arm64.dmg",
+    "qrq-delta-hf-0.2.0-macos-arm64.tar.gz",
+    "qrq-delta-hf-0.2.0-macos-x86_64.dmg",
+    "qrq-delta-hf-0.2.0-macos-x86_64.tar.gz",
+    "qrq-delta-hf-0.2.0-windows-x64-setup.exe",
+    "qrq-delta-hf-0.2.0-windows-x64-portable.zip",
 ]
 
 
@@ -128,7 +128,7 @@ def test_rerunning_replaces_the_table_rather_than_stacking_it(tmp_path):
 def test_an_unrecognised_asset_is_listed_not_dropped(tmp_path):
     """A sixth platform must show up as an ugly row rather than vanish --
     a missing download is invisible, an ugly one gets fixed."""
-    out = run("notes", names=ASSETS + ["data2g-0.2.0-freebsd-x86_64.tar.gz"],
+    out = run("notes", names=ASSETS + ["qrq-delta-hf-0.2.0-freebsd-x86_64.tar.gz"],
               tmp_path=tmp_path)
     assert "freebsd" in out
 

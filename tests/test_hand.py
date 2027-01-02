@@ -1,4 +1,4 @@
-"""Hand burst (data2g/hand.py) and the host primitives over it (Engine,
+"""Hand burst (qrqdelta/hand.py) and the host primitives over it (Engine,
 Host): a decoded round trip, a full round between two live stacks, the
 command replies and their strict arguments, a round's window (its hold over
 my own bursts, the gap its session bursts leave, a head it could not capture,
@@ -13,11 +13,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import hand, hfchannel
-from data2g.arq.engine import Engine
-from data2g.config import FM_TX_PEAK, FS, PROFILE, SNR_REF_BW_HZ
-from data2g.host import Host
-from data2g.kisslink import KissLink
+from qrqdelta import hand, hfchannel
+from qrqdelta.arq.engine import Engine
+from qrqdelta.config import FM_TX_PEAK, FS, PROFILE, SNR_REF_BW_HZ
+from qrqdelta.host import Host
+from qrqdelta.kisslink import KissLink
 
 BLOCK = FS // 10
 ACK = 0x1234  # the KISS ACKMODE tag of the frame that anchors a window (HAND LISTEN's ack)
@@ -672,7 +672,7 @@ def test_kiss_refs():
     import socket
     import threading
 
-    from data2g import tnc
+    from qrqdelta import tnc
 
     for p, want in ((b"REFS ON\r", True), (b"refs off\0", False), (b"MODE qpsk-r1/2", None), (b"REFS ON X", None)):
         assert tnc.refs_command(p) is want, p
@@ -847,7 +847,7 @@ def test_lost_burst_is_a_ref():
     x = (2.2 if PROFILE == "hf" else FM_TX_PEAK) * np.concatenate(out)  # back to ~unit RMS (test_engine.run_pair)
     rng = np.random.default_rng(0)
     y = np.concatenate([np.zeros(FS), x, np.zeros(2 * FS)])
-    from data2g import front
+    from qrqdelta import front
 
     cut = FS + front.ofdm_samples() * front.ENABLED + int(0.297 * FS)  # (after the universal front, if on)
     y[cut:FS + len(x)] = 0.0  # gone after its header

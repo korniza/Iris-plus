@@ -1,4 +1,4 @@
-"""native.constellation against data2g/constellation.py, side by side.
+"""native.constellation against qrqdelta/constellation.py, side by side.
 Skips if the module isn't built; `pytest --native` errors instead.
 
 Tables, modulate and ace_project must match bitwise (the C++ rounds complex
@@ -14,7 +14,7 @@ bitwise, square QAM within an ulp.
 import numpy as np
 import pytest
 
-from data2g import constellation as C
+from qrqdelta import constellation as C
 
 NAMES = [f"gray-qam{4**k}" for k in range(1, 5)] + sorted(p.stem for p in C.DIR.glob("*.npy"))
 

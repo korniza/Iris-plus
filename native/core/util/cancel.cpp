@@ -1,6 +1,6 @@
 #include "util/cancel.hpp"
 
-namespace data2g::cancel {
+namespace qrqdelta::cancel {
 namespace {
 
 thread_local const Expired* active = nullptr;
@@ -17,4 +17,4 @@ Scope::Scope(const Expired* expired) : prev_(active) { active = expired; }
 
 Scope::~Scope() { active = prev_; }
 
-}  // namespace data2g::cancel
+}  // namespace qrqdelta::cancel

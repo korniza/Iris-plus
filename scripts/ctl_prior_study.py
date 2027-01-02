@@ -48,7 +48,7 @@ Cut 16 gets all of it for a 12 B control (32 is for longer ones); the
 genie is at most 1 dB better, and only in the smallest payloads.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -58,9 +58,9 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, constellation, cpm
-from data2g.arq.modes import MODES, ctl_spec
-from data2g.config import SUBMODES
+from qrqdelta import codes, constellation, cpm
+from qrqdelta.arq.modes import MODES, ctl_spec
+from qrqdelta.config import SUBMODES
 
 CONTENT = 12  # bytes: the median control (LDPC in linksim, CPM's in real-modem sessions)
 CUTS = {"ldpc": (16, 32), "polar": (12, 16)}  # phy.PIN_CUTS, POLAR_PIN_CUTS

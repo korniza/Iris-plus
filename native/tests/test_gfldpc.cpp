@@ -1,7 +1,7 @@
 // gfldpc:: on every CPM data code: the field, the encoder against the
 // checks, a noisy decode (Rayleigh per tone, as scripts/gf_study.py's
 // ideal channel), and decode time per codeword (printed: the CPU budget a
-// burst's data costs; DATA2G_GF_BENCH=1 for more codewords).
+// burst's data costs; QRQDELTA_GF_BENCH=1 for more codewords).
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -15,7 +15,7 @@
 #include "gfldpc/gfldpc.hpp"
 #include "tables/cpm.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 
@@ -48,7 +48,7 @@ int main() {
         for (int a = 1; a < gf.q; ++a) ok = ok && gf.mul[a * gf.q + gf.inv[a]] == 1;
         check::is_true(ok, "GF(2^" + std::to_string(p) + ") inverses");
     }
-    const bool bench = std::getenv("DATA2G_GF_BENCH") != nullptr;
+    const bool bench = std::getenv("QRQDELTA_GF_BENCH") != nullptr;
     std::mt19937 rng(7);
     for (const auto& t : tables::CPM_SPECS) {
         const auto& s = codes::spec(t);

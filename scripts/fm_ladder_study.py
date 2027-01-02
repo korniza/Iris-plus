@@ -11,9 +11,9 @@ level. 1% over N trials x 3 codewords is "at most one codeword in 100":
 30 trials (90 codewords) make it zero failures, so it reads as a
 no-failure knee there.
 
-    DATA2G_PROFILE=fm python scripts/fm_ladder_study.py run --modes f55-qpsk-r1/2 ... \
+    QRQDELTA_PROFILE=fm python scripts/fm_ladder_study.py run --modes f55-qpsk-r1/2 ... \
         [--radios mic flat] [--conditions static flutter@440 mobile-rural] [--trials 30] [--workers 8] [--out NAME]
-    DATA2G_PROFILE=fm python scripts/fm_ladder_study.py report [--out NAME]
+    QRQDELTA_PROFILE=fm python scripts/fm_ladder_study.py report [--out NAME]
 
 Modes are config.SUBMODES names, or candidates registered by
 scripts/fm_ladder_screen.register (band:constellation:frames:k:headroom
@@ -56,7 +56,7 @@ STATION_DRIVE = {"mic": 1460.0, "flat": 2350.0}  # rms Hz: a station's audio lev
 
 
 def spec_of(name: str):
-    from data2g.config import SUBMODES
+    from qrqdelta.config import SUBMODES
 
     if name in SUBMODES:
         return SUBMODES[name]
@@ -71,7 +71,7 @@ def tx_path(radio: str) -> str:
 
 def burst(spec, seed, radio):
     """S.burst as transmitted on the radio's path (fm_tx's settings on top with FM_TX=1)."""
-    from data2g import constellation, modem
+    from qrqdelta import constellation, modem
 
     modem.TX_PATH = tx_path(radio)
     orig = modem.dsp.tx_condition
@@ -86,8 +86,8 @@ def burst(spec, seed, radio):
 
 def fail_at(spec, radio, cond, mhz, cnr, drive, trials) -> float:
     """Lost codewords / sent over `trials` paired trials at one CNR."""
-    from data2g import fmchannel as F
-    from data2g.config import FS
+    from qrqdelta import fmchannel as F
+    from qrqdelta.config import FS
 
     lost = sent = 0
     for t in range(trials):
@@ -103,11 +103,11 @@ def knees(args) -> dict:
     """One mode x radio x condition: bisection for each level, sharing the
     CNRs already measured."""
     name, radio, cond, trials = args
-    from data2g import fmchannel as F
+    from qrqdelta import fmchannel as F
 
     spec = spec_of(name)
     c, mhz = (cond.split("@") + ["146"])[:2]
-    from data2g import config, constellation
+    from qrqdelta import config, constellation
 
     _, x = burst(spec, 0, radio)
     bits = constellation.bits_per_symbol(constellation.load(spec.constellation))

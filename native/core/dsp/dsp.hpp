@@ -1,7 +1,7 @@
 // numpy / scipy primitives the waveform needs, replicated closely enough
 // that the Python reference and the port agree to the last bit where IEEE
-// allows, and to an FFT's rounding where it does not. No data2g module
-// corresponds: data2g/waveform/dsp.py is native/core/waveform/dsp.*.
+// allows, and to an FFT's rounding where it does not. No qrqdelta module
+// corresponds: qrqdelta/waveform/dsp.py is native/core/waveform/dsp.*.
 //
 // firwin, hilbert, fftconvolve and convolve_same are lifted from SSTVAE's
 // native/core/dsp/dsp.cpp; pairwise_sum and quantile are new.
@@ -13,7 +13,7 @@
 #include <span>
 #include <vector>
 
-namespace data2g::dsp {
+namespace qrqdelta::dsp {
 
 using cdouble = std::complex<double>;
 
@@ -57,4 +57,4 @@ void mix_symbols(std::span<const double> x, std::int64_t start, int n_sym, std::
 void mix_reanchored(std::span<const double> x, std::int64_t start, std::size_t N, double freq_hz, double fs,
                     cdouble* dst);
 
-}  // namespace data2g::dsp
+}  // namespace qrqdelta::dsp

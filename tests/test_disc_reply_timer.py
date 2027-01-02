@@ -3,8 +3,8 @@ import random
 
 import pytest
 
-from data2g.arq import policy as G
-from data2g.arq import session as S
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import session as S
 from test_arq import FakeRx
 
 
@@ -169,10 +169,10 @@ def test_absent_disc_replies_close_within_the_budget(session_type, mode, by):
 def test_absent_disc_tries_per_mode(session_type, mode, by):
     """At t_turn 1 s, a DISC whose every try is in ROBUST_CONNECT (4.98 s)
     gets two (a third would end at 35.4 s); in ROBUST_FAST (3.62 s) or
-    qpsk-r1/5 all three. Behind the universal front (data2g.front) ROBUST_FAST
+    qpsk-r1/5 all three. Behind the universal front (qrqdelta.front) ROBUST_FAST
     is 4.02 s and gets two too: DISC_BUDGET_S stays under BPQ32's 30 s ABORT
     (the user, 2026-11-29)."""
-    from data2g import front
+    from qrqdelta import front
 
     sessions = pair(session_type, mode)
     tries = absent_replies(sessions[by], sessions[2])[2]
@@ -186,7 +186,7 @@ def test_the_default_disc_ladder_keeps_three_tries_within_the_budget(session_typ
     all DISC_TRIES tries, the ACK waited out before each retry, inside the
     budget (28.7 s at t_turn 1 s). Behind the universal front two (its longer
     bursts; DISC_BUDGET_S stays under BPQ32's 30 s ABORT)."""
-    from data2g import front
+    from qrqdelta import front
 
     sessions = pair(session_type, "qpsk-r1/5")
     src = sessions[by]

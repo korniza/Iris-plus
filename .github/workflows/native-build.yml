@@ -76,7 +76,7 @@ jobs:
       - name: Name the package
         env:
           VERSION: ${{ inputs.version }}
-        run: echo "pkg=data2g${VERSION:+-$VERSION}-linux-armhf" >> "$GITHUB_ENV"
+        run: echo "pkg=qrq-delta-hf${VERSION:+-$VERSION}-linux-armhf" >> "$GITHUB_ENV"
       - name: Probe 32-bit ARM execution (QEMU if the host has none)
         run: |
           # Logged so a failure can be tied to the host CPU.
@@ -114,36 +114,36 @@ jobs:
               zlib1g-dev qt6-base-dev qt6-websockets-dev \
               qt6-qpa-plugins qt6-wayland desktop-file-utils appstream > /dev/null
             cmake -S native -B native/build -G Ninja \
-              -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_BUILD_PYMODULE=OFF \
+              -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_BUILD_PYMODULE=OFF \
               -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-              -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON -DDATA2G_BUILD_RIG=ON \
-              -DDATA2G_BUILD_GUI=ON \
+              -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON -DQRQDELTA_BUILD_RIG=ON \
+              -DQRQDELTA_BUILD_GUI=ON \
               -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
             cmake --build native/build --parallel
             ctest --test-dir native/build --output-on-failure --parallel --timeout 600 "${skip[@]}"
             # the FM profile, packaged beside the HF one (no apostrophes: this script is single-quoted)
             cmake -S native -B native/build-fm -G Ninja \
-              -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_PROFILE=fm \
+              -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_BUILD_PYMODULE=OFF -DQRQDELTA_PROFILE=fm \
               -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-              -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON -DDATA2G_BUILD_RIG=ON \
-              -DDATA2G_BUILD_GUI=ON \
+              -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON -DQRQDELTA_BUILD_RIG=ON \
+              -DQRQDELTA_BUILD_GUI=ON \
               -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
             cmake --build native/build-fm --parallel
             ccache -s || true
             ctest --test-dir native/build-fm --output-on-failure --parallel --timeout 600 "${skip[@]}"
             tools/package_app.sh native/build dist "${FM_DIR:-}"
-            dist/data2g/data2g host --help > /dev/null
-            dist/data2g/data2g web --help > /dev/null
-            QT_QPA_PLATFORM=offscreen timeout 8 dist/data2g/data2g --no-log || [ $? -eq 124 ]
+            dist/qrq-delta-hf/qrq-delta-hf host --help > /dev/null
+            dist/qrq-delta-hf/qrq-delta-hf web --help > /dev/null
+            QT_QPA_PLATFORM=offscreen timeout 8 dist/qrq-delta-hf/qrq-delta-hf --no-log || [ $? -eq 124 ]
             if [ -n "${FM_DIR:-}" ]; then
-              dist/data2g/data2g fm host --help > /dev/null
-              dist/data2g/qrq-delta web --help > /dev/null
-              QT_QPA_PLATFORM=offscreen timeout 8 dist/data2g/qrq-delta --no-log || [ $? -eq 124 ]
+              dist/qrq-delta-hf/qrq-delta-hf fm host --help > /dev/null
+              dist/qrq-delta-hf/qrq-delta web --help > /dev/null
+              QT_QPA_PLATFORM=offscreen timeout 8 dist/qrq-delta-hf/qrq-delta --no-log || [ $? -eq 124 ]
             fi
             tar czf "$pkg.tar.gz" -C dist .
             tools/make_installer.sh dist "$pkg"
             # uname says aarch64 in here (armv7l under QEMU); check what was actually built.
-            for f in "$pkg.AppImage" dist/data2g/bin/data2g-host; do
+            for f in "$pkg.AppImage" dist/qrq-delta-hf/bin/qrq-delta-hf-host; do
               file -L "$f" | tee /dev/stderr | grep -q "ELF 32-bit LSB.*ARM"
             done
           '
@@ -266,7 +266,7 @@ jobs:
         if: matrix.osx_arch == ''
         shell: bash
         run: |
-          echo "DATA2G_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
+          echo "QRQDELTA_PYTHON=$(python -c 'import sys; print(sys.executable)')" >> "$GITHUB_ENV"
           echo "SSTVAE_PATH=$GITHUB_WORKSPACE/.sstvae-ref" >> "$GITHUB_ENV"
       # Exact tag: this action has no moving major alias.
       - uses: lukka/get-cmake@v4.4.0
@@ -313,7 +313,7 @@ jobs:
         run: softwareupdate --install-rosetta --agree-to-license
       # Every optional part ON, not AUTO: AUTO is what let SSTVAE's GUI go
       # uncompiled on two platforms with every job green.
-      # DATA2G_BUILD_GUI is a no-op until the GUI's option exists.
+      # QRQDELTA_BUILD_GUI is a no-op until the GUI's option exists.
       # The module is off for the cross build: it would be built for x86_64
       # while the runner's Python is arm64.
       - name: Configure
@@ -324,11 +324,11 @@ jobs:
           py_args=()
           if [ -z "${OSX_ARCH:-}" ]; then
             py_args=(
-              "-DPython3_EXECUTABLE=$DATA2G_PYTHON"
-              "-Dpybind11_DIR=$("$DATA2G_PYTHON" -c 'import pybind11; print(pybind11.get_cmake_dir())')"
+              "-DPython3_EXECUTABLE=$QRQDELTA_PYTHON"
+              "-Dpybind11_DIR=$("$QRQDELTA_PYTHON" -c 'import pybind11; print(pybind11.get_cmake_dir())')"
             )
           else
-            py_args=(-DCMAKE_OSX_ARCHITECTURES="$OSX_ARCH" -DDATA2G_BUILD_PYMODULE=OFF)
+            py_args=(-DCMAKE_OSX_ARCHITECTURES="$OSX_ARCH" -DQRQDELTA_BUILD_PYMODULE=OFF)
           fi
           # CMP0141 + Embedded (/Z7): ccache on MSVC cannot cache /Zi (shared vc140.pdb);
           # the linker still emits the .exe PDBs uploaded as -symbols below.
@@ -339,8 +339,8 @@ jobs:
             -DCMAKE_POLICY_DEFAULT_CMP0141=NEW \
             -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded \
             "${py_args[@]}" \
-            -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON -DDATA2G_BUILD_RIG=ON \
-            -DDATA2G_BUILD_GUI=ON \
+            -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON -DQRQDELTA_BUILD_RIG=ON \
+            -DQRQDELTA_BUILD_GUI=ON \
             -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
       - name: Build
         run: cmake --build native/build --parallel
@@ -352,7 +352,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $exe = "native/build/data2g-host.exe"
+          $exe = "native/build/qrq-delta-hf-host.exe"
           Write-Host "== beside the executable =="
           Get-ChildItem (Split-Path $exe) -Filter *.dll | Format-Table Name, Length
           Write-Host "== imports =="
@@ -362,9 +362,9 @@ jobs:
           $exited = $p.WaitForExit(60000)
           if (-not $exited) { $p.Kill() }
           Get-Content out.txt, err.txt -ErrorAction SilentlyContinue
-          if (-not $exited) { throw "data2g-host --help did not finish in 60 s" }
+          if (-not $exited) { throw "qrq-delta-hf-host --help did not finish in 60 s" }
           if ($p.ExitCode -ne 0) {
-            throw ("data2g-host exited {0} (0x{0:X8}); 0xC0000135 is STATUS_DLL_NOT_FOUND" -f $p.ExitCode)
+            throw ("qrq-delta-hf-host exited {0} (0x{0:X8}); 0xC0000135 is STATUS_DLL_NOT_FOUND" -f $p.ExitCode)
           }
       - name: C++ tests
         run: ctest --test-dir native/build --output-on-failure --parallel --timeout 600
@@ -385,21 +385,21 @@ jobs:
           py_args=()
           if [ -z "${OSX_ARCH:-}" ]; then
             py_args=(
-              "-DPython3_EXECUTABLE=$DATA2G_PYTHON"
-              "-Dpybind11_DIR=$("$DATA2G_PYTHON" -c 'import pybind11; print(pybind11.get_cmake_dir())')"
+              "-DPython3_EXECUTABLE=$QRQDELTA_PYTHON"
+              "-Dpybind11_DIR=$("$QRQDELTA_PYTHON" -c 'import pybind11; print(pybind11.get_cmake_dir())')"
             )
           else
-            py_args=(-DCMAKE_OSX_ARCHITECTURES="$OSX_ARCH" -DDATA2G_BUILD_PYMODULE=OFF)
+            py_args=(-DCMAKE_OSX_ARCHITECTURES="$OSX_ARCH" -DQRQDELTA_BUILD_PYMODULE=OFF)
           fi
           cmake -S native -B native/build-fm -G Ninja \
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_PROFILE=fm \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_PROFILE=fm \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_POLICY_DEFAULT_CMP0141=NEW \
             -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded \
             "${py_args[@]}" \
-            -DDATA2G_BUILD_HOST=ON -DDATA2G_BUILD_QTAUDIO=ON -DDATA2G_BUILD_RIG=ON \
-            -DDATA2G_BUILD_GUI=ON \
+            -DQRQDELTA_BUILD_HOST=ON -DQRQDELTA_BUILD_QTAUDIO=ON -DQRQDELTA_BUILD_RIG=ON \
+            -DQRQDELTA_BUILD_GUI=ON \
             -DFETCHCONTENT_BASE_DIR="$PWD/native/.deps"
       - name: Build (FM)
         run: cmake --build native/build-fm --parallel
@@ -407,13 +407,13 @@ jobs:
         shell: bash
         run: |
           exe=native/build-fm/qrq-delta-host; [ -f "$exe.exe" ] && exe="$exe.exe"
-          "$exe" --help > /dev/null && echo "FM data2g-host starts"
+          "$exe" --help > /dev/null && echo "FM qrq-delta-hf-host starts"
       - name: C++ tests (FM)
         run: ctest --test-dir native/build-fm --output-on-failure --parallel --timeout 600
       - name: Python suite against the C++ core (FM)
         if: matrix.osx_arch == ''
         env:
-          DATA2G_PROFILE: fm
+          QRQDELTA_PROFILE: fm
         run: pytest tests -q --native -rs
       # --- packaging -------------------------------------------------------
       - name: Stage a runnable app
@@ -444,9 +444,9 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           # Without secrets sign.sh is a loud no-op. Set the repository
-          # variable DATA2G_REQUIRE_SIGNING=1 once the secrets exist, so a
+          # variable QRQDELTA_REQUIRE_SIGNING=1 once the secrets exist, so a
           # missing one fails instead; a release always requires them.
-          DATA2G_REQUIRE_SIGNING: ${{ (inputs.release-tag != '' || (vars.DATA2G_REQUIRE_SIGNING == '1' && github.event.pull_request.head.repo.fork != true)) && '1' || '' }}
+          QRQDELTA_REQUIRE_SIGNING: ${{ (inputs.release-tag != '' || (vars.QRQDELTA_REQUIRE_SIGNING == '1' && github.event.pull_request.head.repo.fork != true)) && '1' || '' }}
       # The staged tree, not the build tree: only it has to carry Qt itself.
       - name: The packaged app runs
         shell: bash
@@ -454,41 +454,41 @@ jobs:
           FM: ${{ inputs.fm && '1' || '' }}
         run: |
           case "$(uname -s)" in
-            Darwin) dir=dist/Data2G.app/Contents/MacOS; host="$dir/data2g-host"; web="$dir/data2g-web"; gui="$dir/data2g-gui" ;;
-            MINGW*|MSYS*) dir=dist/data2g; host="$dir/data2g-host.exe"; web="$dir/data2g-web.exe"; gui="$dir/data2g-gui.exe" ;;
-            *) dir=dist/data2g; host="$dir/data2g host"; web="$dir/data2g web"; gui="$dir/data2g" ;;
+            Darwin) dir=dist/QRQ-Delta-HF.app/Contents/MacOS; host="$dir/qrq-delta-hf-host"; web="$dir/qrq-delta-hf-web"; gui="$dir/qrq-delta-hf-gui" ;;
+            MINGW*|MSYS*) dir=dist/qrq-delta-hf; host="$dir/qrq-delta-hf-host.exe"; web="$dir/qrq-delta-hf-web.exe"; gui="$dir/qrq-delta-hf-gui.exe" ;;
+            *) dir=dist/qrq-delta-hf; host="$dir/qrq-delta-hf host"; web="$dir/qrq-delta-hf web"; gui="$dir/qrq-delta-hf" ;;
           esac
           $host --help > /dev/null
-          echo "data2g-host starts"
-          # Built with data2g-host (the workflow installs qtwebsockets), so it
+          echo "qrq-delta-hf-host starts"
+          # Built with qrq-delta-hf-host (the workflow installs qtwebsockets), so it
           # must be packaged too: package_app.sh once left it out of every installer.
           $web --help > /dev/null
-          echo "data2g-web starts"
-          # Configured with DATA2G_BUILD_GUI=ON, so the GUI must be packaged, and on macOS be
+          echo "qrq-delta-hf-web starts"
+          # Configured with QRQDELTA_BUILD_GUI=ON, so the GUI must be packaged, and on macOS be
           # what the bundle launches. This check was optional, and v0.1.0's macOS bundle shipped the host.
-          if ! { [ -e "$dir/data2g-gui" ] || [ -e "$dir/data2g-gui.exe" ] || [ -e "$dir/bin/data2g-gui" ]; }; then
-            echo "data2g-gui was built but not packaged" >&2; exit 1
+          if ! { [ -e "$dir/qrq-delta-hf-gui" ] || [ -e "$dir/qrq-delta-hf-gui.exe" ] || [ -e "$dir/bin/qrq-delta-hf-gui" ]; }; then
+            echo "qrq-delta-hf-gui was built but not packaged" >&2; exit 1
           fi
           # The MSVC runtime goes app-local: v0.4.3 crashed on an old system vc_redist.
           case "$(uname -s)" in MINGW*|MSYS*)
             [ -f "$dir/msvcp140.dll" ] || { echo "the MSVC runtime was not packaged" >&2; exit 1; } ;;
           esac
           if [ "$(uname -s)" = Darwin ]; then
-            exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' dist/Data2G.app/Contents/Info.plist)"
-            [ "$exe" = data2g-gui ] || { echo "Data2G.app launches $exe, not data2g-gui" >&2; exit 1; }
+            exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' dist/QRQ-Delta-HF.app/Contents/Info.plist)"
+            [ "$exe" = qrq-delta-hf-gui ] || { echo "QRQ-Delta-HF.app launches $exe, not qrq-delta-hf-gui" >&2; exit 1; }
           fi
           # No `timeout` on macOS: run it, and require it to still be up.
           # --no-log: a portable copy logs into its own folder, which is archived below.
           QT_QPA_PLATFORM=offscreen $gui --no-log & pid=$!
           sleep 8
-          if kill -0 "$pid" 2>/dev/null; then kill "$pid" || true; echo "data2g-gui started and stayed up"
+          if kill -0 "$pid" 2>/dev/null; then kill "$pid" || true; echo "qrq-delta-hf-gui started and stayed up"
           else wait "$pid"; echo "the packaged GUI exited on its own" >&2; exit 1; fi
           # The FM profile, packaged beside HF's: its host, web station and GUI start too.
           if [ -n "$FM" ]; then
             case "$(uname -s)" in
               Darwin) fdir="dist/QRQ-Delta.app/Contents/MacOS"; fhost=("$fdir/qrq-delta-host"); fweb=("$fdir/qrq-delta-web"); fgui=("$fdir/qrq-delta") ;;
               MINGW*|MSYS*) fhost=("$dir/qrq-delta-host.exe"); fweb=("$dir/qrq-delta-web.exe"); fgui=("$dir/qrq-delta.exe") ;;
-              *) fhost=("$dir/data2g" fm host); fweb=("$dir/data2g" fm web); fgui=("$dir/qrq-delta") ;;
+              *) fhost=("$dir/qrq-delta-hf" fm host); fweb=("$dir/qrq-delta-hf" fm web); fgui=("$dir/qrq-delta") ;;
             esac
             "${fhost[@]}" --help > /dev/null && echo "qrq-delta-host starts"
             "${fweb[@]}" --help > /dev/null && echo "qrq-delta-web starts"
@@ -507,7 +507,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ inputs.version }}
-        run: echo "pkg=data2g${VERSION:+-$VERSION}-${{ matrix.label }}" >> "$GITHUB_ENV"
+        run: echo "pkg=qrq-delta-hf${VERSION:+-$VERSION}-${{ matrix.label }}" >> "$GITHUB_ENV"
       # tar on Unix: an artifact zip drops the executable bit.
       - name: Archive (Unix)
         if: runner.os != 'Windows'

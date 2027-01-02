@@ -1,4 +1,4 @@
-// data2g/codes.py: the codec over ldpc:: and polar:: (which know nothing of
+// qrqdelta/codes.py: the codec over ldpc:: and polar:: (which know nothing of
 // submodes): CRC framing, the PN9 scrambler, interleavers, burst order
 // (spread/despread), encode, IR combining and the batched decodes.
 //
@@ -27,7 +27,7 @@
 #include "tables/cpm.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::codes {
+namespace qrqdelta::codes {
 
 inline constexpr int PLAIN = -1;  // burst position meaning "not scrambled"
 
@@ -69,7 +69,7 @@ int rv_cycle(const Row& r) {
 // Everything is reentrant: one call never shares mutable state with another.
 
 // A coded format: a submode, a CPM mode or a CPM control codeword
-// (Python's SubmodeSpec / CpmSpec where data2g.codes reads them).
+// (Python's SubmodeSpec / CpmSpec where qrqdelta.codes reads them).
 // GF(M) (gf set: the CPM modes' data, gfldpc::): soft values are q = M
 // log-likelihoods per code symbol, symbol-major (soft_len a codeword); the
 // interleaver (perm) and RVs move whole symbols; scrambling permutes each
@@ -290,7 +290,7 @@ std::vector<std::int8_t> zero_tail(const Spec& s, int nbytes);
 // (k,) known info bits, -1 unknown: the payload bits `mask` sets are `tmpl`'s (MSB first; each zero-extended
 // to payload_bytes), and the zero fill past the CRC; never the CRC (codes.known_bits, docs/arq.md §3a).
 std::vector<std::int8_t> known_bits(const Spec& s, std::span<const std::uint8_t> tmpl, std::span<const std::uint8_t> mask);
-// codes.SCORE_POLAR_CAP: score clips polar soft bits to +-this (#342; the reasoning is in data2g/codes.py).
+// codes.SCORE_POLAR_CAP: score clips polar soft bits to +-this (#342; the reasoning is in qrqdelta/codes.py).
 inline constexpr double kScorePolarCap = 4.0;
 // Log-likelihood ratio (nats) of payload's RV 0 codeword sent at `index` against random bits, from its soft
 // bits in mapping order, polar clipped to +-kScorePolarCap (codes.score).
@@ -333,4 +333,4 @@ std::vector<std::uint8_t> descramble(const Spec& s, std::span<const std::uint8_t
 std::vector<std::uint8_t> crc_ok(const Spec& s, const Mat<std::uint8_t>& bits,
                                  std::span<const std::uint32_t> masks = {}, std::span<const int> index = {});
 
-}  // namespace data2g::codes
+}  // namespace qrqdelta::codes

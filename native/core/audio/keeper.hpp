@@ -27,7 +27,7 @@
 
 #include "audio/fifo.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 class CaptureGate final : public CaptureFifo {
 public:
@@ -138,4 +138,4 @@ private:
 using CaptureKeeper = Keeper<CaptureGate>;
 using PlaybackKeeper = Keeper<PlaybackGate>;
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

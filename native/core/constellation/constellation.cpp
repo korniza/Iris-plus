@@ -17,7 +17,7 @@
 #include "util/pool.hpp"
 #include "util/simd.hpp"
 
-namespace data2g::constellation {
+namespace qrqdelta::constellation {
 
 namespace {
 
@@ -80,14 +80,14 @@ void llr_square(std::span<const cd> y, std::span<const cd> h, std::span<const do
     }
 }
 
-#ifdef DATA2G_HAVE_SIMD_CLONES
+#ifdef QRQDELTA_HAVE_SIMD_CLONES
 // exp(v[i]) in place for v[i] <= 0, branch-free so it vectorizes (std::exp does not): 2^k exp(r), |r| <= ln2 / 2,
 // Taylor to r^11 (relative error < 1e-14). Scaled by 2^(k + 64), then 2^-64, so a result below 2^-1022 rounds to
 // a subnormal as libm's does: those terms count when the rest of a half's sum sits just above llr_general's
 // 1e-300 floor. Clamped at -746, which rounds to 0 as exp does; NaN passes through. Only with the AVX2 and
 // AVX-512 clones: per 256-point symbol 2.4x and 5.3x std::exp, SSE2 even, and slower than glibc's on a Pi 4's
 // NEON, vectorized or not (7.5 against 3.6-5.9 us).
-DATA2G_SIMD_CLONES void exp_nonpos(double* __restrict v, std::size_t n) {
+QRQDELTA_SIMD_CLONES void exp_nonpos(double* __restrict v, std::size_t n) {
     constexpr double LN2 = 0x1.62e42fefa39efp-1;
     constexpr double LN2_HI = 0x1.62e42fee00000p-1, LN2_LO = 0x1.a39ef35793c76p-33;
     constexpr double SHIFTER = 0x1.8p52;  // adding it rounds to an integer, held in the low bits
@@ -105,7 +105,7 @@ DATA2G_SIMD_CLONES void exp_nonpos(double* __restrict v, std::size_t n) {
 #endif
 
 // Equalized squared distances: d[p] = scale * ((zr - xr[p])^2 + (zi - xi[p])^2) and returns max(d).
-DATA2G_SIMD_CLONES double dist_general(double zr, double zi, double scale, const double* __restrict xr,
+QRQDELTA_SIMD_CLONES double dist_general(double zr, double zi, double scale, const double* __restrict xr,
                                        const double* __restrict xi, double* __restrict d, std::size_t M) {
     double mx = -std::numeric_limits<double>::infinity();
     for (std::size_t p = 0; p < M; ++p) {
@@ -117,12 +117,12 @@ DATA2G_SIMD_CLONES double dist_general(double zr, double zi, double scale, const
     return mx;
 }
 
-std::atomic<bool> exact_llr{std::getenv("DATA2G_EXACT_LLR") != nullptr};
+std::atomic<bool> exact_llr{std::getenv("QRQDELTA_EXACT_LLR") != nullptr};
 
 void llr_general(std::span<const cd> y, std::span<const cd> h, std::span<const double> var, const Constellation& c,
                  double* out) {
     const std::size_t M = c.points.size();
-#ifndef DATA2G_HAVE_SIMD_CLONES
+#ifndef QRQDELTA_HAVE_SIMD_CLONES
     if (!exact_llr.load(std::memory_order_relaxed) && M <= 256) {
         // 8-lane transposed float32 demapper (aarch64 NEON: 2.2x faster on 256-pt OFDM, #659).
         constexpr int LANES = 8;
@@ -212,7 +212,7 @@ void llr_general(std::span<const cd> y, std::span<const cd> h, std::span<const d
         const double zr = (yr * hr + yi * hi) * inv_h2;
         const double zi = (yi * hr - yr * hi) * inv_h2;
         const double mx = dist_general(zr, zi, -h2 / var[i], xr.data(), xi.data(), d.data(), M);
-#ifdef DATA2G_HAVE_SIMD_CLONES
+#ifdef QRQDELTA_HAVE_SIMD_CLONES
         for (std::size_t p = 0; p < M; ++p) ping[p] = d[p] - mx;
         exp_nonpos(ping.data(), M);
 #else
@@ -311,4 +311,4 @@ std::vector<cd> ace_project(std::span<const cd> got, std::span<const cd> want, s
     return out;
 }
 
-}  // namespace data2g::constellation
+}  // namespace qrqdelta::constellation

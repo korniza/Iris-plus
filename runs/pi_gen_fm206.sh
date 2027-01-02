@@ -10,6 +10,6 @@ for p in hf fm; do
     for s in 12 16 20; do echo "w48-16qam-r2/3:19:mpp:$s:1"; done
     for s in 18 24 30; do echo "w48-64l-r3/4:30:mpp:$s:1"; done
     for s in 20 24 30; do echo "w48-256l-r5/8:39:mpp:$s:1"; done
-  } | DATA2G_PROFILE=$p PYTHONPATH="$root:$root/scripts" xargs -P 8 -n 3 \
+  } | QRQDELTA_PROFILE=$p PYTHONPATH="$root:$root/scripts" xargs -P 8 -n 3 \
       /home/andrew/code/Data2G/.venv/bin/python "$root/scripts/pi_genburst.py" "$out"
 done

@@ -18,14 +18,14 @@
 #include "tables/cpm.hpp"
 #include "tables/predictor.hpp"
 
-namespace data2g::host {
+namespace qrqdelta::host {
 
 namespace {
 
 using arq::bw_name;  // host.py: BW_NAME[cap], a KeyError otherwise
 using arq::SessionState;
 
-constexpr const char* LOG = "data2g.host";
+constexpr const char* LOG = "qrqdelta.host";
 constexpr int INFO = 20;
 
 // ponytail: from memory of VARA clients, not a checked list (as host.py); check the log on first contact with Pat
@@ -253,7 +253,7 @@ void Host::command(std::string_view line, std::string_view peer) {
         session_over();
         e.abort();
         up_ = false;
-        out_cmd.emplace_back(data2g ? "DISCONNECTED ABORT" : "DISCONNECTED");
+        out_cmd.emplace_back(qrqdelta ? "DISCONNECTED ABORT" : "DISCONNECTED");
         if (listening) e.listen();
     } else if (cmd == "CQFRAME" && args.size() == 2 && bw_cap("BW" + args[1])) {
         try {
@@ -338,11 +338,11 @@ void Host::command(std::string_view line, std::string_view peer) {
     } else if (cmd == "CHAT" && (a0 == "ON" || a0 == "OFF")) {
         e.set_chat(a0 == "ON");
     } else if (cmd == "DATA2G" && (a0 == "ON" || a0 == "OFF")) {
-        data2g = a0 == "ON";
-    } else if (cmd == "TXPOWER" && data2g && args.empty()) {
+        qrqdelta = a0 == "ON";
+    } else if (cmd == "TXPOWER" && qrqdelta && args.empty()) {
         out_cmd.push_back(arq::format("TXPOWER %.1f", output_volume));
         return;
-    } else if (cmd == "TXPOWER" && data2g && args.size() == 1) {
+    } else if (cmd == "TXPOWER" && qrqdelta && args.size() == 1) {
         const double v = parse_double(args[0]);
         ok = v >= VOLUME_MIN_DB && v <= VOLUME_MAX_DB;
         if (ok) output_volume = v;
@@ -356,24 +356,24 @@ void Host::command(std::string_view line, std::string_view peer) {
         ok = !a.empty() && std::all_of(a.begin(), a.end(), [](unsigned char c) { return c >= '0' && c <= '9'; }) &&
              d.size() <= 2 && std::stoi(d) <= MAX_RETRIES;
         if (ok) retries_ = std::stoi(d);
-    } else if (cmd == "TIMEOUT" && data2g && args.empty()) {
+    } else if (cmd == "TIMEOUT" && qrqdelta && args.empty()) {
         out_cmd.push_back(arq::format("TIMEOUT %.1f", e.idle_close_s()));
         return;
-    } else if (cmd == "TIMEOUT" && data2g && args.size() == 1) {
+    } else if (cmd == "TIMEOUT" && qrqdelta && args.size() == 1) {
         const double v = parse_double(args[0]);
         ok = v > 0 && std::isfinite(v);
         if (ok) e.set_idle_close(v);
-    } else if (cmd == "CWID" && data2g && (a0 == "OFF" || a0 == "ON" || a0 == "ONLY") && args.size() <= 2) {
+    } else if (cmd == "CWID" && qrqdelta && (a0 == "OFF" || a0 == "ON" || a0 == "ONLY") && args.size() <= 2) {
         const double wpm = args.size() == 2 ? parse_double(args[1]) : e.cw_wpm;  // host.py CWID_MODES
         ok = wpm >= cwid::MIN_WPM && wpm <= cwid::MAX_WPM;
         if (ok) {
             e.cw_id = a0 == "OFF" ? "off" : a0 == "ON" ? "add" : "only";
             e.cw_wpm = wpm;
         }
-    } else if (cmd == "CWID" && !data2g) {
+    } else if (cmd == "CWID" && !qrqdelta) {
         arq::log_write(LOG, INFO, "accepted, not implemented without DATA2G ON (--cw-id): " + std::string(line));
     } else if (cmd == "CLEANTXBUFFER" &&
-               (args.empty() || (data2g && args.size() == 1 && args[0].size() <= 18 &&
+               (args.empty() || (qrqdelta && args.size() == 1 && args[0].size() <= 18 &&
                                  std::all_of(args[0].begin(), args[0].end(), [](char c) { return c >= '0' && c <= '9'; })))) {
         out_cmd.push_back(clean(args.empty() ? std::nullopt : std::optional<std::int64_t>(std::stoll(args[0]))));
         return;
@@ -408,11 +408,11 @@ void Host::command(std::string_view line, std::string_view peer) {
 // already on air. host.py's Host._clean.
 std::string Host::clean(std::optional<std::int64_t> upto) {
     auto& s = engine.session();
-    if (!queued(!data2g).unacked) return "CLEANTXBUFFER BUFFEREMPTY";
+    if (!queued(!qrqdelta).unacked) return "CLEANTXBUFFER BUFFEREMPTY";
     if (s.state != SessionState::CONNECTED || !s.station) return "CLEANTXBUFFER FAILED ";
     const auto r = s.station->tx.clean(upto);
     if (!r) return "CLEANTXBUFFER LATE";
-    if (!data2g) return "CLEANTXBUFFER OK";
+    if (!qrqdelta) return "CLEANTXBUFFER OK";
     const auto [df, dt, lf, lt] = *r;
     return "CLEANTXBUFFER OK " + std::to_string(df) + " " + std::to_string(dt) + " " + std::to_string(lf) + " " +
            std::to_string(lt);
@@ -421,10 +421,10 @@ std::string Host::clean(std::optional<std::int64_t> upto) {
 void Host::session_over() {
     // bytes the peer never acked go as a last BUFFER line, held there: the
     // next, empty session would report 0, as if they had gone (#492)
-    const std::int64_t left = queued(!data2g).unacked;
+    const std::int64_t left = queued(!qrqdelta).unacked;
     auto& st = engine.session().station;
     if (st)
-        if (const auto r = st->tx.end_limbo(); r && data2g)
+        if (const auto r = st->tx.end_limbo(); r && qrqdelta)
             out_cmd.push_back(settled(*r) + " UNKNOWN");
     // no station: the session stage threw and the engine dropped the session (Engine::process_safe), its count
     // with it. The last one reported stands.
@@ -442,7 +442,7 @@ void Host::client_gone() {
     const auto s = e.session().state;
     if (s == SessionState::CONNECTED || s == SessionState::DISCONNECTING) e.disconnect();
     else if (s == SessionState::CONNECTING) e.abort();
-    listening = data2g = hand_ = false;
+    listening = qrqdelta = hand_ = false;
     retries_.reset();
     e.set_idle_close(std::nullopt);
     accept_addr.reset();
@@ -463,13 +463,13 @@ bool Host::abort_session() {
     session_over();
     e.abort();
     up_ = false;
-    out_cmd.emplace_back(data2g ? "DISCONNECTED ABORT" : "DISCONNECTED");
+    out_cmd.emplace_back(qrqdelta ? "DISCONNECTED ABORT" : "DISCONNECTED");
     if (listening) e.listen();
     return true;
 }
 
 void Host::data_in(arq::ByteView data) {
-    if (data2g && !up_)  // VARA queues it for the session; a Data2G client's offsets start at CONNECTED
+    if (qrqdelta && !up_)  // VARA queues it for the session; a QRQ-Delta client's offsets start at CONNECTED
         arq::log_write(LOG, INFO, "DATA2G: " + std::to_string(data.size()) + " B before CONNECTED dropped");
     else
         engine.session().write(data);
@@ -505,11 +505,11 @@ void Host::after_step(bool ptt) {
         out_cmd.emplace_back("IAMALIVE");
     }
     if (auto& st = e.session().station; st && st->tx.cleaned) {  // before a DISCONNECTED below replaces the session
-        if (data2g) out_cmd.push_back(settled(*st->tx.cleaned));
+        if (qrqdelta) out_cmd.push_back(settled(*st->tx.cleaned));
         st->tx.cleaned.reset();
     }
-    auto hand = e.take_hand_events();  // always drained; REF and HAND lines for Data2G clients, further down
-    const bool vara = !(hand_ || data2g);  // a client that gets no REF lines: VARA's SN and BITRATE instead
+    auto hand = e.take_hand_events();  // always drained; REF and HAND lines for QRQ-Delta clients, further down
+    const bool vara = !(hand_ || qrqdelta);  // a client that gets no REF lines: VARA's SN and BITRATE instead
     for (const auto& [mode, snr] : e.take_heard())  // always drained
         if (vara) {  // as VARA: unasked, ahead of the line the burst brings (CQFRAME, CONNECTED)
             bitrate_line(mode, "RX");
@@ -534,7 +534,7 @@ void Host::after_step(bool ptt) {
             arq::log_write(LOG, INFO, ev);
             session_over();
             up_ = false;
-            out_cmd.push_back(data2g ? ev : "DISCONNECTED");
+            out_cmd.push_back(qrqdelta ? ev : "DISCONNECTED");
         }
     }
     if (e.session().state == SessionState::CLOSED && listening) e.listen();
@@ -547,7 +547,7 @@ void Host::after_step(bool ptt) {
     {
         for (const auto& l : hand)  // the REF lines again for the KISS port (Station::flush)
             if (l.starts_with("REF ")) out_kiss_refs.push_back(l);
-        if (!vara)  // REF and HAND lines (docs/arq.md §9): Data2G-aware clients only
+        if (!vara)  // REF and HAND lines (docs/arq.md §9): QRQ-Delta-aware clients only
             out_cmd.insert(out_cmd.end(), std::make_move_iterator(hand.begin()), std::make_move_iterator(hand.end()));
     }
     if (ptt != ptt_) {
@@ -565,15 +565,15 @@ void Host::after_step(bool ptt) {
     }
     // BUFFER, as VARA defines it: bytes the peer hasn't acknowledged yet,
     // sent or not. Pat blocks writes while BUFFER >= 7x its write and its
-    // Flush waits for BUFFER 0; counting everything kept Data2G bursts short.
+    // Flush waits for BUFFER 0; counting everything kept QRQ-Delta bursts short.
     // So while more than the next burst waits, BUFFER is the unsent bytes
     // past it (the credit); once it has all gone, 1 until the peer acks it
     // all. --buffer-credit 0 reports the plain VARA figure. (host.py has the
     // full story.) CHAT ON and DATA2G ON also report it: the client watches
     // BUFFER fall to see which of its messages were ACKed.
-    const Queued q = queued(!data2g);
+    const Queued q = queued(!qrqdelta);
     std::int64_t buffered = q.unacked;
-    if (q.station && buffer_credit != 0 && !engine.session().chat && !data2g) {
+    if (q.station && buffer_credit != 0 && !engine.session().chat && !qrqdelta) {
         if (auto c = next_capacity()) {
             std::int64_t credit = *c;
             if (buffer_credit) credit = std::min<std::int64_t>(credit, *buffer_credit);
@@ -589,4 +589,4 @@ void Host::after_step(bool ptt) {
     }
 }
 
-}  // namespace data2g::host
+}  // namespace qrqdelta::host

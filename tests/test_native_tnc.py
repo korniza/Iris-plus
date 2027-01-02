@@ -1,10 +1,10 @@
-"""data2g.tnc: the KISS codec in C++ (native/core/tnc) against the Python
+"""qrqdelta.tnc: the KISS codec in C++ (native/core/tnc) against the Python
 reference. Skips if the module isn't built; `pytest --native` errors
 instead."""
 
 import numpy as np
 
-from data2g import tnc
+from qrqdelta import tnc
 
 
 def test_kiss_matches(native, reference):

@@ -1,9 +1,9 @@
-"""FM bursts for data2g-bench-rx (D2GB files, as scripts/pi_genburst.py), through
+"""FM bursts for qrq-delta-bench-rx (D2GB files, as scripts/pi_genburst.py), through
 the FM simulator at a station's fixed audio level (phy_session.FmSessionChannel:
 the drive for 15 kHz occupied set by a full-level QPSK burst on the same band,
 each burst's own rms against it, so the mic path's per-mode gain is kept).
 
-    DATA2G_PROFILE=fm PYTHONPATH=<tree>:<tree>/scripts python scripts/pi_genburst_fm.py OUT MODE:N_CW:COND:RADIO:CNR:SEED ...
+    QRQDELTA_PROFILE=fm PYTHONPATH=<tree>:<tree>/scripts python scripts/pi_genburst_fm.py OUT MODE:N_CW:COND:RADIO:CNR:SEED ...
 
 RADIO mic or flat, which also sets the sender's tx_path.
 """
@@ -13,12 +13,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, modem
-from data2g.arq import phy as PHY
-from data2g.arq.burst import Slot, TxBurst, data_mask
-from data2g.arq.modes import MODES
-from data2g.config import FS
-from data2g.receiver import search_span
+from qrqdelta import codes, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import Slot, TxBurst, data_mask
+from qrqdelta.arq.modes import MODES
+from qrqdelta.config import FS
+from qrqdelta.receiver import search_span
 
 import phy_session as PS
 

@@ -54,7 +54,7 @@ Do P1 first: it needs nothing new. P4 depends on the cable check.
    - a flat radio on `tx_path mic` should get the tilt suggestion.
 5. **Bandwidth:** at the tuned level, send a long top-mode burst (f55 256-point r.88 on mic radios, f108 256-point r.87 on flat ones). Measure 26 dB-down width on the IC-9700's scope (RBW as narrow as it goes), and record USB IF where possible. Target 15 kHz or less.
 6. **Sounding sweep:** `sounding make` (every selectable FM mode, 2 rounds) played by the sender; the receiver records it. Repeat at two or three RF levels: near full quieting, near the middle of the ladder (the 64-point rungs failing), and near the bottom (16-QAM failing). Record AF, and IF where the receiver has it, at the same time.
-7. **Sessions:** two ARQ transfers each way (`data2g-host`, a 30 kB message, KISS or the VARA interface), at the middle RF level. Then one through Pat's VARA FM session type if Pat is set up. Record the host log and both receivers' audio.
+7. **Sessions:** two ARQ transfers each way (`qrq-delta-hf-host`, a 30 kB message, KISS or the VARA interface), at the middle RF level. Then one through Pat's VARA FM session type if Pat is set up. Record the host log and both receivers' audio.
 8. **Mobile, if possible** (TH-D75 handheld walking, or a car): one sounding and one session while moving. Log the route.
 
 ## Recording and naming
@@ -76,8 +76,8 @@ One line per run:
    - The report's carrier response shows the TX path's tilt (a flat sender's +3 dB/octave) on top of the radios'.
 
    ```
-   DATA2G_PROFILE=fm python -m scripts.sounding make seq.wav --call W1AW --tx-path mic --reps 2
-   DATA2G_PROFILE=fm python -m scripts.sounding decode rec.wav --call W1AW --tx-path mic --reps 2
+   QRQDELTA_PROFILE=fm python -m scripts.sounding make seq.wav --call W1AW --tx-path mic --reps 2
+   QRQDELTA_PROFILE=fm python -m scripts.sounding decode rec.wav --call W1AW --tx-path mic --reps 2
    ```
 2. **IF analyser** (`scripts/fm_if_analyse.py`). It reads a radio's USB IF recording with our own discriminator. The IC-9700 and TH-D75 both give their IF as an ordinary USB audio device when a menu option is set, with the dial frequency at 12 kHz (`--centre`'s default; the spectrum's own centre is reported as a check). The sample rate is read from the WAV.
    - It reports the deviation (rms, and peak at the 99.9th percentile, within 7 kHz of audio), the occupied bandwidth (26 dB down and 99%) and the CNR, per stretch of modulation.
@@ -93,8 +93,8 @@ One line per run:
      The peak runs 5-23% high (discriminator noise). The filter's 3 dB width is recovered (14.7 kHz for a 15 kHz bandpass). The demodulated audio decodes every codeword through `sounding decode`, with the filter in the loop.
 
    ```
-   DATA2G_PROFILE=fm python scripts/fm_if_analyse.py if.wav --tx-path mic
-   DATA2G_PROFILE=fm python -m scripts.sounding decode if.demod.wav --call W1AW --tx-path mic
+   QRQDELTA_PROFILE=fm python scripts/fm_if_analyse.py if.wav --tx-path mic
+   QRQDELTA_PROFILE=fm python -m scripts.sounding decode if.demod.wav --call W1AW --tx-path mic
    ```
    - Recording IF: set the radio's IF-output menu option, then record its USB audio device as an ordinary WAV.
      - IC-9700: menu "USB Output IF" (or "USB Output AF" for its own demodulated FM audio, the AF receive path). Device "PCM2901 Audio Codec" (`alsa_input.usb-Burr-Brown_from_TI_USB_Audio_CODEC-00.analog-stereo`), s16le, 2 channels, 48 kHz native; the IF is on the left channel, the right is silent. Record: `parecord --device=alsa_input.usb-Burr-Brown_from_TI_USB_Audio_CODEC-00.analog-stereo --file-format=wav --rate=48000 --channels=2 --format=s16le if.wav` (the analyser reads the left channel).

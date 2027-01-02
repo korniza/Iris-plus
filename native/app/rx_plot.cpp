@@ -15,7 +15,7 @@
 #include "modem/modem.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -163,4 +163,4 @@ std::vector<double> spectrum_db(std::span<const double> block) {
     return out;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

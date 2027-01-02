@@ -1,5 +1,5 @@
 {
-  "format": "Data2G 1.1 Frozen Interleaver Permutations and Polar Code Information Sets",
+  "format": "QRQ-Delta 1.1 Frozen Interleaver Permutations and Polar Code Information Sets",
   "interleaver_rule": "out_mapped[i] = coded[perm[i]], where coded has length coded_bits (binary LDPC/Polar) or n_sym (GF(M) LDPC).",
   "polar_rule": "Given k scrambled info bits b[0..k-1], u_info = b[polar_order] is placed at u[info_pos] (all other u positions frozen to 0), transformed via x = u * F^(kron n) mod 2, and transmitted bits are x[sent_pos] prior to perm interleaving.",
   "specs": {

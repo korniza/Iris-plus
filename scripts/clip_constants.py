@@ -5,7 +5,7 @@ transmitted burst. Prints a config.CLIP entry.
 
     uv run python scripts/clip_constants.py --band w --headroom 1.0 --overshoot 1.0 1.5 2.0
     uv run python scripts/clip_constants.py --headroom 0 1 2 3 4 5 6 \\
-        --write data2g/codes_data/clip_constants.json   # the table the modem reads, the ACE modes' entries too
+        --write qrqdelta/codes_data/clip_constants.json   # the table the modem reads, the ACE modes' entries too
 
 Gains are against whole pilot symbols, which ACE leaves unshaped: measured on
 bursts with frame pilot rows (modem.SC_BANDS empty) on every band. Against a
@@ -18,7 +18,7 @@ higher PAPR sends less average power at the same PEP. A PEP-fair
 threshold is threshold + PAPR (both dB), compared between settings.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -29,9 +29,9 @@ import torch
 
 torch.set_num_threads(4)
 
-from data2g import constellation, modem  # noqa: E402
-from data2g.channel_torch import CHANNELS, BurstChannel, _analytic  # noqa: E402
-from data2g.config import LEADIN_SAMPLES, LEADOUT_SAMPLES, SubmodeSpec  # noqa: E402
+from qrqdelta import constellation, modem  # noqa: E402
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, _analytic  # noqa: E402
+from qrqdelta.config import LEADIN_SAMPLES, LEADOUT_SAMPLES, SubmodeSpec  # noqa: E402
 
 
 def measure(band, headroom, overshoot, device, const="gray-qam16", ace=()):
@@ -82,7 +82,7 @@ def main():
     if a.write:
         import json
 
-        from data2g.config import BANDS, SUBMODES, clip_key
+        from qrqdelta.config import BANDS, SUBMODES, clip_key
 
         table = {}
         jobs = [(band, hr, (), "gray-qam16") for band in BANDS for hr in a.headroom]

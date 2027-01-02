@@ -9,10 +9,10 @@ domain fading, noise, and the real channel estimator.
     uv run python scripts/train_constellation.py --m 6 --band w48 --headroom 5 \
         --at awgn:12.75 mpd:20.25 --init c64-snr18 --steps 1500 --out runs/c64-w48-r712.npy
 
-FM (DATA2G_PROFILE=fm): `fm-<radio>[-<condition>]:<CNR>` entries train
-through data2g.fmtorch (fmchannel's FM chain, radio and path by name, CNR
+FM (QRQDELTA_PROFILE=fm): `fm-<radio>[-<condition>]:<CNR>` entries train
+through qrqdelta.fmtorch (fmchannel's FM chain, radio and path by name, CNR
 in fmchannel's convention), e.g.
-    DATA2G_PROFILE=fm uv run python scripts/train_constellation.py --m 6 --band w48 \
+    QRQDELTA_PROFILE=fm uv run python scripts/train_constellation.py --m 6 --band w48 \
         --at fm-mic:20 fm-flat:20 fm-mic-mobile-urban:25 --init c64-w48-r34 --out runs/c64-fm.npy
 A condition may name its carrier, `fm-flat-flutter@440:12` (default 146 MHz).
 FM_TX=1 trains under scripts/fm_tx.py's transmitter (tilt and no clipping on
@@ -27,7 +27,7 @@ renormalized to unit power each step (the modem's contract).
 
 # Two BLAS/OpenMP threads, torch capped at 4, so a long GPU run leaves the CPU
 # to the machine's owner (numpy and torch default to a thread per core).
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(2)
 
@@ -42,10 +42,10 @@ torch.set_num_threads(int(os.environ.get("TORCH_THREADS", "4")))  # parallel tra
 
 import fm_tx as T
 
-from data2g import constellation, fmchannel
-from data2g.channel_torch import CHANNELS, BurstChannel, bmi, llr
-from data2g.config import DATA_SYMS_PER_FRAME, SubmodeSpec
-from data2g.fmtorch import FmBurstChannel
+from qrqdelta import constellation, fmchannel
+from qrqdelta.channel_torch import CHANNELS, BurstChannel, bmi, llr
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SubmodeSpec
+from qrqdelta.fmtorch import FmBurstChannel
 
 
 def fm_channel(name: str, spec, frames: int, device, base=None) -> FmBurstChannel:
@@ -68,7 +68,7 @@ def fm_channel(name: str, spec, frames: int, device, base=None) -> FmBurstChanne
         if T.ON and radio == "flat":
             import fm_tilt_study
 
-            from data2g.config import FS
+            from qrqdelta.config import FS
 
             c.tilt = torch.tensor(fm_tilt_study.tilt_fir(spec.band, T.TILT_DB_OCT, FS), device=device)
     return c

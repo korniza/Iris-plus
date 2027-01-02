@@ -47,4 +47,4 @@ f108-256l-r67 [np.float64(22.03), np.float64(22.03), np.float64(25.2), np.float6
 f108-256l-r75 [np.float64(24.49), np.float64(24.49), np.float64(27.66), np.float64(27.66)] paths [np.float64(24.49)]
 f108-256l-r80 [np.float64(25.92), np.float64(25.92), np.float64(29.09), np.float64(29.09)] paths [np.float64(25.92)]
 f108-256l-r87 [np.float64(28.72), np.float64(28.72), np.float64(31.89), np.float64(31.89)] paths [np.float64(28.72)]
-wrote /home/andrew/code/Data2G/.claude/worktrees/fm-plan/data2g/codes_data/fm/mode_thresholds.json 48 modes
+wrote /home/andrew/code/Data2G/.claude/worktrees/fm-plan/qrqdelta/codes_data/fm/mode_thresholds.json 48 modes

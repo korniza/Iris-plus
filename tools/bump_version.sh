@@ -10,12 +10,12 @@
 # project() only the x.y.z, for the platforms that want numbers.
 #
 # The version is written down in four places: native/CMakeLists.txt,
-# pyproject.toml, data2g/__init__.py and uv.lock. `.github/workflows/release.yml`
+# pyproject.toml, qrqdelta/__init__.py and uv.lock. `.github/workflows/release.yml`
 # checks the first two against the tag before it builds anything, so a
 # mismatch fails early rather than shipping a download called 0.2.0 whose
 # About box says 0.1.0. CMake's copy also reaches the .exe version block,
 # the macOS bundle, the About box and the C++ host's VERSION reply;
-# `data2g.__version__` is the Python host's (tests/test_native_host.py
+# `qrqdelta.__version__` is the Python host's (tests/test_native_host.py
 # checks the two agree). uv.lock records the project's own version in its
 # `[[package]]` entry; nothing checks it, which is why it drifts (SSTVAE
 # v0.1.1 shipped with its lock at 0.1.0).
@@ -78,7 +78,7 @@ cd "$repo"
 
 cmake_file="native/CMakeLists.txt"
 pyproject_file="pyproject.toml"
-init_file="data2g/__init__.py"
+init_file="qrqdelta/__init__.py"
 lock_file="uv.lock"
 
 for f in "$cmake_file" "$pyproject_file" "$init_file" "$lock_file"; do
@@ -124,14 +124,14 @@ if [ "$commit" -eq 1 ]; then
 fi
 
 # The first two expressions are copied verbatim from release.yml's check.
-read_cmake()     { sed -n 's/^set(DATA2G_VERSION "\([^"]*\)").*/\1/p' "$cmake_file" | head -1; }
+read_cmake()     { sed -n 's/^set(QRQDELTA_VERSION "\([^"]*\)").*/\1/p' "$cmake_file" | head -1; }
 read_pyproject() { sed -n 's/^version = "\([^"]*\)".*/\1/p' "$pyproject_file" | head -1; }
 read_init()      { sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' "$init_file" | head -1; }
 
-# The `data2g` entry's version, not the file's first `version =` line,
+# The `qrqdelta` entry's version, not the file's first `version =` line,
 # which belongs to some dependency.
 read_lock() {
-    awk '/^name = "data2g"$/ { f = 1; next }
+    awk '/^name = "qrqdelta"$/ { f = 1; next }
          f && /^version = "/  { sub(/^version = "/, ""); sub(/".*$/, ""); print; exit }' \
         "$lock_file"
 }
@@ -205,8 +205,8 @@ bump() {
 }
 
 bump "$cmake_file" \
-     '^set\(DATA2G_VERSION "[^"]*"\)' \
-     "set(DATA2G_VERSION \"$version\")"
+     '^set\(QRQDELTA_VERSION "[^"]*"\)' \
+     "set(QRQDELTA_VERSION \"$version\")"
 bump "$pyproject_file" \
      '^version = "[^"]*"' \
      "version = \"$py_version\""

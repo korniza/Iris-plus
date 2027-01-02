@@ -11,8 +11,8 @@ candidate regime inputs the receiver has for free:
     n0_spread  std over frames of the per-frame noise (EST_WINDOW's n0_k), dB
     blanked    share of samples the blanker touched
 
-    DATA2G_PROFILE=fm python scripts/fm_regime_study.py run [--trials 6] [--workers 2]
-    DATA2G_PROFILE=fm python scripts/fm_regime_study.py calib [--trials 4] [--workers 8]
+    QRQDELTA_PROFILE=fm python scripts/fm_regime_study.py run [--trials 6] [--workers 2]
+    QRQDELTA_PROFILE=fm python scripts/fm_regime_study.py calib [--trials 4] [--workers 8]
 """
 
 import os
@@ -43,8 +43,8 @@ CNRS = range(6, 38, 4)
 
 
 def features(r) -> dict:
-    from data2g import constellation, modem
-    from data2g.arq import phy as PHY
+    from qrqdelta import constellation, modem
+    from qrqdelta.arq import phy as PHY
 
     est = r["est"]
     var = np.broadcast_to(modem.noise_var(est["h"], est) + est["mse"], est["h"].shape)
@@ -59,9 +59,9 @@ def features(r) -> dict:
 def job(args):
     name, radio, cond, trials, *cnrs = args
     cnrs = cnrs[0] if cnrs else CNRS
-    from data2g import audio, config, constellation, modem
-    from data2g import fmchannel as F
-    from data2g.config import FS
+    from qrqdelta import audio, config, constellation, modem
+    from qrqdelta import fmchannel as F
+    from qrqdelta.config import FS
 
     spec = L.spec_of(name)
     c, mhz = (cond.split("@") + ["146"])[:2]
@@ -109,7 +109,7 @@ def calib(a):
     wn10.csv) on CALIB_CONDS -> runs/fm_regime/calib.csv: the gear shifter's
     P(codeword decodes | snr_est, n0_spread) is fitted from it
     (scripts/fm_threshold_table.py fit)."""
-    from data2g.arq import modes
+    from qrqdelta.arq import modes
 
     knee = {}
     for src in ("shipped", "wn10"):

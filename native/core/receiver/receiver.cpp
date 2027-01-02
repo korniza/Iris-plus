@@ -14,7 +14,7 @@
 #include "util/pool.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::receiver {
+namespace qrqdelta::receiver {
 
 using std::int64_t;
 
@@ -1403,4 +1403,4 @@ std::vector<Receiver::Item> Receiver::feed_deferred(std::span<const double> x_in
     return out;
 }
 
-}  // namespace data2g::receiver
+}  // namespace qrqdelta::receiver

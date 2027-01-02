@@ -1,7 +1,7 @@
 // CPM round trips with no Python: every mode's burst (without the TX
 // bandpass, which is dsp's) locks at its front, reads its header, and its
 // soft bits give back the coded bits; the wide toolbox grids' too, and their
-// goldens (data2g/cpm.py's values). Parity: tests/test_native_cpm.py.
+// goldens (qrqdelta/cpm.py's values). Parity: tests/test_native_cpm.py.
 
 #include <algorithm>
 #include <cstdlib>
@@ -14,7 +14,7 @@
 #include "config/config.hpp"
 #include "cpm/cpm.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     check::report_crashes_instead_of_prompting();
@@ -90,7 +90,7 @@ int main() {
     for (const auto& g : tables::CPM_GRIDS)
         if (own_sync) check::is_true(!cpm::find(g, y), std::string(g.name) + " no lock on noise");
 
-    // data2g/cpm.py's values for the wide grid (python -c "from data2g import cpm; ...")
+    // qrqdelta/cpm.py's values for the wide grid (python -c "from qrqdelta import cpm; ...")
     check::current_step = "wide goldens";
     const auto* w8 = cpm::grid("c8w50");
     check::is_true(w8 && !cpm::grid("c16w125"), "c8w50 found by name, the dropped c16w125 not");

@@ -60,7 +60,7 @@ Found (2026-12-09, at 5d60677; searches 4 workers x 420 s each, 11000-13000 eval
   there is no candidate to take there.
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -72,7 +72,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import cpm, front
+from qrqdelta import cpm, front
 
 K = front.HDR_K + front.HDR_CRC  # 20
 N_SYM, B, M = front.FLOOR_HDR_SYMS, front.FLOOR_GRID.bits, front.FLOOR_GRID.m  # 24, 4, 16

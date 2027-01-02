@@ -3,10 +3,10 @@
 # seeds (judge 34000, 35000, 35100), steered by j1s, each station's estimator drawn.
 set -euo pipefail
 PY=/home/andrew/code/Data2G/.venv/bin/python; O=runs/joint110; J=${J:-15}
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_THREADS=1 DATA2G_PEP_REF_DB=5
-export DATA2G_OUTCOME_MODEL=$PWD/$O/j1s.npz
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_THREADS=1 QRQDELTA_PEP_REF_DB=5
+export QRQDELTA_OUTCOME_MODEL=$PWD/$O/j1s.npz
 run() {  # name, sessions, first seed, single carrier, cells
-  DATA2G_SINGLE_CARRIER=$4 $PY tools/with_native.py scripts/session_data.py --agc --estimators --cells "$5" --sessions $2 --first $3 --jobs $J \
+  QRQDELTA_SINGLE_CARRIER=$4 $PY tools/with_native.py scripts/session_data.py --agc --estimators --cells "$5" --sessions $2 --first $3 --jobs $J \
     --out $O/session_data_$1.csv > $O/session_data_$1.log 2>&1
   echo "$1: $(($(wc -l < $O/session_data_$1.csv) - 1)) rows"
 }

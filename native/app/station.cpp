@@ -35,24 +35,24 @@
 #include "rig/controller.hpp"
 #include "rig/keyer.hpp"
 
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
 #include "audio/card.hpp"
 #include "audio/keeper.hpp"
 #endif
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"
 #endif
-#ifdef DATA2G_HAVE_TCI
+#ifdef QRQDELTA_HAVE_TCI
 #include "app/tci.hpp"
 #else
-namespace data2g::app {
+namespace qrqdelta::app {
 class Tci {};  // never made: start() refuses --tci
-}  // namespace data2g::app
+}  // namespace qrqdelta::app
 #endif
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
 struct Station::SoundCard {
     std::unique_ptr<audio::CaptureKeeper> cap;
     std::unique_ptr<audio::PlaybackKeeper> play;
@@ -63,7 +63,7 @@ struct Station::SoundCard {};
 
 namespace {
 
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
 constexpr double LIST_TIMEOUT_S = 3.0;
 
 // How a Keeper opens the `kind` ("input", "output") device `want`: the one it asks for, and from then on that same
@@ -101,7 +101,7 @@ QHostAddress resolve(const std::string& name) {
     throw std::runtime_error("can't resolve " + name);
 }
 
-constexpr std::size_t MAX_BURSTS = 256;  // kept for a front end that polls slowly (or never: data2g-host)
+constexpr std::size_t MAX_BURSTS = 256;  // kept for a front end that polls slowly (or never: qrq-delta-hf-host)
 constexpr std::size_t TAP_SAMPLES = 4096;
 
 }  // namespace
@@ -500,7 +500,7 @@ std::optional<RxConstellation> Station::take_constellation() {
 
 bool Station::busy() const { return engine_ && engine_->channel_busy(); }
 
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
 AudioDevices audio_devices() {
     auto p = std::make_shared<std::promise<AudioDevices>>();
     auto f = p->get_future();
@@ -518,7 +518,7 @@ AudioDevices audio_devices() {
 #endif
 
 std::string Station::audio_trouble() const {
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
     if (card_) {
         const bool in = card_->cap && card_->cap->lost(), out = card_->play && card_->play->lost();
         if (in || out) return std::string("audio ") + (in && out ? "input and output" : in ? "input" : "output") + " stopped, reopening";
@@ -602,7 +602,7 @@ void Station::announce_ptt(bool on) {
 bool Station::ptt() const { return tx_ && tx_->ptt(); }
 
 std::optional<double> Station::rig_frequency() const {
-#ifdef DATA2G_HAVE_TCI
+#ifdef QRQDELTA_HAVE_TCI
     if (tci_) return tci_->frequency_hz();
 #endif
     return rig_ ? rig_->frequency_hz() : std::nullopt;
@@ -783,7 +783,7 @@ void Station::start() {
         rig::Keyer::Ptt ptt;
         rig::Keyer::MustRelease must_release;
         if (a_.rig && !a_.tci) {
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
             if (a_.rig_debug) rig::set_debug_sink([](const std::string& line) { log_line(INFO, "hamlib: " + line); });
             const bool polling = a_.rig_poll_interval > 0 && a_.rig_model != rig::MODEL_NONE;  // no CAT: no dial
             rig_ = std::make_unique<rig::RigController>(nullptr, [polling](const std::string& text, bool error) {
@@ -828,7 +828,7 @@ void Station::start() {
         cap_ = std::make_unique<audio::CaptureFifo>(config::FS);
         const auto report = [](const std::string& s) { log_line(ERROR, s); };
         if (a_.tci) {
-#ifdef DATA2G_HAVE_TCI
+#ifdef QRQDELTA_HAVE_TCI
             rate_ = a_.sample_rate;
             play_ = std::make_unique<audio::PlaybackFifo>(rate_, lead_s);
             const auto [host, port] = tci_address(a_.tci_host).value();
@@ -852,7 +852,7 @@ void Station::start() {
             pipe_ = std::make_unique<audio::PipeIo>(in, out, *cap_, *play_, report);
             logf(INFO, "audio: in %s, out %s (float32 at %d Hz)", in.c_str(), out.c_str(), config::FS);
         } else {
-#ifdef DATA2G_HAVE_AUDIO
+#ifdef QRQDELTA_HAVE_AUDIO
             rate_ = a_.sample_rate;
             if (rate_ <= 0 || rate_ % config::FS)
                 throw UsageError("--sample-rate must be a multiple of " + std::to_string(config::FS));
@@ -913,7 +913,7 @@ void Station::stop() {
     if (rig_) {
         rig_->stop();
         rig_->wait_for_shutdown(2.0);
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
         if (a_.rig_debug) rig::set_debug_sink({});
 #endif
     }
@@ -939,4 +939,4 @@ void Station::stop() {
     overflows_ = underruns_ = late_ = dropped_ = 0;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

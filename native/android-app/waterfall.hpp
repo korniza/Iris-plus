@@ -1,4 +1,4 @@
-// The receive waterfall and the input level, for Qt Quick: data2g-gui's
+// The receive waterfall and the input level, for Qt Quick: qrq-delta-hf-gui's
 // waterfall (gui/waterfall.cpp) over the same rows (app/spectrum.hpp), read
 // from the running modem's input. 0 to spectrum::DISPLAY_HZ, newest row at the top, our own
 // TX audio in its own colours. `peak` feeds LevelMeter.qml.

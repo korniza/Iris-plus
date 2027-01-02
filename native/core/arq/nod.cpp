@@ -11,7 +11,7 @@
 #include "dsp/fft.hpp"
 #include "util/pool.hpp"
 
-namespace data2g::arq::nod {
+namespace qrqdelta::arq::nod {
 
 const cpm::Grid& grid() {
     static const cpm::Grid& g = *cpm::grid("c16r25");
@@ -171,4 +171,4 @@ std::string describe(int i) {
            std::to_string(m.dup ? 1 : 0) + ")";
 }
 
-}  // namespace data2g::arq::nod
+}  // namespace qrqdelta::arq::nod

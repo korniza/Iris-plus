@@ -1,5 +1,5 @@
-"""The ARQ with the single-carrier modes (modes.SINGLE) on in every station, which DATA2G_SINGLE_CARRIER=1 makes the
-default as data2g loads: without it these tests run in a pytest of their own."""
+"""The ARQ with the single-carrier modes (modes.SINGLE) on in every station, which QRQDELTA_SINGLE_CARRIER=1 makes the
+default as qrqdelta loads: without it these tests run in a pytest of their own."""
 
 import itertools
 import os
@@ -11,14 +11,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import config
-from data2g import singlecarrier as sc
-from data2g.arq import modes as MD
-from data2g.arq import phy as PHY
-from data2g.arq import policy as G
-from data2g.arq import predictor as P
-from data2g.receiver import receive_any
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta import config
+from qrqdelta import singlecarrier as sc
+from qrqdelta.arq import modes as MD
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import policy as G
+from qrqdelta.arq import predictor as P
+from qrqdelta.receiver import receive_any
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
@@ -31,7 +31,7 @@ def test_switched_on(request):
         return
     r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-n", "0", __file__]
                        + ["--native"] * bool(request.config.getoption("--native")),
-                       env=dict(os.environ, DATA2G_SINGLE_CARRIER="1"), capture_output=True, text=True)
+                       env=dict(os.environ, QRQDELTA_SINGLE_CARRIER="1"), capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
 
 
@@ -106,7 +106,7 @@ def test_every_mode_reaches_the_peer_as_itself(cap, single):
     """Core.recommend, or T_REC_EXT: whatever the session's table, the peer reads the mode that was meant."""
     from test_arq import FakeRx
 
-    from data2g.arq import link as L
+    from qrqdelta.arq import link as L
 
     class Asks(G.GearShifter):
         rec = 0
@@ -177,7 +177,7 @@ def test_the_slowest_modes_carry_a_session(monkeypatch):
 @pytest.mark.parametrize("caps", [None, 0])
 def test_only_a_peer_that_has_the_modes_is_asked_for_them(caps, monkeypatch):
     import linksim as L
-    from data2g.arq import session as S
+    from qrqdelta.arq import session as S
 
     init = S.Session.__init__
 
@@ -203,7 +203,7 @@ def test_only_a_peer_that_has_the_modes_is_asked_for_them(caps, monkeypatch):
 @pytest.mark.parametrize("name,preset,pep", [("sc24-4-r1/6", None, 4), ("sc24-4-r1/3", None, 6), ("sc24-16-r2/3", "mpg", 22), ("sc24-8-r1/2", "mpp", 20)])
 def test_on_air_and_back(name, preset, pep):
     """A burst as the engine sends it: at full scale, its codewords decoded, the path read for what it is."""
-    from data2g import codes, hfchannel
+    from qrqdelta import codes, hfchannel
 
     spec, rng = MD.MODES[name], np.random.default_rng(4)
     burst = TxBurst(name, [Slot(ctl_mask(0, 0, 5) if i == 0 else data_mask(0, i, 5), 0, rng.bytes(codes.payload_bytes(spec)))
@@ -233,8 +233,8 @@ def test_engines_stream_a_transfer(tmp_path, monkeypatch, nofront):
     without their fronts if it says so."""
     import json
 
-    from data2g.arq import session as S
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq import session as S
+    from qrqdelta.arq.engine import Engine
     from test_engine import link
 
     a, b = Engine("W1AW", record_dir=tmp_path / "a", seed=1), Engine("K2XYZ", record_dir=tmp_path / "b", seed=2)
@@ -267,8 +267,8 @@ def test_engines_stream_a_transfer(tmp_path, monkeypatch, nofront):
 @pytest.mark.parametrize("mode", ["sc28-16-r2/3", "sc24-16-r2/3"])
 def test_a_station_takes_only_the_bands_its_sessions_know(mode, caplog, request):
     """A lock on a 2800 Hz mode, true or false, used to end the session: nothing there can name it."""
-    from data2g import codes, modem
-    from data2g.arq.engine import Engine
+    from qrqdelta import codes, modem
+    from qrqdelta.arq.engine import Engine
 
     spec, rng = sc.MODES[mode], np.random.default_rng(0)
     x = modem.modulate([rng.bytes(codes.payload_bytes(spec)) for _ in range(4)], mode) / sc.full_level(spec) / 2

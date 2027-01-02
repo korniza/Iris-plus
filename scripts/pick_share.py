@@ -4,11 +4,11 @@ steps) x bandwidth cap, every burst's submode logged; then per mode its
 share of first-transmission data codewords at each cap that allows it.
 ladder_page.COVERED (greyed) is every mode under RARE at every such cap.
 
-    DATA2G_PEP_REF_DB=5 python tools/with_native.py scripts/pick_share.py --out runs/pick_share.csv
+    QRQDELTA_PEP_REF_DB=5 python tools/with_native.py scripts/pick_share.py --out runs/pick_share.csv
     python scripts/pick_share.py summarize runs/pick_share.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -34,7 +34,7 @@ def job(args):
 def summarize(path):
     import ladder_page as LP
 
-    from data2g.arq.modes import CAP_HZ, MODES
+    from qrqdelta.arq.modes import CAP_HZ, MODES
 
     cell = defaultdict(Counter)  # (cap, channel, snr) -> mode -> data codewords sent
     for r in csv.DictReader(open(path)):

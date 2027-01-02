@@ -10,7 +10,7 @@
 
 #include <string>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 struct RealtimeResult {
     bool ok = false;
@@ -27,4 +27,4 @@ RealtimeResult request_realtime(int priority = 20);
 // through RealtimeKit (MakeThreadHighPriority, capped at its MinNiceLevel).
 RealtimeResult request_high_priority(int nice = -10);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

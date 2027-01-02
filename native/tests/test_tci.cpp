@@ -25,7 +25,7 @@
 #include "app/station.hpp"
 #include "check.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

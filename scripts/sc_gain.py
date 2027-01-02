@@ -2,15 +2,15 @@
 data cells, scattered pilots, the closing whole pilot symbol; flag off (frame
 pilot rows) and on."""
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, constellation, modem  # noqa: E402
-from data2g.config import LEADIN_SAMPLES, SUBMODES  # noqa: E402
-from data2g.waveform import dsp, ofdm  # noqa: E402
+from qrqdelta import codes, constellation, modem  # noqa: E402
+from qrqdelta.config import LEADIN_SAMPLES, SUBMODES  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm  # noqa: E402
 from scripts.sc_diag import cells  # noqa: E402
 
 

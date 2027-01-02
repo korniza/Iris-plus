@@ -9,7 +9,7 @@
 #include "front/front.hpp"
 #include "modem/modem.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 py::dict modem_lock_dict(const modem::Lock& l);
 py::dict modem_received_dict(const modem::Received& r);
@@ -23,4 +23,4 @@ std::optional<modem::Accept> modem_accept_of(const py::object& a);
 // receive()'s "sc" (scattered pilots): modem::ScInfo and back. A dict without it: nullptr.
 std::shared_ptr<const modem::ScInfo> modem_sc_of(const py::dict& r);
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

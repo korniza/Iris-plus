@@ -1,4 +1,4 @@
-"""FM's Hand: channels are time slots (data2g/hand.py, docs/hand-burst.md "FM")."""
+"""FM's Hand: channels are time slots (qrqdelta/hand.py, docs/hand-burst.md "FM")."""
 import os
 import subprocess
 import sys
@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import fmchannel, hand
-from data2g.arq.engine import Engine
-from data2g.config import FS, PROFILE
-from data2g.host import Host
+from qrqdelta import fmchannel, hand
+from qrqdelta.arq.engine import Engine
+from qrqdelta.config import FS, PROFILE
+from qrqdelta.host import Host
 
 sys.path.insert(0, str(Path(__file__).parent))
 from test_hand import hand_round, ref_at  # noqa: E402
@@ -100,14 +100,14 @@ def test_send_waits_for_its_slot_and_holds_the_radio():
 
 
 def _slot_env(ms: str, profile: str = "fm") -> subprocess.CompletedProcess:
-    code = "from data2g import hand; print(hand.SLOT_SAMPLES * 1000 // hand.FS, hand.PTT_MAX_SAMPLES * 1000 // hand.FS)"
-    env = {**os.environ, "DATA2G_PROFILE": profile, "DATA2G_HAND_SLOT_MS": ms}
+    code = "from qrqdelta import hand; print(hand.SLOT_SAMPLES * 1000 // hand.FS, hand.PTT_MAX_SAMPLES * 1000 // hand.FS)"
+    env = {**os.environ, "QRQDELTA_PROFILE": profile, "QRQDELTA_HAND_SLOT_MS": ms}
     return subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
                           cwd=Path(__file__).parent.parent)
 
 
 def test_the_slot_is_set_from_the_environment():
-    """DATA2G_HAND_SLOT_MS: a longer slot for slow radios, all of it the PTT
+    """QRQDELTA_HAND_SLOT_MS: a longer slot for slow radios, all of it the PTT
     delay's allowance. Under 1200 ms there is no room for the Hand and its
     search; HF has no slots and ignores it."""
     assert _slot_env("2500").stdout.split() == ["2500", "1300"]

@@ -3,7 +3,7 @@
 #   docs/protocol-spec/build.sh [out.pdf]
 #
 # If --regenerate is passed (or data/manifest.json is missing), regenerates
-# docs/protocol-spec/data/* and docs/protocol-spec/figures/* from data2g/
+# docs/protocol-spec/data/* and docs/protocol-spec/figures/* from qrqdelta/
 # using .venv/bin/python (or $PYTHON). Compiles main.tex offline via pdflatex.
 set -eu
 
@@ -14,11 +14,11 @@ if [ "${1:-}" = "--regenerate" ]; then
     regen=1
     shift
 fi
-out="$(realpath -m "${1:-$here/data2g-1.1-protocol-spec.pdf}")"
+out="$(realpath -m "${1:-$here/qrq-delta-1.1-protocol-spec.pdf}")"
 
 if [ "$regen" -eq 1 ] || [ ! -f "$here/data/manifest.json" ] || [ ! -f "$here/figures/fig_band_spectrum.pdf" ]; then
     py="${PYTHON:-$root/.venv/bin/python}"
-    MPLCONFIGDIR="${MPLCONFIGDIR:-/tmp/mpl-data2g-spec}" "$py" "$here/export_spec_data.py"
+    MPLCONFIGDIR="${MPLCONFIGDIR:-/tmp/mpl-qrq-delta-spec}" "$py" "$here/export_spec_data.py"
 fi
 
 tmp="$(mktemp -d)"

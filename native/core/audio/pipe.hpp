@@ -1,6 +1,6 @@
 // A sound card made of two files: raw float32 mono at FS, in and out, each
 // moved on its own thread at real time. With two named pipes (mkfifo) two
-// hosts are cross-connected with no sound card (data2g-host --audio-io
+// hosts are cross-connected with no sound card (qrq-delta-hf-host --audio-io
 // pipe:IN,OUT; the end-to-end test does this). Beside the fake device in
 // tests/test_audio.cpp, not in the Qt backend: no Qt, no device.
 //
@@ -23,7 +23,7 @@
 
 #include "audio/fifo.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 class PipeIo {
 public:
@@ -54,4 +54,4 @@ private:
     std::thread reader_, writer_;
 };
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

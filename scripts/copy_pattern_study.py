@@ -17,7 +17,7 @@ codeword). At 0.6: 0 false locks of 60 a cell.
 """
 import sys
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -25,8 +25,8 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, cwid, hfchannel, modem  # noqa: E402
-from data2g.config import BANDS, FS, SUBMODES  # noqa: E402
+from qrqdelta import codes, cpm, cwid, hfchannel, modem  # noqa: E402
+from qrqdelta.config import BANDS, FS, SUBMODES  # noqa: E402
 
 KINDS = ("noise", "tone", "cw", "hand", "cpm", "n10")
 

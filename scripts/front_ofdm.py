@@ -46,7 +46,7 @@ noise-limited, not grid-limited (an R / 128 grid: 90% within 3.0 Hz, against
 3.5), and coherent estimates over the front's known phase fail on mpd (two
 paths). With the preamble kept for fine CFO and timing (pre), n10 and n4 are
 within 0.4 dB of genie and n10 beats today's acquisition by 0.6-1.1 dB on
-mpp and mpd. Fewer preamble repeats (DATA2G_PREAMBLE_REPEATS, both ends; n10
+mpp and mpd. Fewer preamble repeats (QRQDELTA_PREAMBLE_REPEATS, both ends; n10
 fail rates at -9 awgn / -4 mpp / -3 mpd): 8 0.057 / 0.090 / 0.077, 4 0.060 /
 0.103 / 0.107, 2 0.330 / 0.233 / 0.217.
 Rerun with FAMILY's fronts and the fam arm (same seeds; the other arms moved
@@ -57,7 +57,7 @@ arm). Within 0.3 dB of own everywhere: the band's own header now binds n10
 on mpp and mpd (pre, with no header read, -4.0 / -3.2).
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -67,11 +67,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import data2g
-from data2g import codes, cpm, modem, receiver
-from data2g.waveform import dsp, ofdm
-from data2g.waveform import sync as _sync
-from data2g.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
+import qrqdelta
+from qrqdelta import codes, cpm, modem, receiver
+from qrqdelta.waveform import dsp, ofdm
+from qrqdelta.waveform import sync as _sync
+from qrqdelta.config import FS, LEADIN_SAMPLES, NCP, SUBMODES
 from scripts import front_floor as F
 
 MODES = ["ack-1f", "n10-ack-4f", "n4-ack-2f", "qpsk-r1/2", "w48-16qam-r1/2"]
@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--channels", nargs="+", default=CHANNELS)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
     rates = {}
     with Pool(a.jobs) as pool, open(a.out, "w", newline="") as fh:
         w = csv.writer(fh)

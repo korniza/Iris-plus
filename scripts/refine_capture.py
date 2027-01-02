@@ -10,11 +10,11 @@ import sys
 
 import numpy as np
 
-from data2g import equalizer, modem
-from data2g.arq import phy as PHY
-from data2g.arq.burst import Slot, TxBurst, data_mask
-from data2g.arq.modes import MODES
-from data2g import codes
+from qrqdelta import equalizer, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.burst import Slot, TxBurst, data_mask
+from qrqdelta.arq.modes import MODES
+from qrqdelta import codes
 
 import phy_session as PS
 

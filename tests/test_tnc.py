@@ -1,6 +1,6 @@
 """The TNC's links: KISS byte framing and rigctld PTT."""
 
-from data2g import tnc
+from qrqdelta import tnc
 
 
 def test_kiss_roundtrip_with_escapes_across_reads():

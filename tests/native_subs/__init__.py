@@ -1,5 +1,5 @@
-"""The `--native` substitution registry: which data2g functions and classes
-the C++ core (native/bindings, built as data2g_native) stands in for, so the
+"""The `--native` substitution registry: which qrqdelta functions and classes
+the C++ core (native/bindings, built as qrqdelta_native) stands in for, so the
 Python test suite, or a study script, runs on the port.
 
 One module per ported area, each with `substitutions(native) -> {(module,
@@ -7,17 +7,17 @@ attribute): replacement}`. A replacement takes the Python signature and
 falls back to the Python original for anything C++ doesn't have (a spec
 that isn't the frozen one, a patched constant, torch input): see each
 area's docstring. Names are looked up when called, so substituting
-`data2g.codes.encode` reaches every caller that writes `codes.encode`; a
+`qrqdelta.codes.encode` reaches every caller that writes `codes.encode`; a
 module that from-imported a name is listed beside it.
 
 Keys name private functions too (sync._raw_stat, codes._decoder,
-modem._demod_frames, ...). Renaming one in data2g/ means renaming its key
+modem._demod_frames, ...). Renaming one in qrqdelta/ means renaming its key
 here and, usually, its binding; plain `pytest` won't notice, only
 `pytest --native` does.
 
 Public API (tests/conftest.py and tools/with_native.py):
 
-    import_native()       -> (data2g_native, None) or (None, why not)
+    import_native()       -> (qrqdelta_native, None) or (None, why not)
     PROVIDERS             area name -> substitutions, in application order;
                           the names are tools/with_native.py's --skip names
     build(native, skip)   every provider's substitutions but skip's, merged
@@ -32,7 +32,7 @@ originals.
 import sys
 from pathlib import Path
 
-from data2g import config
+from qrqdelta import config
 
 from . import arq, audio, base, codes, cpm, engine, gear, host, modem, neural, phy, receiver, singlecarrier, tnc, waveform
 
@@ -52,14 +52,14 @@ def import_native():
     if str(MODULE_DIR) not in sys.path:
         sys.path.insert(0, str(MODULE_DIR))
     try:
-        import data2g_native
+        import qrqdelta_native
     except ImportError as e:  # not built, or built for another interpreter
         return None, f"{e} (looked in {MODULE_DIR})"
-    if getattr(data2g_native, "__abi__", None) != ABI:
-        return None, f"{data2g_native.__file__} has ABI {getattr(data2g_native, '__abi__', '?')}, want {ABI}"
-    if getattr(data2g_native, "__profile__", "hf") != config.PROFILE:
-        return None, f"{data2g_native.__file__} is the {data2g_native.__profile__} build, want {config.PROFILE}"
-    return data2g_native, None
+    if getattr(qrqdelta_native, "__abi__", None) != ABI:
+        return None, f"{qrqdelta_native.__file__} has ABI {getattr(qrqdelta_native, '__abi__', '?')}, want {ABI}"
+    if getattr(qrqdelta_native, "__profile__", "hf") != config.PROFILE:
+        return None, f"{qrqdelta_native.__file__} is the {qrqdelta_native.__profile__} build, want {config.PROFILE}"
+    return qrqdelta_native, None
 
 
 # modem's scattered-pilot globals (and the constants its estimate reads): native has them as the process started.
@@ -73,7 +73,7 @@ _sc0 = {}
 
 def sc_same() -> bool:
     """Whether modem's scattered-pilot globals are what native has (see SC_NAMES)."""
-    from data2g import modem
+    from qrqdelta import modem
 
     if not _sc0:
         _sc0.update({n: getattr(modem, n) for n in SC_NAMES})

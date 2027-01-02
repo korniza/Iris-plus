@@ -4,12 +4,12 @@ Studies, and the generators behind every committed table and tuned number.
 Each script's docstring says what it measures, how to run it and what it
 found or decided. They run on the Python reference; `tools/with_native.py`
 runs one on the C++ core. Output goes to `runs/` (ignored by git). CI runs
-none of them, so a refactor in `data2g/` can break one silently: run the
+none of them, so a refactor in `qrqdelta/` can break one silently: run the
 ones you touched.
 
 ## Generators of committed data
 
-Rerun to change the file; `data2g/codes_data/README.md` has the readers.
+Rerun to change the file; `qrqdelta/codes_data/README.md` has the readers.
 
 | Script | Writes |
 |---|---|
@@ -20,12 +20,12 @@ Rerun to change the file; `data2g/codes_data/README.md` has the readers.
 | `clip_study.py`, `pick_headroom.py` | each submode's clip headroom |
 | `ace_bb_gain.py` | `config.ACE_BB_GAIN` (baseband ACE's clip gain per pass), measured beside the table |
 | `ace_study.py`, `pick_ace.py` | which submodes use ACE (`pick_ace.py --json` updates the clip constants) |
-| `train_constellation.py`, `retest_constellations.py` | `data2g/constellations/*.npy`, and whether a retrained set is kept |
-| `single_carrier_constellation.py` | `data2g/constellations/c*-sc-*.npy` and `c8-psk.npy`, the single-carrier modes' points and headroom |
+| `train_constellation.py`, `retest_constellations.py` | `qrqdelta/constellations/*.npy`, and whether a retrained set is kept |
+| `single_carrier_constellation.py` | `qrqdelta/constellations/c*-sc-*.npy` and `c8-psk.npy`, the single-carrier modes' points and headroom |
 | `single_carrier_word.py` | their known word (`singlecarrier.WORD_PHASES`) |
 | `single_carrier_air.py` | nothing: a WAV of the single-carrier modes and w48's to transmit, and its decoder |
 | `single_carrier_500.py` | The 500 Hz single-carrier modes' go/no-go: the frozen grid, faults and false locks (`docs/single-carrier-500hz-study.md`) |
-| `build_zdict.py` | `data2g/arq/zdict.bin` (the ARQ's deflate dictionary) |
+| `build_zdict.py` | `qrqdelta/arq/zdict.bin` (the ARQ's deflate dictionary) |
 | `rx_audit.py` | `codes_data/capacity_tables.npz`, and the receiver's measurement errors |
 | `link_abstraction.py` | `codes_data/link_abstraction.json` (for `linksim.py`) |
 | `outcome_data.py`, `session_data.py` | the outcome model's training rows (`docs/outcome-training-data.md`) |
@@ -57,7 +57,7 @@ test_kiss.py).
 
 | Script | What |
 |---|---|
-| `replay.py` | Replay a session recorded at both ends (`data2g-host --record-dir`) with exact knowledge of what was on air. |
+| `replay.py` | Replay a session recorded at both ends (`qrq-delta-hf-host --record-dir`) with exact knowledge of what was on air. |
 | `sounding.py` | Every mode in one WAV to transmit (`make`), and a report on a recording of it (`decode`): decodes, genie channel, waveform checks, thresholds' predictions ([docs/sounding.md](../docs/sounding.md)). |
 | `cpu_profile/` | End-to-end runs of two hosts: `run.sh` (profiling over a PipeWire loopback, Pat or raw transfers), `speedtest.py` and `speedtrials.py` (one-way bulk speed, off the clock; `tests/test_speedtest.py` runs it), the VARA comparison (`vara_ref.sh`, `varatrials.py`, `vara_sweep.sh`), `tnc_proxy.py` (log an app talking to a TNC), and their helpers. Other modems at the speed sweep's points: `ardop_sweep.sh` and `ardoptrials.py` (ARDOP2, real time, private audio servers), `ohf_trials.py` (open-hf-2800, its own simulator, with `ohf_bench.patch`) and `ohf_realtime.py` (its daemon in real time) |
 
@@ -86,7 +86,7 @@ One question each, answered in the docstring. By area:
 - **ARQ and the gear shifter**: `arq_stress.py`, `idle_study.py`,
   `ir_study.py`, `decode_latency.py`, `compress_study.py`,
   `predictor_data.py`, `calibration.py`, `ood_probe.py`.
-- **One-way text** (`data2g-bulk`): `bulk_study.py`.
+- **One-way text** (`qrq-delta-bulk`): `bulk_study.py`.
 
 "Gear-shifter phase A..H" in older docstrings: see the glossary in
 `docs/ARCHITECTURE.md`.

@@ -14,8 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from data2g import codes, constellation, singlecarrier  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import codes, constellation, singlecarrier  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 
 INK, MUTED, GRID, POINT, REF = "#1C2428", "#5D6A70", "#E4E8E7", "#1F5C85", "#B9C2C6"
 

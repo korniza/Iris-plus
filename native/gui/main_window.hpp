@@ -1,5 +1,5 @@
-// data2g-gui's one window: the station's status over a Station runtime
-// (app/station.hpp, the same one data2g-host runs), polled by a QTimer from
+// qrq-delta-hf-gui's one window: the station's status over a Station runtime
+// (app/station.hpp, the same one qrq-delta-hf-host runs), polled by a QTimer from
 // its snapshots and atomics, as SSTVAE's rx_panel polls its decoder. Nothing
 // here waits on the engine.
 //
@@ -42,7 +42,7 @@ class QStackedWidget;
 class QTimer;
 class QTableWidget;
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 class ConstellationPlot;
 class ModeLadderView;
@@ -141,4 +141,4 @@ private:
     QString last_announcement_;
 };
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

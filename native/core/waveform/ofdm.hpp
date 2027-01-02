@@ -1,4 +1,4 @@
-// data2g/waveform/ofdm.py: DFT-matrix OFDM per band.
+// qrqdelta/waveform/ofdm.py: DFT-matrix OFDM per band.
 //
 // Passband modulation generates the real transmit waveform directly.
 // Demodulation works on dsp::to_baseband's complex baseband, where a
@@ -15,7 +15,7 @@
 #include "config/config.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 
 using cdouble = std::complex<double>;
 
@@ -62,4 +62,4 @@ double fold_noise(int fold);
 
 const Band& band(std::string_view name);
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

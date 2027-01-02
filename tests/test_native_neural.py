@@ -1,10 +1,10 @@
-"""native/core/neural against data2g.neural: the estimate, and ModemRx's second try without it."""
+"""native/core/neural against qrqdelta.neural: the estimate, and ModemRx's second try without it."""
 
 import numpy as np
 import pytest
 
-from data2g import modem, neural
-from data2g.arq import phy as PHY
+from qrqdelta import modem, neural
+from qrqdelta.arq import phy as PHY
 from test_neural import KEY, heard, reads
 
 pytestmark = pytest.mark.hf_only("the nets are for HF's scattered pilots")

@@ -13,7 +13,7 @@
 #include <thread>
 #include <vector>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 class TxBuffer {
 public:
@@ -45,4 +45,4 @@ private:
     std::thread th_;
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

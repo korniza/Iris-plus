@@ -7,12 +7,12 @@ gap of noise. Per arm:
   busy    seconds the receiver is busy with nothing on air: per hour
   got     whole bursts received (their header kept to the end and received), of those sent
 
-Arms: off (flag off); mix (DATA2G_PILOTS=mix); mix-pilotclose (mix with the header-copy frame closed by the pilot,
+Arms: off (flag off); mix (QRQDELTA_PILOTS=mix); mix-pilotclose (mix with the header-copy frame closed by the pilot,
 as before copy_close).
 
     python -m scripts.sc_false_lock --minutes 20 --jobs 6
 """
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -21,10 +21,10 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, cwid, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq.engine import receive_accept  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import BANDS, FS, LEADIN_SAMPLES  # noqa: E402
+from qrqdelta import codes, cpm, cwid, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq.engine import receive_accept  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import BANDS, FS, LEADIN_SAMPLES  # noqa: E402
 
 BLK = FS // 50
 CALLS = ["W1AW", "K2XYZ", "VK2ABC/P", "G4ABC", "JA1XYZ", "N0CALL"]

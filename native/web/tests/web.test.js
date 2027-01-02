@@ -1,5 +1,5 @@
-// Browser tests of data2g-web's page (native/web/index.html), in Chromium
-// through Playwright. Each run starts its own data2g-web with a temporary
+// Browser tests of qrq-delta-hf-web's page (native/web/index.html), in Chromium
+// through Playwright. Each run starts its own qrq-delta-hf-web with a temporary
 // config and free ports. Audio comes in on a named pipe that the tests write
 // at real time: silence, or full-scale noise to latch CLIP. README.md says
 // how to run them; they are not in CI yet.
@@ -20,9 +20,9 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "../../..");
-const WEB = process.env.DATA2G_WEB || path.join(ROOT, "native/build/data2g-web");
+const WEB = process.env.QRQDELTA_WEB || path.join(ROOT, "native/build/qrq-delta-hf-web");
 const PASSWORD = "test-password";
-const FS = 8000;  // the modem's sample rate (data2g/config.py FS)
+const FS = 8000;  // the modem's sample rate (qrqdelta/config.py FS)
 const BLOCK = FS / 10;  // what the writer sends every 100 ms
 
 let dir, server, url, commandPort, browser, writer, loud = false;
@@ -47,9 +47,9 @@ function startWriter(fifo) {
 }
 
 before(async () => {
-  assert.ok(fs.existsSync(WEB), `no data2g-web at ${WEB}: build native/ first, or set DATA2G_WEB`);
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "data2g-web-test-"));
-  const config = path.join(dir, "data2g.conf"), fifo = path.join(dir, "in.f32");
+  assert.ok(fs.existsSync(WEB), `no qrq-delta-hf-web at ${WEB}: build native/ first, or set QRQDELTA_WEB`);
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "qrq-delta-hf-web-test-"));
+  const config = path.join(dir, "qrq-delta-hf.conf"), fifo = path.join(dir, "in.f32");
   const set = spawnSync(WEB, ["--config", config, "--set-password"], { input: `${PASSWORD}\n${PASSWORD}\n` });
   assert.equal(set.status, 0, `--set-password failed: ${set.stderr}`);
   execFileSync("mkfifo", [fifo]);
@@ -61,7 +61,7 @@ before(async () => {
                        "--audio-io", `pipe:${fifo},${os.devNull}`], { stdio: ["ignore", "pipe", "pipe"] });
   url = await new Promise((resolve, reject) => {  // the port it picked, from its log
     let log = "";
-    const timer = setTimeout(() => reject(new Error("data2g-web didn't start:\n" + log)), 20000);
+    const timer = setTimeout(() => reject(new Error("qrq-delta-hf-web didn't start:\n" + log)), 20000);
     const read = chunk => {
       log += chunk;
       const m = log.match(/web UI on (http:\/\/[^\s/]+\/)/);
@@ -69,7 +69,7 @@ before(async () => {
     };
     server.stdout.on("data", read);
     server.stderr.on("data", read);
-    server.on("exit", code => reject(new Error(`data2g-web exited ${code}:\n${log}`)));
+    server.on("exit", code => reject(new Error(`qrq-delta-hf-web exited ${code}:\n${log}`)));
   });
   browser = await chromium.launch();
 });
@@ -128,7 +128,7 @@ test("a wrong password is refused, with a message, and so is a retry within a se
     await page.fill("#password", "not it");
     await page.click("button[type=submit]");
     await message("wrong password");
-    await page.fill("#password", PASSWORD);  // the right one, too soon: data2g-web holds logins a second after a miss
+    await page.fill("#password", PASSWORD);  // the right one, too soon: qrq-delta-hf-web holds logins a second after a miss
     await page.click("button[type=submit]");
     await message("wait a second");
     assert.equal(await page.locator("nav").count(), 0);
@@ -240,7 +240,7 @@ test("the Sounding tab says how long, sends and cancels", async () => {
 
 test("the waterfall menu works from the keyboard, and clears CLIP", async () => {
   const page = await open();
-  await page.evaluate(() => localStorage.removeItem("data2g-fps"));
+  await page.evaluate(() => localStorage.removeItem("qrq-delta-fps"));
   await page.focus("#wf-box");
   await page.keyboard.press("Shift+F10");
   assert.equal(await page.isVisible("#fps-menu"), true, "Shift+F10 opens it");
@@ -251,8 +251,8 @@ test("the waterfall menu works from the keyboard, and clears CLIP", async () => 
   await page.keyboard.press("Enter");
   assert.equal(await page.isVisible("#fps-menu"), false);
   assert.equal(await focused(page), "wf-box", "focus back on the waterfall");
-  assert.equal(await page.evaluate(() => localStorage.getItem("data2g-fps")), "1", "1 fps picked");
-  await page.evaluate(() => localStorage.setItem("data2g-fps", "10"));
+  assert.equal(await page.evaluate(() => localStorage.getItem("qrq-delta-fps")), "1", "1 fps picked");
+  await page.evaluate(() => localStorage.setItem("qrq-delta-fps", "10"));
 
   loud = true;  // full scale: CLIP latches, and the description says so
   try {
@@ -295,14 +295,14 @@ test("light or dark: the system's, or this browser's choice", async () => {
   await page.click("#tab-btn-settings");
   await page.selectOption("#appearance", "light");
   assert.equal(await bg(), LIGHT);
-  await page.evaluate(() => localStorage.removeItem("data2g-appearance"));
+  await page.evaluate(() => localStorage.removeItem("qrq-delta-appearance"));
   assert.deepEqual(page.errors, []);
   await page.close();
 });
 
 test("screen readers get names, lamp states and the announcements chosen", async () => {
   const page = await open();
-  await page.evaluate(() => localStorage.removeItem("data2g-announce"));
+  await page.evaluate(() => localStorage.removeItem("qrq-delta-announce"));
   await page.reload();
   await page.waitForSelector("nav");
   assert.equal(await page.getByRole("img", { name: "Waterfall", exact: true }).count(), 1);
@@ -321,14 +321,14 @@ test("screen readers get names, lamp states and the announcements chosen", async
     await page.click("#tab-btn-settings");
     await page.selectOption("#announce", "off");
     await page.click("#tab-btn-monitor");
-    assert.equal(await page.evaluate(() => localStorage.getItem("data2g-announce")), "off", "kept in this browser");
+    assert.equal(await page.evaluate(() => localStorage.getItem("qrq-delta-announce")), "off", "kept in this browser");
     vara.write("LISTEN OFF\r");
     await page.waitForFunction(() => document.getElementById("link").textContent === "Not listening", null, { timeout: 5000 });
     await page.waitForTimeout(300);
     assert.equal(await text(page, "announcer"), "Listening", "Off: nothing new announced");
   } finally {
     vara.destroy();
-    await page.evaluate(() => localStorage.removeItem("data2g-announce"));
+    await page.evaluate(() => localStorage.removeItem("qrq-delta-announce"));
   }
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -374,7 +374,7 @@ test("unsaved settings survive a tab change, and aren't lost without a question"
 
 test("the log files turn off and on again, live", async () => {
   const logs = path.join(dir, "logs"), page = await open();
-  assert.equal(fs.readdirSync(logs).filter(f => /^data2g-\d{8}-\d{3}\.log$/.test(f)).length, 1, "one file since the start");
+  assert.equal(fs.readdirSync(logs).filter(f => /^qrq-delta(-hf)?-\d{8}-\d{3}\.log$/.test(f)).length, 1, "one file since the start");
   await page.click("#tab-btn-settings");
   await page.waitForFunction(() => document.getElementById("mycall").value !== "");
   const save = async () => {

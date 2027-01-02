@@ -1,6 +1,6 @@
-// data2g/arq/predictor.py's live path: the MIESM features (effective MI
+// qrqdelta/arq/predictor.py's live path: the MIESM features (effective MI
 // over the AWGN BICM capacity tables) and the installed outcome model.
-// The study toggles (DATA2G_OUTCOME_MODEL, _OUTCOME_LCB, _LOGIT_OFFSETS)
+// The study toggles (QRQDELTA_OUTCOME_MODEL, _OUTCOME_LCB, _LOGIT_OFFSETS)
 // and the link abstraction are Python only.
 #pragma once
 
@@ -16,7 +16,7 @@
 #include "arq/measured.hpp"
 #include "tables/tables.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 struct Mode;
 
@@ -28,7 +28,7 @@ double capacity(double snr_db, std::string_view constellation);
 double inv_capacity(double mi, std::string_view constellation);
 // 10 log10(occupied bandwidth / SNR_REF_BW_HZ) for an OFDM band.
 double band_bw_db(std::string_view band);
-// Data-aided MER toggle (DATA2G_DATA_MER=0 disables; read once) and FM offset (DATA2G_FM_MER_OFFSET, default 2.0 dB).
+// Data-aided MER toggle (QRQDELTA_DATA_MER=0 disables; read once) and FM offset (QRQDELTA_FM_MER_OFFSET, default 2.0 dB).
 bool data_mer_default();
 double fm_mer_offset_db();
 // Mean capacity at |h|^2 / var over the channel uses (same length).
@@ -106,4 +106,4 @@ std::vector<std::vector<Outcome>> predict_queries_batch(std::span<const Measured
                                                         const Prev* prev, int model,
                                                         std::span<const std::vector<ModeQuery>> qss);
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

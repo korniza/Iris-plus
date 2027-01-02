@@ -1,4 +1,4 @@
-"""Hand call (data2g/handcall.py, issue #504) and HAND CALL over it (docs/arq.md
+"""Hand call (qrqdelta/handcall.py, issue #504) and HAND CALL over it (docs/arq.md
 §9): Ragtime's callsign packing, the payload's limits, every form through the
 streaming receiver (DUP with its first head gone too), a whole round between
 two stations, the hold over a heard call's window, a lost call, the command's
@@ -11,12 +11,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import front, hand, handcall, hfchannel, modem
-from data2g.arq.engine import Engine
-from data2g.config import FS
-from data2g.host import Host
-from data2g.kisslink import KissLink
-from data2g.receiver import Receiver
+from qrqdelta import front, hand, handcall, hfchannel, modem
+from qrqdelta.arq.engine import Engine
+from qrqdelta.config import FS
+from qrqdelta.host import Host
+from qrqdelta.kisslink import KissLink
+from qrqdelta.receiver import Receiver
 
 sys.path.insert(0, str(Path(__file__).parent))
 from test_hand import BLOCK, link  # noqa: E402

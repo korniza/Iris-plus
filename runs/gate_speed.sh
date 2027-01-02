@@ -1,6 +1,6 @@
 #!/bin/bash
 # Speedtrials (20 kB, 5 successes or 10 failures) at BW500 and BW2300, the
-# outcome gate on (the default) and off (DATA2G_OUTCOME_GATE=''), 12 at a time;
+# outcome gate on (the default) and off (QRQDELTA_OUTCOME_GATE=''), 12 at a time;
 # one file per run in runs/gate_speed/, then a table.
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
@@ -8,7 +8,7 @@ mkdir -p runs/gate_speed
 one() {  # bw arm chan snr
   local out=runs/gate_speed/$1_$2_$3_$4.txt
   [ -s "$out" ] && return
-  if [ "$2" = off ]; then export DATA2G_OUTCOME_GATE=""; fi
+  if [ "$2" = off ]; then export QRQDELTA_OUTCOME_GATE=""; fi
   $PY scripts/cpu_profile/speedtrials.py "$3" "$4" --bw "$1" --bytes 20000 2>/dev/null | tail -2 > "$out.tmp" && mv "$out.tmp" "$out"
 }
 export -f one

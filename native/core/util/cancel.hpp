@@ -9,7 +9,7 @@
 
 #include <functional>
 
-namespace data2g::cancel {
+namespace qrqdelta::cancel {
 
 struct Cancelled {};
 
@@ -32,4 +32,4 @@ private:
     const Expired* prev_;
 };
 
-}  // namespace data2g::cancel
+}  // namespace qrqdelta::cancel

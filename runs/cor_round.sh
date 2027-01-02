@@ -11,11 +11,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=/home/andrew/code/Data2G/.venv/bin/python
-# cnpd, installed before this round: git show 12d1235:data2g/codes_data/outcome_predictor.npz > runs/shipped_cnpd.npz
+# cnpd, installed before this round: git show 12d1235:qrqdelta/codes_data/outcome_predictor.npz > runs/shipped_cnpd.npz
 SHIPPED=${SHIPPED:-runs/shipped_cnpd.npz}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-export DATA2G_PEP_REF_DB=5 DATA2G_SPREAD_CARRY=1
-export DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
+export QRQDELTA_PEP_REF_DB=5 QRQDELTA_SPREAD_CARRY=1
+export QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5
 J=12
 phase=${1:-all}
 if [[ $phase == data || $phase == all ]]; then
@@ -29,7 +29,7 @@ if [[ $phase == data || $phase == all ]]; then
       --floor) n=1500 f=13500000 s=_floor ;;
     esac
     grep -q "^done" runs/session_data_cor$s.log 2>/dev/null && continue
-    DATA2G_OUTCOME_MODEL=$SHIPPED $PY tools/with_native.py scripts/session_data.py $arm --sessions $n --first $f \
+    QRQDELTA_OUTCOME_MODEL=$SHIPPED $PY tools/with_native.py scripts/session_data.py $arm --sessions $n --first $f \
       --jobs $J --out runs/session_data_cor$s.csv > runs/session_data_cor$s.log 2>&1
     echo done >> runs/session_data_cor$s.log
     date
@@ -52,9 +52,9 @@ if [[ $phase == train || $phase == all ]]; then
     M=$M${M:+,}runs/corl$k.npz
   done
   [ -s runs/corle8.npz ] || $PY -m scripts.train_outcome x --ensemble $M --out runs/corle8.npz
-  [ -s runs/cord.npz ] || DATA2G_OUTCOME_LCB=0.5 OMP_NUM_THREADS=4 $PY -m scripts.cnp_outcome "$D" --teacher $SHIPPED \
+  [ -s runs/cord.npz ] || QRQDELTA_OUTCOME_LCB=0.5 OMP_NUM_THREADS=4 $PY -m scripts.cnp_outcome "$D" --teacher $SHIPPED \
     --teacher-cpm runs/corle8.npz --init $SHIPPED --lr 2e-4 --epochs 20 --out runs/cord.npz > runs/cord.log 2>&1
-  [ -s runs/cordf.npz ] || DATA2G_OUTCOME_LCB=0.5 OMP_NUM_THREADS=4 $PY -m scripts.cnp_outcome "$D" --teacher $SHIPPED \
+  [ -s runs/cordf.npz ] || QRQDELTA_OUTCOME_LCB=0.5 OMP_NUM_THREADS=4 $PY -m scripts.cnp_outcome "$D" --teacher $SHIPPED \
     --teacher-cpm runs/corle8.npz --cpm-below -4 --init $SHIPPED --lr 2e-4 --epochs 20 --out runs/cordf.npz > runs/cordf.log 2>&1
   date
 fi

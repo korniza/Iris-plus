@@ -79,7 +79,7 @@ layout holds:
 The pictures show two stations, W1AW and K2XYZ, joined by a simulated
 channel with noise and fading, mid-file-transfer (section 7 says so; keep
 it true). `scripts/guide_scene.py` sets it up: named pipes, the channel
-(`scripts/channel_relay.py`), K2XYZ as a `data2g-host`, and W1AW as the
+(`scripts/channel_relay.py`), K2XYZ as a `qrq-delta-hf-host`, and W1AW as the
 front end you name, with K2XYZ sending the guide itself over and over.
 Its docstring has the command. Give W1AW a throwaway `--config`, never
 your own settings file. For the GUI, run it on a spare X display

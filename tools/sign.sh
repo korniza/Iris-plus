@@ -6,7 +6,7 @@
 #   tools/sign.sh installer  <installer-file>
 #
 # Lifted from SSTVAE's tools/sign.sh, where it is proven on CI; renamed
-# for Data2G and otherwise unchanged. Inert until the user adds the
+# for QRQ-Delta and otherwise unchanged. Inert until the user adds the
 # signing secrets (see .github/workflows/native-build.yml).
 #
 # Step 4 of the packaging work, and the reason it is two modes of one
@@ -39,7 +39,7 @@
 # having -- it is what the whole of steps 1-3 produced. But a signing
 # step that quietly does nothing is a hazard: the strongest thing in the pipeline is also
 # the one with an external prerequisite, which is exactly the combination
-# that rots into a green tick over nothing. So **DATA2G_REQUIRE_SIGNING=1
+# that rots into a green tick over nothing. So **QRQDELTA_REQUIRE_SIGNING=1
 # turns the skip into a failure**, and CI sets it on pushes to this
 # repository, where the secrets are known to be present.
 
@@ -47,7 +47,7 @@ set -euo pipefail
 
 MODE="${1:-}"
 TARGET="${2:-}"
-DEPS_DIR="${DATA2G_DEPS_DIR:-native/.deps}"
+DEPS_DIR="${QRQDELTA_DEPS_DIR:-native/.deps}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 case "$MODE" in
@@ -63,8 +63,8 @@ fi
 # credential that was missing -- "no signing credentials" sends the
 # reader to look at all six.
 skip() {
-    if [ "${DATA2G_REQUIRE_SIGNING:-}" = "1" ]; then
-        echo "sign: $1, and DATA2G_REQUIRE_SIGNING=1" >&2
+    if [ "${QRQDELTA_REQUIRE_SIGNING:-}" = "1" ]; then
+        echo "sign: $1, and QRQDELTA_REQUIRE_SIGNING=1" >&2
         exit 1
     fi
     echo "sign: $1 -- leaving $TARGET unsigned" >&2
@@ -94,7 +94,7 @@ require_env BUILD_CERTIFICATE_BASE64 P12_PASSWORD KEYCHAIN_PASSWORD
 # key anywhere that outlives the job. Created once and reused by the
 # second invocation: the path is derived, not passed, so the two modes
 # cannot disagree about which keychain holds the identity.
-KEYCHAIN="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/data2g-signing.keychain-db"
+KEYCHAIN="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/qrq-delta-signing.keychain-db"
 
 if [ ! -f "$KEYCHAIN" ]; then
     echo "sign: creating $KEYCHAIN"
@@ -195,7 +195,7 @@ TEAM_ID="$(printf '%s' "$IDENTITY" | sed -n 's/.*(\([A-Z0-9]*\))$/\1/p')"
 [ -n "$TEAM_ID" ] || { echo "sign: no team ID in identity '$IDENTITY'" >&2; exit 1; }
 echo "sign: identity '$IDENTITY', team $TEAM_ID"
 
-ENTITLEMENTS="$ROOT/native/packaging/data2g.entitlements"
+ENTITLEMENTS="$ROOT/native/packaging/qrq-delta.entitlements"
 
 # --timestamp because a signature without one dies when the certificate
 # expires, rather than remaining valid for what it signed at the time --
@@ -209,7 +209,7 @@ codesign_it() {  # $1 = path, rest = extra flags
 }
 
 if [ "$MODE" = app ]; then
-    # Either one bundle or the staging directory holding them (Data2G.app, and
+    # Either one bundle or the staging directory holding them (QRQ-Delta-HF.app, and
     # QRQ-Delta.app with the FM profile). Tested for by *name*, not by `[ -d ]`:
     # a staging directory is a directory too, so the obvious "is it already the
     # bundle?" check accepts `dist` itself and then signs a folder with no
@@ -256,11 +256,11 @@ sign_bundle() {  # $1 = the bundle
     done
 
     # 3. The helper executables beside the main one. They get the
-    #    entitlements too: data2g-audio-check opens a capture stream, and
+    #    entitlements too: qrq-delta-audio-check opens a capture stream, and
     #    without audio-input it would run, report a working device and
     #    measure silence -- which is the exact failure it exists to
     #    diagnose.
-    # The main one is data2g-gui, or data2g-host in a build without the GUI.
+    # The main one is qrq-delta-hf-gui, or qrq-delta-hf-host in a build without the GUI.
     main="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
     for helper in "$app"/Contents/MacOS/*; do
         [ -f "$helper" ] || continue
@@ -360,7 +360,7 @@ require_env AZURE_ENDPOINT AZURE_CODE_SIGNING_NAME AZURE_CERT_PROFILE_NAME \
 # with Azure's DefaultAzureCredential, which reads AZURE_TENANT_ID,
 # AZURE_CLIENT_ID and AZURE_CLIENT_SECRET from the environment -- which
 # is why those three secrets have no corresponding flag below.
-SIGN_VERSION="${DATA2G_SIGN_CLI_VERSION:-0.9.1-beta.25278.1}"
+SIGN_VERSION="${QRQDELTA_SIGN_CLI_VERSION:-0.9.1-beta.25278.1}"
 SIGN_DIR="$DEPS_DIR/sign-$SIGN_VERSION"
 if [ ! -x "$SIGN_DIR/sign.exe" ]; then
     echo "sign: installing the sign CLI $SIGN_VERSION"
@@ -391,15 +391,15 @@ sign_files() {  # $@ = Windows-relative paths under $dir, dir in $1
         --trusted-signing-endpoint "$AZURE_ENDPOINT" \
         --trusted-signing-account "$AZURE_CODE_SIGNING_NAME" \
         --trusted-signing-certificate-profile "$AZURE_CERT_PROFILE_NAME" \
-        --description "Data2G" \
-        --description-url "https://github.com/arodland/Data2G" \
+        --description "QRQ-Delta" \
+        --description-url "https://github.com/korniza/Iris-plus" \
         --base-directory "$(cygpath -w "$dir")" \
         --verbosity Information \
         "$@"
 }
 
 if [ "$MODE" = app ]; then
-    dir="$TARGET/data2g"
+    dir="$TARGET/qrq-delta-hf"
     [ -d "$dir" ] || { echo "sign: no staged tree at $dir" >&2; exit 1; }
     dir="$(cd "$dir" && pwd)"
 
@@ -411,7 +411,7 @@ if [ "$MODE" = app ]; then
     # would look inside, and SmartScreen's reputation attaches to the
     # executable the user launches -- which is this list.
     found=""
-    for exe in data2g-host.exe data2g-gui.exe data2g-web.exe data2g-monitor.exe data2g-audio-check.exe \
+    for exe in qrq-delta-hf-host.exe qrq-delta-hf-gui.exe qrq-delta-hf-web.exe qrq-delta-monitor.exe qrq-delta-audio-check.exe \
                qrq-delta-host.exe qrq-delta.exe qrq-delta-web.exe; do
         [ -f "$dir/$exe" ] && found="$found $exe"
     done

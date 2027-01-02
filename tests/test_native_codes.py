@@ -1,5 +1,5 @@
 """native codes' codec (encode, spread, combine, decode) against
-data2g/codes.py, on every submode, CPM mode and CPM control codeword.
+qrqdelta/codes.py, on every submode, CPM mode and CPM control codeword.
 
 Integer work (encode, interleave, CRCs, scrambling) is bitwise, and so is
 combine (float64 adds in np.add.at's order). Decodes go through each side's
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from data2g import codes, config, cpm
+from qrqdelta import codes, config, cpm
 
 SPECS = [*config.SUBMODES.values(), *cpm.SPECS.values(), *cpm.CTL.values()]
 IDS = [s.name for s in SPECS]
@@ -28,7 +28,7 @@ CODEC = ("crc_bits", "payload_bytes", "rv_cycle", "buffer_len", "rv_positions", 
 
 @pytest.fixture
 def py(monkeypatch, reference):
-    """data2g.codes with its own codec functions, even under --native."""
+    """qrqdelta.codes with its own codec functions, even under --native."""
     for attr in CODEC:
         monkeypatch.setattr(codes, attr, reference(codes, attr))
     return codes

@@ -13,7 +13,7 @@
 #include "dsp/dsp.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
 
@@ -644,4 +644,4 @@ std::string GearPolicy::peer_connect_mode(int cap) {
     return std::string(arq::connect_mode(cap, 0, false, shifter.peer_const_env));
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

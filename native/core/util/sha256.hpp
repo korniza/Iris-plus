@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace data2g {
+namespace qrqdelta {
 
 inline std::array<std::uint32_t, 8> sha256(std::string_view s) {
     static constexpr std::array<std::uint32_t, 64> K = {
@@ -45,4 +45,4 @@ inline std::array<std::uint32_t, 8> sha256(std::string_view s) {
     return h;
 }
 
-}  // namespace data2g
+}  // namespace qrqdelta

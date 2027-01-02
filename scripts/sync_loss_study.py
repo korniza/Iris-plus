@@ -9,7 +9,7 @@ get no genie.
     uv run --no-sync python scripts/sync_loss_study.py --out runs/sync_loss.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -24,12 +24,12 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from data2g import modem
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES, is_cpm
-from data2g.config import FS, LEADIN_SAMPLES
-from data2g.receiver import receive_any
-from data2g.waveform.dsp import freq_correct, to_baseband
+from qrqdelta import modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES, is_cpm
+from qrqdelta.config import FS, LEADIN_SAMPLES
+from qrqdelta.receiver import receive_any
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402

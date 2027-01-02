@@ -66,7 +66,7 @@ today's airtime (1.6 s of sync and header against 1.36-1.84) and floor
 dup.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -76,9 +76,9 @@ from multiprocessing import Pool
 
 import numpy as np
 
-import data2g
-from data2g import codes, cpm, receiver
-from data2g.config import FS
+import qrqdelta
+from qrqdelta import codes, cpm, receiver
+from qrqdelta.config import FS
 from scripts import front_floor as F
 
 GRIDS = ["c16r25", "c8w50", "c8r50"]
@@ -106,8 +106,8 @@ DUP = False  # --dup: the control twice (RV 0 and 1, ARQ_DUP), decoded as a pair
 
 
 def rep_trial(args):
-    from data2g.arq import phy as PHY
-    from data2g.arq.link import ctl_mask
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.link import ctl_mask
 
     grid, chan, snr, seed = args
     g = cpm.GRIDS[grid]
@@ -281,7 +281,7 @@ def main():
     ap.add_argument("--dup", action="store_true", help="with --rep: duplicated controls")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
     global DUP
     DUP = a.dup
     arms, fn = (REP_ARMS, rep_trial) if a.rep else (ARMS, trial)

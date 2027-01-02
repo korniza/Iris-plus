@@ -21,7 +21,7 @@
 #pragma STDC FP_CONTRACT OFF
 #endif
 
-namespace data2g::ldpc {
+namespace qrqdelta::ldpc {
 
 int kb_of(int bg) {
     if (bg != 1 && bg != 2) throw std::invalid_argument("base graph must be 1 or 2");
@@ -238,7 +238,7 @@ constexpr double SHIFTER = 0x1.8p52;  // adding it rounds to an integer, held in
 // v[0..n), branch-free and written into the loop so it vectorizes at -O2.
 // Most of a decode: the AVX-512 clone is 1.5x the AVX2 one on the whole
 // decode, bit for bit (checked over every float32).
-DATA2G_SIMD_CLONES void phi_all(float* __restrict v, std::size_t n) {
+QRQDELTA_SIMD_CLONES void phi_all(float* __restrict v, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i) {
         // np.clip(x, 1e-7, 30), NaN passing through. Selects are bitwise
         // throughout: GCC turns ?: into branches here and stops vectorizing.
@@ -278,7 +278,7 @@ DATA2G_SIMD_CLONES void phi_all(float* __restrict v, std::size_t n) {
 // same frame error rate (1.6M codewords, 6 modes, AWGN/MPP/MPD waterfalls and floors: 11 vs 13 codewords
 // lost by one side only, out of 61.5k errors). The decoder is receiver-only, so this changes nothing on
 // the wire; it does give up phi_all's bit-for-bit match with the Python reference.
-DATA2G_SIMD_CLONES void phi_all_fast(float* __restrict v, std::size_t n) {
+QRQDELTA_SIMD_CLONES void phi_all_fast(float* __restrict v, std::size_t n) {
     constexpr float LOG2E = 1.442695041f, LN2_HI_F = 0.693145752f, LN2_LO_F = 1.42860677e-6f, SHIFT_F = 12582912.0f;
     constexpr float LN2_F = 0.693147182f;
     for (std::size_t i = 0; i < n; ++i) {
@@ -307,10 +307,10 @@ DATA2G_SIMD_CLONES void phi_all_fast(float* __restrict v, std::size_t n) {
     }
 }
 
-std::atomic<bool> exact_phi{std::getenv("DATA2G_EXACT_PHI") != nullptr};
+std::atomic<bool> exact_phi{std::getenv("QRQDELTA_EXACT_PHI") != nullptr};
 
 // Variable-to-check messages: m = tot[var[e]] - c2v[e], as sign and size.
-DATA2G_SIMD_CLONES void v2c(const float* __restrict t, const float* __restrict c, const int* __restrict var,
+QRQDELTA_SIMD_CLONES void v2c(const float* __restrict t, const float* __restrict c, const int* __restrict var,
                            std::size_t n, std::uint8_t* __restrict neg, float* __restrict mag) {
     for (std::size_t e = 0; e < n; ++e) {
         const float m = t[var[e]] - c[e];
@@ -602,4 +602,4 @@ Decoded Decoder::decode(const Mat<float>& llr, int iters, std::span<const float>
     return out;
 }
 
-}  // namespace data2g::ldpc
+}  // namespace qrqdelta::ldpc

@@ -12,7 +12,7 @@
 #include <cmath>
 #include <utility>
 
-namespace data2g::gui {
+namespace qrqdelta::gui {
 
 ConstellationPlot::ConstellationPlot(QWidget* parent) : QWidget(parent) {
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
@@ -103,4 +103,4 @@ void ConstellationPlot::paintEvent(QPaintEvent*) {
     p.drawText(square.adjusted(10, 7, -4, -2), Qt::AlignTop | Qt::AlignLeft, QString::fromStdString(c_.mode) + (c_.live ? tr(" (live)") : c_.lost ? tr(" (lost)") : c_.n_failed ? tr(" (%1/%2 decoded)").arg(c_.n_cw - c_.n_failed).arg(c_.n_cw) : QString()));
 }
 
-}  // namespace data2g::gui
+}  // namespace qrqdelta::gui

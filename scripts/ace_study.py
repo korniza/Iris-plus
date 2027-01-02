@@ -14,7 +14,7 @@ column "<name>" or "<name>+ace<closing>" for scripts/pick_headroom.py.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from clip_constants import measure  # noqa: E402
 from thresholds import Sim, threshold  # noqa: E402
 
-from data2g.config import CLIP_OVERSHOOT, SUBMODES  # noqa: E402
+from qrqdelta.config import CLIP_OVERSHOOT, SUBMODES  # noqa: E402
 
 NAMES = ("w48-16qam-r1/3", "w48-16qam-r1/2", "w48-16qam-r2/3", "w48-16qam-r3/4", "w48-16qam-r5/6",
          "w48-64l-r1/2", "w48-64l-r7/12", "w48-64l-r2/3", "w48-64l-r3/4", "w48-256l-r5/8",

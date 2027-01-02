@@ -5,7 +5,7 @@ each band (as scripts/fm_band_offsets.py); for each pair source -> target the
 error of each prediction against the target's own snr_est, per radio and
 condition, synced bursts below the bands' SNR ceiling.
 
-    DATA2G_PROFILE=fm python scripts/fm_band_predict.py [--workers 4]
+    QRQDELTA_PROFILE=fm python scripts/fm_band_predict.py [--workers 4]
 
 Result (2026-11-17, runs/fm_band/predict.txt, 6 seeds x 6 CNRs): the constant
 is unbiased from f55 to f108 on flat (static median +0.03 dB, rms 0.79;
@@ -43,7 +43,7 @@ def band_snr(est, band: str, snr_est: float) -> dict:
     the other band's carriers: snr_est times the ratio of mean signal to mean
     noise (at one station level the carrier counts cancel). Not used: see
     the result above. {} for a band under an octave wide (n10)."""
-    from data2g.waveform import ofdm
+    from qrqdelta.waveform import ofdm
 
     f = np.log2(ofdm.band(band).freqs.astype(float))
     if f[-1] - f[0] < 1.0 or np.ndim(est.get("n0_k")) != 3:
@@ -60,10 +60,10 @@ def band_snr(est, band: str, snr_est: float) -> dict:
 
 def job(args):
     radio, cond, band = args
-    from data2g import audio, modem
-    from data2g import fmchannel as F
-    from data2g.arq import phy as PHY
-    from data2g.config import FS
+    from qrqdelta import audio, modem
+    from qrqdelta import fmchannel as F
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.config import FS
 
     spec = L.spec_of(MODES[band])
     mhz = 440.0 if cond == "flutter" else 146.0
@@ -86,7 +86,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    from data2g.arq import predictor as P
+    from qrqdelta.arq import predictor as P
 
     jobs = [(r, c, b) for r in ("mic", "flat") for c in CONDS for b in MODES if not (r == "mic" and b == "f108")]
     got = {}

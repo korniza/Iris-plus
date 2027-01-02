@@ -11,12 +11,12 @@ submode's ladder thresholds.
 
     PYTHONPATH=scripts uv run python scripts/link_abstraction.py --out runs/link_abstraction.csv
     PYTHONPATH=scripts uv run python scripts/link_abstraction.py --fit runs/link_abstraction.csv \\
-        --write data2g/codes_data/link_abstraction.json
+        --write qrqdelta/codes_data/link_abstraction.json
 """
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -30,9 +30,9 @@ import torch
 
 torch.set_num_threads(4)
 
-from data2g import codes, constellation  # noqa: E402
-from data2g.channel_torch import CHANNELS, llr  # noqa: E402
-from data2g.config import DATA_SYMS_PER_FRAME, SUBMODES  # noqa: E402
+from qrqdelta import codes, constellation  # noqa: E402
+from qrqdelta.channel_torch import CHANNELS, llr  # noqa: E402
+from qrqdelta.config import DATA_SYMS_PER_FRAME, SUBMODES  # noqa: E402
 from rx_audit import GRID, capacity_table  # noqa: E402
 from thresholds import Sim, _payloads  # noqa: E402
 

@@ -5,17 +5,17 @@ makes (scripts/phy_session.py's real modem, linksim's stations), by
 - true mask (the one the slot was sent with) or wrong mask (a probe: a
   seq mapped to the wrong slot, another key);
 - whether it returned a payload, and whether that payload was right.
-Per hour of session, PEP-referenced (DATA2G_PEP_REF_DB, default 5 here).
+Per hour of session, PEP-referenced (QRQDELTA_PEP_REF_DB, default 5 here).
 
     uv run --no-sync python scripts/crc_exposure.py
 """
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
-os.environ.setdefault("DATA2G_PEP_REF_DB", "5")
+os.environ.setdefault("QRQDELTA_PEP_REF_DB", "5")
 
 import argparse
 import random
@@ -28,8 +28,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402
 import phy_session as PS  # noqa: E402
 
-from data2g import codes  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
+from qrqdelta import codes  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
 
 CELLS = (("mpg", -4.0), ("mpp", -4.0), ("mpg", 0.0), ("mpp", 0.0), ("mpg", 8.0))
 last = [None]

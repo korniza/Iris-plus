@@ -10,8 +10,8 @@ import sys
 
 import numpy as np
 
-from data2g.arq import predictor as P
-from data2g.arq.modes import MODES
+from qrqdelta.arq import predictor as P
+from qrqdelta.arq.modes import MODES
 
 
 def meas(snr, spread=0.3, delay=1.0, mi_shift=0.0, frames=16):

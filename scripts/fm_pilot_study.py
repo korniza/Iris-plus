@@ -1,5 +1,5 @@
 """FM plan M4/Q8: pilot thinning. Today one symbol in six is a pilot
-(DATA2G_SYMS_PER_FRAME 6: 16.7%, a pilot every 132 ms), sized for HF's
+(QRQDELTA_SYMS_PER_FRAME 6: 16.7%, a pilot every 132 ms), sized for HF's
 2 Hz Doppler. One in eleven (9.1%, every 242 ms) keeps every test mode's
 codeword in whole frames (half the frames per codeword) and buys 9.1% rate.
 
@@ -10,7 +10,7 @@ prior for bursts too short to measure a spread (equalizer.DEFAULT_SPREAD_HZ,
 64-point bursts of 2-5 frames failed). So the prior is an arm of its own:
 
     spf6     today: one in six, prior 2 Hz, 8-frame windows
-    spf6p    one in six, prior 0.2 Hz (DATA2G_DEFAULT_SPREAD_HZ)
+    spf6p    one in six, prior 0.2 Hz (QRQDELTA_DEFAULT_SPREAD_HZ)
     spf11    one in eleven, prior 2 Hz, 4-frame windows (about the same 1 s)
     spf11p   one in eleven, prior 0.2 Hz, 4-frame windows
 
@@ -34,8 +34,8 @@ import fm_spacing_study as S  # noqa: E402
 
 OUT = S.ROOT / "runs" / "fm_pilot"
 _BASE = {"FM_RX_STREAM": "1"}
-_P = {"DATA2G_DEFAULT_SPREAD_HZ": "0.2"}
-_11 = {"DATA2G_SYMS_PER_FRAME": "11", "DATA2G_SPREAD_WINDOW": "4", "DATA2G_EST_WINDOW": "4"}
+_P = {"QRQDELTA_DEFAULT_SPREAD_HZ": "0.2"}
+_11 = {"QRQDELTA_SYMS_PER_FRAME": "11", "QRQDELTA_SPREAD_WINDOW": "4", "QRQDELTA_EST_WINDOW": "4"}
 VARIANTS = {"spf6": {**_BASE}, "spf6p": {**_BASE, **_P}, "spf11": {**_BASE, **_11}, "spf11p": {**_BASE, **_11, **_P}}
 
 
@@ -53,7 +53,7 @@ def main():
     if a.what == "run":
         for v in VARIANTS:  # one process each: the harness reads its switches at import
             subprocess.run([sys.executable, __file__, "variant", "--variant", v, "--trials", str(a.trials),
-                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "DATA2G_PROFILE": "fm"},
+                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "QRQDELTA_PROFILE": "fm"},
                            check=True)
     S.report_db(OUT, list(VARIANTS))
 

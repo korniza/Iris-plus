@@ -1,4 +1,4 @@
-// data2g/handcall.py: the Hand call, the burst that opens a show of hands (#504, docs/arq.md §9). A floor head
+// qrqdelta/handcall.py: the Hand call, the burst that opens a show of hands (#504, docs/arq.md §9). A floor head
 // naming front::MODE_CALL, then 63 payload bits + CRC-16 (polar K = 79) on c16r25's tones; front::floor_lock finds
 // it. The payload's layout, the forms and their reach: handcall.py. Python is normative; tests/test_handcall.py
 // checks parity.
@@ -13,7 +13,7 @@
 
 #include "cpm/cpm.hpp"
 
-namespace data2g::handcall {
+namespace qrqdelta::handcall {
 
 inline constexpr std::string_view NAME = "hand-call";  // its lock's spec, its burst's submode
 inline constexpr double DELAY_STEP_S = 0.5, DELAY_MIN_S = 1.0, DELAY_MAX_S = 15.5;
@@ -51,4 +51,4 @@ struct Received {
 // front::floor_lock's lock on a call, the burst whole in x; nullopt: no list path passes the CRC.
 std::optional<Received> receive(std::span<const double> x, const cpm::Lock& lock);
 
-}  // namespace data2g::handcall
+}  // namespace qrqdelta::handcall

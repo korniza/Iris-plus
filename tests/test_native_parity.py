@@ -6,7 +6,7 @@ import binascii
 import numpy as np
 import pytest
 
-from data2g import codes, config
+from qrqdelta import codes, config
 
 SPECS = list(config.SUBMODES.values())
 

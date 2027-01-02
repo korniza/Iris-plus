@@ -1,4 +1,4 @@
-"""data2g.host.Host: the C++ Host (native/core/host) against the Python one,
+"""qrqdelta.host.Host: the C++ Host (native/core/host) against the Python one,
 both over the C++ engine in its Python-compatible sync mode, so the same
 seeds give the same session. Every command reply, notification and data
 byte, step by step, must be identical. Skips if the module isn't built;
@@ -8,10 +8,10 @@ import native_subs
 import numpy as np
 import pytest
 
-from data2g import host
-from data2g.arq import engine as E
-from data2g.arq import session as S
-from data2g.config import FS
+from qrqdelta import host
+from qrqdelta.arq import engine as E
+from qrqdelta.arq import session as S
+from qrqdelta.config import FS
 from test_engine import BLOCK, link, peer_disc_transcript
 
 
@@ -105,7 +105,7 @@ def test_cpp_host_matches_python(classes, credit):
     assert len(py) == len(cpp)
 
 
-def clean_transcript(Engine, Host, data2g, snr):
+def clean_transcript(Engine, Host, qrqdelta, snr):
     """CLEANTXBUFFER mid-burst (test_engine's scenario); everything a gave back, per step."""
     a, b = Host(Engine("NOCALL", seed=4)), Host(Engine("NOCALL", seed=5))
     out = []
@@ -125,14 +125,14 @@ def clean_transcript(Engine, Host, data2g, snr):
     for line in ("MYCALL K2XYZ", "LISTEN ON"):
         b.command(line)
     a.command("CLEANTXBUFFER")
-    a.command("DATA2G " + ("ON" if data2g else "OFF"))
+    a.command("DATA2G " + ("ON" if qrqdelta else "OFF"))
     a.command("CONNECT W1AW K2XYZ")
     assert link(a.engine, b.engine, 12, 60, pump(lambda: a.engine.session.state == S.CONNECTED), seed=1)
     a.data_in(np.random.default_rng(2).bytes(20000))
     st = a.engine.session.station
     assert link(a.engine, b.engine, 12, 60, pump(lambda: bool(a.engine.tx) and st.tx.next > 0), seed=2)
     a.command("CLEANTXBUFFER 0")  # DATA2G: LATE; VARA: WRONG
-    a.command("CLEANTXBUFFER 19000" if data2g else "CLEANTXBUFFER")
+    a.command("CLEANTXBUFFER 19000" if qrqdelta else "CLEANTXBUFFER")
     a.command("CLEANTXBUFFER")  # again: the rest
     take()
     assert link(a.engine, b.engine, snr, 120, pump(lambda: not st.tx.pending() and not a.engine.tx), seed=3)
@@ -142,24 +142,24 @@ def clean_transcript(Engine, Host, data2g, snr):
     return out
 
 
-@pytest.mark.parametrize("data2g", [False, True])
+@pytest.mark.parametrize("qrqdelta", [False, True])
 @pytest.mark.parametrize("snr", [12, 6])
-def test_cpp_cleantxbuffer_matches_python(classes, data2g, snr):
+def test_cpp_cleantxbuffer_matches_python(classes, qrqdelta, snr):
     Engine, hosts = classes
-    py, cpp = (clean_transcript(Engine, hosts[k], data2g, snr) for k in ("python", "cpp"))
+    py, cpp = (clean_transcript(Engine, hosts[k], qrqdelta, snr) for k in ("python", "cpp"))
     flat = [line for cmd, _ in py for line in cmd]
-    assert "CLEANTXBUFFER BUFFEREMPTY" in flat and any(x.startswith("CLEANTXBUFFER SETTLED") for x in flat) == data2g
-    assert ("DISCONNECTED CLIENT" if data2g else "DISCONNECTED") in flat
+    assert "CLEANTXBUFFER BUFFEREMPTY" in flat and any(x.startswith("CLEANTXBUFFER SETTLED") for x in flat) == qrqdelta
+    assert ("DISCONNECTED CLIENT" if qrqdelta else "DISCONNECTED") in flat
     for i, (x, y) in enumerate(zip(py, cpp)):
         assert x == y, (i, x, y)
     assert len(py) == len(cpp)
 
 
-@pytest.mark.parametrize("data2g", [False, True])
-def test_cpp_unacked_bytes_at_close_match_python(classes, data2g):
+@pytest.mark.parametrize("qrqdelta", [False, True])
+def test_cpp_unacked_bytes_at_close_match_python(classes, qrqdelta):
     """#492: the held BUFFER after the peer's DISC, line for line."""
     Engine, hosts = classes
-    assert peer_disc_transcript(Engine, hosts["python"], data2g) == peer_disc_transcript(Engine, hosts["cpp"], data2g)
+    assert peer_disc_transcript(Engine, hosts["python"], qrqdelta) == peer_disc_transcript(Engine, hosts["cpp"], qrqdelta)
 
 
 def test_constants(native):
@@ -167,6 +167,6 @@ def test_constants(native):
     assert N.VERSION == host.VERSION and N.ALIVE_S == host.ALIVE_S and N.BUFFER_REPEAT_S == host.BUFFER_REPEAT_S
     assert all(N.ignored(c) for c in host.IGNORED) and not N.ignored("VERSION")
     assert {c: N.bw_cap(c) for c in host.BW} == host.BW and N.bw_cap("BW9") is None
-    from data2g.config import SUBMODES
+    from qrqdelta.config import SUBMODES
     assert {m: N.bitrate(m) for m in host.bitrates()} == host.bitrates()
     assert all(N.bitrate(m) is None for m in [*SUBMODES, "no-such-mode"] if m not in host.bitrates())

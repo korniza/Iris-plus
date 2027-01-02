@@ -1,4 +1,4 @@
-"""Single-carrier modes (data2g.singlecarrier) against the OFDM and FSK modes, PEP-fair and end to end (issue #555; results:
+"""Single-carrier modes (qrqdelta.singlecarrier) against the OFDM and FSK modes, PEP-fair and end to end (issue #555; results:
 docs/single-carrier-study.md).
 
 Every arm sends bursts as long as fit in SECONDS (FSK_SECONDS for FSK), scaled for the sound card as a station would (arq.phy.full_scale:
@@ -7,18 +7,18 @@ against full scale. So "SNR" is PEP over the noise in 2500 Hz, the displayed sca
 receiver.receive_any finds the front, reads the header, and the burst decodes. Net rate counts every byte in a
 codeword that decoded over the burst's air, front to lead-out.
 
-    DATA2G_SINGLE_CARRIER=1 tools/with_native.py --dd-budget inf scripts/single_carrier_study.py sweep OUT.json \
+    QRQDELTA_SINGLE_CARRIER=1 tools/with_native.py --dd-budget inf scripts/single_carrier_study.py sweep OUT.json \
         --modes sc24-64-r5/6,w48-64l-r3/4 --channels mpp,mpd --snr 32,30,28 --seeds 700022:40 --jobs 12
     python scripts/single_carrier_study.py table SC.json OFDM.json     # best net rate per SNR; PEP dB at 10% and 1% loss
 
---estimator needs a checkout with the neural channel estimator (data2g.neural); the script runs there too, w48 only.
+--estimator needs a checkout with the neural channel estimator (qrqdelta.neural); the script runs there too, w48 only.
 The 500 Hz modes (sc5-*, docs/single-carrier-500hz-study.md). --bare: no fronts, as in a session (n10 by its band
 search, sc5 by find_words near a CFO 2 Hz (SD) off). --count: so many codewords a burst whatever --seconds. --band nd=48,hdr=48: a trial
 layout.
 
 --impair adds one fault of a real station or band (one per file). Seeds: S:N is N of them from S. Run SNRs high to low: a mode is dropped on a channel once almost nothing decodes."""
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -31,17 +31,17 @@ from multiprocessing import Pool
 import numpy as np
 from scipy import signal
 
-from data2g import codes, config, cpm, front, hfchannel, modem
-from data2g.config import FS
-from data2g.receiver import receive_any
-from data2g.waveform import dsp
+from qrqdelta import codes, config, cpm, front, hfchannel, modem
+from qrqdelta.config import FS
+from qrqdelta.receiver import receive_any
+from qrqdelta.waveform import dsp
 
 try:
-    from data2g import singlecarrier
+    from qrqdelta import singlecarrier
 except ImportError:
     singlecarrier = None
 try:
-    from data2g import neural
+    from qrqdelta import neural
 except ImportError:
     neural = None
 
@@ -120,7 +120,7 @@ def trial(job) -> tuple[int, float]:
     spec, n = spec_of(mode), codewords(mode)
     sent = np.random.default_rng(seed)
     if is_fsk(mode):
-        from data2g.arq import phy
+        from qrqdelta.arq import phy
 
         b = fsk_burst(mode, n, sent)
         audio = phy.full_scale(phy.tx_audio(b), b)
@@ -164,7 +164,7 @@ def trial(job) -> tuple[int, float]:
         good = sum(len(s.payload) for i, s in enumerate(b.slots) if rx.decode(i, s.mask_id, 0, None) == s.payload)
         good /= codes.payload_bytes(spec)
     else:
-        from data2g.arq import phy
+        from qrqdelta.arq import phy
 
         if estimator:
             r = neural.refine(r, y, estimator)

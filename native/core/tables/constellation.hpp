@@ -1,4 +1,4 @@
-// The constellations (data2g/constellation.py), compiled in:
+// The constellations (qrqdelta/constellation.py), compiled in:
 // generated/constellation.cpp.
 #pragma once
 
@@ -7,9 +7,9 @@
 #include <span>
 #include <string_view>
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
-// A constellation (data2g/constellation.py): 2^m points, point i carrying
+// A constellation (qrqdelta/constellation.py): 2^m points, point i carrying
 // i's bits MSB first, and its ACE directions, row-major (2^m, 2): unit
 // outward directions point i may move along (zero: none). Frozen because
 // learned sets get theirs from scipy's ConvexHull.
@@ -19,7 +19,7 @@ struct Constellation {
     std::span<const std::complex<double>> points, ace;
 };
 
-// gray-qam4..256, then every data2g/constellations/*.npy by name.
+// gray-qam4..256, then every qrqdelta/constellations/*.npy by name.
 extern const std::span<const Constellation> CONSTELLATIONS;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

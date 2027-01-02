@@ -6,7 +6,7 @@
 
 #include <functional>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 using ThreadInit = std::function<void(const char* role)>;
 
@@ -17,4 +17,4 @@ void set_thread_init(ThreadInit f);
 // or "build" (a transmission's audio built while it plays: arq::TxBuffer; computes for a while at a time).
 void thread_init(const char* role);
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

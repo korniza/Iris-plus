@@ -1,4 +1,4 @@
-"""The impulse blanker (data2g.audio.Blanker) against clicks: the smallest
+"""The impulse blanker (qrqdelta.audio.Blanker) against clicks: the smallest
 ARQ data burst (ladder_study's trial) at each mode's 10% point, with
 Poisson clicks (hfchannel.clicks) added, received with and without the
 blanker on the same audio. Then false locks: the streaming receiver on
@@ -7,7 +7,7 @@ noise plus clicks, with and without it.
     uv run --no-sync python scripts/blanker_study.py --ladder runs/ladder_10pct.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -20,12 +20,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import hfchannel, modem
-from data2g.arq import phy as PHY
-from data2g.arq.engine import MAX_BURST_S
-from data2g.config import FS
-from data2g.audio import Blanker
-from data2g.receiver import Receiver, receive_any
+from qrqdelta import hfchannel, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.engine import MAX_BURST_S
+from qrqdelta.config import FS
+from qrqdelta.audio import Blanker
+from qrqdelta.receiver import Receiver, receive_any
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402
@@ -69,7 +69,7 @@ def false_locks(args) -> tuple[int, float]:
     y = rng.normal(size=int(minutes * 60 * FS)) * 0.01
     if rate:
         y = hfchannel.clicks(y, rate, AMP_DB, seed=seed + 1, s_power=1e-4)
-    from data2g import cpm
+    from qrqdelta import cpm
 
     rx = Receiver(modem.Accept.of(None, MAX_BURST_S), cpm_grids=tuple(cpm.GRIDS), blank=blank)
     t0, n = time.process_time(), 0

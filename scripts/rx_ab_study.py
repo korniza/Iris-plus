@@ -16,7 +16,7 @@ per variant.
     uv run --no-sync python scripts/rx_ab_study.py
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -28,12 +28,12 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import codes, equalizer, hfchannel, modem
-from data2g.arq import phy as PHY
-from data2g.config import FS
-from data2g.equalizer import FRAME_S
-from data2g.receiver import receive_any
-from data2g.waveform.dsp import freq_correct, to_baseband
+from qrqdelta import codes, equalizer, hfchannel, modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.config import FS
+from qrqdelta.equalizer import FRAME_S
+from qrqdelta.receiver import receive_any
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402

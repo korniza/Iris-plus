@@ -24,8 +24,8 @@ from collections import defaultdict
 
 import numpy as np
 
-from data2g import codes
-from data2g.arq import predictor as P
+from qrqdelta import codes
+from qrqdelta.arq import predictor as P
 
 from . import train_outcome as T
 

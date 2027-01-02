@@ -6,12 +6,12 @@
 
 #include "util/simd.hpp"
 
-namespace data2g::linalg {
+namespace qrqdelta::linalg {
 
 namespace {
 // Right-looking outer-product Cholesky kernels (SIMD-vectorizable, exact same m = 0..j-1
-// subtraction order as left-looking -> bit-exact). No std::vector inside DATA2G_SIMD_CLONES.
-DATA2G_SIMD_CLONES bool cholesky_cd_impl(double* __restrict a, double* __restrict cr, double* __restrict ci, int n) {
+// subtraction order as left-looking -> bit-exact). No std::vector inside QRQDELTA_SIMD_CLONES.
+QRQDELTA_SIMD_CLONES bool cholesky_cd_impl(double* __restrict a, double* __restrict cr, double* __restrict ci, int n) {
     const std::size_t un = static_cast<std::size_t>(n);
     for (std::size_t j = 0; j < un; ++j) {
         const double d = a[2 * (j * un + j)];
@@ -35,7 +35,7 @@ DATA2G_SIMD_CLONES bool cholesky_cd_impl(double* __restrict a, double* __restric
     return true;
 }
 
-DATA2G_SIMD_CLONES bool cholesky_d_impl(double* __restrict a, double* __restrict c, int n) {
+QRQDELTA_SIMD_CLONES bool cholesky_d_impl(double* __restrict a, double* __restrict c, int n) {
     const std::size_t un = static_cast<std::size_t>(n);
     for (std::size_t j = 0; j < un; ++j) {
         const double d = a[j * un + j];
@@ -52,7 +52,7 @@ DATA2G_SIMD_CLONES bool cholesky_d_impl(double* __restrict a, double* __restrict
     return true;
 }
 
-DATA2G_SIMD_CLONES void forward_solve_cd_impl(const double* __restrict l, int n, double* __restrict b, int nrhs) {
+QRQDELTA_SIMD_CLONES void forward_solve_cd_impl(const double* __restrict l, int n, double* __restrict b, int nrhs) {
     const std::size_t un = static_cast<std::size_t>(n), m = static_cast<std::size_t>(nrhs);
     for (std::size_t i = 0; i < un; ++i) {
         double* __restrict bi = b + 2 * i * m;
@@ -69,7 +69,7 @@ DATA2G_SIMD_CLONES void forward_solve_cd_impl(const double* __restrict l, int n,
     }
 }
 
-DATA2G_SIMD_CLONES void forward_solve_d_impl(const double* __restrict l, int n, double* __restrict b, int nrhs) {
+QRQDELTA_SIMD_CLONES void forward_solve_d_impl(const double* __restrict l, int n, double* __restrict b, int nrhs) {
     const std::size_t un = static_cast<std::size_t>(n), m = static_cast<std::size_t>(nrhs);
     for (std::size_t i = 0; i < un; ++i) {
         double* __restrict bi = b + i * m;
@@ -324,4 +324,4 @@ std::vector<double> eigh_ql(std::vector<T>& a, std::vector<T>& v, int n) {
 template std::vector<double> eigh_ql(std::vector<double>&, std::vector<double>&, int);
 template std::vector<double> eigh_ql(std::vector<cd>&, std::vector<cd>&, int);
 
-}  // namespace data2g::linalg
+}  // namespace qrqdelta::linalg

@@ -1,12 +1,12 @@
-"""The universal front (data2g.front, #375): every HF burst's."""
+"""The universal front (qrqdelta.front, #375): every HF burst's."""
 
 import numpy as np
 import pytest
 
-from data2g import codes, cpm, front, hfchannel, modem, receiver
-from data2g.config import FS, PROFILE, SUBMODES
+from qrqdelta import codes, cpm, front, hfchannel, modem, receiver
+from qrqdelta.config import FS, PROFILE, SUBMODES
 
-pytestmark = pytest.mark.skipif(PROFILE != "hf", reason="FM omits the universal front (data2g.front)")
+pytestmark = pytest.mark.skipif(PROFILE != "hf", reason="FM omits the universal front (qrqdelta.front)")
 
 LEAD = 4000
 
@@ -410,11 +410,11 @@ def test_floor_lock_of_a_head_starting_before_the_buffer_is_none():
 def test_nofront_cap_and_frontless_tx():
     import random
 
-    from data2g.arq import frames as F
-    from data2g.arq import phy as PHY
-    from data2g.arq import session as S
-    from data2g.arq.burst import Slot, TxBurst, ctl_mask
-    from data2g.arq.policy import GearShifter
+    from qrqdelta.arq import frames as F
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq import session as S
+    from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask
+    from qrqdelta.arq.policy import GearShifter
 
     s = S.Session("W1AW", GearShifter(), rng=random.Random(1))
     assert s.local_caps() & F.CAP_NOFRONT
@@ -487,8 +487,8 @@ def test_steady_noise_runs_no_mid_block_search(monkeypatch):
 def test_a_nofront_link_times_its_ofdm_bursts_without_the_front():
     """GearShifter.front (off once the peer advertised CAP_NOFRONT): my OFDM bursts' airtime and SIZE_S fit
     lose the front's 0.32 s; a CPM burst keeps its head either way."""
-    from data2g.arq.policy import SIZE_S, GearShifter, slots_for
-    from data2g.arq.modes import MODES
+    from qrqdelta.arq.policy import SIZE_S, GearShifter, slots_for
+    from qrqdelta.arq.modes import MODES
 
     g = GearShifter()
     with_f = g.airtime("qpsk-r1/3", 10), g.airtime("fsk16r25-r1/2", 3)

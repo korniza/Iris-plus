@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from data2g.config import FS
-from data2g.receiver import NoiseProfile
+from qrqdelta.config import FS
+from qrqdelta.receiver import NoiseProfile
 
 
 def feed(p, x, t0=0.0, step=FS // 25):
@@ -14,7 +14,7 @@ def feed(p, x, t0=0.0, step=FS // 25):
 
 def test_predictor_weighs_the_same_sub_bands():
     """The outcome model's noise inputs (predictor.noise_features) are per these sub-bands."""
-    from data2g.arq import predictor as P
+    from qrqdelta.arq import predictor as P
 
     assert P.NOISE_BANDS_HZ == tuple(map(tuple, NoiseProfile.BANDS_HZ))
 
@@ -49,7 +49,7 @@ def test_intermittent_edge_carrier_shows_in_its_band_only():
 def test_impulses_are_counted():
     """Clicks at 2 per second, 25 dB over the noise (on air: ~22 dB, 1-3 ms):
     about 120 a minute, the bands' medians unmoved."""
-    from data2g import hfchannel
+    from qrqdelta import hfchannel
 
     rng = np.random.default_rng(5)
     x = rng.normal(0, 0.1, 60 * FS)
@@ -142,8 +142,8 @@ def test_recordings_carry_it(tmp_path):
 
     from test_engine import link
 
-    from data2g.arq import engine as E
-    from data2g.arq import session as S
+    from qrqdelta.arq import engine as E
+    from qrqdelta.arq import session as S
 
     a, b = E.Engine("W1AW", seed=1, record_dir=tmp_path / "a"), E.Engine("K2XYZ", seed=2)
     b.listen()
@@ -159,7 +159,7 @@ def test_recordings_carry_it(tmp_path):
 def agc_stream(agc: bool):
     """40 s of white noise with a 5 s burst (1300-1750 Hz noise, 15 dB over
     the floor in SNR_REF_BW_HZ) from 30 s, through a receiver AGC or not."""
-    from data2g import agc as AGC
+    from qrqdelta import agc as AGC
 
     rng = np.random.default_rng(7)
     n, sigma = 40 * FS, 0.1

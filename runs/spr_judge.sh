@@ -1,6 +1,6 @@
 #!/bin/bash
 # Paired loss study for the spr round (PEP 5, shift+cpm, Python shifter with
-# DATA2G_OUTCOME_MODEL, offsets as shipped; seeds SEED0..). Arms:
+# QRQDELTA_OUTCOME_MODEL, offsets as shipped; seeds SEED0..). Arms:
 #   base    cohc4 on main runs/spr/tree_old (926d92d: the old CPM spread) = master's behaviour
 #   c4new   cohc4 on tree_new (abdbef3): the measurement change alone
 #   <name>  main runs/spr/<name>.npz on tree_new

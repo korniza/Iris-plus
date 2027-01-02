@@ -48,7 +48,7 @@ jobs:
         with:
           filters: |
             code:
-              - 'data2g/**'
+              - 'qrqdelta/**'
               - 'native/**'
               - 'tests/**'
               - 'scripts/**'
@@ -57,7 +57,7 @@ jobs:
               - 'uv.lock'
               - '.github/workflows/**'
             python:
-              - 'data2g/**'
+              - 'qrqdelta/**'
               - 'tests/**'
               - 'scripts/**'
               - 'tools/gen_native_tables.py'
@@ -65,7 +65,7 @@ jobs:
               - 'uv.lock'
               - '.github/workflows/ci.yml'
             native:
-              - 'data2g/**'
+              - 'qrqdelta/**'
               - 'tests/**'
               - 'native/CMakeLists.txt'
               - 'native/app/**'
@@ -131,7 +131,7 @@ jobs:
           py="$(python -c 'import sys; print(sys.executable)')"
           uv export --frozen --no-emit-project --extra dev --no-hashes -o "$RUNNER_TEMP/requirements.txt"
           uv pip install --system --python "$py" -r "$RUNNER_TEMP/requirements.txt" -e .
-      - name: native/core/generated matches data2g/
+      - name: native/core/generated matches qrqdelta/
         run: python tools/gen_native_tables.py --check
       - name: Layering rules
         run: python tools/check_layering.py
@@ -204,7 +204,7 @@ jobs:
         env:
           SSTVAE_PATH: ${{ github.workspace }}/.sstvae-ref
           OMP_NUM_THREADS: "1"
-          DATA2G_PROFILE: fm
+          QRQDELTA_PROFILE: fm
         run: pytest tests -q -rs
 
   # Build, test, package, sign: its own file so release.yml runs this same
@@ -253,10 +253,10 @@ jobs:
       - name: Configure with sanitizers
         run: |
           cmake -S native -B native/build-asan -G Ninja \
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DDATA2G_SANITIZE=ON \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQRQDELTA_SANITIZE=ON \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_RIG=OFF \
-            -DDATA2G_BUILD_HOST=OFF -DDATA2G_BUILD_QTAUDIO=OFF
+            -DQRQDELTA_BUILD_PYMODULE=OFF -DQRQDELTA_BUILD_RIG=OFF \
+            -DQRQDELTA_BUILD_HOST=OFF -DQRQDELTA_BUILD_QTAUDIO=OFF
       - run: cmake --build native/build-asan --parallel
       - run: ctest --test-dir native/build-asan --output-on-failure --parallel --timeout 900
         env:
@@ -290,8 +290,8 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_FLAGS="-fsanitize=thread -g" \
             -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" \
-            -DDATA2G_BUILD_PYMODULE=OFF -DDATA2G_BUILD_RIG=OFF \
-            -DDATA2G_BUILD_HOST=OFF -DDATA2G_BUILD_QTAUDIO=OFF
+            -DQRQDELTA_BUILD_PYMODULE=OFF -DQRQDELTA_BUILD_RIG=OFF \
+            -DQRQDELTA_BUILD_HOST=OFF -DQRQDELTA_BUILD_QTAUDIO=OFF
       - run: cmake --build native/build-tsan --parallel --target test_engine test_audio test_rig test_host
       - run: ctest --test-dir native/build-tsan --output-on-failure --parallel --timeout 900 -R '^(engine|audio|rig|host)$'
         env:

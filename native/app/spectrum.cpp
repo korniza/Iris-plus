@@ -5,7 +5,7 @@
 
 #include "app/rx_plot.hpp"
 
-namespace data2g::app::spectrum {
+namespace qrqdelta::app::spectrum {
 
 namespace {
 
@@ -94,4 +94,4 @@ double peak(const std::vector<double>& block, std::size_t n) {
     return p;
 }
 
-}  // namespace data2g::app::spectrum
+}  // namespace qrqdelta::app::spectrum

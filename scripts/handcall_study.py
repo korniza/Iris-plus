@@ -1,4 +1,4 @@
-"""The Hand call (data2g.handcall, #504) as shipped: its reach through the
+"""The Hand call (qrqdelta.handcall, #504) as shipped: its reach through the
 streaming receiver, against the record burst it replaces, and its false calls.
 
     python tools/with_native.py scripts/handcall_study.py reach --out runs/handcall_reach.csv
@@ -23,7 +23,7 @@ Found (2026-12-16, with front.read_floor_head, native): reach in docs/hand-burst
 header read at all (nor in 400 h and 406 h with the read before it).
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -34,11 +34,11 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-import data2g  # noqa: E402
-from data2g import codes, cpm, hand, handcall, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
-from data2g.config import FS  # noqa: E402
+import qrqdelta  # noqa: E402
+from qrqdelta import codes, cpm, hand, handcall, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 SEED = 14000  # #504's offline study's, 300 trials
 CHANS = {"awgn": range(-20, -7), "mpg": range(-17, 5), "mpp": range(-18, 0), "mpd": range(-18, 0)}
@@ -172,7 +172,7 @@ def main():
     ap.add_argument("--jobs", type=int, default=12)
     ap.add_argument("--out")
     a = ap.parse_args()
-    print(data2g.__file__, flush=True)
+    print(qrqdelta.__file__, flush=True)
     dict(reach=reach, false=false)[a.what](a)
 
 

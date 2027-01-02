@@ -5,7 +5,7 @@ with a numpy version or a platform: each submode's bit interleaver (a
 seeded permutation plus a Monte Carlo label-reliability ranking) and a
 polar submode's info set (floating-point density evolution). As in
 SSTVAE, what goes on the air must be written down, so this writes them
-to data2g/format/<band>_<index>.npz, each stamped with the submode
+to qrqdelta/format/<band>_<index>.npz, each stamped with the submode
 parameters it was built for (codes.frozen ignores a stale one).
 
     uv run python tools/freeze_format.py            # (re)write every submode's file
@@ -20,14 +20,14 @@ import sys
 
 import numpy as np
 
-from data2g import codes
-from data2g.config import SUBMODES
+from qrqdelta import codes
+from qrqdelta.config import SUBMODES
 
 
 def compute(spec) -> dict:
     out = {"fingerprint": codes.fingerprint(spec), "perm": codes.compute_interleaver(spec)}
     if spec.code == "polar":
-        from data2g import polar
+        from qrqdelta import polar
 
         out["info_pos"] = polar.PolarCode(spec.k, spec.coded_bits,
                                           design_snr_db=codes.POLAR_DESIGN_SNR_DB).info_pos

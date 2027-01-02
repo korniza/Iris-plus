@@ -5,7 +5,7 @@ import random
 
 import pytest
 
-from data2g.arq import session as S
+from qrqdelta.arq import session as S
 from test_arq import FakeRx
 from test_arq_session import Policy
 

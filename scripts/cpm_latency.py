@@ -8,7 +8,7 @@ tools/with_native.py for the C++ core's numbers.
     python tools/with_native.py scripts/cpm_latency.py [--n 8] [--reps 3]
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -20,10 +20,10 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.modes import MODES  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.modes import MODES  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 

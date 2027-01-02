@@ -34,7 +34,7 @@ The header's own share of the score does as well (at least 10: 15380 / 6, 5 / 0 
 right of 18600 heads, and fronts alone of 12000): lead 0 15924 and 556, 4 15782 and 32 (PRIME_MARGIN), 8 15435 and 4.
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -44,11 +44,11 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-import data2g  # noqa: E402
-from data2g import codes, cpm, front, hfchannel, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
-from data2g.config import FS, SUBMODES  # noqa: E402
+import qrqdelta  # noqa: E402
+from qrqdelta import codes, cpm, front, hfchannel, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
+from qrqdelta.config import FS, SUBMODES  # noqa: E402
 
 SEED = 94000
 T, HEAD = front.FLOOR_GRID.T, front.floor_head_samples()
@@ -182,7 +182,7 @@ def main():
     ap.add_argument("--hours", type=float, default=100)
     ap.add_argument("--jobs", type=int, default=12)
     a = ap.parse_args()
-    print(data2g.__file__, flush=True)
+    print(qrqdelta.__file__, flush=True)
     dict(bursts=bursts, false=false, fronts=fronts)[a.what](a)
 
 

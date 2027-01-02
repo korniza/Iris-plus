@@ -1,4 +1,4 @@
-"""CW ID (data2g.cwid, docs/arq.md §7b): the keyed tone, CwSense, and the
+"""CW ID (qrqdelta.cwid, docs/arq.md §7b): the keyed tone, CwSense, and the
 engine sending one in and after a session, and outside one."""
 
 import json
@@ -6,14 +6,14 @@ import json
 import numpy as np
 import pytest
 
-from data2g import codes, cpm, cwid
-from data2g import hfchannel as H
-from data2g.arq import engine as E
-from data2g.arq import phy as PHY
-from data2g.arq import session as S
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask
-from data2g.arq.modes import MODES, ctl_spec
-from data2g.config import FM_TX_PEAK, FS, PROFILE
+from qrqdelta import codes, cpm, cwid
+from qrqdelta import hfchannel as H
+from qrqdelta.arq import engine as E
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq import session as S
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask
+from qrqdelta.arq.modes import MODES, ctl_spec
+from qrqdelta.config import FM_TX_PEAK, FS, PROFILE
 from test_engine import BLOCK, link
 
 
@@ -108,7 +108,7 @@ def test_a_carrier_does_not_hold_the_connect_retry(fading):
     Each false CW ID reading holds transmission and moves the reply deadline
     on (Session.on_cw): steady or fading, six seeds each, no retry was keyed
     in 30 s (in a session: none for 88 s, and nothing delivered)."""
-    from data2g import interference as I
+    from qrqdelta import interference as I
 
     seconds, block = 20.0, 80
     n = int(seconds * FS)

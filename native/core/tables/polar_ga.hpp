@@ -6,7 +6,7 @@
 #include <span>
 #include <string_view>
 
-namespace data2g::tables {
+namespace qrqdelta::tables {
 
 // codes.polar_code with no frozen file (the CPM control codewords), frozen
 // here by (k, e).
@@ -23,4 +23,4 @@ struct PolarOrder {
 };
 extern const std::span<const PolarOrder> POLAR_ORDERS;
 
-}  // namespace data2g::tables
+}  // namespace qrqdelta::tables

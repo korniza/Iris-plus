@@ -1,4 +1,4 @@
-// data2g.receiver: search_span, receive_any, NoiseProfile and the streaming
+// qrqdelta.receiver: search_span, receive_any, NoiseProfile and the streaming
 // Receiver. Results are Python's dicts with submodes / CPM specs by name
 // (tests/native_subs/receiver.py restores the spec objects); events are (kind, dict).
 #include "convert.hpp"
@@ -6,7 +6,7 @@
 #include "receiver/noise_profile.hpp"
 #include "receiver/receiver.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -151,7 +151,7 @@ py::list events(const std::vector<receiver::Event>& evs) {
 }  // namespace
 
 void bind_receiver(py::module_& m) {
-    auto rcv = m.def_submodule("receiver", "data2g.receiver");
+    auto rcv = m.def_submodule("receiver", "qrqdelta.receiver");
     rcv.def("search_span", [](const std::vector<std::string>& bands, const std::vector<std::string>& grids) {
         return receiver::search_span(band_views(bands), grid_views(grids));
     }, py::arg("bands"), py::arg("cpm_grids") = std::vector<std::string>{});
@@ -226,7 +226,7 @@ void bind_receiver(py::module_& m) {
                       [](receiver::Receiver& r, const std::string& name) { r.words_band = singlecarrier::band_named(name).name; })
         .def_property_readonly("busy", &receiver::Receiver::busy)
         .def_property_readonly("channel_busy", &receiver::Receiver::channel_busy)
-        .def_property_readonly("data2g_on_air", &receiver::Receiver::data2g_on_air)
+        .def_property_readonly("qrqdelta_on_air", &receiver::Receiver::qrqdelta_on_air)
         .def_property_readonly("on_air", &receiver::Receiver::on_air)
         .def_property_readonly("n_blanked", &receiver::Receiver::n_blanked)
         .def_property_readonly("pending", [](const receiver::Receiver& r) -> py::object {
@@ -234,4 +234,4 @@ void bind_receiver(py::module_& m) {
         });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

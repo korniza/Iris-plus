@@ -14,11 +14,11 @@
 #include <memory>
 #include <string>
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 class LogFile {
 public:
-    // `stem` starts with "data2g" or "qrq-delta": only such files are counted and deleted. `limit` is in bytes.
+    // `stem` starts with "qrq-delta", either profile's: only such files are counted and deleted. `limit` is in bytes.
     LogFile(std::filesystem::path dir, std::string stem, std::uintmax_t limit);
 
     // Appends `line` and a newline, and flushes. The date is `now`'s. Throws
@@ -47,4 +47,4 @@ private:
 // be in use. Throws std::runtime_error when there are none or `out` can't be written.
 void join_logs(const std::filesystem::path& dir, const std::filesystem::path& out);
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

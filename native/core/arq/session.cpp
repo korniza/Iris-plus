@@ -7,10 +7,10 @@
 #include <cmath>
 #include <cstddef>
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 namespace {
-constexpr const char* LOG = "data2g.session";
+constexpr const char* LOG = "qrqdelta.session";
 constexpr int INFO = 20, WARNING = 30;
 constexpr double INF = std::numeric_limits<double>::infinity();
 
@@ -904,4 +904,4 @@ void Session::flush_writes() {
     }
 }
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

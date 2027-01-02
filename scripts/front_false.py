@@ -44,7 +44,7 @@ LAMBDA 10 (front_floor.LAMBDA_THR) holds every source within 4x of white
 noise's rate.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -55,9 +55,9 @@ from pathlib import Path
 
 import numpy as np
 
-import data2g
-from data2g import codes, cpm, hfchannel, interference, modem
-from data2g.config import FS, SUBMODES
+import qrqdelta
+from qrqdelta import codes, cpm, hfchannel, interference, modem
+from qrqdelta.config import FS, SUBMODES
 from scripts import front_cpm, front_floor as F, front_ofdm
 
 CHUNK_S = 10
@@ -148,7 +148,7 @@ def main():
     ap.add_argument("--sources", nargs="+", default=None)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    print("data2g:", data2g.__file__, flush=True)
+    print("qrqdelta:", qrqdelta.__file__, flush=True)
     names = [f"{n}/L{t}" for n in patterns() for t in LAMBDAS]
     srcs = a.sources or (["noise"] + PRESETS + [f"data:{g}" for g in DATA_GRIDS] + [f"data:{b}" for b in DATA_MODES]
                          + ["rec"])

@@ -1,4 +1,4 @@
-// data2g/modem.py's scattered pilots (config.SC_BANDS): the layout, the joint 2-D LMMSE
+// qrqdelta/modem.py's scattered pilots (config.SC_BANDS): the layout, the joint 2-D LMMSE
 // estimate and its decision-directed pass, the transmitter's pilot calibration, find_copy's copy-row gates. modem.cpp
 // has the rest (transmit, demod_frames, receive, find_copy, pilot_coherence), beside the pilot-row code.
 #include "modem/scattered.hpp"
@@ -27,12 +27,12 @@
 #include "util/simd.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::modem {
+namespace qrqdelta::modem {
 
 namespace {
 std::atomic<bool>& sc_var_scale_flag() {
     static std::atomic<bool> on = [] {
-        const char* v = std::getenv("DATA2G_SC_VAR_SCALE");
+        const char* v = std::getenv("QRQDELTA_SC_VAR_SCALE");
         return v != nullptr ? std::string_view(v) == "1" : config::PROFILE == "hf";
     }();
     return on;
@@ -191,8 +191,8 @@ int quant(double v, int n) { return static_cast<int>(std::nearbyint(std::log2(st
 // The solves on split real and imaginary parts (row-major), so the inner loops vectorize: std::complex's
 // multiply checks for NaN and does not. a: Hermitian positive definite n x n -> its lower Cholesky factor in
 // place (the upper triangle untouched); false if not positive definite. cr/ci: caller-allocated length-n scratch
-// (no std::vector inside DATA2G_SIMD_CLONES: Android NDK libc++ marks its ctor/dtor hidden across target_clones).
-DATA2G_SIMD_CLONES bool cholesky_split(double* ar, double* ai, double* cr, double* ci, size_t n) {
+// (no std::vector inside QRQDELTA_SIMD_CLONES: Android NDK libc++ marks its ctor/dtor hidden across target_clones).
+QRQDELTA_SIMD_CLONES bool cholesky_split(double* ar, double* ai, double* cr, double* ci, size_t n) {
     for (size_t j = 0; j < n; ++j) {
         const double d = ar[j * n + j];
         if (!(d > 0)) return false;
@@ -218,7 +218,7 @@ DATA2G_SIMD_CLONES bool cholesky_split(double* ar, double* ai, double* cr, doubl
 }
 
 // L Y = X, then (with back) L^H Z = Y, in place on X (n x m, split)
-DATA2G_SIMD_CLONES void tri_solves(const double* lr, const double* li, size_t n, double* xr, double* xi, size_t m, bool back,
+QRQDELTA_SIMD_CLONES void tri_solves(const double* lr, const double* li, size_t n, double* xr, double* xi, size_t m, bool back,
                                    bool forward = true) {
     for (size_t i = 0; i < (forward ? n : 0); ++i) {
         double* yr = xr + i * m;
@@ -2054,4 +2054,4 @@ std::pair<std::vector<double>, double> copy_rows(std::span<const cd> z0, const L
 
 }  // namespace sc
 
-}  // namespace data2g::modem
+}  // namespace qrqdelta::modem

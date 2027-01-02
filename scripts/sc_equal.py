@@ -1,6 +1,6 @@
 """Flag off against master: the same bursts modulated, sent through a channel and received by this tree,
 dumped for comparison with another tree's (run in each from its own directory, then --compare)."""
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -8,9 +8,9 @@ import sys  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, hfchannel, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import codes, hfchannel, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 
 MODES = [("ack-1f", 1), ("ack-4f", 2), ("qpsk-r1/2", 3), ("16qam-r1/2", 2), ("n10-qpsk-r1/2", 3), ("n10-16qam-r3/4", 2), ("n10-256l-r3/4", 2),
          ("n4-ack-8f", 1), ("n4-qpsk-r1/2", 2), ("w48-qpsk-r1/2", 4), ("w48-16qam-r1/2", 6), ("w48-16qam-r3/4", 6), ("w48-64l-r3/4", 8),
@@ -20,9 +20,9 @@ if len(sys.argv) > 2 and sys.argv[1] == "--compare":
     bad = [k for k in a.files if k not in b.files or a[k].shape != b[k].shape or not np.array_equal(a[k], b[k])]
     print(f"{len(a.files)} arrays, {len(bad)} differ", bad[:10])
     sys.exit(bool(bad))
-import data2g  # noqa: E402
+import qrqdelta  # noqa: E402
 
-print("data2g from", data2g.__file__)
+print("qrqdelta from", qrqdelta.__file__)
 out = {}
 for name, n_cw in MODES:
     spec = SUBMODES[name]

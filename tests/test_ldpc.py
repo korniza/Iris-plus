@@ -1,15 +1,15 @@
-"""data2g.ldpc: every on-air code's H, the decoder, IR extension and the CRC
+"""qrqdelta.ldpc: every on-air code's H, the decoder, IR extension and the CRC
 gate."""
 
 import numpy as np
 import pytest
 
-from data2g import ldpc
+from qrqdelta import ldpc
 
 
 def _ldpc_specs():
-    from data2g import cpm
-    from data2g.config import SUBMODES
+    from qrqdelta import cpm
+    from qrqdelta.config import SUBMODES
 
     return [s for s in SUBMODES.values() if s.code == "ldpc"] + list(cpm.SPECS.values())
 
@@ -17,7 +17,7 @@ def _ldpc_specs():
 def test_codewords_satisfy_h():
     """Every LDPC code on air (OFDM and CPM): codewords satisfy H, and the
     systematic part that is sent really is the info bits."""
-    from data2g import codes
+    from qrqdelta import codes
 
     for s in _ldpc_specs():
         code = codes.ldpc_code(s)
@@ -33,7 +33,7 @@ def test_codewords_satisfy_h():
 def test_shift_tables_cover_every_ldpc_submode():
     """Every LDPC code on air has a table on its graph's mask, without
     4-cycles, whose mother code's codewords satisfy H."""
-    from data2g import codes
+    from qrqdelta import codes
 
     rng = np.random.default_rng(2)
     for s in _ldpc_specs():
@@ -69,8 +69,8 @@ def test_min_sum_decodes_noise_free_and_corrects_errors():
 
 
 def test_mother_code_starts_with_the_codeword():
-    from data2g import codes
-    from data2g.config import SUBMODES
+    from qrqdelta import codes
+    from qrqdelta.config import SUBMODES
 
     rng = np.random.default_rng(1)
     for name in ("w48-qpsk-r1/2", "qpsk-r1/5", "w48-16qam-r2/3", "n10-qpsk-r1/3"):
@@ -84,8 +84,8 @@ def test_mother_code_starts_with_the_codeword():
 def test_incremental_redundancy_decodes_what_one_rv_cannot():
     """BPSK soft bits at Es/N0 -5 dB: a rate-1/2 codeword alone fails, the
     same codeword's RV 0 + RV 1 (rate ~1/4) combined decodes."""
-    from data2g import codes
-    from data2g.config import SUBMODES
+    from qrqdelta import codes
+    from qrqdelta.config import SUBMODES
 
     s = SUBMODES["w48-qpsk-r1/2"]
     rng = np.random.default_rng(2)
@@ -108,8 +108,8 @@ def test_a_crc_match_needs_a_converged_decode():
     it is still a failure."""
     import numpy as np
 
-    from data2g import codes
-    from data2g.config import SUBMODES
+    from qrqdelta import codes
+    from qrqdelta.config import SUBMODES
 
     spec = SUBMODES["qpsk-r1/5"]
     bits = codes.info_bits(spec, bytes(range(codes.payload_bytes(spec))))[None]
@@ -123,8 +123,8 @@ def test_a_crc_match_needs_a_converged_decode():
 def test_pinned_bits_are_the_sent_bits(name):
     """codes.pin sets each known, sent info bit to the clamp with the sign it
     went on air with (scrambled, interleaved), and touches nothing else."""
-    from data2g import codes
-    from data2g.config import SUBMODES
+    from qrqdelta import codes
+    from qrqdelta.config import SUBMODES
 
     spec = SUBMODES[name]
     rng = np.random.default_rng(1)
@@ -145,8 +145,8 @@ def test_pinned_bits_are_the_sent_bits(name):
 def test_systematic_positions():
     """LDPC: every info bit but the punctured first 2Z is sent, each once;
     polar sends none."""
-    from data2g import codes, cpm
-    from data2g.config import SUBMODES
+    from qrqdelta import codes, cpm
+    from qrqdelta.config import SUBMODES
 
     spec = SUBMODES["w48-qpsk-r2/3"]
     pos = codes.systematic_positions(spec)
@@ -163,8 +163,8 @@ def test_pinned_buffer_bits_are_the_sent_bits():
     """codes.pin_buffer: a combined IR buffer (code order, unscrambled) with
     each known, sent info bit at the clamp, its sign the bit's; the rest as
     it was."""
-    from data2g import codes
-    from data2g.config import SUBMODES
+    from qrqdelta import codes
+    from qrqdelta.config import SUBMODES
 
     spec = SUBMODES["w48-qpsk-r2/3"]
     rng = np.random.default_rng(2)

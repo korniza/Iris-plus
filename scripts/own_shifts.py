@@ -34,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
-from data2g import config, cpm, decoders_torch, ldpc
+from qrqdelta import config, cpm, decoders_torch, ldpc
 
 OUT = Path("runs/own_shifts")
 

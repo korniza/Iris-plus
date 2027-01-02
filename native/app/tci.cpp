@@ -23,7 +23,7 @@
 #include "audio/thread.hpp"
 #include "generated/config.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 namespace {
 
@@ -311,4 +311,4 @@ std::optional<double> Tci::frequency_hz() const {
     return w_->dial;
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

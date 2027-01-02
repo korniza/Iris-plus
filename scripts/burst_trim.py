@@ -21,7 +21,7 @@ AWGN 0 -> 0 / 0 -> 1.05%, MPG 0.4 -> 0.55 / 0.65 -> 1.35%, MPP 0.05 -> 1.0
 / 0.15 -> 1.7%, MPD 0.05 -> 1.0 / 0.1 -> 1.65%. No wrong headers in any arm.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -31,8 +31,8 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, hfchannel, modem  # noqa: E402
-from data2g.config import FS, NCP, SUBMODES  # noqa: E402
+from qrqdelta import codes, hfchannel, modem  # noqa: E402
+from qrqdelta.config import FS, NCP, SUBMODES  # noqa: E402
 
 BURST = {"w": "ack-1f", "w48": "w48-qpsk-r1/2", "n10": "n10-ack-4f"}
 ARMS = {"lead800": (800, 0), "lead160": (160, 0), "nocopy": (160, 99)}

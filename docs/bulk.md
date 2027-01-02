@@ -1,6 +1,6 @@
-# data2g-bulk: one-way text transfer
+# qrq-delta-bulk: one-way text transfer
 
-Status: proposed 2026-10-04, measured (§6). Implemented in `data2g/bulk.py` (`data2g-bulk`), outside data2g-host.
+Status: proposed 2026-10-04, measured (§6). Implemented in `qrqdelta/bulk.py` (`qrq-delta-bulk`), outside qrq-delta-hf-host.
 
 > **Experimental.** Merged so it doesn't go stale on a branch, not because it is finished.
 > The design and its usefulness are still open questions, it has no native port, and its
@@ -24,20 +24,20 @@ cascades.
 ## 1. Use
 
 ```sh
-data2g-bulk send notes.txt -o notes.wav [-m qpsk-r1/2] [--blocks-per-burst 15] [--passes 1]
+qrq-delta-bulk send notes.txt -o notes.wav [-m qpsk-r1/2] [--blocks-per-burst 15] [--passes 1]
 # play notes.wav into the rig (VOX, or rigctl T 1 / T 0 around aplay)
-data2g-bulk recv rec.wav -o notes.txt
-data2g-bulk listen [--input-device NAME] [-o notes.txt]    # live, text on stdout as it arrives
-data2g-bulk listen --list-audio-devices
-data2g-bulk send notes.txt -o notes.wav -m fsk32r62-r1/2     # CPM: 4 blocks per burst by default
-data2g-bulk listen -m fsk32r62-r1/2                          # listen for one mode only
+qrq-delta-bulk recv rec.wav -o notes.txt
+qrq-delta-bulk listen [--input-device NAME] [-o notes.txt]    # live, text on stdout as it arrives
+qrq-delta-bulk listen --list-audio-devices
+qrq-delta-bulk send notes.txt -o notes.wav -m fsk32r62-r1/2     # CPM: 4 blocks per burst by default
+qrq-delta-bulk listen -m fsk32r62-r1/2                          # listen for one mode only
 ```
 
 `-m` on `recv` and `listen` listens for that mode alone. Listening for everything, the OFDM
 search read a fsk32r62 burst as an n10 header at 10 dB, and the false lock hid the next
 burst (timing recovered it, but only after the next control).
 
-`listen` captures through data2g-host's PortAudio input and decimator (`--sample-rate`, a
+`listen` captures through qrq-delta-hf-host's PortAudio input and decimator (`--sample-rate`, a
 multiple of 8000, default 48000). It prints the current stream's text in block order, each
 block once it is final: decoded, or `[block k lost]` once the burst carrying its copy has
 been handled. Stream starts and ends go to stderr. `-o` keeps the whole text in a file,
@@ -103,7 +103,7 @@ CPM modes:
   `codes.spread` at tone granularity), and un-dealt on receive (`bulk.undeal`). CPM's own
   burst puts each codeword in a contiguous 3.1 s (fsk32r62), and a slow fade took it whole
   (§6). The control slots, sync and header are CPM's own, unchanged. This is bulk's format
-  only: data2g-host's CPM bursts are not dealt.
+  only: qrq-delta-hf-host's CPM bursts are not dealt.
 - An RV 1 copy can't decode alone in fsk32r62-r1/2 (noiseless check), as in OFDM r1/2.
 
 rv1 or a Chase (rv0) copy. Code-level AWGN, 200 codewords a point, the Es/N0 where 90%
@@ -147,7 +147,7 @@ its start is a fixed offset from burst 0's.
   front began 4 samples before the previous one's computed end, and the streaming
   receiver, trimming its buffer there, missed every second burst. It now keeps 50 ms
   (`receiver.Receiver.CPM_TAIL`, native `core/receiver`'s too) before a CPM burst's end. This
-  is in the shared receiver, so data2g-host gets it too.
+  is in the shared receiver, so qrq-delta-hf-host gets it too.
 
 ## 5. Not done
 
@@ -167,7 +167,7 @@ its start is a fixed offset from burst 0's.
 
 `scripts/bulk_study.py`: 6 kB texts from `docs/arq.md`, h=15, whole transfers through
 continuous fading (so the copy's time diversity is the channel's). Noise is against each
-burst's peak, as `DATA2G_PEP_REF_DB=5`. ±50 Hz CFO, 20 ppm clock. 10 trials a cell, the
+burst's peak, as `QRQDELTA_PEP_REF_DB=5`. ±50 Hz CFO, 20 ppm clock. 10 trials a cell, the
 same seeds at every SNR. Output: `runs/bulk_study.csv`.
 
 "First send" counts the blocks decoded from their RV 0 slot alone: what the mode would

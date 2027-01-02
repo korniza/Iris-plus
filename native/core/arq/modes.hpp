@@ -1,4 +1,4 @@
-// data2g/arq/modes.py: every mode the ARQ can use, the frozen OFDM ladder
+// qrqdelta/arq/modes.py: every mode the ARQ can use, the frozen OFDM ladder
 // (config::SUBMODES), the CPM data modes (tables::CPM_SPECS) and, on HF, the 2400 Hz
 // single-carrier modes, with what differs
 // by family.
@@ -13,11 +13,11 @@
 #include "tables/singlecarrier.hpp"
 #include "tables/tables.hpp"
 
-namespace data2g::codes {
+namespace qrqdelta::codes {
 struct Spec;
 }
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 struct Mode {
     std::string_view name, band;  // band: an OFDM or single-carrier band or a CPM grid
@@ -63,4 +63,4 @@ const Mode* decode(int rec);           // nullptr: no such mode
 int rec_code(int rec, int cap, bool single);
 int rec_number(int code, int cap, bool single);
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

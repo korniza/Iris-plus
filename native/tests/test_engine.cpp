@@ -2,7 +2,7 @@
 // mode (a session, KISS, the recorder's files), the worker hearing a header
 // while a decode is in flight, the worker's bounded queue (a stalled decode:
 // blocks dropped, logged, the engine recovers), and two worker-mode engines
-// in real time. Parity with data2g/arq/engine.py is tests/test_native_engine.py's
+// in real time. Parity with qrqdelta/arq/engine.py is tests/test_native_engine.py's
 // (a C++ engine against a Python one) and the --native substitution's.
 
 #include <algorithm>
@@ -27,8 +27,8 @@
 #include "modem/modem.hpp"
 #include "check.hpp"
 
-using namespace data2g;
-using namespace data2g::arq;
+using namespace qrqdelta;
+using namespace qrqdelta::arq;
 using clk = std::chrono::steady_clock;
 
 namespace {
@@ -368,7 +368,7 @@ void nofront_setting() {
 void single_setting() {
     check::current_step = "single carrier setting";
     Engine e("W1AW");
-    e.set_single(false);  // (whatever DATA2G_SINGLE_CARRIER says)
+    e.set_single(false);  // (whatever QRQDELTA_SINGLE_CARRIER says)
     check::is_true(!e.session().single && !(e.session().local_caps() & CAP_SINGLE) && e.accept().single_s == 0, "off");
     e.set_single(true);
     check::is_true(e.session().single && (e.session().local_caps() & CAP_SINGLE) && e.accept().single_s > 0, "on: the idle session too");
@@ -581,7 +581,7 @@ void worker_backlog() {
     set_log_sink({[](const char*, int level) { return level >= 30; },
                   [&](const char* name, int, const std::string& msg) {
                       std::lock_guard lock(log_mu);
-                      if (std::string(name) == "data2g.engine") warnings.push_back(msg);
+                      if (std::string(name) == "qrqdelta.engine") warnings.push_back(msg);
                   }});
     auto burst = std::make_shared<TxBurst>();
     burst->submode = "qpsk-r1/5";
@@ -926,7 +926,7 @@ void sounding_tx() {
 int main() {
     check::report_crashes_instead_of_prompting();
     check::Watchdog dog(TSAN ? 1800 : 600, "test_engine");
-    const auto dir = std::filesystem::temp_directory_path() / ("data2g_test_engine_" + std::to_string(clk::now().time_since_epoch().count()));
+    const auto dir = std::filesystem::temp_directory_path() / ("qrqdelta_test_engine_" + std::to_string(clk::now().time_since_epoch().count()));
     units();
     recorder_async(dir / "rec");
     tx_burst_and_abort();

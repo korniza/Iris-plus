@@ -19,7 +19,7 @@ peak cost is in its numbers.
     python -m scripts.sc_diag --arms plain,noclip --out runs/sc3_diag.csv
 """
 
-from data2g import threads
+from qrqdelta import threads
 
 threads.limit(1)
 
@@ -30,10 +30,10 @@ from multiprocessing import Pool  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import signal  # noqa: E402
 
-from data2g import codes, config, constellation, equalizer, hfchannel, modem  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES, SYMS_PER_FRAME  # noqa: E402
-from data2g.waveform import dsp, ofdm  # noqa: E402
+from qrqdelta import codes, config, constellation, equalizer, hfchannel, modem  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS, LEADIN_SAMPLES, M, NCP, NSYM, SNR_REF_BW_HZ, SUBMODES, SYMS_PER_FRAME  # noqa: E402
+from qrqdelta.waveform import dsp, ofdm  # noqa: E402
 
 PAD = 2400
 PRESETS = {**hfchannel.FADING_PRESETS, **hfchannel.ITU_PRESETS}

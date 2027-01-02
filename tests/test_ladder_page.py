@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from data2g import codes, cpm, threads
-from data2g.arq.modes import MODES, is_cpm
-from data2g.config import FS
+from qrqdelta import codes, cpm, threads
+from qrqdelta.arq.modes import MODES, is_cpm
+from qrqdelta.config import FS
 
 
 @pytest.mark.parametrize("name", [m for m, s in MODES.items() if is_cpm(s)])

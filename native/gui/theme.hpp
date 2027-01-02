@@ -13,7 +13,7 @@
 class QApplication;
 class QPalette;
 
-namespace data2g::gui::theme {
+namespace qrqdelta::gui::theme {
 
 // The web page's :root variables (web/index.html), by the same names.
 struct Colors {
@@ -29,11 +29,11 @@ enum class Appearance { SYSTEM, LIGHT, DARK };
 Appearance appearance_from(const QString& saved);  // anything else: SYSTEM, the default
 QString appearance_name(Appearance a);
 
-// Once, before the first window. DATA2G_GUI_THEME=dark or light in the environment picks one, over `a` (screenshots, tests).
+// Once, before the first window. QRQDELTA_GUI_THEME=dark or light in the environment picks one, over `a` (screenshots, tests).
 void apply(QApplication& app, Appearance a = Appearance::SYSTEM);
 void choose(Appearance a);  // another one from now on, in the open windows too
 
 // A white icon of theme/theme.qrc, for a checkable button: `dim`, and `accent` while it is checked.
 QIcon icon(const QString& name, const Colors& c);
 
-}  // namespace data2g::gui::theme
+}  // namespace qrqdelta::gui::theme

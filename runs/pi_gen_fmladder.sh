@@ -1,7 +1,7 @@
 #!/bin/sh
 # runs/pi_gen_fmladder.sh OUT: FM Pi bench bursts for the frozen ladders (f55, f108): top rungs
 # clean / just above their 10% static knee / failing, plus mobile cases and a low rung.
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 DATA2G_PROFILE=fm
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 QRQDELTA_PROFILE=fm
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=$1
 mkdir -p "$out"

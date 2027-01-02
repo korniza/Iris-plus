@@ -6,7 +6,7 @@
 # Rows: name m band radio init static_cnr flutter_cnr
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p runs/fm_const
-export FM_TX=1 DATA2G_PROFILE=fm PYTHONPATH="$PWD" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TORCH_THREADS=2
+export FM_TX=1 QRQDELTA_PROFILE=fm PYTHONPATH="$PWD" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TORCH_THREADS=2
 STEPS=${STEPS:-600}
 cat <<'EOF' | xargs -P 4 -L 1 sh -c '
   exec /home/andrew/code/Data2G/.venv/bin/python scripts/train_constellation.py --m $1 --band $2 --headroom 6 \

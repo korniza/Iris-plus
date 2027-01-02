@@ -2,7 +2,7 @@
 split by stage: no preamble / header / CRC. Tells whether acquisition
 and the header, not the code, set a submode's floor.
 
-    DATA2G_PREAMBLE_REPEATS=16 \\
+    QRQDELTA_PREAMBLE_REPEATS=16 \\
         uv run python scripts/sync_sweep.py --submode ack-2f --snr -6 -4 -2 0 2 --trials 200
 
 Each trial: random payload, random start in 0.3-1 s of noise, CFO
@@ -13,7 +13,7 @@ config.PREAMBLE_THRESHOLDS' calibrated value for the repeat count.
 # One BLAS/OpenMP thread per process, set before numpy loads so forked
 # workers inherit it: with a worker per core, numpy's default of a thread
 # per core each put the load average past 300 on 24 cores (2026-09-23).
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -23,8 +23,8 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, hfchannel, modem
-from data2g.config import FS, PREAMBLE_REPEATS, PREAMBLE_THRESHOLDS, SUBMODES
+from qrqdelta import codes, hfchannel, modem
+from qrqdelta.config import FS, PREAMBLE_REPEATS, PREAMBLE_THRESHOLDS, SUBMODES
 
 
 def trial(args):

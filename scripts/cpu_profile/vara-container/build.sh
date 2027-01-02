@@ -19,11 +19,11 @@ PODMAN=${PODMAN:-podman --root $HOME/.local/share/containers/vfs --runroot ${XDG
 CTX=$(mktemp -d "${BUILD_TMP:-/var/tmp}/d2g-vara-build.XXXXXX")
 trap 'rm -rf "$CTX"' EXIT
 cp -a "$PREFIX" "$CTX/wineprefix"
-mkdir -p "$CTX/d2g/scripts/cpu_profile" "$CTX/d2g/data2g/waveform" "$CTX/d2g/data2g/codes_data"
+mkdir -p "$CTX/d2g/scripts/cpu_profile" "$CTX/d2g/qrqdelta/waveform" "$CTX/d2g/qrqdelta/codes_data"
 cp "$REPO"/scripts/cpu_profile/{varatrials.py,trials.py,vara_ref.sh,raw.py,noise.py,channel.py} "$CTX/d2g/scripts/cpu_profile/"
-cp "$REPO"/data2g/{__init__,config,hfchannel}.py "$CTX/d2g/data2g/"  # channel.py's imports
-cp "$REPO"/data2g/waveform/{__init__,dsp}.py "$CTX/d2g/data2g/waveform/"
-cp "$REPO"/data2g/codes_data/clip_constants.json "$CTX/d2g/data2g/codes_data/"
+cp "$REPO"/qrqdelta/{__init__,config,hfchannel}.py "$CTX/d2g/qrqdelta/"  # channel.py's imports
+cp "$REPO"/qrqdelta/waveform/{__init__,dsp}.py "$CTX/d2g/qrqdelta/waveform/"
+cp "$REPO"/qrqdelta/codes_data/clip_constants.json "$CTX/d2g/qrqdelta/codes_data/"
 cp "$W"/{Containerfile,entrypoint.sh,setup.sh} "$CTX/"
 if grep -qw overlay /proc/filesystems || modinfo overlay > /dev/null 2>&1; then
   $PODMAN build --build-arg UID="$(id -u)" -t d2g-vara "$CTX"

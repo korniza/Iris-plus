@@ -1,5 +1,5 @@
-// Sound card capture and playback through QtMultimedia (data2g_audio,
-// built with DATA2G_BUILD_QTAUDIO). The thin part: device enumeration and
+// Sound card capture and playback through QtMultimedia (qrqdelta_audio,
+// built with QRQDELTA_BUILD_QTAUDIO). The thin part: device enumeration and
 // moving bytes. Conversion and buffering are in core/audio/{audio,fifo}.hpp,
 // Qt-free and tested against a fake device.
 //
@@ -22,7 +22,7 @@
 #include "audio/audio.hpp"
 #include "audio/fifo.hpp"
 
-namespace data2g::audio::qt {
+namespace qrqdelta::audio::qt {
 
 using Report = std::function<void(const std::string&)>;  // called from the stream's thread
 
@@ -72,4 +72,4 @@ private:
     std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace data2g::audio::qt
+}  // namespace qrqdelta::audio::qt

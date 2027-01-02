@@ -6,7 +6,7 @@
 
 #include "util/simd.hpp"
 
-namespace data2g::gfldpc {
+namespace qrqdelta::gfldpc {
 
 namespace {
 
@@ -15,7 +15,7 @@ constexpr float FLOOR = 1e-20f;
 
 // Unnormalized Walsh-Hadamard transform in place (Sylvester order: scipy.linalg.hadamard's).
 // Compile-time Q (8, 16, 32) unrolls the butterfly stages into SIMD registers when inlined into
-// the non-template DATA2G_SIMD_CLONES step functions below (Clang forbids target_clones on templates).
+// the non-template QRQDELTA_SIMD_CLONES step functions below (Clang forbids target_clones on templates).
 template <int Q>
 inline void wht_q(double* __restrict a) {
     for (int h = 1; h < Q; h *= 2)
@@ -231,8 +231,8 @@ inline void leaf_finish_impl(const int* leaf_rows, int n_leaf_rows, const int* r
     }
 }
 
-#define DATA2G_GFLDPC_STEPS(Q)                                                                                        \
-    DATA2G_SIMD_CLONES void var_step_##Q(int n, const int* col_ptr, const int* col_edges,                             \
+#define QRQDELTA_GFLDPC_STEPS(Q)                                                                                        \
+    QRQDELTA_SIMD_CLONES void var_step_##Q(int n, const int* col_ptr, const int* col_edges,                             \
                                          const std::uint8_t* var_is_leaf, const float* __restrict ch,                 \
                                          const float* __restrict c2v, float* __restrict v2c, float* __restrict fwd,   \
                                          std::uint8_t* __restrict hard, float* __restrict last_post, bool need_v2c,   \
@@ -242,7 +242,7 @@ inline void leaf_finish_impl(const int* leaf_rows, int n_leaf_rows, const int* r
         else                                                                                                          \
             var_step_impl<Q, false>(n, col_ptr, col_edges, var_is_leaf, ch, c2v, v2c, fwd, hard, last_post, need_v2c);\
     }                                                                                                                 \
-    DATA2G_SIMD_CLONES void chk_step_##Q(int m_rows, const int* row_ptr, const std::uint16_t* row_h_q,                \
+    QRQDELTA_SIMD_CLONES void chk_step_##Q(int m_rows, const int* row_ptr, const std::uint16_t* row_h_q,                \
                                          const std::uint16_t* row_hinv_q, const int* row_leaf_idx,                    \
                                          const std::uint8_t* mul, const float* __restrict v2c,                        \
                                          const double* __restrict W_leaf, float* __restrict c2v,                      \
@@ -252,7 +252,7 @@ inline void leaf_finish_impl(const int* leaf_rows, int n_leaf_rows, const int* r
         else                                                                                                          \
             chk_step_impl<Q, false>(m_rows, row_ptr, row_h_q, row_hinv_q, row_leaf_idx, mul, v2c, W_leaf, c2v, W, cf);\
     }                                                                                                                 \
-    DATA2G_SIMD_CLONES void leaf_finish_##Q(const int* leaf_rows, int n_leaf_rows, const int* row_ptr,                \
+    QRQDELTA_SIMD_CLONES void leaf_finish_##Q(const int* leaf_rows, int n_leaf_rows, const int* row_ptr,                \
                                             const int* row_var, const std::uint16_t* row_h_q,                         \
                                             const std::uint16_t* row_hinv_q, const int* row_leaf_idx,                 \
                                             const std::uint8_t* mul, const float* __restrict ch,                      \
@@ -262,10 +262,10 @@ inline void leaf_finish_impl(const int* leaf_rows, int n_leaf_rows, const int* r
                             v2c, W_leaf, hard, last_post);                                                            \
     }
 
-DATA2G_GFLDPC_STEPS(8)
-DATA2G_GFLDPC_STEPS(16)
-DATA2G_GFLDPC_STEPS(32)
-#undef DATA2G_GFLDPC_STEPS
+QRQDELTA_GFLDPC_STEPS(8)
+QRQDELTA_GFLDPC_STEPS(16)
+QRQDELTA_GFLDPC_STEPS(32)
+#undef QRQDELTA_GFLDPC_STEPS
 
 }  // namespace
 
@@ -622,4 +622,4 @@ Mat<std::uint8_t> unpack(const Mat<std::uint8_t>& x, int p) {
     return out;
 }
 
-}  // namespace data2g::gfldpc
+}  // namespace qrqdelta::gfldpc

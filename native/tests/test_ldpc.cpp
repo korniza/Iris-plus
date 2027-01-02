@@ -1,6 +1,6 @@
 // QC-LDPC checks that need no Python: codewords satisfy H, decoding
 // clean and noisy words, early stop, phi's accuracy, reentrancy. Parity with
-// data2g/ldpc.py is tests/test_native_ldpc.py's job.
+// qrqdelta/ldpc.py is tests/test_native_ldpc.py's job.
 
 #include <algorithm>
 #include <bit>
@@ -16,7 +16,7 @@
 #include "config/config.hpp"
 #include "ldpc/ldpc.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 namespace {
 

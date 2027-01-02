@@ -1,15 +1,15 @@
-"""`pytest --native` substitutions for data2g.waveform (ofdm, dsp, sync). See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.waveform (ofdm, dsp, sync). See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.waveform. Bands cross by name; a band whose spec isn't the
+    """qrqdelta.waveform. Bands cross by name; a band whose spec isn't the
     configured one stays in Python."""
     import functools
 
     import numpy as np
 
-    from data2g import config
-    from data2g.waveform import dsp, ofdm, sync
+    from qrqdelta import config
+    from qrqdelta.waveform import dsp, ofdm, sync
 
     W = native.waveform
     py_band, py_detection_stat, py_raw_stat = ofdm.band, sync.detection_stat, sync._raw_stat

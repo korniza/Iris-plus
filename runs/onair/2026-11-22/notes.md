@@ -5,8 +5,8 @@ KC2G, 432.950 MHz simplex, minimum power, a few metres apart: full quieting thro
 ## Setup that worked
 
 - FT-8800R: data port at 9600 (flat: no pre-emphasis, discriminator out), through a DigiRig.
-  - Audio: PipeWire `alsa_output/alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00` (data2g-host and miniaudio name it "CM108 Audio Controller").
-  - PTT: RTS high on /dev/ttyUSB3. data2g-host: `--rig-model 1 --ptt-method rts --ptt-device /dev/ttyUSB3 --rig-dtr low --tx-path flat`. Standalone: `runs/onair/serial_ptt.py /dev/ttyUSB3 rts`.
+  - Audio: PipeWire `alsa_output/alsa_input.usb-C-Media_Electronics_Inc._USB_PnP_Sound_Device-00` (qrq-delta-hf-host and miniaudio name it "CM108 Audio Controller").
+  - PTT: RTS high on /dev/ttyUSB3. qrq-delta-hf-host: `--rig-model 1 --ptt-method rts --ptt-device /dev/ttyUSB3 --rig-dtr low --tx-path flat`. Standalone: `runs/onair/serial_ptt.py /dev/ttyUSB3 rts`.
   - DigiRig levels: sink 100%; source 50% (hardware Mic Capture +7.4 dB); ALSA "Auto Gain Control" OFF.
 - IC-9700 as in P1 (CAT PTT, USB MOD 40%, PipeWire sink 40%, tx_path mic).
 - `runs/onair/tx_rx.sh`: play a sounding while keyed by serial or CAT PTT and record any device.
@@ -54,7 +54,7 @@ KC2G, 432.950 MHz simplex, minimum power, a few metres apart: full quieting thro
 - Below ~40% sink a fixed noise floor sets S/N; above it a ~25 dB ceiling that rises with the signal (not compression: dist 0). Source not separated (IC-9700 TX audio path or FT-8800R RX); a third receiver of the IC-9700 would settle it.
 - Session IC-9700 -> FT-8800R at USB MOD 10%, sink 100%: 45.7 s, 5256 bps, intact (3991 bps at 40%/40%). New IC-9700 setting for P2: USB MOD 10%, sink 100%.
 
-## HF profile over the same path (native/build data2g-host, BW2300, 30 kB, same radios and levels)
+## HF profile over the same path (native/build qrq-delta-hf-host, BW2300, 30 kB, same radios and levels)
 
 | direction | HF BW2300 | FM NARROW | FM gain |
 |---|---|---|---|

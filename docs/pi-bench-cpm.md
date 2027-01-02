@@ -3,8 +3,8 @@
 TLDR: safe on Pi timing. Worst CPM burst end to payload is ~460 ms on the branch (35% of TURN_S 1.3 s) against ~260 ms on master. The cost is #125's `cpm::refine`, not #126's GF decode.
 
 Setup: Raspberry Pi 4 (`minstrel`, schedutil governor, syncthing running), default build (RelWithDebInfo, NEON), pool 2 threads, DD budget 1 s, best of 3.
-Bursts: `scripts/pi_genburst.py` via `runs/pi_gen_all.sh`, each tree's own data2g (protocol 13 vs 14), AWGN (CPM) or mpp (OFDM), seed 1.
-Timing: `data2g-bench-rx` (now takes CPM bursts, `--listen`, `--shifter`). CPM "receive" is `cpm::receive` (refine + soft); "acq" is the head's lock search, which runs live during the burst and is not in the total. "genie": no lock found, decoded from the true lock (the worst case: data fails throughout).
+Bursts: `scripts/pi_genburst.py` via `runs/pi_gen_all.sh`, each tree's own qrqdelta (protocol 13 vs 14), AWGN (CPM) or mpp (OFDM), seed 1.
+Timing: `qrq-delta-bench-rx` (now takes CPM bursts, `--listen`, `--shifter`). CPM "receive" is `cpm::receive` (refine + soft); "acq" is the head's lock search, which runs live during the burst and is not in the total. "genie": no lock found, decoded from the true lock (the worst case: data fails throughout).
 
 ## CPM burst end to payload (ms, total = receive + prepare + decode)
 

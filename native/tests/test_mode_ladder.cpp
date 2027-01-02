@@ -8,7 +8,7 @@
 #include "check.hpp"
 #include "generated/config.hpp"
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main() {
     check::current_step = "ladder";
@@ -26,7 +26,7 @@ int main() {
         }
         std::printf("  cap %d: %zu modes, %s %.0f bps to %s %.0f bps\n", cap, r.size(), r.front().name.c_str(), r.front().bps,
                     r.back().name.c_str(), r.back().bps);
-        if (config::PROFILE == "fm" && cap > 0)  // data2g/config.py's comments: 12712 and 25102
+        if (config::PROFILE == "fm" && cap > 0)  // qrqdelta/config.py's comments: 12712 and 25102
             check::is_true(std::abs(r.back().bps - (cap == 1 ? 12712 : 25102)) < 1, "FM's top rate");
     }
     // data, its acknowledgment, data: the data's mode throughout

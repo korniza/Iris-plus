@@ -1,7 +1,7 @@
 #!/bin/bash
 # Paired loss study: cohc4 alone (base) vs cohc4 with sevle12 routed where the
-# peer's median spread_est >= SPREAD (DATA2G_OUTCOME_FAST, any SNR). PEP 5,
-# shift+cpm, Python shifter (DATA2G_OUTCOME_MODEL set), seeds SEED0.. (fresh:
+# peer's median spread_est >= SPREAD (QRQDELTA_OUTCOME_FAST, any SNR). PEP 5,
+# shift+cpm, Python shifter (QRQDELTA_OUTCOME_MODEL set), seeds SEED0.. (fresh:
 # 0-11 were the first severe study's).   SPREAD=2.6 runs/sev_judge.sh [arm...]
 set -euo pipefail
 T=$(cd "$(dirname "$0")/.." && pwd)
@@ -20,7 +20,7 @@ for arm in ${@:-base routed}; do
     out=${out}_sp$SPREAD fast="$O/sevle12.npz:$SPREAD:-99:99"
   fi
   if [ -s $out.log ] && grep -q "^wall" $out.log; then continue; fi
-  DATA2G_OUTCOME_FAST=$fast /usr/bin/time -f "wall %e s" runs/sev_env.sh $PY tools/with_native.py \
+  QRQDELTA_OUTCOME_FAST=$fast /usr/bin/time -f "wall %e s" runs/sev_env.sh $PY tools/with_native.py \
     scripts/loss_study.py --out $out.csv --cells "$cells" --seeds $SEEDS --seed0 $SEED0 --horizon 600 --jobs 8 \
     --policy shift+cpm > $out.log 2>&1
 done

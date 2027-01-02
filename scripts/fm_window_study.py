@@ -6,7 +6,7 @@ frames lets each group of codewords complete, and decode, W frames in.
     python scripts/fm_window_study.py run [--trials 20] [--workers 10] [--only V ...]
     python scripts/fm_window_study.py report
 
-Through data2g.fmchannel on the FM profile (its defaults: +-12.5 Hz,
+Through qrqdelta.fmchannel on the FM profile (its defaults: +-12.5 Hz,
 threshold 28.7, per-symbol noise), the harness of scripts/fm_spacing_study.py
 (w48 QPSK r1/2, 16-QAM r1/2, 64-point r3/4; mic and flat; every condition,
 146 and 440 MHz; paired seeds), with 4 s bursts (FM_BURST_FRAMES 28: 7
@@ -14,13 +14,13 @@ codewords of QPSK / 16-QAM, 14 of the 64-point). The receiver is
 modem.demodulate: the window changes the data path, not receiver state.
 Each variant against `all` in dB (fm_spacing_study.report_db).
 
-Variants (DATA2G_SPREAD_WINDOW, frames; a frame is 144 ms):
+Variants (QRQDELTA_SPREAD_WINDOW, frames; a frame is 144 ms):
     all   the whole burst (today)
     w16   16 frames, 2.3 s: QPSK / 16-QAM in groups of 4, the 64-point of 8
     w8    8 frames, 1.15 s: groups of 2 and 4
     w4    4 frames, 0.58 s: groups of 1 and 2
     e8    w8, and the channel estimated per 8 frames from their own pilots and
-          one either side (DATA2G_EST_WINDOW): what a receiver that
+          one either side (QRQDELTA_EST_WINDOW): what a receiver that
           estimates and decodes as frames arrive sees
     e4    w4, likewise per 4 frames
 """
@@ -37,12 +37,12 @@ import fm_spacing_study as S  # noqa: E402
 OUT = S.ROOT / "runs" / "fm_window"
 _BASE = {"FM_BURST_FRAMES": "28"}
 VARIANTS = {
-    "all": {**_BASE, "DATA2G_SPREAD_WINDOW": "0"},
-    "w16": {**_BASE, "DATA2G_SPREAD_WINDOW": "16"},
-    "w8": {**_BASE, "DATA2G_SPREAD_WINDOW": "8"},
-    "w4": {**_BASE, "DATA2G_SPREAD_WINDOW": "4"},
-    "e8": {**_BASE, "DATA2G_SPREAD_WINDOW": "8", "DATA2G_EST_WINDOW": "8"},
-    "e4": {**_BASE, "DATA2G_SPREAD_WINDOW": "4", "DATA2G_EST_WINDOW": "4"},
+    "all": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "0"},
+    "w16": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "16"},
+    "w8": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "8"},
+    "w4": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "4"},
+    "e8": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "8", "QRQDELTA_EST_WINDOW": "8"},
+    "e4": {**_BASE, "QRQDELTA_SPREAD_WINDOW": "4", "QRQDELTA_EST_WINDOW": "4"},
 }
 
 
@@ -61,7 +61,7 @@ def main():
     if a.what == "run":
         for v in a.only or VARIANTS:  # one process each: config reads its overrides at import
             subprocess.run([sys.executable, __file__, "variant", "--variant", v, "--trials", str(a.trials),
-                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "DATA2G_PROFILE": "fm"},
+                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "QRQDELTA_PROFILE": "fm"},
                            check=True)
     S.report_db(OUT, list(VARIANTS))
 

@@ -1,4 +1,4 @@
-// data2g/arq/nod.py: nods (docs/arq.md §3b), a CPM control-only reply sent
+// qrqdelta/arq/nod.py: nods (docs/arq.md §3b), a CPM control-only reply sent
 // as one of M keyed c16r25 tone sequences and detected, not decoded, where
 // its listener expects it.
 #pragma once
@@ -13,7 +13,7 @@
 #include "arq/burst.hpp"
 #include "cpm/cpm.hpp"
 
-namespace data2g::arq::nod {
+namespace qrqdelta::arq::nod {
 
 inline constexpr int L = 64;           // tones
 inline constexpr int M = 32;           // sequences in a family; meanings past N_MEANINGS are reserved
@@ -85,4 +85,4 @@ private:
     std::optional<Bytes> payload_;
 };
 
-}  // namespace data2g::arq::nod
+}  // namespace qrqdelta::arq::nod

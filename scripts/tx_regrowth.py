@@ -9,13 +9,13 @@ gains 0.5-0.75 dB of average power at equal PEP for distortion under -54 dB
 (scripts/tx_limiter_study.py). MODES only: a mode without an entry (the dormant wide-bin toolbox
 grids') goes out at its own envelope peak.
 
-    uv run python scripts/tx_regrowth.py --write data2g/codes_data/tx_regrowth.json
+    uv run python scripts/tx_regrowth.py --write qrqdelta/codes_data/tx_regrowth.json
 
 Bursts are up to MAX_S on air (the shifter plans up to 12 s). Rerun whenever the clipper, TX filters
 or a mode changes; tools/gen_native_tables.py exports the table.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -26,11 +26,11 @@ from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, config, cpm, front  # noqa: E402
-from data2g.arq import engine, phy  # noqa: E402
-from data2g.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
-from data2g.arq.modes import MODES, burst_seconds, is_cpm  # noqa: E402
-from data2g.waveform import dsp  # noqa: E402
+from qrqdelta import codes, config, cpm, front  # noqa: E402
+from qrqdelta.arq import engine, phy  # noqa: E402
+from qrqdelta.arq.burst import Slot, TxBurst, ctl_mask, data_mask  # noqa: E402
+from qrqdelta.arq.modes import MODES, burst_seconds, is_cpm  # noqa: E402
+from qrqdelta.waveform import dsp  # noqa: E402
 
 MAX_S = 20.0  # longest burst measured, on air
 CAPS = (0, 1, 2)

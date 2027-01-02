@@ -7,7 +7,7 @@
 
 #include "dsp/fft.hpp"
 
-namespace data2g::dsp {
+namespace qrqdelta::dsp {
 namespace {
 
 constexpr double PI = std::numbers::pi;
@@ -136,7 +136,7 @@ std::vector<double> convolve_same(std::span<const double> a, std::span<const dou
     std::vector<double> out(a.size(), 0.0);
     // A long filter on a long signal: overlap-save with real FFTs of FFT_CONV_N, a block's
     // N - m + 1 outputs at a time (within 1e-14 of the direct sum; the TX filter's 201 taps on a
-    // 126k-sample burst: 194 ms direct, data2g-bench-tx on a CM4).
+    // 126k-sample burst: 194 ms direct, qrq-delta-bench-tx on a CM4).
     constexpr std::ptrdiff_t FFT_CONV_N = 4096, FFT_CONV_MIN_TAPS = 64;
     if (m >= FFT_CONV_MIN_TAPS && 2 * m <= FFT_CONV_N && n > FFT_CONV_N) {
         const std::size_t N = FFT_CONV_N, nc = N / 2 + 1;
@@ -229,4 +229,4 @@ void mix_reanchored(std::span<const double> x, std::int64_t start, std::size_t N
     mix_symbols(x, start, 1, N, freq_hz, fs, dst);
 }
 
-}  // namespace data2g::dsp
+}  // namespace qrqdelta::dsp

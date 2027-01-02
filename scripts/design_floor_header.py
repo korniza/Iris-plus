@@ -1,4 +1,4 @@
-"""Pick the universal front's floor header code (data2g.front, #375): a binary
+"""Pick the universal front's floor header code (qrqdelta.front, #375): a binary
 linear code of 20 bits (12 info + CRC-8) onto 96 bits, Gray-mapped 4 bits a
 tone onto 24 tones of c16r25's grid. Two words' noncoherent ML confusion
 depends on how many tones differ, so the figure of merit is the symbol
@@ -8,10 +8,10 @@ nonzero codewords every evaluation.
 
 Hill climbing over single generator bits from the best of --draws random
 generators, with restarts, for --seconds per worker. Writes the generator
-as data2g/codes_data/floor_header_code.npy (uint8, (20, 96)) when --out is
+as qrqdelta/codes_data/floor_header_code.npy (uint8, (20, 96)) when --out is
 given; front.py reads it in place of its seeded placeholder once committed.
 
-    python -m scripts.design_floor_header --workers 8 --seconds 900 --out data2g/codes_data/floor_header_code.npy
+    python -m scripts.design_floor_header --workers 8 --seconds 900 --out qrqdelta/codes_data/floor_header_code.npy
 
 Found (2026-11-29, 12 workers x 900 s): the placeholder (front.FLOOR_CODE_SEED)
 is (14, -1, -9); the best found (16, -10, -449). On synthetic tone energies,
@@ -23,7 +23,7 @@ matters here. A search would have to score the union bound at the floor's
 Es/N0, not the minimum weight.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -92,7 +92,7 @@ def main():
     ap.add_argument("--draws", type=int, default=20)
     ap.add_argument("--out")
     a = ap.parse_args()
-    from data2g import front
+    from qrqdelta import front
 
     base = np.random.default_rng(front.FLOOR_CODE_SEED).integers(0, 2, (K, N_SYM * B)).astype(np.uint8)
     print("placeholder (front.FLOOR_CODE_SEED):", score(spectrum(base)), flush=True)

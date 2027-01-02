@@ -9,7 +9,7 @@
 #   Windows   NSIS setup .exe (Start Menu, uninstaller, Apps & features);
 #             the portable zip is published beside it
 #
-# Packaging tools are pinned by sha256 and fetched into $DATA2G_DEPS_DIR
+# Packaging tools are pinned by sha256 and fetched into $QRQDELTA_DEPS_DIR
 # (default native/.deps, cached in CI), never installed system-wide: a tool
 # that changes underneath us changes what we ship. Nothing here signs;
 # that is tools/sign.sh, run before and after this on macOS and Windows.
@@ -17,9 +17,9 @@
 set -euo pipefail
 
 STAGE_DIR="${1:-dist}"
-OUT_BASE="${2:-data2g}"
+OUT_BASE="${2:-qrq-delta-hf}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEPS_DIR="${DATA2G_DEPS_DIR:-$ROOT/native/.deps}"
+DEPS_DIR="${QRQDELTA_DEPS_DIR:-$ROOT/native/.deps}"
 
 if [ ! -d "$STAGE_DIR" ]; then
     echo "make_installer: no staged tree at $STAGE_DIR (run tools/package_app.sh first)" >&2
@@ -27,7 +27,7 @@ if [ ! -d "$STAGE_DIR" ]; then
 fi
 
 # The version from the one place it is declared.
-VERSION="$(sed -n 's/^set(DATA2G_VERSION "\([^"]*\)").*/\1/p' "$ROOT/native/CMakeLists.txt" | head -1)"
+VERSION="$(sed -n 's/^set(QRQDELTA_VERSION "\([^"]*\)").*/\1/p' "$ROOT/native/CMakeLists.txt" | head -1)"
 [ -n "$VERSION" ] || { echo "make_installer: no version in native/CMakeLists.txt" >&2; exit 1; }
 VERSION_CORE="${VERSION%%-*}"  # x.y.z: Windows version blocks are numbers only
 
@@ -65,7 +65,7 @@ MINGW*|MSYS*|CYGWIN*)
     fi
     "$makensis" -VERSION
     out="$OUT_BASE-setup.exe"
-    src="$(cygpath -w "$(cd "$STAGE_DIR/data2g" && pwd)")"
+    src="$(cygpath -w "$(cd "$STAGE_DIR/qrq-delta-hf" && pwd)")"
     "$makensis" -V2 "-DVERSION=$VERSION" "-DVERSION_CORE=$VERSION_CORE" "-DSRCDIR=$src" \
         "-DOUTFILE=$(cygpath -w "$(pwd)/$out")" "$(cygpath -w "$ROOT/native/packaging/installer.nsi")"
     ;;
@@ -75,13 +75,13 @@ Darwin)
     out="$OUT_BASE.dmg"
     dmg_root="$(mktemp -d)"
     trap 'rm -rf "$dmg_root"' EXIT
-    cp -R "$STAGE_DIR"/*.app "$dmg_root/"  # Data2G.app, and Data2G FM.app with the FM profile
+    cp -R "$STAGE_DIR"/*.app "$dmg_root/"  # QRQ-Delta-HF.app, and QRQ-Delta.app with the FM profile
     ln -s /Applications "$dmg_root/Applications"
     rm -f "$out"
     # Retried: hdiutil fails with "Resource busy" now and then while
     # Spotlight indexes the fresh tree (SSTVAE, GitHub's macOS runners).
     attempt=1
-    until hdiutil create -volname "Data2G $VERSION" -srcfolder "$dmg_root" \
+    until hdiutil create -volname "QRQ-Delta $VERSION" -srcfolder "$dmg_root" \
                          -fs HFS+ -format UDZO -ov "$out" >/dev/null; do
         [ "$attempt" -lt 5 ] || { echo "make_installer: hdiutil failed $attempt times" >&2; exit 1; }
         echo "make_installer: hdiutil create failed (attempt $attempt), retrying" >&2
@@ -115,28 +115,28 @@ Darwin)
     # icon at the root. AppRun is the staged launcher itself (one launcher,
     # so the tarball and the AppImage cannot differ in how they find Qt),
     # with symlinks making the root look like the tree it expects.
-    appdir="$(mktemp -d)/Data2G.AppDir"
+    appdir="$(mktemp -d)/QRQ-Delta-HF.AppDir"
     trap 'rm -rf "$(dirname "$appdir")"' EXIT
     mkdir -p "$appdir/usr"
-    cp -a "$STAGE_DIR/data2g/bin" "$STAGE_DIR/data2g/lib" \
-          "$STAGE_DIR/data2g/plugins" "$STAGE_DIR/data2g/share" "$appdir/usr/"
-    cp "$STAGE_DIR/data2g/data2g" "$appdir/AppRun"
+    cp -a "$STAGE_DIR/qrq-delta-hf/bin" "$STAGE_DIR/qrq-delta-hf/lib" \
+          "$STAGE_DIR/qrq-delta-hf/plugins" "$STAGE_DIR/qrq-delta-hf/share" "$appdir/usr/"
+    cp "$STAGE_DIR/qrq-delta-hf/qrq-delta-hf" "$appdir/AppRun"
     ln -s usr/bin "$appdir/bin"
     ln -s usr/lib "$appdir/lib"
     ln -s usr/plugins "$appdir/plugins"
-    cp "$appdir/usr/share/applications/org.cleverdomain.data2g.desktop" "$appdir/"
-    cp "$appdir/usr/share/icons/hicolor/256x256/apps/org.cleverdomain.data2g.png" "$appdir/"
-    cp "$appdir/org.cleverdomain.data2g.png" "$appdir/.DirIcon"
+    cp "$appdir/usr/share/applications/io.github.korniza.qrqdelta.hf.desktop" "$appdir/"
+    cp "$appdir/usr/share/icons/hicolor/256x256/apps/io.github.korniza.qrqdelta.hf.png" "$appdir/"
+    cp "$appdir/io.github.korniza.qrqdelta.hf.png" "$appdir/.DirIcon"
 
     # Validated here, where the tools exist, rather than by appimagetool
     # --appstream, which fails the build outright without appstreamcli.
     if command -v desktop-file-validate >/dev/null 2>&1; then
-        desktop-file-validate "$appdir/org.cleverdomain.data2g.desktop"
+        desktop-file-validate "$appdir/io.github.korniza.qrqdelta.hf.desktop"
     else
         echo "make_installer: note: desktop-file-validate absent, not checked" >&2
     fi
     if command -v appstreamcli >/dev/null 2>&1; then
-        appstreamcli validate --no-net "$appdir/usr/share/metainfo/org.cleverdomain.data2g.metainfo.xml"
+        appstreamcli validate --no-net "$appdir/usr/share/metainfo/io.github.korniza.qrqdelta.hf.metainfo.xml"
     else
         echo "make_installer: note: appstreamcli absent, metainfo not checked" >&2
     fi

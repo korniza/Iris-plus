@@ -1,7 +1,7 @@
 #!/bin/bash
-# speedtrials.py (Data2G, simulated) at the IONOS SIM paper's VARA points
+# speedtrials.py (QRQ-Delta, simulated) at the IONOS SIM paper's VARA points
 # (paper_points.txt), same channels, SNRs and message sizes, JOBS points at
-# once. Default: the VARA 2300 points, as Data2G at its 2400 Hz cap (BW2300).
+# once. Default: the VARA 2300 points, as QRQ-Delta at its 2400 Hz cap (BW2300).
 #   scripts/cpu_profile/speed_sweep.sh [regex on the line "bw channel snr bytes rate"] [out dir]
 # Each point's report: <out>/2400_<channel>_<snr>dB.txt (500 Hz points:
 # 500_...); a point with one is skipped, so a stopped sweep resumes. JOBS
@@ -50,7 +50,7 @@ point() {  # bw chan snr bytes (rate unused)
   grep -q succeeded "$report" 2>/dev/null && return 0
   "$PY" "${wrap[@]}" "$W/speedtrials.py" "$chan" "$snr" --bytes "$bytes" --bw "$bw" "${dir[@]}" "${nf[@]}" "${est[@]}" "${sc[@]}" < /dev/null > "$report.partial" 2> "$report.err"
   mv "$report.partial" "$report"
-  echo "== Data2G $name $chan $snr dB, $bytes B$tag: $(tail -1 "$report")"
+  echo "== QRQ-Delta $name $chan $snr dB, $bytes B$tag: $(tail -1 "$report")"
 }
 export -f point
 grep -v '^#' "$W/paper_points.txt" | grep -E "$FILTER" | xargs -P "$JOBS" -L 1 bash -c 'point "$@"' _

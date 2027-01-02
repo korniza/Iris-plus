@@ -13,7 +13,7 @@ setting. Lower is better. Appends to a CSV; resumable.
 
 import os
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(2)
 
@@ -26,7 +26,7 @@ import torch
 torch.set_num_threads(4)
 
 from clip_constants import measure  # noqa: E402
-from data2g.config import CLIP_OVERSHOOT, SubmodeSpec  # noqa: E402
+from qrqdelta.config import CLIP_OVERSHOOT, SubmodeSpec  # noqa: E402
 from thresholds import Sim, threshold  # noqa: E402
 
 BURST_FRAMES = 16

@@ -1,4 +1,4 @@
-// data2g/arq/session.py: connect, disconnect and timers around Station
+// qrqdelta/arq/session.py: connect, disconnect and timers around Station
 // (docs/arq.md §6, §7). Driven by its caller's clock; nothing sleeps:
 //
 //     on_header(submode, n_cw, now)   a burst header was decoded
@@ -21,7 +21,7 @@
 #include "front/front.hpp"
 #include "singlecarrier/singlecarrier.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 // Wire 1.0 major version (4-bit field in CONNECT): 1 for all of 1.x.
 inline constexpr int VERSION = 1;
@@ -31,7 +31,7 @@ inline constexpr int CONNECT_TRIES = 6;  // session.py: cap's connect mode, then
 inline constexpr int DISC_TRIES = 3;
 // DISC tries stop within this of the first one keyed: BPQ32's ABORT comes 30 s after its DISCONNECT (session.py)
 inline constexpr double DISC_BUDGET_S = 29.0;
-inline constexpr double REPLY_START_S = 2.5;  // data2g/arq/session.py
+inline constexpr double REPLY_START_S = 2.5;  // qrqdelta/arq/session.py
 inline constexpr double REPEAT_GAP_S = 30.0;  // failed connect frames further apart are not one CONNECT's tries
 inline constexpr double IDLE_CLOSE_S = 300.0;
 inline constexpr double KEEPALIVE_LO_S = 15.0, KEEPALIVE_HI_S = 30.0;
@@ -267,4 +267,4 @@ private:
     void flush_writes();
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

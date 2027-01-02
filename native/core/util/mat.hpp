@@ -6,7 +6,7 @@
 #include <span>
 #include <vector>
 
-namespace data2g {
+namespace qrqdelta {
 
 template <typename T>
 struct Mat {
@@ -27,4 +27,4 @@ struct Mat {
     }
 };
 
-}  // namespace data2g
+}  // namespace qrqdelta

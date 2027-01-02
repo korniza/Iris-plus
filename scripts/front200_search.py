@@ -13,7 +13,7 @@ tones is used twice. Simulated annealing over swaps, random restarts.
     python -m scripts.front200_search --workers 4 --seconds 120
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -23,7 +23,7 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import front
+from qrqdelta import front
 
 N, M8, LO = 16, 8, 4  # symbols; tones used; the lowest, as a FLOOR_GRID index (tones 4..11: the grid's middle)
 # --tones 6: tones 5..10 (156 Hz holds 99% of the power, against 8 tones' 205 Hz: a 200 Hz segment with margin)

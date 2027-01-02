@@ -2,11 +2,11 @@
 // formats, and the capture conversion chain. Qt-free and device-free so it
 // is tested against a fake device (SSTVAE's lesson: the audio bugs lived in
 // conversion and matching, not in the driver calls). The device layer is
-// core/audio/qt/ or core/audio/miniaudio/ (data2g_audio, picked by
+// core/audio/qt/ or core/audio/miniaudio/ (qrqdelta_audio, picked by
 // audio/card.hpp); the FIFOs are in fifo.hpp.
 //
 // Lifted from SSTVAE's core/audio/audio.hpp (sample formats, the capture
-// pipeline), with data2g/audio.py's semantics where they differ: channel 0
+// pipeline), with qrqdelta/audio.py's semantics where they differ: channel 0
 // rather than a mixdown, first substring match rather than a unique one,
 // integer rate ratios through Decimator rather than resample_poly.
 #pragma once
@@ -22,7 +22,7 @@
 #include "audio/fifo.hpp"
 #include "audio/filters.hpp"
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 struct DeviceInfo {
     std::string name;
@@ -80,4 +80,4 @@ private:
     std::atomic<std::uint64_t> frames_in_{0};
 };
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

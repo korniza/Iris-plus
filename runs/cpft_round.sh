@@ -13,11 +13,11 @@ D=$D,runs/outcome_data_general_gt.csv,runs/outcome_data_n10top_gt.csv
 [ -s runs/outcome_cpft3.npz ] || OMP_NUM_THREADS=4 $PY -m scripts.train_outcome "$D" --energy-inputs \
   --init runs/distill_h512d3.npz --lr 1e-4 --anchor 3 --epochs 30 --device cuda --out runs/outcome_cpft3.npz \
   > runs/train_cpft3.log 2>&1
-export DATA2G_PEP_REF_DB=5
+export QRQDELTA_PEP_REF_DB=5
 CELLS=awgn:0,awgn:4,awgn:8,awgn:15,mpg:0,mpg:4,mpg:8,mpg:12,mpp:-6,mpp:-4,mpp:0,mpd:-6,mpd:0,mpd:20
 out=runs/loss_aft_cpft3_s48.csv
-[ -s $out ] || env DATA2G_OUTCOME_MODEL=runs/outcome_cpft3.npz DATA2G_OUTCOME_GATE= DATA2G_OUTCOME_FAST= \
-  DATA2G_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+[ -s $out ] || env QRQDELTA_OUTCOME_MODEL=runs/outcome_cpft3.npz QRQDELTA_OUTCOME_GATE= QRQDELTA_OUTCOME_FAST= \
+  QRQDELTA_LOGIT_OFFSETS=w48-16qam-r1/2:-1.0,n10-256l-r3/4:-0.5 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   MKL_NUM_THREADS=1 $PY tools/with_native.py scripts/loss_study.py --out $out --seed0 48 --seeds 12 --horizon 600 \
   --jobs 16 --policy shift+cpm --cells $CELLS > ${out%.csv}.log 2>&1
 echo "== seeds 48-59: installed student vs cpft3"; $PY scripts/paired_loss.py runs/loss_aft_base_s48.csv $out 2>/dev/null | grep -v nan

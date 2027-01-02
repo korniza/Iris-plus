@@ -4,7 +4,7 @@ its prediction (10 Hz fading), left alone where it isn't, and the snr_est readin
 import numpy as np
 import pytest
 
-from data2g import modem
+from qrqdelta import modem
 from test_neural import heard
 
 pytestmark = pytest.mark.hf_only("HF's scattered pilots")

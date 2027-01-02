@@ -1,17 +1,17 @@
 """`pytest --native` substitutions for the gear shifter: modem's burst timing,
-data2g.arq.modes, .predictor and .policy. See __init__.py."""
+qrqdelta.arq.modes, .predictor and .policy. See __init__.py."""
 
 # Study toggles: with any set, the predictor and the shifter stay Python
 # (C++ has the installed model, its LOGIT_OFFSETS, every mode, BIAS_MAX 6).
-GEAR_STUDY_ENV = ("DATA2G_OUTCOME_MODEL", "DATA2G_OUTCOME_GATE", "DATA2G_OUTCOME_FAST", "DATA2G_SPREAD_CARRY", "DATA2G_COND_OFFSETS", "DATA2G_CPM_FLOOR", "DATA2G_OUTCOME_LCB", "DATA2G_LOGIT_OFFSETS", "DATA2G_DROP_MODES",
-                  "DATA2G_BIAS_FIX", "DATA2G_NOISE_RULE", "DATA2G_HARQ_CREDIT")
+GEAR_STUDY_ENV = ("QRQDELTA_OUTCOME_MODEL", "QRQDELTA_OUTCOME_GATE", "QRQDELTA_OUTCOME_FAST", "QRQDELTA_SPREAD_CARRY", "QRQDELTA_COND_OFFSETS", "QRQDELTA_CPM_FLOOR", "QRQDELTA_OUTCOME_LCB", "QRQDELTA_LOGIT_OFFSETS", "QRQDELTA_DROP_MODES",
+                  "QRQDELTA_BIAS_FIX", "QRQDELTA_NOISE_RULE", "QRQDELTA_HARQ_CREDIT")
 # GearShifter fields the C++ shifter doesn't keep: study inputs (link history,
 # energy) that models with those inputs read in Python only
 PY_ONLY_GEAR = {"turns", "timeouts_seen", "link_now", "snrs_long"}
 
 
 def substitutions(native):
-    """modem's burst timing, data2g.arq.modes, .predictor and .policy (the
+    """modem's burst timing, qrqdelta.arq.modes, .predictor and .policy (the
     gear shifter: GearShifter is a Python subclass whose state and methods
     live in C++). Specs go by name; one that isn't the configured one stays
     in Python. Modules that from-imported a name are listed too."""
@@ -20,10 +20,10 @@ def substitutions(native):
 
     import numpy as np
 
-    from data2g import config, kisslink, modem
-    from data2g.arq import engine, modes
-    from data2g.arq import policy as G
-    from data2g.arq import predictor as P
+    from qrqdelta import config, kisslink, modem
+    from qrqdelta.arq import engine, modes
+    from qrqdelta.arq import policy as G
+    from qrqdelta.arq import predictor as P
 
     from . import sc_same
 

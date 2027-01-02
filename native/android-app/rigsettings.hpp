@@ -1,7 +1,7 @@
 // The rig settings, as QML sees them: SSTVAE's rig screen (its
-// android-app/rigcontrol.hpp) over Data2G's saved settings (app::Args'
+// android-app/rigcontrol.hpp) over QRQ-Delta's saved settings (app::Args'
 // rig fields), with no connection of its own: the modem opens the rig when it
-// starts, as data2g-host does. Saved at once, used at the next start.
+// starts, as qrq-delta-hf-host does. Saved at once, used at the next start.
 //
 // Three ways to reach a radio, as in SSTVAE:
 //   usb        a serial adapter or the radio's own USB port (usb-serial-for-android);

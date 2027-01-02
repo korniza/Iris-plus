@@ -1,6 +1,6 @@
 // The two FIFOs between the sound card's threads and the station's (the
 // receive thread reads capture, the transmit thread writes playback), with
-// data2g/audio.py's Capture and Player semantics.
+// qrqdelta/audio.py's Capture and Player semantics.
 //
 // Capture: a stall in the reader becomes latency, never lost samples (a
 // blocking read once dropped ~50 s of a 14 min session, holes inside
@@ -25,7 +25,7 @@
 #include <span>
 #include <vector>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 // Wait-free single-producer single-consumer ring. write() only from one
 // thread, read() only from one other.
@@ -167,4 +167,4 @@ private:
     std::vector<float> scratch_;  // writer's thread only
 };
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

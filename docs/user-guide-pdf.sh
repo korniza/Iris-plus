@@ -3,11 +3,11 @@
 # Needs pandoc (markdown to HTML, styled by user-guide.css) and Chrome or
 # Chromium (HTML to PDF). Override either with PANDOC= or CHROME=; CHROME_FLAGS
 # adds Chrome flags (CI: --no-sandbox). The release workflow attaches the result
-# to each release as data2g-user-guide.pdf, which README links. No pandoc:
+# to each release as qrq-delta-user-guide.pdf, which README links. No pandoc:
 #   PANDOC="$(uvx --from pypandoc_binary python -c 'import pypandoc; print(pypandoc.get_pandoc_path())')" docs/user-guide-pdf.sh
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
-out="$(realpath "${1:-data2g-user-guide.pdf}")"
+out="$(realpath "${1:-qrq-delta-user-guide.pdf}")"
 chrome="${CHROME:-$(command -v chromium google-chrome-stable google-chrome chrome | head -1)}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

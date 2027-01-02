@@ -6,7 +6,7 @@ per audio minute, and the copy search's own share.
     uv run --no-sync python scripts/copy_cpu.py
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -20,9 +20,9 @@ import numpy as np
 logging.disable(logging.WARNING)
 sys.path.insert(0, str(Path(__file__).parent))
 
-from data2g import cpm, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 import outcome_data as O  # noqa: E402
 

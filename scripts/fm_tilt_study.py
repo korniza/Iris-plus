@@ -3,7 +3,7 @@ and which lever uses it: a TX tilt (frequency-domain gain on the whole
 audio, pilots included, so the receiver's channel estimate absorbs it),
 bit loading, or neither.
 
-Through data2g.fmtorch.FmBurstChannel (BMI within 0.01 bit/cell of the
+Through qrqdelta.fmtorch.FmBurstChannel (BMI within 0.01 bit/cell of the
 receiver), flat radio, drive re-picked per tilt so the RF signal meets
 15 kHz occupied 26 dB down (fmchannel.drive_for_bandwidth, db26), the
 modem's TX clipper at each family's headroom (HEADROOM) (the tilt filter runs after it, as a
@@ -12,8 +12,8 @@ tilt (dB/octave about the band's geometric centre, rms kept) and
 constellation family: per-carrier BMI and SNR (true symbols, so the
 estimator's error is in it) over a CNR grid, paired seeds across tilts.
 
-    DATA2G_PROFILE=fm python scripts/fm_tilt_study.py run [--workers 4]
-    DATA2G_PROFILE=fm python scripts/fm_tilt_study.py report
+    QRQDELTA_PROFILE=fm python scripts/fm_tilt_study.py run [--workers 4]
+    QRQDELTA_PROFILE=fm python scripts/fm_tilt_study.py report
 """
 
 import argparse
@@ -41,7 +41,7 @@ def tilt_fir(band: str, db_oct: float, fs: int):
     so the burst's timing is unchanged."""
     from scipy import signal
 
-    from data2g import config
+    from qrqdelta import config
 
     b = config.BANDS[band]
     lo = config.CARRIER0 + config.RS * b.k0
@@ -56,10 +56,10 @@ def job(args):
     import torch
 
     torch.set_num_threads(1)
-    from data2g import config, constellation, fmchannel
-    from data2g.channel_torch import llr
-    from data2g.config import DATA_SYMS_PER_FRAME, SubmodeSpec
-    from data2g.fmtorch import FmBurstChannel
+    from qrqdelta import config, constellation, fmchannel
+    from qrqdelta.channel_torch import llr
+    from qrqdelta.config import DATA_SYMS_PER_FRAME, SubmodeSpec
+    from qrqdelta.fmtorch import FmBurstChannel
 
     band, tilt, const, cond, cnrs = args
     spec = SubmodeSpec(0, "t", "ldpc", const, 1, band=band, clip_headroom_db=HEADROOM[const])

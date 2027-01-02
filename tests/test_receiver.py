@@ -1,4 +1,4 @@
-"""The streaming receiver (data2g.receiver) without audio hardware: a
+"""The streaming receiver (qrqdelta.receiver) without audio hardware: a
 burst through the 48 kHz audio path, false locks, BUSY, the header-copy
 path, and what Accept lets through."""
 
@@ -6,20 +6,20 @@ import numpy as np
 import pytest
 from scipy import signal as sps
 
-from data2g import audio, codes, hfchannel, modem, receiver
-from data2g.config import ACQUIRE_REACH_HZ, FS, SUBMODES
+from qrqdelta import audio, codes, hfchannel, modem, receiver
+from qrqdelta.config import ACQUIRE_REACH_HZ, FS, SUBMODES
 
 # 37 Hz on HF; inside FM's +-12.5 Hz search there (FM audio has no offset)
 CFO_HZ = min(37.0, 0.8 * ACQUIRE_REACH_HZ)
-from data2g.kisslink import pack_frames, unpack_frames
+from qrqdelta.kisslink import pack_frames, unpack_frames
 
 
 def test_a_burst_decodes_while_it_arrives(monkeypatch, request):
     """config.SPREAD_WINDOW: the receiver reports codeword groups as they
     complete ("partial"), a ModemRx decodes them before the burst ends, and
     the "burst" event finishes it: every slot as the whole-burst decode."""
-    from data2g import config
-    from data2g.arq import phy as PHY
+    from qrqdelta import config
+    from qrqdelta.arq import phy as PHY
 
     if SUBMODES["w48-16qam-r1/2"].band in config.SC_BANDS:
         pytest.skip("partial decode (DECODE_EARLY) is FM whole-pilot-row only; scattered pilots wait for the closing pilot")
@@ -76,8 +76,8 @@ def test_accept_caps_codewords_by_burst_length():
     lim = dict(a.max_cw)
     # qpsk-r1/5: 8 frames (1.15 s at HF's numerology) a codeword after ~0.4 s
     # of preamble and header: the most whose burst fits 10 s (8 on HF). The cap is on the header's claim: the
-    # burst behind its universal front (data2g.front), which a burst planned with the front within it
-    from data2g import front
+    # burst behind its universal front (qrqdelta.front), which a burst planned with the front within it
+    from qrqdelta import front
 
     spec = SUBMODES["qpsk-r1/5"]
     fits = max(n for n in range(1, 64) if modem.burst_seconds(spec, n) - front.ENABLED * front.ofdm_samples() / FS <= 10)
@@ -114,12 +114,12 @@ def test_a_false_lock_on_data_does_not_cost_the_next_burst(monkeypatch):
     (w floor 0.25: about half the time), claiming up to a long burst's
     length. A real burst arriving meanwhile must still be received: the
     receiver keeps searching and a better header supersedes."""
-    from data2g.config import BANDS, LEADIN_SAMPLES
+    from qrqdelta.config import BANDS, LEADIN_SAMPLES
 
     monkeypatch.setitem(modem.HEADER_MIN_SCORE, "w", 0.25)  # 0.33 now rejects the false locks this needs
     _whole_buffer_search(monkeypatch)
     spec = SUBMODES["qpsk-r1/2"]
-    from data2g import front
+    from qrqdelta import front
 
     cut = front.ofdm_lead() + LEADIN_SAMPLES + BANDS[spec.sync_band].preamble_samples + modem.header_samples(spec.sync_band)
     got_any = 0
@@ -168,9 +168,9 @@ def test_later_data_peaks_do_not_starve_a_valid_narrow_header():
     """Issue #383: on MPD, a valid n10/n4 header scoring under STREAM_COMMIT_SCORE
     must not be held back as 'still arriving' by later peaks on its own data
     symbols until Receiver._searched() masks its preamble out."""
-    from data2g import front
-    from data2g.arq.engine import receive_accept
-    from data2g.arq.policy import slots_for
+    from qrqdelta import front
+    from qrqdelta.arq.engine import receive_accept
+    from qrqdelta.arq.policy import slots_for
 
     blk = FS // 50
     for name, snr, seed in (("n10-ack-4f", 0, 375004), ("n4-ack-2f", 2, 375007)):
@@ -210,11 +210,11 @@ def test_busy_ends_with_the_signal_not_a_false_headers_claim(monkeypatch):
 
     import numpy as np
 
-    from data2g import hfchannel, modem
-    from data2g.arq import phy as PHY
-    from data2g.arq.engine import Engine
-    from data2g.config import BANDS, FS
-    from data2g.receiver import Receiver
+    from qrqdelta import hfchannel, modem
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.engine import Engine
+    from qrqdelta.config import BANDS, FS
+    from qrqdelta.receiver import Receiver
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -223,7 +223,7 @@ def test_busy_ends_with_the_signal_not_a_false_headers_claim(monkeypatch):
     _whole_buffer_search(monkeypatch)
     rng = np.random.default_rng(2)  # (a draw whose cut reads as a false header behind the universal front)
     x = PHY.tx_audio(O.burst("qpsk-r1/2", 20, rng))
-    from data2g import front
+    from qrqdelta import front
 
     lead = front.ofdm_samples() * front.ENABLED  # (the universal front ahead of the lead-in)
     cut = x[lead + BANDS["w"].preamble_samples + modem.header_samples("w") + 800 + int(rng.integers(0, 3000)):]
@@ -258,8 +258,8 @@ def _false_lock_clip(starts):
     `starts` (samples). -> how many met a suspect header first."""
     from pathlib import Path
 
-    from data2g import cpm
-    from data2g.arq.engine import Engine
+    from qrqdelta import cpm
+    from qrqdelta.arq.engine import Engine
 
     y = np.load(Path(__file__).parent / "data" / "kc2g_n4_false_lock_fsk.npz")["audio"].astype(np.float64)
     blk, false_locks = FS // 50, 0
@@ -301,10 +301,10 @@ def test_a_burst_whose_head_faded_is_found_from_its_header_copy():
     import sys
     from pathlib import Path
 
-    from data2g import cpm, front
-    from data2g.arq import phy as PHY
-    from data2g.arq.modes import MODES
-    from data2g.config import BANDS, LEADIN_SAMPLES
+    from qrqdelta import cpm, front
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.modes import MODES
+    from qrqdelta.config import BANDS, LEADIN_SAMPLES
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -339,8 +339,8 @@ def test_a_cpm_burst_whose_first_header_copy_faded_locks_on_both():
     import sys
     from pathlib import Path
 
-    from data2g import cpm
-    from data2g.arq import phy as PHY
+    from qrqdelta import cpm
+    from qrqdelta.arq import phy as PHY
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -382,8 +382,8 @@ def test_a_cpm_early_lock_is_let_go_when_its_second_header_copy_is_not_there():
     import sys
     from pathlib import Path
 
-    from data2g import cpm
-    from data2g.arq import phy as PHY
+    from qrqdelta import cpm
+    from qrqdelta.arq import phy as PHY
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -423,8 +423,8 @@ def test_a_cpm_burst_whose_front_faded_locks_on_its_mid_block():
     import sys
     from pathlib import Path
 
-    from data2g import cpm
-    from data2g.arq import phy as PHY
+    from qrqdelta import cpm
+    from qrqdelta.arq import phy as PHY
 
     sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
     import outcome_data as O
@@ -455,14 +455,14 @@ def test_a_cpm_burst_whose_front_faded_locks_on_its_mid_block():
 
 
 @pytest.mark.parametrize("kind", ["ofdm", "cpm"])
-def test_a_burst_joined_partway_reads_as_data2g_on_air(kind):
+def test_a_burst_joined_partway_reads_as_qrqdelta_on_air(kind):
     """A burst heard from its middle (no preamble, header or copy: one that
-    began while we transmitted): with `sense`, data2g_on_air and BUSY
+    began while we transmitted): with `sense`, qrqdelta_on_air and BUSY
     hold while it lasts and let go soon after; noise before it never reads.
-    Without `sense`, data2g_on_air is just a lock (busy)."""
-    from data2g import cpm
-    from data2g.arq.policy import slots_for
-    from data2g.config import PROFILE
+    Without `sense`, qrqdelta_on_air is just a lock (busy)."""
+    from qrqdelta import cpm
+    from qrqdelta.arq.policy import slots_for
+    from qrqdelta.config import PROFILE
 
     if kind == "cpm" and PROFILE == "fm":
         pytest.skip("FM has no CPM")
@@ -484,7 +484,7 @@ def test_a_burst_joined_partway_reads_as_data2g_on_air(kind):
         on = []
         for i in range(0, len(y), FS // 10):
             rx.feed(y[i:i + FS // 10])
-            on.append((i / FS, rx.data2g_on_air, rx.busy, rx.channel_busy))
+            on.append((i / FS, rx.qrqdelta_on_air, rx.busy, rx.channel_busy))
         if not sense:
             assert all(a == b for _, a, b, _ in on)
             continue
@@ -495,14 +495,14 @@ def test_a_burst_joined_partway_reads_as_data2g_on_air(kind):
         assert all(c for t, a, b, c in on if 10.0 <= t < 14.0 and not b)
 
 
-@pytest.mark.hf_only("the universal front's sense gate (data2g.front: HF)")
+@pytest.mark.hf_only("the universal front's sense gate (qrqdelta.front: HF)")
 @pytest.mark.python_only("watches Python's band detectors; native's skip is receiver.cpp sense_on_air's (the CM4 bench)")
 def test_sense_gate_reopening_skips_the_detectors_ahead():
     """Under the front, `sense` feeds the band detectors only while the energy gate is open. Reopened after a
     long quiet stretch, they skip to the newest audio (REOPEN_BACK) and are fed in real time from there, no
     feed past REOPEN_BACK and their own overlap (catching up on the last PRESENCE_S was 1.4-2.0 s in one feed on a
     CM4, #384); the readings, from what has come in since, still read the burst."""
-    from data2g.arq.policy import slots_for
+    from qrqdelta.arq.policy import slots_for
 
     rng = np.random.default_rng(1)
     spec = SUBMODES["qpsk-r1/2"]
@@ -527,7 +527,7 @@ def test_sense_gate_reopening_skips_the_detectors_ahead():
     on = []
     for i in range(0, len(y), FS // 10):
         rx.feed(y[i:i + FS // 10])
-        on.append((i / FS, rx.data2g_on_air))
+        on.append((i / FS, rx.qrqdelta_on_air))
     assert longest  # the gate reopened and fed them
     for b in rx.detectors:
         assert longest.get(b, 0) <= bound, (b, longest.get(b))
@@ -541,10 +541,10 @@ def test_sense_gate_reopening_skips_the_detectors_ahead():
 def test_interference_does_not_stick_busy(kind):
     """Regression for PR #234 / #270: steady/dual carriers, band-limited QRM,
     long impulse trains and narrow SSB passbands must not hold channel_busy or
-    data2g_on_air stuck on (< 1% false-alarm time)."""
+    qrqdelta_on_air stuck on (< 1% false-alarm time)."""
     from scipy import signal as sps
 
-    from data2g import cpm, interference
+    from qrqdelta import cpm, interference
 
     dur = 20.0
     n = int(dur * FS)
@@ -567,20 +567,20 @@ def test_interference_does_not_stick_busy(kind):
         rx.feed(x[i:i + FS // 10])
         if i >= 3 * FS:
             total += 1
-            busy += int(rx.channel_busy or rx.data2g_on_air)
+            busy += int(rx.channel_busy or rx.qrqdelta_on_air)
     assert busy / total <= 0.01, (kind, busy, total)
 
 
 @pytest.mark.parametrize("patched", [False, True])
 def test_sense_holds_after_a_reset_until_a_full_reading(patched):
-    """After a reset (our own transmission, unheard) data2g_on_air holds
+    """After a reset (our own transmission, unheard) qrqdelta_on_air holds
     until SENSE_BLIND_S of audio is in (a burst that began under it could not
     read yet), then lets go on noise; BUSY doesn't (the host would see it
     after every burst of ours); never held without `sense`.
     `patched`: a test's patched search keeps the Python receiver under
     --native (its `sense` once shadowed _sense: TypeError on the first hop)."""
-    from data2g import cpm
-    from data2g.config import PROFILE
+    from qrqdelta import cpm
+    from qrqdelta.config import PROFILE
 
     class Patched(receiver.Receiver):
         def _stats(self, *a, **k):
@@ -595,7 +595,7 @@ def test_sense_holds_after_a_reset_until_a_full_reading(patched):
         on = []
         for i in range(0, len(y), FS // 10):
             rx.feed(y[i:i + FS // 10])
-            on.append(((i + FS // 10) / FS, rx.data2g_on_air, rx.channel_busy))
+            on.append(((i + FS // 10) / FS, rx.qrqdelta_on_air, rx.channel_busy))
         held = [t for t, a, _ in on if a]
         assert not any(c for _, _, c in on), on
         if sense:

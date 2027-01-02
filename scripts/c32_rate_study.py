@@ -3,7 +3,7 @@
 its header right, and the data codeword decoded (PHY.ModemRx: square law,
 then cpm DD). ladder_study's trial (CFO +-50 Hz, 10 ppm, random lead),
 with the ITU-R F.1487 severe presets and PEP-referenced SNR (noise against
-the burst's envelope peak - 5 dB in 2500 Hz, as DATA2G_PEP_REF_DB=5 loss
+the burst's envelope peak - 5 dB in 2500 Hz, as QRQDELTA_PEP_REF_DB=5 loss
 cells). Trial k has the same seed at every SNR and in every mode (the three
 bursts are the same length: the same fades).
 
@@ -12,9 +12,9 @@ bursts are the same length: the same fades).
 
 import os
 
-os.environ.setdefault("DATA2G_CPM_R23", "1")  # fsk32r62-r2/3 offered: not a mode by default
+os.environ.setdefault("QRQDELTA_CPM_R23", "1")  # fsk32r62-r2/3 offered: not a mode by default
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -26,11 +26,11 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import hfchannel  # noqa: E402
-from data2g.arq import phy as PHY  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.receiver import receive_any  # noqa: E402
-from data2g.waveform import dsp  # noqa: E402
+from qrqdelta import hfchannel  # noqa: E402
+from qrqdelta.arq import phy as PHY  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.receiver import receive_any  # noqa: E402
+from qrqdelta.waveform import dsp  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 import outcome_data as O  # noqa: E402

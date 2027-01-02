@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 namespace {
 
 class BridgedBackend : public RigBackend {
@@ -226,4 +226,4 @@ std::unique_ptr<RigBackend> make_bridged_backend(
                                             std::move(make_inner));
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

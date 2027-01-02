@@ -16,7 +16,7 @@ ok, wrong (another valid word accepted) or fail (none).
     uv run python scripts/header_diversity.py --out runs/header_diversity.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -27,11 +27,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from data2g import codes, constellation, hfchannel, modem
-from data2g.config import BANDS, DATA_SYMS_PER_FRAME, FRAME_SAMPLES, FS, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NCP, NSYM, SUBMODES
-from data2g.waveform import ofdm
-from data2g.waveform.dsp import freq_correct, to_baseband, tx_condition
-from data2g.waveform.sync import SyncError, acquire
+from qrqdelta import codes, constellation, hfchannel, modem
+from qrqdelta.config import BANDS, DATA_SYMS_PER_FRAME, FRAME_SAMPLES, FS, LEADIN_SAMPLES, LEADOUT_SAMPLES, M, NCP, NSYM, SUBMODES
+from qrqdelta.waveform import ofdm
+from qrqdelta.waveform.dsp import freq_correct, to_baseband, tx_condition
+from qrqdelta.waveform.sync import SyncError, acquire
 
 MODE = {"w": "qpsk-r1/2", "w48": "w48-qpsk-r1/2"}
 VARIANTS = ("base", "f0", "f1", "f2", "f4")

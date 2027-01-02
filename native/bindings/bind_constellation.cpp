@@ -1,9 +1,9 @@
-// data2g.constellation over native/core/constellation: the frozen point
+// qrqdelta.constellation over native/core/constellation: the frozen point
 // sets by name, mapping, LLRs and the ACE projection.
 #include "constellation/constellation.hpp"
 #include "convert.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace {
 
@@ -45,4 +45,4 @@ void bind_constellation(py::module_& m) {
     });
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

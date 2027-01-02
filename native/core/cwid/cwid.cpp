@@ -7,7 +7,7 @@
 #include <numbers>
 #include <stdexcept>
 
-namespace data2g::cwid {
+namespace qrqdelta::cwid {
 
 namespace {
 
@@ -200,4 +200,4 @@ bool CwSense::feed(std::span<const double> x) {
     return active_;
 }
 
-}  // namespace data2g::cwid
+}  // namespace qrqdelta::cwid

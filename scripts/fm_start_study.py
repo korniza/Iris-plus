@@ -4,7 +4,7 @@ hears hiss where the burst's start was. How late can the carrier arrive?
 
     python scripts/fm_start_study.py [--trials 40] [--workers 10] [--cnr 25]
 
-Through data2g.fmchannel on the FM profile and the live streaming receiver
+Through qrqdelta.fmchannel on the FM profile and the live streaming receiver
 (fm_spacing_study.stream_receive, its 50 Hz w48 modes, FM's defaults: +-12.5
 Hz, threshold 28.7, per-symbol noise). The carrier arrives LATE seconds after
 the burst's first sample (-0.2: 0.2 s early, a normal TX delay). The burst
@@ -29,8 +29,8 @@ CONDS = ("static", "mobile-urban")
 
 
 def job(args):
-    from data2g import fmchannel as F
-    from data2g.config import FS
+    from qrqdelta import fmchannel as F
+    from qrqdelta.config import FS
 
     mode, radio, cond, transient, trial, cnr, drive = args
     spec = S.specs()[mode]
@@ -52,9 +52,9 @@ def main():
     a = ap.parse_args()
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ.setdefault(v, "1")
-    from data2g import config, fmchannel as F
+    from qrqdelta import config, fmchannel as F
 
-    assert config.PROFILE == "fm", "run under DATA2G_PROFILE=fm"
+    assert config.PROFILE == "fm", "run under QRQDELTA_PROFILE=fm"
     sp = S.specs()
     drives = {}
     for m in S.MODES:

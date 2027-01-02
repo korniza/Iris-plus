@@ -33,7 +33,7 @@ def shape(x: np.ndarray, band: str, radio: str) -> np.ndarray:
         return x
     import fm_tilt_study as T
 
-    from data2g import config
+    from qrqdelta import config
 
     act = np.abs(x) > 1e-9
     y = np.convolve(x, T.tilt_fir(band, TILT_DB_OCT, config.FS), "same")

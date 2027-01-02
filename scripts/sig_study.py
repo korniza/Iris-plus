@@ -1,5 +1,5 @@
 """Keyed reply signatures (floor idea 2, shipped as nods: docs/arq.md §3b,
-data2g/arq/nod.py): a c16r25 control-only reply replaced by one of M keyed
+qrqdelta/arq/nod.py): a c16r25 control-only reply replaced by one of M keyed
 tone sequences, detected in the expected slot. The study behind them.
 
     python -m scripts.sig_study detect --out runs/sig/detect.npz [--trials 200]
@@ -24,7 +24,7 @@ payload bit but 6 known (an optimistic stand-in for Station.expect).
 SNR: mean power in 2500 Hz, as cpm_floor_study.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -39,8 +39,8 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -165,8 +165,8 @@ def noise_trial(args):
 def incumbent_trial(args):
     import phy_session as PS
     from cpm_floor_study import receive_traced
-    from data2g.arq import phy as PHY
-    from data2g.arq.burst import Slot
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.burst import Slot
 
     import outcome_data as O
 

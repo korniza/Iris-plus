@@ -79,7 +79,7 @@ def platform_of(name: str) -> str | None:
 
 
 # What to call a download in the link text. The full filename is
-# accurate and unreadable -- `data2g-0.2.0-macos-arm64.dmg` repeated ten
+# accurate and unreadable -- `qrq-delta-hf-0.2.0-macos-arm64.dmg` repeated ten
 # times makes a table nobody can scan, and the version and platform are
 # already the release and the row. So the link says what *kind* of file
 # it is, which is the only thing the two cells in a row differ by.

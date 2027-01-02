@@ -22,7 +22,7 @@ decodes (and wrong headers it takes). Then false locks on noise.
     uv run --no-sync python scripts/copy_acq_study.py --out runs/copy_acq.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -37,13 +37,13 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from data2g import modem
-from data2g.arq import phy as PHY
-from data2g.arq.modes import MODES, is_cpm
-from data2g.config import BANDS, FRAME_SAMPLES, FS, NCP
-from data2g.waveform import ofdm, sync
-from data2g.receiver import receive_any
-from data2g.waveform.dsp import freq_correct, to_baseband
+from qrqdelta import modem
+from qrqdelta.arq import phy as PHY
+from qrqdelta.arq.modes import MODES, is_cpm
+from qrqdelta.config import BANDS, FRAME_SAMPLES, FS, NCP
+from qrqdelta.waveform import ofdm, sync
+from qrqdelta.receiver import receive_any
+from qrqdelta.waveform.dsp import freq_correct, to_baseband
 
 sys.path.insert(0, str(Path(__file__).parent))
 import linksim as L  # noqa: E402

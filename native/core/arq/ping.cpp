@@ -7,7 +7,7 @@
 #include "arq/probe.hpp"
 #include "generated/config.hpp"
 
-namespace data2g::arq::ping {
+namespace qrqdelta::arq::ping {
 
 double tx_level(std::string_view tx_path) {
     return tx_path == "mic" ? *std::min_element(config::FM_MIC_GAIN.begin(), config::FM_MIC_GAIN.end()) : 1.0;
@@ -50,4 +50,4 @@ Level level(std::span<const double> x) {
     return m;
 }
 
-}  // namespace data2g::arq::ping
+}  // namespace qrqdelta::arq::ping

@@ -115,7 +115,7 @@ class Tnc:
 
 
 class D2g(Tnc):
-    """data2g-host behind its VARA ports: the control, our modem in the same harness."""
+    """qrq-delta-hf-host behind its VARA ports: the control, our modem in the same harness."""
 
     def __init__(self, k, host, playback, capture, out):
         self.k, self.lines, self.got = k, [], bytearray()
@@ -196,7 +196,7 @@ def inside(a):
     if not wait(lambda: all(len(seen[s]) > 5 for s in sinks) and all(seen[s][-1][0] > 0 for s in ("a_rx", "b_rx")), 20):
         raise SystemExit("HARNESS a stream did not start")
     want = NOISE_RMS * float(os.environ["NOISE_PEAK"]) * 10 ** (-(a.snr + RX_PAD_DB) / 20)
-    ours = a.modem == "data2g"
+    ours = a.modem == "qrqdelta"
     if ours:
         for k in "ab":
             subprocess.run(["pactl", "load-module", "module-remap-source", f"master={k}_rx.monitor", f"source_name={k}_mic",
@@ -353,7 +353,7 @@ def main():
     ap.add_argument("--wins", type=int, default=trials.WINS, help="stop after this many completed (an interim point)")
     ap.add_argument("--timeout", type=float, default=1800.0, help="one transfer's limit, s")
     ap.add_argument("--out", default="runs/ardoptrials")
-    ap.add_argument("--modem", choices=["ardop2", "data2g"], default="ardop2", help="data2g: --tnc is a data2g-host (the control)")
+    ap.add_argument("--modem", choices=["ardop2", "qrqdelta"], default="ardop2", help="qrqdelta: --tnc is a qrq-delta-hf-host (the control)")
     ap.add_argument("--warm", type=int, default=0, help="bytes each way before the clock starts, as speedtest.py's 32")
     ap.add_argument("--record", action="store_true", help="keep every sink's audio, <seed>/<sink>.f32 (48 kHz)")
     ap.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)

@@ -1,15 +1,15 @@
-"""data2g_on_air on bursts joined partway, through the streaming Receiver (sense on): today against the universal
+"""qrqdelta_on_air on bursts joined partway, through the streaming Receiver (sense on): today against the universal
 front's energy-gated sensing (#375, receiver.Receiver.SENSE_GATE_DB). Per cell, the fraction of the burst's
-time, after PRESENCE_S of it, that data2g_on_air holds; and on noise alone, the fraction it holds after
-SENSE_BLIND_S. The arm was DATA2G_FRONT (run once each, the same seeds); the switch is gone (#375, after
+time, after PRESENCE_S of it, that qrqdelta_on_air holds; and on noise alone, the fraction it holds after
+SENSE_BLIND_S. The arm was QRQDELTA_FRONT (run once each, the same seeds); the switch is gone (#375, after
 061bd8f): check out 061bd8f or earlier for the off arm.
 
     python -m scripts.front_sense_study --jobs 12 --out runs/front_sense_on.json
-    DATA2G_FRONT=0 python -m scripts.front_sense_study --jobs 12 --out runs/front_sense_off.json   (061bd8f or earlier)
+    QRQDELTA_FRONT=0 python -m scripts.front_sense_study --jobs 12 --out runs/front_sense_off.json   (061bd8f or earlier)
     python -m scripts.front_sense_study --compare runs/front_sense_off.json runs/front_sense_on.json
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -19,9 +19,9 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm, front, hfchannel, modem, receiver  # noqa: E402
-from data2g.arq.policy import slots_for  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, cpm, front, hfchannel, modem, receiver  # noqa: E402
+from qrqdelta.arq.policy import slots_for  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 KINDS = {"w": "qpsk-r1/2", "w48": "w48-qpsk-r1/2", "n10": "n10-qpsk-r1/2", "c16r25": "c16r25"}
 SNRS = (-12, -9, -6, -3, 0, 6)
@@ -59,7 +59,7 @@ def trial(args):
         rx.feed(y[i:i + FS // 10])
         t = i + FS // 10
         if lo <= t <= hi:
-            on.append(bool(rx.data2g_on_air))
+            on.append(bool(rx.qrqdelta_on_air))
     return dict(kind=kind, ch=ch, snr=snr, seed=seed, frac=float(np.mean(on)) if on else 0.0)
 
 
@@ -76,7 +76,7 @@ def main():
         A, B = (json.load(open(p)) for p in a.compare)
         key = lambda r: (r["kind"], r["ch"], r["snr"])  # noqa: E731
         cells = sorted({key(r) for r in A if r["kind"]})
-        print("cell                      A     B   (fraction of the burst time data2g_on_air holds)")
+        print("cell                      A     B   (fraction of the burst time qrqdelta_on_air holds)")
         for c in cells:
             fa = np.mean([r["frac"] for r in A if key(r) == c])
             fb = np.mean([r["frac"] for r in B if key(r) == c])

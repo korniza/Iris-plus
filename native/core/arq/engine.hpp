@@ -1,4 +1,4 @@
-// data2g/arq/engine.py: one station's live stack, clocked by audio samples.
+// qrqdelta/arq/engine.py: one station's live stack, clocked by audio samples.
 //
 // step(x) -> (audio out, PTT) once per block at FS: what was heard goes to
 // the streaming receiver (receiver::Receiver), headers and bursts to the ARQ
@@ -58,7 +58,7 @@
 #include "receiver/noise_profile.hpp"
 #include "receiver/receiver.hpp"
 
-namespace data2g::arq {
+namespace qrqdelta::arq {
 
 inline constexpr double MAX_BURST_S = 16.0;  // longest burst accepted from a header
 inline constexpr int KISS_FRAME_BYTES = 256;  // ...raised per submode to hold a KISS frame this long (engine.py)
@@ -325,7 +325,7 @@ public:
     // FFTs per block. Set before the engine runs.
     void set_on_preview(std::function<void(const BurstPreview&)> f) { on_preview_ = std::move(f); }
     void set_preview(bool on) { preview_on_ = on; }
-    // Mid-burst Data2G BUSY sensing (Receiver::sense). Callable from any thread; takes effect on the next block.
+    // Mid-burst QRQ-Delta BUSY sensing (Receiver::sense). Callable from any thread; takes effect on the next block.
     void set_sense(bool on) { sense_on_.store(on, std::memory_order_relaxed); }
     bool sense() const { return sense_on_.load(std::memory_order_relaxed); }
 
@@ -474,7 +474,7 @@ protected:
     }
     virtual bool receiver_busy() { return receiver_.busy(); }
     virtual bool receiver_channel_busy() { return receiver_.channel_busy(); }
-    virtual bool receiver_data2g_on_air() { return receiver_.data2g_on_air(); }
+    virtual bool receiver_qrqdelta_on_air() { return receiver_.qrqdelta_on_air(); }
     virtual std::vector<receiver::Receiver::Unknown> receiver_take_unknown() { return receiver_.take_unknown(); }
     virtual void receiver_reset() { receiver_.reset(); }
     virtual void receiver_expect(const std::vector<std::string_view>& grids, std::int64_t lo, std::int64_t hi, double cfo) {
@@ -493,7 +493,7 @@ private:
         std::vector<double> x;
         std::vector<receiver::Receiver::Item> items;
         bool busy = false;
-        bool on_air = false;  // receiver_.data2g_on_air() (a locked or headerless Data2G burst on air)
+        bool on_air = false;  // receiver_.qrqdelta_on_air() (a locked or headerless QRQ-Delta burst on air)
         bool cw = false;  // a CW ID heard (cwid::CwSense) with no burst locked
         bool stated = false;  // stated_hold(): a head of a mode we don't know asked for the channel (#507)
         std::uint64_t gen = 0, seq = 0;
@@ -747,4 +747,4 @@ private:
     void hist_zero(std::int64_t n0, std::int64_t len);
 };
 
-}  // namespace data2g::arq
+}  // namespace qrqdelta::arq

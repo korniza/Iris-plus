@@ -15,7 +15,7 @@ noise: white noise slots over the same +-0.6 s search (seeds 410000+), each
 arm's false accepts, and the best of each score (nod._scores) for the tails.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -27,9 +27,9 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import hfchannel as H  # noqa: E402
-from data2g.arq import nod  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import hfchannel as H  # noqa: E402
+from qrqdelta.arq import nod  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 HALF_S = 0.6  # receiver.ReplySlot.NOD_HALF_S
 JITTER_S = 0.10

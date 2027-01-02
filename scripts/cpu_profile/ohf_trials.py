@@ -1,7 +1,7 @@
 """open-hf-2800 (another HF modem) at the speed sweep's 2300 points, for docs/speedtests: its own bench's two real link
 engines in virtual time, over the sweep's channels, sizes, latency and time limit, by trials.py's seed rule.
 
-    git clone <open-hf-2800> ohf && cd ohf && git checkout fe174cd && git apply <Data2G>/scripts/cpu_profile/ohf_bench.patch
+    git clone <open-hf-2800> ohf && cd ohf && git checkout fe174cd && git apply <QRQ-Delta>/scripts/cpu_profile/ohf_bench.patch
     cd native && cargo build --release --locked -p ohf-bench --bin ohf-scorecard
     OHF_REAL_RX=1 python scripts/cpu_profile/ohf_trials.py ohf/native/target/release/ohf-scorecard runs/ohf-speed/real [jobs] [regex on "chan snr"]
 
@@ -44,7 +44,7 @@ def one(chan, snr, seed):
     f = OUT / f"{chan}_{snr}_s{seed}.json"
     if not f.exists():
         tmp = f.with_suffix(".partial")
-        subprocess.run([BIN, "sim", f"--scenario=data2g_{BW}_{chan}_{snr}db", f"--seed={seed}", "--json-out", tmp], check=True,
+        subprocess.run([BIN, "sim", f"--scenario=qrqdelta_{BW}_{chan}_{snr}db", f"--seed={seed}", "--json-out", tmp], check=True,
                        stdout=subprocess.DEVNULL, env=dict(os.environ, RAYON_NUM_THREADS="1"))
         os.replace(tmp, f)
     r = json.loads(f.read_text())[0]

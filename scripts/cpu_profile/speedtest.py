@@ -1,4 +1,4 @@
-"""One-way bulk speed test, off the clock: two real stacks (data2g.arq.engine:
+"""One-way bulk speed test, off the clock: two real stacks (qrqdelta.arq.engine:
 receiver, ARQ session, gear shifter, PTT delay) stepped in 0.1 s blocks
 through run.sh's path, with no sound devices and no waiting on real time.
 
@@ -27,21 +27,21 @@ import sys
 from pathlib import Path
 
 W = Path(__file__).resolve().parent
-sys.path.insert(0, str(W.parent.parent))  # this checkout's data2g, not the venv's
+sys.path.insert(0, str(W.parent.parent))  # this checkout's qrqdelta, not the venv's
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
 import numpy as np  # noqa: E402
 
-from data2g import neural, singlecarrier  # noqa: E402
-from data2g.arq import session as S  # noqa: E402
-from data2g.arq.engine import Engine  # noqa: E402
-from data2g.audio import Decimator, Interpolator  # noqa: E402
-from data2g.config import FS  # noqa: E402
-from data2g.hfchannel import FADING_PRESETS  # noqa: E402
-from data2g.host import BW  # noqa: E402
+from qrqdelta import neural, singlecarrier  # noqa: E402
+from qrqdelta.arq import session as S  # noqa: E402
+from qrqdelta.arq.engine import Engine  # noqa: E402
+from qrqdelta.audio import Decimator, Interpolator  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
+from qrqdelta.hfchannel import FADING_PRESETS  # noqa: E402
+from qrqdelta.host import BW  # noqa: E402
 
 from channel import Fader  # noqa: E402
 from noise import BLK, Noise  # noqa: E402
@@ -51,9 +51,9 @@ BLOCK = FS // 10
 
 
 def log_arg(ap):
-    """--log-level: data2g's log (data2g-host's), to stderr. Unconfigured,
+    """--log-level: qrqdelta's log (qrq-delta-hf-host's), to stderr. Unconfigured,
     Python prints its warnings bare (receiver "burst lost" lines)."""
-    ap.add_argument("--log-level", default="ERROR", help="data2g's log on stderr (the host's is INFO)")
+    ap.add_argument("--log-level", default="ERROR", help="qrqdelta's log on stderr (the host's is INFO)")
 
 
 def nofront_arg(ap):
@@ -63,7 +63,7 @@ def nofront_arg(ap):
 
 
 def estimator_arg(ap):
-    """--channel-estimator -> a.channel_estimator: both stations' (data2g-host's --channel-estimator)."""
+    """--channel-estimator -> a.channel_estimator: both stations' (qrq-delta-hf-host's --channel-estimator)."""
     ap.add_argument("--channel-estimator", choices=neural.SETTINGS, default="off",
                     help="both stations' neural channel estimator (default: off)")
 
@@ -71,7 +71,7 @@ def estimator_arg(ap):
 def single_arg(ap):
     """--single-carrier / --no-single-carrier -> a.single_carrier: CAP_SINGLE on both stations (the host's setting)."""
     ap.add_argument("--single-carrier", action=argparse.BooleanOptionalAction, default=singlecarrier.DEFAULT_ON,
-                    help="both stations' single-carrier modes (default: off, or DATA2G_SINGLE_CARRIER=1)")
+                    help="both stations' single-carrier modes (default: off, or QRQDELTA_SINGLE_CARRIER=1)")
 
 
 def single_tag(single):
@@ -239,7 +239,7 @@ def main():
     ap.add_argument("--warm", type=int, default=32, help="bytes each way before the bulk transfer")
     ap.add_argument("--bw", choices=["500", "1200", "2300", "2750"], default="2300", help="session bandwidth cap")
     ap.add_argument("--latency", type=float, default=LATENCY_S, help="one-way audio latency, s")
-    ap.add_argument("--record", metavar="DIR", help="record both stations (DIR/rec_a, rec_b), as data2g-host does")
+    ap.add_argument("--record", metavar="DIR", help="record both stations (DIR/rec_a, rec_b), as qrq-delta-hf-host does")
     ap.add_argument("--limit", type=float, default=3600.0, help="give up after this much simulated time, s")
     nofront_arg(ap)
     estimator_arg(ap)

@@ -17,7 +17,7 @@
 #include "config/config.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::bind {
+namespace qrqdelta::bind {
 
 namespace py = pybind11;
 
@@ -82,4 +82,4 @@ inline const config::Submode& spec(const std::string& name) {
     return *s;
 }
 
-}  // namespace data2g::bind
+}  // namespace qrqdelta::bind

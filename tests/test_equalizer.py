@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 from scipy import signal
 
-from data2g import codes, config, modem
-from data2g.config import SUBMODES
+from qrqdelta import codes, config, modem
+from qrqdelta.config import SUBMODES
 
 SPEC = SUBMODES["qpsk-r1/2"]  # 8-frame codewords
 
@@ -54,8 +54,8 @@ def test_a_tone_on_one_carrier_does_not_sink_the_burst():
     wide-band carrier. With one band-wide noise level that carrier's bits
     were confidently wrong (a codeword lost in most bursts); per-carrier
     noise marks them unreliable and LDPC fills them in."""
-    from data2g import hfchannel
-    from data2g.config import FS
+    from qrqdelta import hfchannel
+    from qrqdelta.config import FS
 
     for seed in range(3):
         rng = np.random.default_rng(seed)
@@ -72,7 +72,7 @@ def test_residual_cfo_leaves_a_tones_carriers_out():
     """An on-carrier tone (caught by hot_carriers) and off-carrier sidelobes
     (caught by noisy_carriers) are left out of residual_cfo; without flagged
     carriers the result is bit-identical to the plain sum (issue #330)."""
-    from data2g import equalizer
+    from qrqdelta import equalizer
 
     rng = np.random.default_rng(0)
     h = np.ones((20, 48), complex) + 0.05 * (rng.standard_normal((20, 48)) + 1j * rng.standard_normal((20, 48)))
@@ -112,10 +112,10 @@ def test_in_band_tone_does_not_bias_ofdm_cfo_or_jump_alias():
     coarse across the +-3.47 Hz alias boundary on live reception (issue #330).
     0.15 Hz (pilot rows were 0.05, mix/k3d2 0.075): fk3d2's intra-frame CFO
     lag is 48 ms (3x shorter than a 144 ms frame), reading -0.18 vs -0.06 Hz at 825 Hz."""
-    from data2g import front  # (the burst behind its universal front, if on)
+    from qrqdelta import front  # (the burst behind its universal front, if on)
 
     CFO_TOL_HZ = 0.15
-    from data2g.config import FS, LEADIN_SAMPLES, SNR_REF_BW_HZ
+    from qrqdelta.config import FS, LEADIN_SAMPLES, SNR_REF_BW_HZ
 
     spec = SUBMODES["w48-qpsk-r1/3"]
     rng = np.random.default_rng(3)
@@ -154,7 +154,7 @@ def _two_path_pilots(seed, n0, delay=24, late=0.5, n_p=17):
     """n10's LS pilots on a static channel of two paths `delay` samples
     apart, the late one `late` x the first's amplitude, unit power, plus
     noise of variance n0 per carrier."""
-    from data2g.waveform import ofdm
+    from qrqdelta.waveform import ofdm
 
     bb = ofdm.band("n10").bb.astype(float)
     rng = np.random.default_rng(seed)
@@ -169,7 +169,7 @@ def test_support_order_pads_for_a_path_a_narrow_band_cannot_resolve():
     delay profile reads one, the tight projection drops the other (an
     error floor near -9 dB), the padded one keeps it (-32 dB), and
     support_slack picks the padded one."""
-    from data2g import equalizer
+    from qrqdelta import equalizer
 
     h, hp, bb = _two_path_pilots(0, 1e-3)
     sup = equalizer.delay_support(hp, bb=bb)
@@ -184,7 +184,7 @@ def test_support_order_pads_for_a_path_a_narrow_band_cannot_resolve():
 def test_support_order_stays_tight_on_a_flat_channel_in_noise():
     """One path at -5 dB: the padded dimensions hold only noise, so the
     tight projection (more noise averaging) is kept, burst after burst."""
-    from data2g import equalizer
+    from qrqdelta import equalizer
 
     picks = []
     for seed in range(50):
@@ -198,7 +198,7 @@ def test_delay_support_noise_gate_keeps_a_lone_path_narrow():
     """One path at -3 dB per carrier: the profile's noise floor is ~10 dB
     under it, so ungated noise peaks spread the support; gated on n0 it
     stays on the path."""
-    from data2g import equalizer
+    from qrqdelta import equalizer
 
     wide, narrow = [], []
     for seed in range(20):
@@ -219,9 +219,9 @@ def test_delay_support_few_rows_rejects_noise_peaks_and_notched_sidelobes():
     of the cyclic prefix; (2) zeroing a middle carrier on n10 (as _sup_rows
     does for a hot/noisy carrier) must not create a false Hann sidelobe peak,
     while a real second path is still found."""
-    from data2g import equalizer
-    from data2g.config import FS
-    from data2g.waveform import ofdm
+    from qrqdelta import equalizer
+    from qrqdelta.config import FS
+    from qrqdelta.waveform import ofdm
 
     # (1) 5 rows on w48 at 0 dB per carrier: at z=3.09 edge noise peaks past NCP+4
     # pulled window_shift out of the cyclic prefix; SUPPORT_NOISE_Z_FAR rejects them
@@ -263,9 +263,9 @@ def test_delay_support_near_gate_keeps_weak_mpd_echo_on_n10():
     (32-sample) echoes on low-SNR n10 MPD (-1.17 dB on n10-qpsk-r1/3). With
     3 pilot rows on n10 at ~5 dB/carrier, a second path 32 samples late
     (~4.5 dB below the main path) must still clear the near gate (<= NCP+4)."""
-    from data2g import equalizer
-    from data2g.config import FS
-    from data2g.waveform import ofdm
+    from qrqdelta import equalizer
+    from qrqdelta.config import FS
+    from qrqdelta.waveform import ofdm
 
     bb = ofdm.band("n10").bb.astype(float)
     rng = np.random.default_rng(5960)
@@ -292,9 +292,9 @@ def test_dd_time_pass_low_rank_matches_the_exact_solve(monkeypatch, reference):
     the codewords known and then all: well under the estimate's own error."""
     import copy
 
-    from data2g import equalizer, hfchannel
-    from data2g.arq import phy
-    from data2g.hfchannel import FadingPreset
+    from qrqdelta import equalizer, hfchannel
+    from qrqdelta.arq import phy
+    from qrqdelta.hfchannel import FadingPreset
 
     spec = SUBMODES["w48-qpsk-r1/2"]
     rng = np.random.default_rng(16)
@@ -324,9 +324,9 @@ def test_dd_time_pass_low_rank_matches_the_exact_solve(monkeypatch, reference):
 def test_snr_noise_ignores_what_repeats_in_every_pilot():
     """A fixed weak echo past the support (a radio passband's tail) and a
     fixed per-carrier pattern (n4) read as noise in n0, not in n0_snr."""
-    from data2g import equalizer
-    from data2g.config import FS
-    from data2g.waveform import ofdm
+    from qrqdelta import equalizer
+    from qrqdelta.config import FS
+    from qrqdelta.waveform import ofdm
 
     rng = np.random.default_rng(5)
     # past the support (n0 reads it) and inside its SNR_SLACK widening (n0_snr drops it): 26 samples

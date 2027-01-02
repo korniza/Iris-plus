@@ -14,8 +14,8 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, hfchannel, modem  # noqa: E402
-from data2g.config import SUBMODES  # noqa: E402
+from qrqdelta import codes, hfchannel, modem  # noqa: E402
+from qrqdelta.config import SUBMODES  # noqa: E402
 
 CHANNELS = ("awgn", "mpp", "mpd", "hilat-m", "lowlat-d", "hilat-d", "mpd4", "nvis4")
 MODES = ("w48-qpsk-r1/2", "qpsk-r1/2", "n10-qpsk-r1/2")

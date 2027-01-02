@@ -1,4 +1,4 @@
-"""data2g.host's TCP ports and audio loop, with a fake sound card and no PTT."""
+"""qrqdelta.host's TCP ports and audio loop, with a fake sound card and no PTT."""
 
 import socket
 import threading
@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from data2g import audio, host
+from qrqdelta import audio, host
 
 
 class FakeStream:
@@ -83,7 +83,7 @@ def test_commands_over_tcp(tmp_path):
 def test_broadcast_port_and_ackmode_over_tcp(tmp_path):
     """A group opened on the command port, a frame sent on its KISS port with
     ACKMODE: the tag comes back on the KISS port once the burst has gone."""
-    from data2g import tnc
+    from qrqdelta import tnc
 
     a = SimpleNamespace(mycall="W1AW", host="127.0.0.1", command_port=18330, sample_rate=48000, output_volume=0.0,
                         rigctld_host="localhost", rigctld_port=0, ptt_on_delay_ms=100, ptt_off_delay_ms=0, tx_lead_ms=100,
@@ -138,7 +138,7 @@ def test_capture_keeps_every_sample():
 
 
 def test_bad_callsigns_are_wrong_not_fatal():
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq.engine import Engine
 
     h = host.Host(Engine("W1AW", seed=1))
     h.command("CONNECT W1AW SOMETHINGLONG")
@@ -149,7 +149,7 @@ def test_bad_callsigns_are_wrong_not_fatal():
 
 
 def test_empty_kiss_frame_is_not_queued():
-    from data2g.kisslink import KissLink
+    from qrqdelta.kisslink import KissLink
 
     k = KissLink()
     k.enqueue(b"")
@@ -211,7 +211,7 @@ def test_data_port_new_client_replaces_old():
 
 
 def test_command_reply_goes_to_the_asker_news_to_all():
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq.engine import Engine
 
     sent = []
     port = SimpleNamespace(send=lambda data, to=None: sent.append((data, to)))
@@ -225,10 +225,10 @@ def test_command_reply_goes_to_the_asker_news_to_all():
 
 
 def test_txpower_gets_and_sets_the_output_volume():
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq.engine import Engine
 
     h = host.Host(Engine("W1AW", seed=1))
-    h.command("TXPOWER")  # Data2G only
+    h.command("TXPOWER")  # QRQ-Delta only
     h.command("DATA2G ON")
     h.command("TXPOWER")
     h.command("TXPOWER -1.2")
@@ -244,7 +244,7 @@ def test_tune_answers_the_output_volume():
     """VARA's TUNE ? (VarAC asks at start, #484): the drive level, here the
     output volume to the nearest dB. TUNE OFF is OK; TUNE -X, which would
     start a tune tone, stays WRONG."""
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq.engine import Engine
 
     h = host.Host(Engine("W1AW", seed=1))
     h.command("TUNE ?")
@@ -265,8 +265,8 @@ def test_a_vara_client_gets_sn_and_bitrate_unasked():
     command) gets neither: the same figure is in its REF."""
     import re
 
-    from data2g.arq import session as S
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq import session as S
+    from qrqdelta.arq.engine import Engine
     from test_engine import link
 
     a, b = host.Host(Engine("NOCALL", seed=4)), host.Host(Engine("NOCALL", seed=5))
@@ -301,7 +301,7 @@ def test_a_vara_client_gets_sn_and_bitrate_unasked():
     # ... and the same line, RX, for the CQ as B decoded it, ahead of its SN
     assert b.out_cmd[b.out_cmd.index("CQFRAME W1AW 500") - 2] == rates[0].replace("TX", "RX")
     assert not any(x.startswith("REF") for x in a.out_cmd + b.out_cmd)
-    # a client that knows Data2G: REF lines, and no SN or BITRATE
+    # a client that knows QRQ-Delta: REF lines, and no SN or BITRATE
     for h, line in ((a, "DATA2G ON"), (b, "HAND CANCEL")):
         h.command(line)
         h.out_cmd.clear()
@@ -322,10 +322,10 @@ def test_bitrates_rank_the_data_modes():
     assert not any("ack-" in name for name in t) and "n10-qpsk-r1/3" in t
 
 
-def test_cwid_sets_the_cw_id_with_data2g_on():
+def test_cwid_sets_the_cw_id_with_qrqdelta_on():
     """CWID OFF|ON|ONLY [wpm] (docs/arq.md §7b): a VARA client's CWID is
     accepted and ignored (the operator's --cw-id stands); DATA2G ON sets it."""
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq.engine import Engine
 
     e = Engine("W1AW", seed=1)
     h = host.Host(e)
@@ -345,8 +345,8 @@ def test_session_stage_exception_notifies_disconnected_and_keeps_listening():
     LISTEN ON / ACCEPT host listening for the next CONNECT."""
     import numpy as np
 
-    from data2g.arq import session as S
-    from data2g.arq.engine import Engine
+    from qrqdelta.arq import session as S
+    from qrqdelta.arq.engine import Engine
     from test_engine import BLOCK, link
 
     def boom():

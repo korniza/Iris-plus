@@ -1,5 +1,5 @@
-"""data2g-bulk on simulated HF: whole transfers through continuous fading,
-noise against the bursts' peak (PEP-fair, as DATA2G_PEP_REF_DB=5), the same
+"""qrq-delta-bulk on simulated HF: whole transfers through continuous fading,
+noise against the bursts' peak (PEP-fair, as QRQDELTA_PEP_REF_DB=5), the same
 trial seed at every SNR.
 
 Per cell: blocks delivered, and blocks decoded from their first send alone
@@ -8,7 +8,7 @@ Per cell: blocks delivered, and blocks decoded from their first send alone
     uv run python scripts/bulk_study.py --out runs/bulk_study.csv
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -21,8 +21,8 @@ from multiprocessing import Pool  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import bulk, codes, hfchannel, modem  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import bulk, codes, hfchannel, modem  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 PEP_REF_DB = 5.0
 PPM = 20.0  # the sender's sample clock

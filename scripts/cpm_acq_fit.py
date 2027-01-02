@@ -6,7 +6,7 @@ own burst with its front cut off), at detect's best front placement.
     python -m scripts.cpm_acq_fit --n 400
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -17,8 +17,8 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import codes, cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import codes, cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -35,8 +35,8 @@ def stats(g, y, s0, cfo):
 
 def burst(spec, rng):
     """A random burst of `spec`: CPM (control + 0-3 data codewords) or OFDM (1-3 codewords)."""
-    from data2g import modem
-    from data2g.arq.modes import is_cpm
+    from qrqdelta import modem
+    from qrqdelta.arq.modes import is_cpm
 
     if is_cpm(spec):
         ctl = codes.encode(cpm.CTL[spec.grid], rng.bytes(codes.payload_bytes(cpm.CTL[spec.grid])), 0, 0)
@@ -48,8 +48,8 @@ def burst(spec, rng):
 
 
 def false_one(args):
-    from data2g import hfchannel
-    from data2g.arq.modes import MODES, is_cpm
+    from qrqdelta import hfchannel
+    from qrqdelta.arq.modes import MODES, is_cpm
 
     grid, source, seed, mid = args
     g = cpm.GRIDS[grid]

@@ -8,7 +8,7 @@
 
 #include "app/log.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 Port::Port(const QHostAddress& addr, quint16 port, bool lines, std::function<void(const QByteArray&, std::uint64_t)> on_input,
            std::function<void()> on_close, bool multi)
@@ -180,4 +180,4 @@ void KissServer::close_clients() {
     for (auto* c : cs) c->disconnectFromHost();
 }
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

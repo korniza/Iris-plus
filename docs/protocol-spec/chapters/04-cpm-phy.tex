@@ -186,7 +186,7 @@ Because \code{c32r62}'s native 32-FSK sync and two 16-symbol headers take only $
 Total \code{c32r62} burst duration is $0.32 + (48 + N_{\text{stream}}) \times 0.016\text{ seconds}$.
 
 \begin{infonote}{Informative Receiver Guidance: CPM Tone Likelihoods, Spill, and Coherent DD}
-QRQ-Delta's reference CPM receiver (\code{data2g/cpm.py}) extracts maximum performance from noncoherent M-FSK via four non-binding techniques:
+QRQ-Delta's reference CPM receiver (\code{qrqdelta/cpm.py}) extracts maximum performance from noncoherent M-FSK via four non-binding techniques:
 \begin{itemize}
   \item \textbf{Outlier-Floored Bessel Log-Likelihoods:} Symbol tone energies $E_{t,m}$ (or sums of $L=2$ sub-window FFT energies on \code{c8w50}) are converted to log-likelihoods against a local median-estimated noise floor $N_0$ with a $2\%$ outlier floor (\code{LLR\_EPS = 0.02}), preventing impulsive QRN spikes or deep fades from saturating individual symbol metrics.
   \item \textbf{Adjacent-Bin Spill Compensation:} Under high Doppler spread on $L=1$ grids, when energy spilling into adjacent tones stands $\ge 2.0$ standard errors above white noise, the likelihood model accounts for inter-bin leakage.

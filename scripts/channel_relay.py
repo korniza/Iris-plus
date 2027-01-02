@@ -2,7 +2,7 @@
 (--audio-io pipe:IN,OUT), for the user's guide screenshots (docs/releasing.md).
 
 Each direction is read as it arrives, faded on two paths (a Watterson
-preset's Doppler and delay, data2g.hfchannel.FADING_PRESETS) and given
+preset's Doppler and delay, qrqdelta.hfchannel.FADING_PRESETS) and given
 white noise, also between bursts so the waterfall shows a floor. The
 paths' gains wander as a first-order Gauss-Markov process, not the
 preset's Gaussian Doppler spectrum: close enough for a picture, not for
@@ -10,8 +10,8 @@ a study (use scripts/phy_session.py's ContinuousChannel there).
 
     mkfifo a_out a_in b_out b_in
     python -m scripts.channel_relay a_out b_in b_out a_in --snr 15 --fading mpg &
-    data2g-gui --mycall W1AW --audio-io pipe:a_in,a_out ...
-    data2g-web --mycall K2XYZ --audio-io pipe:b_in,b_out ...
+    qrq-delta-hf-gui --mycall W1AW --audio-io pipe:a_in,a_out ...
+    qrq-delta-hf-web --mycall K2XYZ --audio-io pipe:b_in,b_out ...
 """
 
 import argparse
@@ -20,13 +20,13 @@ import threading
 import numpy as np
 from scipy.signal import lfilter
 
-from data2g.config import FS, SNR_REF_BW_HZ
-from data2g.hfchannel import FADING_PRESETS
+from qrqdelta.config import FS, SNR_REF_BW_HZ
+from qrqdelta.hfchannel import FADING_PRESETS
 
 BLOCK = 256  # samples, PipeIo::PERIOD
 HILBERT_TAPS = 127  # odd; flat to well under 1 dB over 200-3800 Hz at 8 kHz
 # Hosts send at full-scale peak (1.0); an OFDM burst's average power is about
-# 5 dB below that (DATA2G_PEP_REF_DB=5 in the studies). SNR is against it.
+# 5 dB below that (QRQDELTA_PEP_REF_DB=5 in the studies). SNR is against it.
 BURST_POWER = 10 ** (-5 / 10)
 # The receive level a station would set: peaks well under full scale, so the
 # level meter sits in the green and CLIP stays off through a fade's peaks.

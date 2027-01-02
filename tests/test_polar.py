@@ -1,9 +1,9 @@
-"""data2g.polar: the transform and the CA-SCL decoder."""
+"""qrqdelta.polar: the transform and the CA-SCL decoder."""
 
 import numpy as np
 import pytest
 
-from data2g import polar
+from qrqdelta import polar
 
 
 def test_transform_is_an_involution():
@@ -31,7 +31,7 @@ def test_polar_payload_enters_by_reliability():
     bits follow in decreasing GA reliability (so freezing any byte tail
     reduces the code to the GA-optimal shorter polar code), and encode
     and every decode agree."""
-    from data2g import codes, cpm
+    from qrqdelta import codes, cpm
 
     spec = cpm.CTL["c8r50"]
     nb = 8 * codes.payload_bytes(spec)
@@ -61,7 +61,7 @@ def test_known_polar_bits_are_frozen():
     """codes.decode_raw_pinned on polar: with every payload bit known only
     the CRC is decoded, and it decodes far below the plain decode; a known
     bit given wrong fails the CRC instead of passing."""
-    from data2g import codes, cpm
+    from qrqdelta import codes, cpm
 
     spec = cpm.CTL["c16r25"]
     rng = np.random.default_rng(4)

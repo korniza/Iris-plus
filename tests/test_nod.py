@@ -9,9 +9,9 @@ import random
 import numpy as np
 import pytest
 
-from data2g.arq import frames as F
-from data2g.arq import link as L
-from data2g.arq import nod as N
+from qrqdelta.arq import frames as F
+from qrqdelta.arq import link as L
+from qrqdelta.arq import nod as N
 
 from test_arq import CTL_BYTES, payload
 
@@ -52,7 +52,7 @@ def test_detect_on_fast_fading():
     """#400: on hilat-d at 0 dB the coherent score falls under its threshold
     for nods the square law finds with a wide margin. They are accepted on
     the square law's score."""
-    from data2g import hfchannel as H
+    from qrqdelta import hfchannel as H
     fam = N.family(77, 1, 4, 6)
     pad = np.zeros(6000)
     for seed in (3, 7, 9):
@@ -288,7 +288,7 @@ def test_cross_band_nods_and_bounds(nodding):
     """The flat 0..52 recommendation table has no band fence: cross-band steps
     within +-2 (fsk8r50-r1/2 <-> fsk32r62-r1/2 <-> qpsk-r1/5, and n10-qpsk-r1/5
     <-> n10-qpsk-r1/3) nod directly; steps past the table end are rejected."""
-    from data2g.arq import modes as M
+    from qrqdelta.arq import modes as M
 
     class FixedRecPolicy(AskingPolicy):
         def recommend(self, station):
@@ -367,7 +367,7 @@ def test_cpp_holds_nods_as_python(nodding, native, pure):
 def test_cpp_detects_as_python(native, reference):
     """The C++ family is the Python one, and its detector decides the same
     (meaning and start; the score to rounding) on clean, weak and absent nods."""
-    from data2g import hfchannel as H
+    from qrqdelta import hfchannel as H
     family, detect = reference(N, "family"), reference(N, "detect")
     for key in ((0x1234ABCD, 1, 5, 2), (7, 0, 0, 7)):
         assert (np.asarray(native.arq.nod_family(*key)) == family(*key)).all()

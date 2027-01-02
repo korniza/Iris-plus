@@ -12,7 +12,7 @@
 #include "kisslink/kisslink.hpp"
 #include "tables/zdict.hpp"
 
-namespace data2g::monitor {
+namespace qrqdelta::monitor {
 
 namespace {
 
@@ -824,4 +824,4 @@ std::vector<Dump> Monitor::feed(std::span<const double> x, const std::function<s
     return out;
 }
 
-}  // namespace data2g::monitor
+}  // namespace qrqdelta::monitor

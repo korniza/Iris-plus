@@ -28,7 +28,7 @@
 
 #include "rig/backend.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 namespace {
 
@@ -159,6 +159,6 @@ void Cm108Gpio::set(bool on) {
         throw RigError("PTT by CM108: could not write to " + path_ + ": " + last_error());
 }
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig
 
 #endif  // _WIN32

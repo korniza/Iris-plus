@@ -1,4 +1,4 @@
-# Native Data2G: C++20 core, a headless host and a Qt Widgets GUI.
+# Native QRQ-Delta: C++20 core, a headless host and a Qt Widgets GUI.
 #
 # See native/README.md (the layout) and docs/native-port-plan.md (its
 # history). The Python package stays the normative definition of the
@@ -7,29 +7,29 @@
 #   tools/build_native.sh --test     # configure, build, ctest, pytest --native
 #
 # Options:
-#   DATA2G_BUILD_PYMODULE  pybind11 module, so pytest can drive the C++ core
-#   DATA2G_SANITIZE        ASan + UBSan
-#   DATA2G_BUILD_QTAUDIO   AUTO/ON/OFF: data2g_audio (sound cards, either
-#                          backend) and data2g-audio-check
-#   DATA2G_AUDIO_BACKEND   miniaudio (the default; vendored in third_party/,
+#   QRQDELTA_BUILD_PYMODULE  pybind11 module, so pytest can drive the C++ core
+#   QRQDELTA_SANITIZE        ASan + UBSan
+#   QRQDELTA_BUILD_QTAUDIO   AUTO/ON/OFF: qrqdelta_audio (sound cards, either
+#                          backend) and qrq-delta-audio-check
+#   QRQDELTA_AUDIO_BACKEND   miniaudio (the default; vendored in third_party/,
 #                          needs no Qt Multimedia) or qt (Qt Multimedia).
 #                          Android always gets its own (core/audio/android/)
-#   DATA2G_BUILD_HOST      AUTO/ON/OFF: data2g-host (Qt Core + Network; sound
-#                          cards when data2g_audio is built, PTT with RIG,
+#   QRQDELTA_BUILD_HOST      AUTO/ON/OFF: qrq-delta-hf-host (Qt Core + Network; sound
+#                          cards when qrqdelta_audio is built, PTT with RIG,
 #                          TCI when Qt WebSockets is there)
-#   DATA2G_BUILD_GUI       AUTO/ON/OFF: data2g-gui (Qt Widgets, Network and
+#   QRQDELTA_BUILD_GUI       AUTO/ON/OFF: qrq-delta-hf-gui (Qt Widgets, Network and
 #                          sound cards); ON fails naming what is missing
-#   DATA2G_BUILD_RIG       data2g_rig (libhamlib, pinned: cmake/hamlib.cmake;
-#                          DATA2G_HAMLIB_SYSTEM=ON takes pkg-config's). OFF
+#   QRQDELTA_BUILD_RIG       qrqdelta_rig (libhamlib, pinned: cmake/hamlib.cmake;
+#                          QRQDELTA_HAMLIB_SYSTEM=ON takes pkg-config's). OFF
 #                          still builds the rig controller and PTT keyer.
 
 cmake_minimum_required(VERSION 3.24)
 # The release version (tools/bump_version.sh): x.y.z or x.y.z-(alpha|beta|rc)N.
 # project() takes only the x.y.z, which is what goes where a platform wants
 # numbers: the .exe's version block and the macOS bundle.
-set(DATA2G_VERSION "1.0.1")
-string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" _data2g_version_core "${DATA2G_VERSION}")
-project(data2g_native VERSION ${_data2g_version_core} LANGUAGES CXX)
+set(QRQDELTA_VERSION "1.0.1")
+string(REGEX MATCH "^[0-9]+\\.[0-9]+\\.[0-9]+" _qrqdelta_version_core "${QRQDELTA_VERSION}")
+project(qrqdelta_native VERSION ${_qrqdelta_version_core} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,19 +40,19 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
 endif()
 
-option(DATA2G_BUILD_PYMODULE "Build the pybind11 module for pytest parity runs" ON)
-option(DATA2G_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+option(QRQDELTA_BUILD_PYMODULE "Build the pybind11 module for pytest parity runs" ON)
+option(QRQDELTA_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
 # On for a plain configure (CI); tools/build_native.sh turns it off unless --test.
-option(DATA2G_BUILD_TESTS "Build the ctest executables" ON)
-set(DATA2G_BUILD_QTAUDIO "AUTO" CACHE STRING "Build sound card audio (ON/OFF/AUTO)")
-set_property(CACHE DATA2G_BUILD_QTAUDIO PROPERTY STRINGS ON OFF AUTO)
-set(DATA2G_AUDIO_BACKEND "miniaudio" CACHE STRING "Sound card backend (qt/miniaudio)")
-set_property(CACHE DATA2G_AUDIO_BACKEND PROPERTY STRINGS qt miniaudio)
-option(DATA2G_BUILD_RIG "Build libhamlib rig control" ON)
-set(DATA2G_BUILD_HOST "AUTO" CACHE STRING "Build the data2g-host app (ON/OFF/AUTO)")
-set_property(CACHE DATA2G_BUILD_HOST PROPERTY STRINGS ON OFF AUTO)
-set(DATA2G_BUILD_GUI "AUTO" CACHE STRING "Build the data2g-gui app (ON/OFF/AUTO)")
-set_property(CACHE DATA2G_BUILD_GUI PROPERTY STRINGS ON OFF AUTO)
+option(QRQDELTA_BUILD_TESTS "Build the ctest executables" ON)
+set(QRQDELTA_BUILD_QTAUDIO "AUTO" CACHE STRING "Build sound card audio (ON/OFF/AUTO)")
+set_property(CACHE QRQDELTA_BUILD_QTAUDIO PROPERTY STRINGS ON OFF AUTO)
+set(QRQDELTA_AUDIO_BACKEND "miniaudio" CACHE STRING "Sound card backend (qt/miniaudio)")
+set_property(CACHE QRQDELTA_AUDIO_BACKEND PROPERTY STRINGS qt miniaudio)
+option(QRQDELTA_BUILD_RIG "Build libhamlib rig control" ON)
+set(QRQDELTA_BUILD_HOST "AUTO" CACHE STRING "Build the qrq-delta-hf-host app (ON/OFF/AUTO)")
+set_property(CACHE QRQDELTA_BUILD_HOST PROPERTY STRINGS ON OFF AUTO)
+set(QRQDELTA_BUILD_GUI "AUTO" CACHE STRING "Build the qrq-delta-hf-gui app (ON/OFF/AUTO)")
+set_property(CACHE QRQDELTA_BUILD_GUI PROPERTY STRINGS ON OFF AUTO)
 
 # Parity is checked to tight tolerances; fast-math would let the optimizer
 # reassociate exactly the sums being compared. No contraction either: a * b + c
@@ -69,14 +69,14 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:SHELL:-Xclang -mno-constructor-aliases>")
 endif()
 
-if(DATA2G_SANITIZE)
+if(QRQDELTA_SANITIZE)
   add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -g)
   add_link_options(-fsanitize=address,undefined)
 endif()
 # ThreadSanitizer, for the ctests that run threads (pool, audio, engine):
-#   cmake -S native -B native/build-tsan -G Ninja -DDATA2G_TSAN=ON -DDATA2G_BUILD_PYMODULE=OFF
-option(DATA2G_TSAN "Build with ThreadSanitizer" OFF)
-if(DATA2G_TSAN)
+#   cmake -S native -B native/build-tsan -G Ninja -DQRQDELTA_TSAN=ON -DQRQDELTA_BUILD_PYMODULE=OFF
+option(QRQDELTA_TSAN "Build with ThreadSanitizer" OFF)
+if(QRQDELTA_TSAN)
   add_compile_options(-fsanitize=thread -g)
   add_link_options(-fsanitize=thread)
 endif()
@@ -85,63 +85,63 @@ endif()
 # Globbed so modules ported in parallel don't collide here. Device backends
 # (core/*/qt/, core/*/android/, core/*/hamlib/, core/*/miniaudio/) are separate libraries and
 # excluded.
-file(GLOB_RECURSE DATA2G_CORE_SOURCES CONFIGURE_DEPENDS core/*.cpp)
-list(FILTER DATA2G_CORE_SOURCES EXCLUDE REGEX "/core/[^/]+/(qt|android|hamlib|miniaudio)/")
+file(GLOB_RECURSE QRQDELTA_CORE_SOURCES CONFIGURE_DEPENDS core/*.cpp)
+list(FILTER QRQDELTA_CORE_SOURCES EXCLUDE REGEX "/core/[^/]+/(qt|android|hamlib|miniaudio)/")
 # The rig bridge (core/rig/bridge.hpp) is POSIX sockets, and only Android needs
 # it (Windows has COM ports); see bridge.cpp for why Winsock is not a header swap.
 if(WIN32)
-  list(FILTER DATA2G_CORE_SOURCES EXCLUDE REGEX "/core/rig/bridged?\\.cpp$")
+  list(FILTER QRQDELTA_CORE_SOURCES EXCLUDE REGEX "/core/rig/bridged?\\.cpp$")
 endif()
-# The radio service this build speaks (data2g/config.py PROFILE): hf, or fm (draft).
+# The radio service this build speaks (qrqdelta/config.py PROFILE): hf, or fm (draft).
 # Another profile's tables (profiles/<p>/generated/, the files that differ from
 # HF's) replace core/generated/'s same-named sources, and its headers are found
-# first. Python picks the same with DATA2G_PROFILE.
-set(DATA2G_PROFILE "hf" CACHE STRING "Radio service profile (hf/fm)")
-set_property(CACHE DATA2G_PROFILE PROPERTY STRINGS hf fm)
-if(NOT DATA2G_PROFILE STREQUAL "hf")
-  set(_profile_dir "${CMAKE_CURRENT_SOURCE_DIR}/profiles/${DATA2G_PROFILE}")
+# first. Python picks the same with QRQDELTA_PROFILE.
+set(QRQDELTA_PROFILE "hf" CACHE STRING "Radio service profile (hf/fm)")
+set_property(CACHE QRQDELTA_PROFILE PROPERTY STRINGS hf fm)
+if(NOT QRQDELTA_PROFILE STREQUAL "hf")
+  set(_profile_dir "${CMAKE_CURRENT_SOURCE_DIR}/profiles/${QRQDELTA_PROFILE}")
   if(NOT EXISTS "${_profile_dir}/generated/config.hpp")
-    message(FATAL_ERROR "DATA2G_PROFILE=${DATA2G_PROFILE}: no ${_profile_dir}/generated (tools/gen_native_tables.py)")
+    message(FATAL_ERROR "QRQDELTA_PROFILE=${QRQDELTA_PROFILE}: no ${_profile_dir}/generated (tools/gen_native_tables.py)")
   endif()
   file(GLOB _profile_sources CONFIGURE_DEPENDS "${_profile_dir}/generated/*.cpp")
   foreach(_src ${_profile_sources})
     get_filename_component(_name "${_src}" NAME)
-    list(FILTER DATA2G_CORE_SOURCES EXCLUDE REGEX "/core/generated/${_name}$")
+    list(FILTER QRQDELTA_CORE_SOURCES EXCLUDE REGEX "/core/generated/${_name}$")
   endforeach()
-  list(APPEND DATA2G_CORE_SOURCES ${_profile_sources})
+  list(APPEND QRQDELTA_CORE_SOURCES ${_profile_sources})
 endif()
-add_library(data2g_core STATIC ${DATA2G_CORE_SOURCES})
-if(NOT DATA2G_PROFILE STREQUAL "hf")
-  target_include_directories(data2g_core BEFORE PUBLIC "${_profile_dir}")
+add_library(qrqdelta_core STATIC ${QRQDELTA_CORE_SOURCES})
+if(NOT QRQDELTA_PROFILE STREQUAL "hf")
+  target_include_directories(qrqdelta_core BEFORE PUBLIC "${_profile_dir}")
 endif()
-target_include_directories(data2g_core PUBLIC core)
+target_include_directories(qrqdelta_core PUBLIC core)
 # The release version, pre-release suffix included: the host's VERSION reply and the About
 # box. The .exe's version block and the macOS bundle get PROJECT_VERSION, its x.y.z.
-target_compile_definitions(data2g_core PUBLIC DATA2G_VERSION="${DATA2G_VERSION}")
-target_include_directories(data2g_core SYSTEM PUBLIC third_party/pocketfft)
+target_compile_definitions(qrqdelta_core PUBLIC QRQDELTA_VERSION="${QRQDELTA_VERSION}")
+target_include_directories(qrqdelta_core SYSTEM PUBLIC third_party/pocketfft)
 find_package(Threads REQUIRED)
 find_package(ZLIB)
 if(NOT ZLIB_FOUND)  # Windows, Android: no system zlib
   list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
   include(zlib)
 endif()
-target_link_libraries(data2g_core PUBLIC Threads::Threads ZLIB::ZLIB)
+target_link_libraries(qrqdelta_core PUBLIC Threads::Threads ZLIB::ZLIB)
 # 32-bit ARM (armhf): GCC turns 64-bit std::atomic ops into libatomic calls.
 include(CheckCXXSourceCompiles)
 check_cxx_source_compiles("#include <atomic>
 #include <cstdint>
 std::atomic<std::uint64_t> x{0};
-int main() { return static_cast<int>(x.fetch_add(1)); }" DATA2G_ATOMIC64_BUILTIN)
-if(NOT DATA2G_ATOMIC64_BUILTIN)
-  target_link_libraries(data2g_core PUBLIC atomic)
+int main() { return static_cast<int>(x.fetch_add(1)); }" QRQDELTA_ATOMIC64_BUILTIN)
+if(NOT QRQDELTA_ATOMIC64_BUILTIN)
+  target_link_libraries(qrqdelta_core PUBLIC atomic)
 endif()
 # CM108 PTT off Linux keys through the OS's HID API (core/rig/cm108_win.cpp, cm108_mac.cpp).
 if(WIN32)
-  target_link_libraries(data2g_core PUBLIC setupapi hid)
+  target_link_libraries(qrqdelta_core PUBLIC setupapi hid)
 elseif(APPLE)
-  target_link_libraries(data2g_core PUBLIC "-framework IOKit" "-framework CoreFoundation")
+  target_link_libraries(qrqdelta_core PUBLIC "-framework IOKit" "-framework CoreFoundation")
 endif()
-set_target_properties(data2g_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(qrqdelta_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # GCC's -O2 cost model (-fvect-cost-model=very-cheap) leaves hot inner loops
 # scalar across FEC, DSP, equalization, acquisition and the outcome model;
 # Clang and MSVC vectorize them at -O2. Optimization never reassociates
@@ -170,129 +170,129 @@ set_source_files_properties(
   COMPILE_OPTIONS "$<$<AND:$<CXX_COMPILER_ID:GNU>,$<NOT:$<CONFIG:Debug>>>:-O3>")
 
 # --- device backends -----------------------------------------------------------
-# data2g_audio: audio/card.hpp's backend, miniaudio unless
-# DATA2G_AUDIO_BACKEND=qt. The apps start a QCoreApplication either way (Qt
+# qrqdelta_audio: audio/card.hpp's backend, miniaudio unless
+# QRQDELTA_AUDIO_BACKEND=qt. The apps start a QCoreApplication either way (Qt
 # Multimedia needs one), so Qt Core comes with it.
 if(ANDROID)
   # AudioRecord/AudioTrack through JNI (core/audio/android/): the UNPROCESSED
   # source (no AGC) and USB device routing, neither of which Qt Multimedia
   # offers there. The Java half is staged into the app by android-app/.
   find_package(Qt6 6.8 COMPONENTS Core REQUIRED)
-  add_library(data2g_audio STATIC core/audio/android/androidaudio.cpp)
-  set_target_properties(data2g_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_compile_definitions(data2g_audio PUBLIC DATA2G_AUDIO_ANDROID)
-  target_link_libraries(data2g_audio PUBLIC data2g_core Qt6::Core PRIVATE android log)
-  set(DATA2G_ANDROID_AUDIO_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/core/audio/android/java" CACHE INTERNAL "")
-  # USB and Bluetooth serial for the rig (core/rig/android/), over the bridge in data2g_core.
-  add_library(data2g_rig_android STATIC core/rig/android/androidrig.cpp)
-  set_target_properties(data2g_rig_android PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_link_libraries(data2g_rig_android PUBLIC data2g_core PRIVATE android log)
-  set(DATA2G_ANDROID_RIG_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/core/rig/android/java" CACHE INTERNAL "")
-  set(DATA2G_ANDROID_USBSERIAL_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/usb-serial-for-android/java" CACHE INTERNAL "")
-  set(DATA2G_ANDROID_USBSERIAL_SHIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/usb-serial-for-android/shim" CACHE INTERNAL "")
+  add_library(qrqdelta_audio STATIC core/audio/android/androidaudio.cpp)
+  set_target_properties(qrqdelta_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_compile_definitions(qrqdelta_audio PUBLIC QRQDELTA_AUDIO_ANDROID)
+  target_link_libraries(qrqdelta_audio PUBLIC qrqdelta_core Qt6::Core PRIVATE android log)
+  set(QRQDELTA_ANDROID_AUDIO_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/core/audio/android/java" CACHE INTERNAL "")
+  # USB and Bluetooth serial for the rig (core/rig/android/), over the bridge in qrqdelta_core.
+  add_library(qrqdelta_rig_android STATIC core/rig/android/androidrig.cpp)
+  set_target_properties(qrqdelta_rig_android PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_link_libraries(qrqdelta_rig_android PUBLIC qrqdelta_core PRIVATE android log)
+  set(QRQDELTA_ANDROID_RIG_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/core/rig/android/java" CACHE INTERNAL "")
+  set(QRQDELTA_ANDROID_USBSERIAL_JAVA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/usb-serial-for-android/java" CACHE INTERNAL "")
+  set(QRQDELTA_ANDROID_USBSERIAL_SHIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/usb-serial-for-android/shim" CACHE INTERNAL "")
   message(STATUS "Android audio and serial: ${ANDROID_ABI}")
-elseif(DATA2G_BUILD_QTAUDIO STREQUAL "OFF")
-elseif(DATA2G_AUDIO_BACKEND STREQUAL "miniaudio")
+elseif(QRQDELTA_BUILD_QTAUDIO STREQUAL "OFF")
+elseif(QRQDELTA_AUDIO_BACKEND STREQUAL "miniaudio")
   # AUTO without Qt Core skips sound cards, as the qt backend does without
   # Qt Multimedia, so a core-only configure still works.
   find_package(Qt6 6.4 COMPONENTS Core QUIET)
   if(Qt6Core_FOUND)
-    add_library(data2g_audio STATIC core/audio/miniaudio/maaudio.cpp)
-    set_target_properties(data2g_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
-    target_include_directories(data2g_audio SYSTEM PRIVATE third_party/miniaudio)
-    target_compile_definitions(data2g_audio PUBLIC DATA2G_AUDIO_MINIAUDIO)
-    target_link_libraries(data2g_audio PUBLIC data2g_core Qt6::Core PRIVATE ${CMAKE_DL_LIBS})
+    add_library(qrqdelta_audio STATIC core/audio/miniaudio/maaudio.cpp)
+    set_target_properties(qrqdelta_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(qrqdelta_audio SYSTEM PRIVATE third_party/miniaudio)
+    target_compile_definitions(qrqdelta_audio PUBLIC QRQDELTA_AUDIO_MINIAUDIO)
+    target_link_libraries(qrqdelta_audio PUBLIC qrqdelta_core Qt6::Core PRIVATE ${CMAKE_DL_LIBS})
     message(STATUS "miniaudio audio")
-  elseif(DATA2G_BUILD_QTAUDIO STREQUAL "ON")
-    message(FATAL_ERROR "DATA2G_BUILD_QTAUDIO=ON but Qt6 Core (needed by the miniaudio backend) was not found")
+  elseif(QRQDELTA_BUILD_QTAUDIO STREQUAL "ON")
+    message(FATAL_ERROR "QRQDELTA_BUILD_QTAUDIO=ON but Qt6 Core (needed by the miniaudio backend) was not found")
   else()
     message(STATUS "Qt6 Core not found; building without sound card audio")
   endif()
-elseif(NOT DATA2G_AUDIO_BACKEND STREQUAL "qt")
-  message(FATAL_ERROR "DATA2G_AUDIO_BACKEND=${DATA2G_AUDIO_BACKEND}: want qt or miniaudio")
+elseif(NOT QRQDELTA_AUDIO_BACKEND STREQUAL "qt")
+  message(FATAL_ERROR "QRQDELTA_AUDIO_BACKEND=${QRQDELTA_AUDIO_BACKEND}: want qt or miniaudio")
 else()
   find_package(Qt6 6.4 COMPONENTS Core Multimedia QUIET)
   if(Qt6Multimedia_FOUND)
-    add_library(data2g_audio STATIC core/audio/qt/qtaudio.cpp)
-    set_target_properties(data2g_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
-    target_link_libraries(data2g_audio PUBLIC data2g_core Qt6::Core Qt6::Multimedia)
+    add_library(qrqdelta_audio STATIC core/audio/qt/qtaudio.cpp)
+    set_target_properties(qrqdelta_audio PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    target_link_libraries(qrqdelta_audio PUBLIC qrqdelta_core Qt6::Core Qt6::Multimedia)
     message(STATUS "Qt Multimedia audio: ${Qt6_VERSION}")
-  elseif(DATA2G_BUILD_QTAUDIO STREQUAL "ON")
-    message(FATAL_ERROR "DATA2G_BUILD_QTAUDIO=ON but Qt6 Multimedia was not found")
+  elseif(QRQDELTA_BUILD_QTAUDIO STREQUAL "ON")
+    message(FATAL_ERROR "QRQDELTA_BUILD_QTAUDIO=ON but Qt6 Multimedia was not found")
   else()
     message(STATUS "Qt6 Multimedia not found; building without sound card audio")
   endif()
 endif()
-if(DATA2G_BUILD_RIG)
+if(QRQDELTA_BUILD_RIG)
   list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
   include(hamlib)
-  add_library(data2g_rig STATIC core/rig/hamlib/hamlib.cpp)
-  set_target_properties(data2g_rig PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_link_libraries(data2g_rig PUBLIC data2g_core PRIVATE data2g::hamlib)
+  add_library(qrqdelta_rig STATIC core/rig/hamlib/hamlib.cpp)
+  set_target_properties(qrqdelta_rig PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_link_libraries(qrqdelta_rig PUBLIC qrqdelta_core PRIVATE qrqdelta::hamlib)
   if(MSVC)
     # hamlib/rig.h includes <pthread.h> unconditionally and MSVC has none
     # (from SSTVAE). See the header for why a shim is safe here and what
     # keeps it so. SYSTEM, so it never shadows a real pthread.h elsewhere
     # and produces no warnings of its own.
-    target_include_directories(data2g_rig SYSTEM PRIVATE
+    target_include_directories(qrqdelta_rig SYSTEM PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/third_party/msvc-pthread)
   endif()
 endif()
 
 # --- apps ----------------------------------------------------------------------
-# data2g_applog: the apps' log and quit signals (app/log.*, app/log_file.*). No Qt, so the
+# qrqdelta_applog: the apps' log and quit signals (app/log.*, app/log_file.*). No Qt, so the
 # core-only tools log as the host does.
-add_library(data2g_applog STATIC app/log.cpp app/log_file.cpp)
-target_include_directories(data2g_applog PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(data2g_applog PUBLIC data2g_core)
+add_library(qrqdelta_applog STATIC app/log.cpp app/log_file.cpp)
+target_include_directories(qrqdelta_applog PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(qrqdelta_applog PUBLIC qrqdelta_core)
 
-# The tools on the core alone (and data2g_audio, if built): no station.
-# data2g-audio-check: the sound cards data2g_audio sees, and a loopback test.
-if(TARGET data2g_audio)
-  add_executable(data2g-audio-check apps/data2g_audio_check.cpp)
-  target_link_libraries(data2g-audio-check PRIVATE data2g_audio)
+# The tools on the core alone (and qrqdelta_audio, if built): no station.
+# qrq-delta-audio-check: the sound cards qrqdelta_audio sees, and a loopback test.
+if(TARGET qrqdelta_audio)
+  add_executable(qrq-delta-audio-check apps/qrqdelta_audio_check.cpp)
+  target_link_libraries(qrq-delta-audio-check PRIVATE qrqdelta_audio)
 endif()
-# data2g-monitor: receive only, every burst as a packet dump. A sound card
-# with data2g_audio; raw float32 input (--input-file) always.
-add_executable(data2g-monitor apps/data2g_monitor.cpp)
-target_link_libraries(data2g-monitor PRIVATE data2g_core)
-if(TARGET data2g_audio)
-  target_link_libraries(data2g-monitor PRIVATE data2g_audio)
-  target_compile_definitions(data2g-monitor PRIVATE DATA2G_HAVE_AUDIO)
+# qrq-delta-monitor: receive only, every burst as a packet dump. A sound card
+# with qrqdelta_audio; raw float32 input (--input-file) always.
+add_executable(qrq-delta-monitor apps/qrqdelta_monitor.cpp)
+target_link_libraries(qrq-delta-monitor PRIVATE qrqdelta_core)
+if(TARGET qrqdelta_audio)
+  target_link_libraries(qrq-delta-monitor PRIVATE qrqdelta_audio)
+  target_compile_definitions(qrq-delta-monitor PRIVATE QRQDELTA_HAVE_AUDIO)
 endif()
-# data2g-replay: a recording's receive audio through the engine, offline, for timing the receive path.
-add_executable(data2g-replay apps/data2g_replay.cpp)
-target_link_libraries(data2g-replay PRIVATE data2g_core data2g_applog)
+# qrq-delta-replay: a recording's receive audio through the engine, offline, for timing the receive path.
+add_executable(qrq-delta-replay apps/qrqdelta_replay.cpp)
+target_link_libraries(qrq-delta-replay PRIVATE qrqdelta_core qrqdelta_applog)
 
-# data2g-bench-turn: two engines in real time over AWGN, the receiving station's turnaround on the air.
-add_executable(data2g-bench-turn apps/data2g_bench_turn.cpp)
-target_link_libraries(data2g-bench-turn PRIVATE data2g_core)
+# qrq-delta-bench-turn: two engines in real time over AWGN, the receiving station's turnaround on the air.
+add_executable(qrq-delta-bench-turn apps/qrqdelta_bench_turn.cpp)
+target_link_libraries(qrq-delta-bench-turn PRIVATE qrqdelta_core)
 
-# data2g-bench-rx: a burst's decode latency by stage (receive, soft bits, prepare, decodes), offline.
-add_executable(data2g-bench-rx apps/data2g_bench_rx.cpp)
-target_link_libraries(data2g-bench-rx PRIVATE data2g_core)
+# qrq-delta-bench-rx: a burst's decode latency by stage (receive, soft bits, prepare, decodes), offline.
+add_executable(qrq-delta-bench-rx apps/qrqdelta_bench_rx.cpp)
+target_link_libraries(qrq-delta-bench-rx PRIVATE qrqdelta_core)
 
-# data2g-bench-tx: time to build the longest accepted burst's audio, per mode, RV 0 and half RV 1.
-add_executable(data2g-bench-tx apps/data2g_bench_tx.cpp)
-target_link_libraries(data2g-bench-tx PRIVATE data2g_core)
+# qrq-delta-bench-tx: time to build the longest accepted burst's audio, per mode, RV 0 and half RV 1.
+add_executable(qrq-delta-bench-tx apps/qrqdelta_bench_tx.cpp)
+target_link_libraries(qrq-delta-bench-tx PRIVATE qrqdelta_core)
 
-# data2g_station: the runtime both apps share (app/station.*, with its
+# qrqdelta_station: the runtime both apps share (app/station.*, with its
 # options, TCP servers and plot conversion beside it). Qt Core + Network,
 # never Widgets.
-if(NOT DATA2G_BUILD_HOST STREQUAL "OFF" OR NOT DATA2G_BUILD_GUI STREQUAL "OFF")
+if(NOT QRQDELTA_BUILD_HOST STREQUAL "OFF" OR NOT QRQDELTA_BUILD_GUI STREQUAL "OFF")
   find_package(Qt6 6.4 COMPONENTS Core Network QUIET)
   if(Qt6Network_FOUND)
-    add_library(data2g_station STATIC app/station.cpp app/transmitter.cpp app/options.cpp app/settings.cpp app/log_dir.cpp app/web_password.cpp app/tcp_servers.cpp app/rx_plot.cpp
+    add_library(qrqdelta_station STATIC app/station.cpp app/transmitter.cpp app/options.cpp app/settings.cpp app/log_dir.cpp app/web_password.cpp app/tcp_servers.cpp app/rx_plot.cpp
                                       app/realtime.cpp app/spectrum.cpp app/mode_ladder.cpp)
-    target_include_directories(data2g_station PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(data2g_station PUBLIC data2g_core data2g_applog Qt6::Core Qt6::Network)
-    target_compile_definitions(data2g_station PUBLIC QT_NO_KEYWORDS)  # the core has members named slots
+    target_include_directories(qrqdelta_station PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(qrqdelta_station PUBLIC qrqdelta_core qrqdelta_applog Qt6::Core Qt6::Network)
+    target_compile_definitions(qrqdelta_station PUBLIC QT_NO_KEYWORDS)  # the core has members named slots
     # RealtimeKit (real-time scheduling for the audio threads) is a D-Bus service: Linux, when Qt has DBus
     if(UNIX AND NOT APPLE AND NOT ANDROID)
       find_package(Qt6 6.4 COMPONENTS DBus QUIET)
       if(Qt6DBus_FOUND)
-        target_link_libraries(data2g_station PUBLIC Qt6::DBus)
-        target_compile_definitions(data2g_station PUBLIC DATA2G_HAVE_QTDBUS)
+        target_link_libraries(qrqdelta_station PUBLIC Qt6::DBus)
+        target_compile_definitions(qrqdelta_station PUBLIC QRQDELTA_HAVE_QTDBUS)
         message(STATUS "RealtimeKit (Qt DBus) for real-time audio threads")
       else()
         message(STATUS "Qt6 DBus not found: real-time audio threads only by direct permission, not RealtimeKit")
@@ -301,20 +301,20 @@ if(NOT DATA2G_BUILD_HOST STREQUAL "OFF" OR NOT DATA2G_BUILD_GUI STREQUAL "OFF")
     # TCI (app/tci.*): the radio's audio, PTT and dial over a WebSocket, in place of a sound card and Hamlib
     find_package(Qt6 6.4 COMPONENTS WebSockets QUIET)
     if(Qt6WebSockets_FOUND)
-      target_sources(data2g_station PRIVATE app/tci.cpp)
-      target_link_libraries(data2g_station PUBLIC Qt6::WebSockets)
-      target_compile_definitions(data2g_station PUBLIC DATA2G_HAVE_TCI)
+      target_sources(qrqdelta_station PRIVATE app/tci.cpp)
+      target_link_libraries(qrqdelta_station PUBLIC Qt6::WebSockets)
+      target_compile_definitions(qrqdelta_station PUBLIC QRQDELTA_HAVE_TCI)
       message(STATUS "TCI (Qt WebSockets)")
     else()
       message(STATUS "Qt6 WebSockets not found: no --tci")
     endif()
-    if(TARGET data2g_audio)
-      target_link_libraries(data2g_station PUBLIC data2g_audio)
-      target_compile_definitions(data2g_station PUBLIC DATA2G_HAVE_AUDIO)
+    if(TARGET qrqdelta_audio)
+      target_link_libraries(qrqdelta_station PUBLIC qrqdelta_audio)
+      target_compile_definitions(qrqdelta_station PUBLIC QRQDELTA_HAVE_AUDIO)
     endif()
-    if(TARGET data2g_rig)
-      target_link_libraries(data2g_station PUBLIC data2g_rig)
-      target_compile_definitions(data2g_station PUBLIC DATA2G_HAVE_RIG)
+    if(TARGET qrqdelta_rig)
+      target_link_libraries(qrqdelta_station PUBLIC qrqdelta_rig)
+      target_compile_definitions(qrqdelta_station PUBLIC QRQDELTA_HAVE_RIG)
     endif()
   endif()
 endif()
@@ -322,133 +322,133 @@ endif()
 # Every executable linking libhamlib: findable at run time. Windows has no
 # rpath, so the DLLs are copied beside it (test_gui in tests/ too: without
 # them it died in the loader, which ctest showed as a silent 120 s hang).
-function(data2g_rig_rpath target)
-  if(TARGET data2g_rig AND DATA2G_HAMLIB_RUNTIME_DIR)
-    set_property(TARGET ${target} APPEND PROPERTY BUILD_RPATH "${DATA2G_HAMLIB_RUNTIME_DIR}")
-    if(COMMAND data2g_hamlib_copy_runtime)  # not defined for a system Hamlib
-      data2g_hamlib_copy_runtime(${target})
+function(qrqdelta_rig_rpath target)
+  if(TARGET qrqdelta_rig AND QRQDELTA_HAMLIB_RUNTIME_DIR)
+    set_property(TARGET ${target} APPEND PROPERTY BUILD_RPATH "${QRQDELTA_HAMLIB_RUNTIME_DIR}")
+    if(COMMAND qrqdelta_hamlib_copy_runtime)  # not defined for a system Hamlib
+      qrqdelta_hamlib_copy_runtime(${target})
     endif()
   endif()
 endfunction()
 
-if(NOT DATA2G_BUILD_HOST STREQUAL "OFF")
-  if(TARGET data2g_station)
-    add_executable(data2g-host apps/data2g_host.cpp)
-    target_link_libraries(data2g-host PRIVATE data2g_station)
-    data2g_rig_rpath(data2g-host)
-  elseif(DATA2G_BUILD_HOST STREQUAL "ON")
-    message(FATAL_ERROR "DATA2G_BUILD_HOST=ON but Qt6 Network was not found")
+if(NOT QRQDELTA_BUILD_HOST STREQUAL "OFF")
+  if(TARGET qrqdelta_station)
+    add_executable(qrq-delta-hf-host apps/qrqdelta_host.cpp)
+    target_link_libraries(qrq-delta-hf-host PRIVATE qrqdelta_station)
+    qrqdelta_rig_rpath(qrq-delta-hf-host)
+  elseif(QRQDELTA_BUILD_HOST STREQUAL "ON")
+    message(FATAL_ERROR "QRQDELTA_BUILD_HOST=ON but Qt6 Network was not found")
   else()
-    message(STATUS "Qt6 Network not found; building without data2g-host")
+    message(STATUS "Qt6 Network not found; building without qrq-delta-hf-host")
   endif()
 endif()
 
-# data2g-web: the station headless, with the GUI's windows as a web page
+# qrq-delta-hf-web: the station headless, with the GUI's windows as a web page
 # (web/): Qt Core, Network and WebSockets (the Monitor tab's live feed; TCI's
-# too). Built with data2g-host.
-if(NOT DATA2G_BUILD_HOST STREQUAL "OFF" AND TARGET data2g_station AND NOT Qt6WebSockets_FOUND)
-  message(STATUS "Qt6 WebSockets not found; building without data2g-web")
-elseif(NOT DATA2G_BUILD_HOST STREQUAL "OFF" AND TARGET data2g_station)
-  add_library(data2g_web STATIC web/web_ui.cpp)
+# too). Built with qrq-delta-hf-host.
+if(NOT QRQDELTA_BUILD_HOST STREQUAL "OFF" AND TARGET qrqdelta_station AND NOT Qt6WebSockets_FOUND)
+  message(STATUS "Qt6 WebSockets not found; building without qrq-delta-hf-web")
+elseif(NOT QRQDELTA_BUILD_HOST STREQUAL "OFF" AND TARGET qrqdelta_station)
+  add_library(qrqdelta_web STATIC web/web_ui.cpp)
   # qt_add_resources on the target: kept by the linker, though a static library's
-  qt_add_resources(data2g_web web_page PREFIX /web BASE web FILES web/index.html web/login.html web/setup.html)
-  qt_add_resources(data2g_web web_icon PREFIX /web BASE packaging FILES packaging/qrq-delta.svg)
-  target_include_directories(data2g_web PUBLIC web)
-  target_link_libraries(data2g_web PUBLIC data2g_station Qt6::WebSockets)
-  add_executable(data2g-web web/main.cpp)
-  target_link_libraries(data2g-web PRIVATE data2g_web)
-  data2g_rig_rpath(data2g-web)
+  qt_add_resources(qrqdelta_web web_page PREFIX /web BASE web FILES web/index.html web/login.html web/setup.html)
+  qt_add_resources(qrqdelta_web web_icon PREFIX /web BASE packaging FILES packaging/qrq-delta.svg)
+  target_include_directories(qrqdelta_web PUBLIC web)
+  target_link_libraries(qrqdelta_web PUBLIC qrqdelta_station Qt6::WebSockets)
+  add_executable(qrq-delta-hf-web web/main.cpp)
+  target_link_libraries(qrq-delta-hf-web PRIVATE qrqdelta_web)
+  qrqdelta_rig_rpath(qrq-delta-hf-web)
 endif()
 
-# data2g-gui: a status window and a settings dialog over the same station.
+# qrq-delta-hf-gui: a status window and a settings dialog over the same station.
 # Qt Widgets only here (tools/check_layering.py); sound cards required.
-if(NOT DATA2G_BUILD_GUI STREQUAL "OFF")
+if(NOT QRQDELTA_BUILD_GUI STREQUAL "OFF")
   set(_gui_missing "")
   find_package(Qt6 6.4 COMPONENTS Gui Widgets QUIET)
   if(NOT Qt6Widgets_FOUND)
     list(APPEND _gui_missing "Qt6 Widgets")
   endif()
-  if(NOT TARGET data2g_station)
+  if(NOT TARGET qrqdelta_station)
     list(APPEND _gui_missing "Qt6 Network")
   endif()
-  if(NOT TARGET data2g_audio)
-    list(APPEND _gui_missing "sound card audio (Qt6 Core for miniaudio, or Qt6 Multimedia with -DDATA2G_AUDIO_BACKEND=qt)")
+  if(NOT TARGET qrqdelta_audio)
+    list(APPEND _gui_missing "sound card audio (Qt6 Core for miniaudio, or Qt6 Multimedia with -DQRQDELTA_AUDIO_BACKEND=qt)")
   endif()
   string(REPLACE ";" ", " _gui_missing_text "${_gui_missing}")
   if(NOT _gui_missing)
-    add_library(data2g_gui STATIC gui/main_window.cpp gui/settings_dialog.cpp gui/waterfall.cpp gui/constellation.cpp
+    add_library(qrqdelta_gui STATIC gui/main_window.cpp gui/settings_dialog.cpp gui/waterfall.cpp gui/constellation.cpp
                 gui/mode_ladder_view.cpp gui/theme.cpp gui/theme/theme.qrc)
-    set_target_properties(data2g_gui PROPERTIES AUTOMOC ON AUTORCC ON)
-    target_include_directories(data2g_gui PUBLIC gui)
-    target_link_libraries(data2g_gui PUBLIC data2g_station Qt6::Gui Qt6::Widgets)
-    add_executable(data2g-gui gui/main.cpp packaging/icons-fm.qrc)
-    set_target_properties(data2g-gui PROPERTIES AUTORCC ON)
-    target_link_libraries(data2g-gui PRIVATE data2g_gui)
-    data2g_rig_rpath(data2g-gui)
-    message(STATUS "data2g-gui: Qt ${Qt6_VERSION}")
-  elseif(DATA2G_BUILD_GUI STREQUAL "ON")
-    message(FATAL_ERROR "DATA2G_BUILD_GUI=ON but data2g-gui needs: ${_gui_missing_text}. "
-                        "Install what is missing, or pass -DDATA2G_BUILD_GUI=OFF.")
+    set_target_properties(qrqdelta_gui PROPERTIES AUTOMOC ON AUTORCC ON)
+    target_include_directories(qrqdelta_gui PUBLIC gui)
+    target_link_libraries(qrqdelta_gui PUBLIC qrqdelta_station Qt6::Gui Qt6::Widgets)
+    add_executable(qrq-delta-hf-gui gui/main.cpp packaging/icons.qrc)
+    set_target_properties(qrq-delta-hf-gui PROPERTIES AUTORCC ON)
+    target_link_libraries(qrq-delta-hf-gui PRIVATE qrqdelta_gui)
+    qrqdelta_rig_rpath(qrq-delta-hf-gui)
+    message(STATUS "qrq-delta-hf-gui: Qt ${Qt6_VERSION}")
+  elseif(QRQDELTA_BUILD_GUI STREQUAL "ON")
+    message(FATAL_ERROR "QRQDELTA_BUILD_GUI=ON but qrq-delta-hf-gui needs: ${_gui_missing_text}. "
+                        "Install what is missing, or pass -DQRQDELTA_BUILD_GUI=OFF.")
   else()
-    message(STATUS "Not building data2g-gui; missing: ${_gui_missing_text}")
+    message(STATUS "Not building qrq-delta-hf-gui; missing: ${_gui_missing_text}")
   endif()
 endif()
 
-if(DATA2G_BUILD_TESTS)
+if(QRQDELTA_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
 endif()
 
-if(DATA2G_BUILD_PYMODULE)
+if(QRQDELTA_BUILD_PYMODULE)
   add_subdirectory(bindings)
 endif()
 
 # --- packaging: icon, version block, bundle (tools/package_app.sh) -------------
 # Last, so it sees the apps however they were added. The GUI target is
-# expected to be called data2g-gui.
-set(DATA2G_PACKAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packaging")
+# expected to be called qrq-delta-hf-gui.
+set(QRQDELTA_PACKAGING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/packaging")
 # The FM profile's are QRQ-Delta's (qrq-delta-host, qrq-delta, qrq-delta-web), so one package can hold both profiles' (tools/package_app.sh).
-if(DATA2G_PROFILE STREQUAL "hf")
-  set(DATA2G_PRODUCT "QRQ-Delta HF")
-  set(DATA2G_DESCRIPTION "QRQ-Delta HF data modem")
-  set(DATA2G_BUNDLE_ID "org.cleverdomain.data2g")
-  set(DATA2G_ICON qrq-delta)
+if(QRQDELTA_PROFILE STREQUAL "hf")
+  set(QRQDELTA_PRODUCT "QRQ-Delta HF")
+  set(QRQDELTA_DESCRIPTION "QRQ-Delta HF data modem")
+  set(QRQDELTA_BUNDLE_ID "io.github.korniza.qrqdelta.hf")
+  set(QRQDELTA_ICON qrq-delta)
 else()
-  set(DATA2G_PRODUCT "QRQ-Delta")
-  set(DATA2G_DESCRIPTION "QRQ-Delta VHF/UHF FM data modem")
-  set(DATA2G_BUNDLE_ID "io.github.korniza.qrqdelta")
-  set(DATA2G_ICON qrq-delta)
-  set(DATA2G_NAME_data2g-host qrq-delta-host)
-  set(DATA2G_NAME_data2g-gui qrq-delta)
-  set(DATA2G_NAME_data2g-web qrq-delta-web)
-  foreach(app data2g-host data2g-gui data2g-web)
+  set(QRQDELTA_PRODUCT "QRQ-Delta")
+  set(QRQDELTA_DESCRIPTION "QRQ-Delta VHF/UHF FM data modem")
+  set(QRQDELTA_BUNDLE_ID "io.github.korniza.qrqdelta")
+  set(QRQDELTA_ICON qrq-delta)
+  set(QRQDELTA_NAME_qrq-delta-hf-host qrq-delta-host)
+  set(QRQDELTA_NAME_qrq-delta-hf-gui qrq-delta)
+  set(QRQDELTA_NAME_qrq-delta-hf-web qrq-delta-web)
+  foreach(app qrq-delta-hf-host qrq-delta-hf-gui qrq-delta-hf-web)
     if(TARGET ${app})
-      set_target_properties(${app} PROPERTIES OUTPUT_NAME ${DATA2G_NAME_${app}})
+      set_target_properties(${app} PROPERTIES OUTPUT_NAME ${QRQDELTA_NAME_${app}})
     endif()
   endforeach()
 endif()
-foreach(app data2g-host data2g-gui data2g-web data2g-monitor)
+foreach(app qrq-delta-hf-host qrq-delta-hf-gui qrq-delta-hf-web qrq-delta-monitor)
   if(NOT TARGET ${app})
     continue()
   endif()
   if(WIN32)
-    set(DATA2G_RC_NAME ${app})
-    if(DEFINED DATA2G_NAME_${app})
-      set(DATA2G_RC_NAME ${DATA2G_NAME_${app}})
+    set(QRQDELTA_RC_NAME ${app})
+    if(DEFINED QRQDELTA_NAME_${app})
+      set(QRQDELTA_RC_NAME ${QRQDELTA_NAME_${app}})
     endif()
-    configure_file(packaging/data2g.rc.in ${CMAKE_BINARY_DIR}/${app}.rc @ONLY)
+    configure_file(packaging/qrq-delta.rc.in ${CMAKE_BINARY_DIR}/${app}.rc @ONLY)
     target_sources(${app} PRIVATE ${CMAKE_BINARY_DIR}/${app}.rc)
   endif()
 endforeach()
-if(TARGET data2g-gui AND APPLE)
-  target_sources(data2g-gui PRIVATE ${DATA2G_PACKAGING_DIR}/${DATA2G_ICON}.icns)
-  set_source_files_properties(${DATA2G_PACKAGING_DIR}/${DATA2G_ICON}.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-  set_target_properties(data2g-gui PROPERTIES
+if(TARGET qrq-delta-hf-gui AND APPLE)
+  target_sources(qrq-delta-hf-gui PRIVATE ${QRQDELTA_PACKAGING_DIR}/${QRQDELTA_ICON}.icns)
+  set_source_files_properties(${QRQDELTA_PACKAGING_DIR}/${QRQDELTA_ICON}.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  set_target_properties(qrq-delta-hf-gui PROPERTIES
     MACOSX_BUNDLE ON
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/cmake/MacOSXBundleInfo.plist.in
-    MACOSX_BUNDLE_GUI_IDENTIFIER ${DATA2G_BUNDLE_ID}
-    MACOSX_BUNDLE_BUNDLE_NAME "${DATA2G_PRODUCT}"
-    MACOSX_BUNDLE_ICON_FILE ${DATA2G_ICON}.icns
+    MACOSX_BUNDLE_GUI_IDENTIFIER ${QRQDELTA_BUNDLE_ID}
+    MACOSX_BUNDLE_BUNDLE_NAME "${QRQDELTA_PRODUCT}"
+    MACOSX_BUNDLE_ICON_FILE ${QRQDELTA_ICON}.icns
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION})
 endif()

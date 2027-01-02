@@ -5,7 +5,7 @@ down, fmchannel.occupied_bandwidth's definition, and 99%) and the CNR; and
 the demodulated audio as a 16 kHz WAV that `sounding decode` reads (FM
 plan M7 bandwidth check, M10's first look at I/Q receive).
 
-    DATA2G_PROFILE=fm python scripts/fm_if_analyse.py if.wav [--centre HZ] [--tx-path mic|flat] [--out PREFIX]
+    QRQDELTA_PROFILE=fm python scripts/fm_if_analyse.py if.wav [--centre HZ] [--tx-path mic|flat] [--out PREFIX]
 
 The IC-9700 and TH-D75 put the dial frequency at 12 kHz in their USB IF
 audio (--centre's default; the spectrum's own centre is reported as a
@@ -25,8 +25,8 @@ import numpy as np
 from scipy import signal
 from scipy.io import wavfile
 
-from data2g import fmchannel
-from data2g.config import FS
+from qrqdelta import fmchannel
+from qrqdelta.config import FS
 
 HALF_BW_HZ = 10_000.0  # the channel filter around the carrier: a 15 kHz signal and its skirts
 # envelope std / mean per window: noise alone 0.52 (Rayleigh); a carrier with noise sqrt(1/(2 CNR))

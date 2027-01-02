@@ -18,7 +18,7 @@
 #include "util/pool.hpp"
 #include "waveform/dsp.hpp"
 
-namespace data2g::cpm {
+namespace qrqdelta::cpm {
 
 namespace {
 
@@ -1532,7 +1532,7 @@ std::optional<Lock> late_lock(const Grid& g, std::span<const double> x, const Lo
     return make_lock(g, cand.start, cand.cfo, cand.score, h, tables::CPM.hdr_copies);
 }
 
-// data2g.cpm.spread: Doppler spread from the winning tone's energy, a
+// qrqdelta.cpm.spread: Doppler spread from the winning tone's energy, a
 // least-squares fit of log c(k) = a - b k^2 over the lags 1.. whose
 // autocovariance holds up; with none, too fast or no fading by the excess
 // variance, unless the symbols on the same or adjacent winning tones (`tones`)
@@ -1592,7 +1592,7 @@ static std::pair<int, double> tone_delta(const std::vector<int>& d, const std::v
     return {best_k - 200, best_k == 400 ? 0.5 : best_k * (1.0 / 400) + -0.5};
 }
 
-// data2g.cpm.fast_spread: past what the energies resolve, each row's winning-tone bin of Z is the channel
+// qrqdelta.cpm.fast_spread: past what the energies resolve, each row's winning-tone bin of Z is the channel
 // (h = 1: every symbol starts at the same carrier phase); a fit of log |c(k)| = -b k^2 through the origin
 // over the lags whose complex correlation holds up (constants: cpm.py's SPREAD_FAST_*).
 static double fast_spread(const Grid& g, const Mat<std::complex<double>>& Z) {
@@ -2112,7 +2112,7 @@ std::vector<double> coh_run_llr(const Grid& g, const Mat<cdouble>& Z, std::span<
 }
 
 std::optional<std::array<double, 4>> coh_lock(const Grid& g) {
-    static const bool on = env_on("DATA2G_CPM_COH_LOCK");
+    static const bool on = env_on("QRQDELTA_CPM_COH_LOCK");
     if (!on) return std::nullopt;
     const double m1 = tables::CPM.hdr_margin1, m2 = tables::CPM.hdr_margin2;
     if (g.name == "c16r25") return std::array{34.0, 38.0, m1, m2};
@@ -2132,12 +2132,12 @@ int coh_w(const Grid& g, bool hdr) {
 }
 
 bool coh_ctl() {
-    static const bool on = env_on("DATA2G_CPM_COH_CTL");
+    static const bool on = env_on("QRQDELTA_CPM_COH_CTL");
     return on;
 }
 
 bool coh2d() {
-    static const bool on = env_on("DATA2G_CPM_COH2D");
+    static const bool on = env_on("QRQDELTA_CPM_COH2D");
     return on;
 }
 
@@ -2649,4 +2649,4 @@ std::vector<double> dd_soft(const Received& r, const Mat<double>& metric, int sl
     return out;
 }
 
-}  // namespace data2g::cpm
+}  // namespace qrqdelta::cpm

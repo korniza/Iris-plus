@@ -4,7 +4,7 @@ TLDR: a Pi 4 keeps up with FM at good SNR. The burst closest to 25 kbit/s (256l-
 
 Setup:
 - Raspberry Pi 4 (`minstrel`, 8 GB), RelWithDebInfo (NEON), pool of 2 threads, DD budget 1 s, best of 3.
-- One tree (`fm-rx`, PR #206) built twice, with `-DDATA2G_PROFILE=hf` and `=fm`. FM uses 16 kHz, a ±12.5 Hz search, threshold 28.7 and per-symbol noise on.
+- One tree (`fm-rx`, PR #206) built twice, with `-DQRQDELTA_PROFILE=hf` and `=fm`. FM uses 16 kHz, a ±12.5 Hz search, threshold 28.7 and per-symbol noise on.
 - Bursts come from `runs/pi_gen_fm206.sh`: each profile's own Python, `phy_session` mpp, seed 1.
 - The two profiles' bursts see different noise and fading draws (different sample rates), so compare timings, not decode counts.
 - Driver: `runs/pi_fm206_run.sh`. Raw output: `runs/pi-fm206/run.txt`.
@@ -48,7 +48,7 @@ FM has twice the samples. The ±12.5 Hz search (3 CFO bins against 25) more than
 TLDR: early decoding cuts a clean burst's end-to-payload on a Pi 4 by 2 to 4 times: 256l x39 at 30 dB 276 -> 191 ms, 64l x30 at 24 dB 553 -> 138 ms, 16qam x19 200-234 -> 104-109 ms. Failing bursts end no later than 1.57 s, against up to 4.1 s without it. Decode counts are within a few slots of whole-burst decoding.
 
 Setup:
-- `data2g-bench-rx --stream`: each burst fed through the native Receiver in 20 ms chunks, decoded as the engine does. Pool 2, DD budget 1 s, best of 3.
+- `qrq-delta-bench-rx --stream`: each burst fed through the native Receiver in 20 ms chunks, decoded as the engine does. Pool 2, DD budget 1 s, best of 3.
 - FM profile, protocol 2 (8-frame interleaving and estimate windows). Bursts: `runs/pi_gen_fm206.sh`'s set regenerated, plus seeds 1-4 of 256l at 20/22/24 dB and 64l at 18/20 dB, on mpp.
 - Driver: `runs/pi_fmstream_run.sh`. Raw output: `runs/pi-fmstream/run.txt` (first version, and no early decoding) and `run-once.txt` (as committed).
 - "end": last sample fed to every slot decoded. "during": CPU spent while the burst arrives. Decodes summed over seeds.

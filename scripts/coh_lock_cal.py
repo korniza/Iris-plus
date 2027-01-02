@@ -7,10 +7,10 @@ and on real bursts at detect's placement, with the word read.
     python -m scripts.coh_lock_cal gates --grid c8r50 --dir runs/cohcal --coh 32 36
 
 Columns: nc1 nc1m nc2 nc2m c1 c1m c2 c2m (scores, margins), then for
-signal: nc2 word right, c2 word right. Found: data2g/cpm.py COH_LOCK's notes.
+signal: nc2 word right, c2 word right. Found: qrqdelta/cpm.py COH_LOCK's notes.
 """
 
-from data2g import threads  # noqa: E402
+from qrqdelta import threads  # noqa: E402
 
 threads.limit(1)
 
@@ -22,8 +22,8 @@ from pathlib import Path  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-from data2g import cpm  # noqa: E402
-from data2g.config import FS  # noqa: E402
+from qrqdelta import cpm  # noqa: E402
+from qrqdelta.config import FS  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -59,8 +59,8 @@ def signal(a):
     import outcome_data as O
     import phy_session as PS
     from cpm_floor_study import CHANS
-    from data2g.arq import phy as PHY
-    from data2g.arq.modes import MODES
+    from qrqdelta.arq import phy as PHY
+    from qrqdelta.arq.modes import MODES
 
     spec = MODES[a.mode]
     g = cpm.GRIDS[spec.grid]

@@ -20,7 +20,7 @@ class QTcpSocket;
 
 #include "tnc/tnc.hpp"
 
-namespace data2g::app {
+namespace qrqdelta::app {
 
 // One TCP listener (host.py's _Port). With `multi` any number of clients may be connected: output goes to all of
 // them and on_close fires when the last one leaves. Otherwise a new client replaces the old, whose close then
@@ -92,4 +92,4 @@ private:
     std::function<void(int, tnc::Bytes, int)> on_command_;
 };
 
-}  // namespace data2g::app
+}  // namespace qrqdelta::app

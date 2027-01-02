@@ -12,26 +12,26 @@
 #include "modem.hpp"
 #include "rig/android/androidrig.hpp"
 #include "rig/config.hpp"
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
 #include "rig/hamlib/hamlib.hpp"
 #endif
 
-namespace rig = data2g::rig;
-using data2g::androidapp::load_args;
+namespace rig = qrqdelta::rig;
+using qrqdelta::androidapp::load_args;
 
 namespace {
 
 template <typename F>
 void edit(F f) {
-    data2g::app::Args a = load_args();
+    qrqdelta::app::Args a = load_args();
     f(a);
     QSettings s;
-    data2g::app::save_settings(s, a);
+    qrqdelta::app::save_settings(s, a);
 }
 
 // rig::list_models() walks every backend: once.
 const std::vector<rig::RigModel>& all_models() {
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     static const std::vector<rig::RigModel> models = rig::list_models();
 #else
     static const std::vector<rig::RigModel> models;
@@ -86,10 +86,10 @@ void RigSettings::setKeying(const QString& k) {
     Q_EMIT changed();
 }
 
-QString RigSettings::connection() const { return QString::fromStdString(data2g::androidapp::rig_connection()); }
+QString RigSettings::connection() const { return QString::fromStdString(qrqdelta::androidapp::rig_connection()); }
 void RigSettings::setConnection(const QString& kind) {
     if (kind == connection()) return;
-    QSettings().setValue(QLatin1String(data2g::androidapp::RIG_CONNECTION_KEY), kind);
+    QSettings().setValue(QLatin1String(qrqdelta::androidapp::RIG_CONNECTION_KEY), kind);
     // A device belongs to its kind: a Bluetooth address means nothing to the USB opener.
     edit([&](auto& a) { a.rig_device.clear(); });
     error_.clear();
@@ -154,7 +154,7 @@ void RigSettings::setPttAudio(const QString& a) {
     Q_EMIT changed();
 }
 bool RigSettings::pttAudioSupported() const {
-#ifdef DATA2G_HAVE_RIG
+#ifdef QRQDELTA_HAVE_RIG
     return rig::supports_ptt_audio_source(model());
 #else
     return false;

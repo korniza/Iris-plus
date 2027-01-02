@@ -1,6 +1,6 @@
 # QRQ-Delta User's Guide
 
-For the HF version, 1.0.0, which has **QRQ-Delta HF** in its titles. The VHF/UHF version is called **QRQ-Delta**, and most of this guide applies to it too. The HF programs, such as `data2g-gui`, and their settings have names of their own, given here as you will find them. QRQ-Delta is created and maintained by SY1EKQ.
+For the HF version, 1.0.0, which has **QRQ-Delta HF** in its titles. The VHF/UHF version is called **QRQ-Delta**, and most of this guide applies to it too. The HF programs, such as `qrq-delta-hf-gui`, and their settings have names of their own, given here as you will find them. QRQ-Delta is created and maintained by SY1EKQ.
 
 QRQ-Delta is a data modem for HF amateur radio. It turns the audio going in and out of your SSB transceiver into a reliable data link, so that other programs can chat, send email, or move files over the air. It is free, open source, and has no speed restrictions.
 
@@ -8,9 +8,9 @@ This guide assumes you know your way around an HF station. It doesn't assume you
 
 ## Contents
 
-1. [What QRQ-Delta is, and what it isn't](#1-what-data2g-is-and-what-it-isnt)
+1. [What QRQ-Delta is, and what it isn't](#1-what-qrq-delta-is-and-what-it-isnt)
 2. [Installing](#2-installing)
-3. [Running QRQ-Delta: three front ends](#3-running-data2g-three-front-ends)
+3. [Running QRQ-Delta: three front ends](#3-running-qrq-delta-three-front-ends)
 4. [Connecting to your radio](#4-connecting-to-your-radio)
 5. [Connecting applications](#5-connecting-applications)
 6. [How the modem works](#6-how-the-modem-works)
@@ -56,7 +56,7 @@ Anything that can use a KISS TNC over TCP, such as an APRS client, can also use 
 
 ## 2. Installing
 
-The HF version has no published downloads yet: `tools/package_app.sh` in the source builds the packages named below. (For VHF/UHF, see the [README](../README.md).) Every package contains the same set of programs: the GUI, the web UI, the headless host, and two small tools (`data2g-monitor` and `data2g-audio-check`).
+The HF version has no published downloads yet: `tools/package_app.sh` in the source builds the packages named below. (For VHF/UHF, see the [README](../README.md).) Every package contains the same set of programs: the GUI, the web UI, the headless host, and two small tools (`qrq-delta-monitor` and `qrq-delta-audio-check`).
 
 ### What you need
 
@@ -68,50 +68,50 @@ The HF version has no published downloads yet: `tools/package_app.sh` in the sou
 
 Download one of:
 
-- `data2g-1.0.0-windows-x64-setup.exe`: the installer. It installs to `C:\Program Files\Data2G`, adds a Start Menu entry, and can add a desktop shortcut. It needs administrator rights.
-- `data2g-1.0.0-windows-x64-portable.zip`: no installation. Unzip it anywhere and run `data2g-gui.exe`.
+- `qrq-delta-hf-1.0.0-windows-x64-setup.exe`: the installer. It installs to `C:\Program Files\QRQ-Delta HF`, adds a Start Menu entry, and can add a desktop shortcut. It needs administrator rights.
+- `qrq-delta-hf-1.0.0-windows-x64-portable.zip`: no installation. Unzip it anywhere and run `qrq-delta-hf-gui.exe`.
 
-The Start Menu entry opens the GUI. The other programs (`data2g-host.exe`, `data2g-web.exe`) are in the same folder and are run from a Command Prompt or PowerShell window.
+The Start Menu entry opens the GUI. The other programs (`qrq-delta-hf-host.exe`, `qrq-delta-hf-web.exe`) are in the same folder and are run from a Command Prompt or PowerShell window.
 
 ### macOS
 
 Download the `.dmg` for your Mac:
 
-- `data2g-1.0.0-macos-arm64.dmg` for Apple Silicon (M1 and later).
-- `data2g-1.0.0-macos-x86_64.dmg` for Intel Macs.
+- `qrq-delta-hf-1.0.0-macos-arm64.dmg` for Apple Silicon (M1 and later).
+- `qrq-delta-hf-1.0.0-macos-x86_64.dmg` for Intel Macs.
 
-Open it and drag `Data2G.app` to Applications. The first time QRQ-Delta opens the sound card, macOS asks for permission to use the microphone. Say yes: that is how QRQ-Delta hears your radio.
+Open it and drag `QRQ-Delta-HF.app` to Applications. The first time QRQ-Delta opens the sound card, macOS asks for permission to use the microphone. Say yes: that is how QRQ-Delta hears your radio.
 
 The command-line programs live inside the app bundle:
 
 ```
-/Applications/Data2G.app/Contents/MacOS/data2g-host --help
-/Applications/Data2G.app/Contents/MacOS/data2g-web
+/Applications/QRQ-Delta-HF.app/Contents/MacOS/qrq-delta-hf-host --help
+/Applications/QRQ-Delta-HF.app/Contents/MacOS/qrq-delta-hf-web
 ```
 
 ### Linux (PC and Raspberry Pi)
 
 Download the AppImage for your machine:
 
-- `data2g-1.0.0-linux-x86_64.AppImage` for Intel and AMD PCs.
-- `data2g-1.0.0-linux-aarch64.AppImage` for 64-bit ARM, including the Raspberry Pi 4 and 5.
-- `data2g-1.0.0-linux-armhf.AppImage` for 32-bit ARM: a Raspberry Pi running a 32-bit OS (section 10).
+- `qrq-delta-hf-1.0.0-linux-x86_64.AppImage` for Intel and AMD PCs.
+- `qrq-delta-hf-1.0.0-linux-aarch64.AppImage` for 64-bit ARM, including the Raspberry Pi 4 and 5.
+- `qrq-delta-hf-1.0.0-linux-armhf.AppImage` for 32-bit ARM: a Raspberry Pi running a 32-bit OS (section 10).
 
 Make it executable and run it:
 
 ```
-chmod +x data2g-1.0.0-linux-x86_64.AppImage
-./data2g-1.0.0-linux-x86_64.AppImage
+chmod +x qrq-delta-hf-1.0.0-linux-x86_64.AppImage
+./qrq-delta-hf-1.0.0-linux-x86_64.AppImage
 ```
 
 With no arguments the AppImage opens the GUI. Put `host` or `web` first to run one of the other front ends:
 
 ```
-./data2g-1.0.0-linux-x86_64.AppImage host --help
-./data2g-1.0.0-linux-x86_64.AppImage web
+./qrq-delta-hf-1.0.0-linux-x86_64.AppImage host --help
+./qrq-delta-hf-1.0.0-linux-x86_64.AppImage web
 ```
 
-There is also a `.tar.gz` for each architecture. Unpack it and run the `data2g` launcher inside, which takes the same `host` and `web` arguments.
+There is also a `.tar.gz` for each architecture. Unpack it and run the `qrq-delta-hf` launcher inside, which takes the same `host` and `web` arguments.
 
 Notes for Linux:
 
@@ -125,27 +125,27 @@ QRQ-Delta comes as three programs. All three contain the same modem and behave t
 
 | Program | What you get | Use it when |
 |---|---|---|
-| `data2g-gui` | A desktop window: waterfall, status, burst log, monitor, settings. | The radio's computer has a screen. This is the place to start. |
-| `data2g-web` | The same display and settings as a web page, protected by a password. | The radio's computer is in another room, or is a Pi with no monitor, and you want to watch from a browser or a phone. |
-| `data2g-host` | No display at all. Configured by command-line flags, reports to a log. | An unattended station, or a service that starts at boot. |
+| `qrq-delta-hf-gui` | A desktop window: waterfall, status, burst log, monitor, settings. | The radio's computer has a screen. This is the place to start. |
+| `qrq-delta-hf-web` | The same display and settings as a web page, protected by a password. | The radio's computer is in another room, or is a Pi with no monitor, and you want to watch from a browser or a phone. |
+| `qrq-delta-hf-host` | No display at all. Configured by command-line flags, reports to a log. | An unattended station, or a service that starts at boot. |
 
 Run one of them at a time. They all want the same sound card and the same network ports, so a second one fails to start.
 
 ### One set of settings
 
-All three read the same settings file. Whatever you save in the GUI or the web UI is what the others use the next time they start. A convenient way to set up a headless station is to configure it once with the GUI or web UI, then run `data2g-host` with no flags at all.
+All three read the same settings file. Whatever you save in the GUI or the web UI is what the others use the next time they start. A convenient way to set up a headless station is to configure it once with the GUI or web UI, then run `qrq-delta-hf-host` with no flags at all.
 
 Any front end also accepts the host's command-line flags. A flag overrides the saved setting for that run only and is not saved. `--config FILE` uses a different settings file, which is handy if one computer runs two radios.
 
-The settings file is `data2g.conf`, in:
+The settings file is `qrq-delta-hf.conf`, in:
 
 | Platform | Folder |
 |---|---|
-| Windows | `%LOCALAPPDATA%\Data2G` |
-| macOS | `~/Library/Preferences/Data2G` |
-| Linux | `~/.config/Data2G` |
+| Windows | `%LOCALAPPDATA%\QRQ-Delta HF` |
+| macOS | `~/Library/Preferences/QRQ-Delta HF` |
+| Linux | `~/.config/QRQ-Delta HF` |
 
-If a `data2g.conf` sits in the same folder as the program, QRQ-Delta uses that file instead. This is for a client such as RMS Trimode that starts one modem per radio and cannot pass `--config`: make one copy of the QRQ-Delta folder per radio, somewhere you can write to (not `Program Files`), and put a `data2g.conf` in each. An empty file will do. Start each copy once by hand and set its sound card, rig and KISS port, which must differ between copies. Then point each of the client's channels at its own copy.
+If a `qrq-delta-hf.conf` sits in the same folder as the program, QRQ-Delta uses that file instead. This is for a client such as RMS Trimode that starts one modem per radio and cannot pass `--config`: make one copy of the QRQ-Delta folder per radio, somewhere you can write to (not `Program Files`), and put a `qrq-delta-hf.conf` in each. An empty file will do. Start each copy once by hand and set its sound card, rig and KISS port, which must differ between copies. Then point each of the client's channels at its own copy.
 
 ### The GUI
 
@@ -157,36 +157,36 @@ Start it from the Start Menu, the Applications folder, or the AppImage. The firs
 
 ![The web UI's Modem tab during a contact](user-guide-img/web-monitor.png)
 
-Start `data2g-web`. From a terminal, the first run asks you to choose a password. Then open `http://127.0.0.1:8400/` in a browser on the same machine and log in.
+Start `qrq-delta-hf-web`. From a terminal, the first run asks you to choose a password. Then open `http://127.0.0.1:8400/` in a browser on the same machine and log in.
 
 To reach the page from another computer or a phone, tell it to listen on the network:
 
 ```
-data2g-web --web-listen 0.0.0.0
+qrq-delta-hf-web --web-listen 0.0.0.0
 ```
 
-and browse to `http://<the radio computer's address>:8400/`. `--web-port` changes the port. `data2g-web --help` lists these flags along with all of the host's.
+and browse to `http://<the radio computer's address>:8400/`. `--web-port` changes the port. `qrq-delta-hf-web --help` lists these flags along with all of the host's.
 
 About the password:
 
-- The page stays locked until a password is set. Set or change it with `data2g-web --set-password` (this works while `data2g-web` is running), or in the GUI under Settings, Computer, **Web UI password**.
+- The page stays locked until a password is set. Set or change it with `qrq-delta-hf-web --set-password` (this works while `qrq-delta-hf-web` is running), or in the GUI under Settings, Computer, **Web UI password**.
 - Changing the password logs out every browser.
 - The connection is not encrypted. Use `--web-listen 0.0.0.0` only on a network you trust, such as your home LAN. Don't expose it to the internet.
 
 ### The headless host
 
-`data2g-host` takes everything from the settings file and the command line. `data2g-host --help` lists every flag. Three flags print a list and exit, and are useful when setting up:
+`qrq-delta-hf-host` takes everything from the settings file and the command line. `qrq-delta-hf-host --help` lists every flag. Three flags print a list and exit, and are useful when setting up:
 
 ```
-data2g-host --list-audio-devices     # sound cards, by number and name
-data2g-host --list-rigs              # radio models QRQ-Delta can control
-data2g-host --list-modes             # every submode (section 6)
+qrq-delta-hf-host --list-audio-devices     # sound cards, by number and name
+qrq-delta-hf-host --list-rigs              # radio models QRQ-Delta can control
+qrq-delta-hf-host --list-modes             # every submode (section 6)
 ```
 
 A complete command line for a radio with a USB sound card and CAT on a serial port might be:
 
 ```
-data2g-host --mycall W1AW --input-device USB --output-device USB \
+qrq-delta-hf-host --mycall W1AW --input-device USB --output-device USB \
             --rig-model 3073 --rig-device /dev/ttyUSB0
 ```
 
@@ -249,14 +249,14 @@ QRQ-Delta keys a CM108 interface through its HID device, `/dev/hidrawN`, which m
 
 ```
 echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0d8c", GROUP="dialout", MODE="0660"' | \
-    sudo tee /etc/udev/rules.d/99-data2g-cm108.rules
+    sudo tee /etc/udev/rules.d/99-qrq-delta-cm108.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
 Then unplug the interface and plug it back in. (`0d8c` is C-Media's vendor id; Direwolf users may already have a rule like this.) On the headless host the same settings are `--ptt-method cm108`, with `--cm108-device` (the USB port the settings list, such as `1-1.4`, or a `/dev/hidrawN`) and `--ptt-gpio N` if the defaults don't fit, and `--rig-model 0` for no CAT. For example, a Xiegu G90 with a TOADs DI8 and the G90's CAT cable:
 
 ```
-data2g-host --mycall W1AW --input-device "USB Audio" --output-device "USB Audio" \
+qrq-delta-hf-host --mycall W1AW --input-device "USB Audio" --output-device "USB Audio" \
             --rig-model 3088 --rig-device /dev/ttyUSB0 --rig-baud 19200 --ptt-method cm108
 ```
 
@@ -288,7 +288,7 @@ On the headless host, a sound card or radio flag on the command line (`--input-d
 
 These notes apply to the FM build of QRQ-Delta.
 
-- **Where it is.** The same download holds both. Start **QRQ-Delta** from its own shortcut (Windows), app (macOS) or desktop entry (Linux; from the AppImage, `data2g-1.0.0-linux-x86_64.AppImage fm`). Its programs are `qrq-delta`, `qrq-delta-host` and `qrq-delta-web`. It keeps its own settings, in `QRQ-Delta/qrq-delta.conf`, apart from the HF version's `data2g.conf`. Both use the same default ports, which client applications expect, so to run HF and FM at once, change the ports of one of them (and in the client that uses it).
+- **Where it is.** The same download holds both. Start **QRQ-Delta** from its own shortcut (Windows), app (macOS) or desktop entry (Linux; from the AppImage, `qrq-delta-hf-1.0.0-linux-x86_64.AppImage fm`). Its programs are `qrq-delta`, `qrq-delta-host` and `qrq-delta-web`. It keeps its own settings, in `QRQ-Delta/qrq-delta.conf`, apart from the HF version's `qrq-delta-hf.conf`. Both use the same default ports, which client applications expect, so to run HF and FM at once, change the ports of one of them (and in the client that uses it).
 
 - **TX path.** Set **TX path** to **flat** for a radio's 9600 or data port (no pre-emphasis), and to **mic** for a microphone or speaker-mic input. A ping says when this looks wrong.
 - **Ping.** Ping another station before a session (`PING call` on the host's command port). One exchange measures both directions, and reports how much audio band the path carries (NARROW or WIDE) and whether your transmit level suits your radio. Follow its advice on the level.
@@ -338,7 +338,7 @@ As an example, Pat's `varahf` section looks like this at the time of writing:
 
 If something else on the computer already uses these ports (VARA itself, for example), change QRQ-Delta's under Settings, Computer, **Ports**, or with `--command-port` and `--kiss-port`. Then enter the same numbers in the application. Remember that the data port follows the command port: command port 8500 means data on 8501.
 
-RMS Trimode starts the modem itself: give it `data2g-gui.exe` as its Vara program. It passes its own address and command port (`TCPIP 127.0.0.1 8300`), which QRQ-Delta uses for that run in place of the saved ones.
+RMS Trimode starts the modem itself: give it `qrq-delta-hf-gui.exe` as its Vara program. It passes its own address and command port (`TCPIP 127.0.0.1 8300`), which QRQ-Delta uses for that run in place of the saved ones.
 
 ### Running the application on another computer
 
@@ -467,7 +467,7 @@ To give a feel for the range, here are a few modes from slowest to fastest. Spee
 
 Why so many? Most modems have a ladder of a dozen or so modes ordered from slow to fast. Real HF paths don't line up that neatly. A steady weak signal, a strong signal with deep fast fading, and a signal with a noisy neighbour 400 Hz away each call for something different. Every one of the 79 is the best choice for some combination of signal strength, fading and available bandwidth. Any that weren't were removed. The gear shifter's job is to know which is which, so that you don't have to.
 
-`data2g-host --list-modes` prints all of them.
+`qrq-delta-hf-host --list-modes` prints all of them.
 
 ### Identification
 
@@ -561,11 +561,11 @@ Remember that connected sessions aren't private. Anyone running QRQ-Delta can re
 
 ### Status bar
 
-The bottom line of the window shows your callsign, the ports QRQ-Delta is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `data2g-web`.
+The bottom line of the window shows your callsign, the ports QRQ-Delta is listening on, and the audio devices in use (with TCI, the TCI server instead). If the modem couldn't start, it says "stopped" and why. The web UI also shows a red badge when the browser has lost contact with `qrq-delta-hf-web`.
 
 ## 8. Settings reference
 
-The same settings appear on the GUI's **Settings** page (tabs **Station**, **Radio**, **Modem** and **Computer**) and the web UI's **Settings** tab. Each has a matching command-line flag, listed by `data2g-host --help`. In the GUI, Station below is on the **Station** tab; Session and Decoding are on the **Modem** tab; Main window, Ports, Recording, Log and Web UI password are on the **Computer** tab. Radio settings are covered in section 4.
+The same settings appear on the GUI's **Settings** page (tabs **Station**, **Radio**, **Modem** and **Computer**) and the web UI's **Settings** tab. Each has a matching command-line flag, listed by `qrq-delta-hf-host --help`. In the GUI, Station below is on the **Station** tab; Session and Decoding are on the **Modem** tab; Main window, Ports, Recording, Log and Web UI password are on the **Computer** tab. Radio settings are covered in section 4.
 
 ![The Station tab of the Settings page](user-guide-img/gui-settings-station.png)
 
@@ -625,17 +625,17 @@ The web UI's Settings tab has the same fields on one page, under the same four h
 
 ### Log
 
-- **Save the log to files**: keeps the program's messages on disk, so they are there when you need to report a problem. On by default. Each day starts a new file, named like `data2g-20261227-001.log`.
+- **Save the log to files**: keeps the program's messages on disk, so they are there when you need to report a problem. On by default. Each day starts a new file, named like `qrq-delta-hf-20261227-001.log`.
 - **Size limit**: the most space the log files may use, 1024 KB by default and 64 KB at least. The oldest files are deleted to stay under it. With two programs logging to one folder, it can go somewhat over.
 - **Folder**: where they go. In the GUI, **Help**, **Open log folder** opens it. Empty means the usual place:
 
 | Copy of QRQ-Delta | Folder |
 |---|---|
-| Windows, installed | `%LOCALAPPDATA%\Data2G\logs` |
+| Windows, installed | `%LOCALAPPDATA%\QRQ-Delta HF\logs` |
 | Windows portable `.zip`, Linux `.tar.gz` | `logs` in the QRQ-Delta folder |
-| macOS | `~/Library/Logs/Data2G` |
-| Linux AppImage | `~/.local/state/Data2G` |
-| Any copy but macOS's with its own `data2g.conf` beside the program (section 3) | `logs` beside the program |
+| macOS | `~/Library/Logs/QRQ-Delta HF` |
+| Linux AppImage | `~/.local/state/QRQ-Delta HF` |
+| Any copy but macOS's with its own `qrq-delta-hf.conf` beside the program (section 3) | `logs` beside the program |
 
 If the `logs` folder of a portable copy can't be written, the installed copy's folder is used. The first line of the log names the file.
 
@@ -643,7 +643,7 @@ On the command line: `--log-dir`, `--log-max-kb`, and `--no-log` for no files.
 
 ### Web UI password
 
-Sets the password `data2g-web` asks for. It is never displayed. Typing a new one replaces it.
+Sets the password `qrq-delta-hf-web` asks for. It is never displayed. Typing a new one replaces it.
 
 ### Command line only
 
@@ -666,16 +666,16 @@ QRQ-Delta's protocol is open, and any station can follow the traffic it hears. T
 There are two ways to monitor.
 
 - **On a working station**, tick **Monitor packets** (section 7). Your station carries on as normal, and the monitor shows both sides of your own sessions. To read everyone else's too, tick **Follow other stations' sessions** in the monitor.
-- **On a receive-only setup**, run `data2g-monitor`. It has no transmitter, no rig control and no network ports. It listens to a sound card and prints what it decodes. It is the safe choice for a spare receiver or an SDR. It always follows every session it can hear, so it uses the CPU that goes with that.
+- **On a receive-only setup**, run `qrq-delta-monitor`. It has no transmitter, no rig control and no network ports. It listens to a sound card and prints what it decodes. It is the safe choice for a spare receiver or an SDR. It always follows every session it can hear, so it uses the CPU that goes with that.
 
 You can also make the full GUI receive-only by setting both **Radio** and **Keyed by** to None. It then can't key a radio, and you keep the waterfall and burst log.
 
-### data2g-monitor
+### qrq-delta-monitor
 
 ```
-data2g-monitor --list-audio-devices
-data2g-monitor --input-device USB
-data2g-monitor --input-device USB --hex > heard.txt
+qrq-delta-monitor --list-audio-devices
+qrq-delta-monitor --input-device USB
+qrq-delta-monitor --input-device USB --hex > heard.txt
 ```
 
 | Flag | Meaning |
@@ -752,10 +752,10 @@ The monitor learns who is in a session by hearing its CONNECT or an ID. If you t
 
 ### Checking the sound path
 
-`data2g-audio-check` tests a sound device without going on the air. Run with no arguments, it lists the input and output devices. With `--loop`, it plays a tone out of one device and measures it coming back in another, through the same audio code the modem uses:
+`qrq-delta-audio-check` tests a sound device without going on the air. Run with no arguments, it lists the input and output devices. With `--loop`, it plays a tone out of one device and measures it coming back in another, through the same audio code the modem uses:
 
 ```
-data2g-audio-check --loop --in USB --out USB
+qrq-delta-audio-check --loop --in USB --out USB
 ```
 
 This needs the output wired back to the input, for example with a loopback cable. It reports how cleanly the tone came back and whether any audio was lost on the way. Use it when you suspect the sound device of causing the audio counters to climb.
@@ -797,7 +797,7 @@ Listening is not the problem. On a Pi 4, searching for signals takes a few perce
 For a Pi with no screen, run the web UI and do everything else from a browser:
 
 ```
-./data2g-1.0.0-linux-aarch64.AppImage web --web-listen 0.0.0.0
+./qrq-delta-hf-1.0.0-linux-aarch64.AppImage web --web-listen 0.0.0.0
 ```
 
 The first run asks for a password. Then open `http://<the Pi's address>:8400/` from another computer and set up the radio on the Settings tab. Once it is configured you can keep using the web UI, or switch to `host` for the lowest overhead.
@@ -898,10 +898,10 @@ The computer is not keeping up with real time, or the sound device is glitching.
 
 ### Web UI problems
 
-- **The page says to set a password.** Run `data2g-web --set-password` on the radio computer.
+- **The page says to set a password.** Run `qrq-delta-hf-web --set-password` on the radio computer.
 - **Forgotten password.** The same command sets a new one.
 - **It works on the radio computer but not from elsewhere.** Start it with `--web-listen 0.0.0.0` and check the firewall for port 8400.
-- **`data2g-web` won't start while the GUI is open.** Only one front end can run at a time.
+- **`qrq-delta-hf-web` won't start while the GUI is open.** Only one front end can run at a time.
 
 ### Linux: the AppImage does nothing
 

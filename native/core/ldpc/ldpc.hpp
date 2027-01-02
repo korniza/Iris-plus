@@ -1,4 +1,4 @@
-// data2g/ldpc.py: quasi-cyclic LDPC on two base graphs, any (K, N), and its
+// qrqdelta/ldpc.py: quasi-cyclic LDPC on two base graphs, any (K, N), and its
 // batched flooding decoder (sum-product, or normalized min-sum).
 #pragma once
 
@@ -11,7 +11,7 @@
 #include "tables/ldpc.hpp"
 #include "util/mat.hpp"
 
-namespace data2g::ldpc {
+namespace qrqdelta::ldpc {
 
 inline constexpr int CORE = 4;
 inline constexpr float CH_CLAMP = 16.0f;  // channel LLR cap at the decoder input
@@ -55,7 +55,7 @@ void phi(std::span<float> v);
 
 // Decoders use a single-precision phi by default: 1.6x faster, the same frame
 // error rate. Exact uses phi() and matches the Python reference bit for bit
-// (tests, paired native/Python runs); DATA2G_EXACT_PHI in the environment
+// (tests, paired native/Python runs); QRQDELTA_EXACT_PHI in the environment
 // starts it on. Takes effect from the next decode; returns the old setting.
 bool set_exact_phi(bool exact);
 
@@ -92,4 +92,4 @@ private:
     std::vector<std::vector<ZEntry>> z_rows_;
 };
 
-}  // namespace data2g::ldpc
+}  // namespace qrqdelta::ldpc

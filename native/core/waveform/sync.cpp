@@ -18,7 +18,7 @@
 #include "util/pool.hpp"
 #include "util/simd.hpp"
 
-namespace data2g::waveform {
+namespace qrqdelta::waveform {
 namespace {
 
 using config::FS;
@@ -41,7 +41,7 @@ constexpr std::size_t PARALLEL_MIN = 6000;
 // S[k] = |sum_{r>=1} c[k + CP + rM] conj(c[k + CP + (r-1)M])| for k < n:
 // precomputes 1-lag products once (avoiding up to repeats-1 redundant multiplies when n > M),
 // then sums over repeats in Python's exact order (bit-exact).
-DATA2G_SIMD_CLONES void repeat_stat(const cdouble* __restrict c, int repeats, std::size_t n, double* __restrict S,
+QRQDELTA_SIMD_CLONES void repeat_stat(const cdouble* __restrict c, int repeats, std::size_t n, double* __restrict S,
                                    double* __restrict pr, double* __restrict pi,
                                    double* __restrict lag_re, double* __restrict lag_im) {  // pr, pi: n zeros
     if (repeats < 2) {
@@ -67,7 +67,7 @@ DATA2G_SIMD_CLONES void repeat_stat(const cdouble* __restrict c, int repeats, st
 }
 // out[j] = a[j] * b[j] with the products spelled out: std::complex's operator* carries a NaN
 // fallback that stops this vectorizing, and for finite input the values are the same.
-DATA2G_SIMD_CLONES void cmul(const cdouble* __restrict a, const cdouble* __restrict b, cdouble* __restrict out, std::size_t n) {
+QRQDELTA_SIMD_CLONES void cmul(const cdouble* __restrict a, const cdouble* __restrict b, cdouble* __restrict out, std::size_t n) {
     const double* x = reinterpret_cast<const double*>(a);
     const double* y = reinterpret_cast<const double*>(b);
     double* o = reinterpret_cast<double*>(out);
@@ -79,7 +79,7 @@ DATA2G_SIMD_CLONES void cmul(const cdouble* __restrict a, const cdouble* __restr
 }
 
 // out[j] += a[j] * b[j]
-DATA2G_SIMD_CLONES void cmul_acc(const cdouble* __restrict a, const cdouble* __restrict b, cdouble* __restrict out,
+QRQDELTA_SIMD_CLONES void cmul_acc(const cdouble* __restrict a, const cdouble* __restrict b, cdouble* __restrict out,
                                  std::size_t n) {
     const double* x = reinterpret_cast<const double*>(a);
     const double* y = reinterpret_cast<const double*>(b);
@@ -92,13 +92,13 @@ DATA2G_SIMD_CLONES void cmul_acc(const cdouble* __restrict a, const cdouble* __r
 }
 
 // out[j] *= s, s real
-DATA2G_SIMD_CLONES void rscale(cdouble* __restrict out, double s, std::size_t n) {
+QRQDELTA_SIMD_CLONES void rscale(cdouble* __restrict out, double s, std::size_t n) {
     double* o = reinterpret_cast<double*>(out);
     for (std::size_t j = 0; j < 2 * n; ++j) o[j] *= s;
 }
 
 // Single-frame lag products: out[u] = a[u] * conj(b[u]), split real/imag for SIMD.
-DATA2G_SIMD_CLONES void lag_prod_conj(const cdouble* __restrict a, const cdouble* __restrict b, double* __restrict out,
+QRQDELTA_SIMD_CLONES void lag_prod_conj(const cdouble* __restrict a, const cdouble* __restrict b, double* __restrict out,
                                       std::size_t n) {
     const double* x = reinterpret_cast<const double*>(a);
     const double* y = reinterpret_cast<const double*>(b);
@@ -110,12 +110,12 @@ DATA2G_SIMD_CLONES void lag_prod_conj(const cdouble* __restrict a, const cdouble
 }
 
 // dst[i] += src[i] over n complex values (2n doubles).
-DATA2G_SIMD_CLONES void cadd_acc(const double* __restrict src, double* __restrict dst, std::size_t n2) {
+QRQDELTA_SIMD_CLONES void cadd_acc(const double* __restrict src, double* __restrict dst, std::size_t n2) {
     for (std::size_t i = 0; i < n2; ++i) dst[i] += src[i];
 }
 
 // dst[t] += a[t] * conj(b[t]) over n complex values.
-DATA2G_SIMD_CLONES void lag_prod_conj_acc(const cdouble* __restrict a, const cdouble* __restrict b, double* __restrict dst,
+QRQDELTA_SIMD_CLONES void lag_prod_conj_acc(const cdouble* __restrict a, const cdouble* __restrict b, double* __restrict dst,
                                           std::size_t n) {
     const double* x = reinterpret_cast<const double*>(a);
     const double* y = reinterpret_cast<const double*>(b);
@@ -127,7 +127,7 @@ DATA2G_SIMD_CLONES void lag_prod_conj_acc(const cdouble* __restrict a, const cdo
 }
 
 // out[j] = a[j] * w, w one complex factor
-DATA2G_SIMD_CLONES void cscale(const cdouble* __restrict a, cdouble w, cdouble* __restrict out, std::size_t n) {
+QRQDELTA_SIMD_CLONES void cscale(const cdouble* __restrict a, cdouble w, cdouble* __restrict out, std::size_t n) {
     const double* x = reinterpret_cast<const double*>(a);
     double* o = reinterpret_cast<double*>(out);
     const double br = w.real(), bi = w.imag();
@@ -159,10 +159,10 @@ void release_big(Scratch& s) {
 // A serial call that would take longer than this goes on the pool whatever its size: PARALLEL_MIN is a
 // desktop's break-even, but a hop that costs a fifth of a second serially (a Raspberry Pi) keeps the engine
 // thread nearly all busy just listening, and the pool's wakeups are cheap beside that.
-// DATA2G_PARALLEL_SERIAL_MS overrides the 40 ms.
+// QRQDELTA_PARALLEL_SERIAL_MS overrides the 40 ms.
 double parallel_serial_ns() {
     static const double ns = [] {
-        const char* v = std::getenv("DATA2G_PARALLEL_SERIAL_MS");
+        const char* v = std::getenv("QRQDELTA_PARALLEL_SERIAL_MS");
         const double ms = v ? std::atof(v) : 40.0;
         return (ms > 0 ? ms : 40.0) * 1e6;
     }();
@@ -879,4 +879,4 @@ Mat<double> StreamDetector::stat(std::int64_t lo, std::int64_t hi) const {
     return out;
 }
 
-}  // namespace data2g::waveform
+}  // namespace qrqdelta::waveform

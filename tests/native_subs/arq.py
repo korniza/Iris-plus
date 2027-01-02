@@ -1,13 +1,13 @@
-"""`pytest --native` substitutions for data2g.arq frames, burst, link and
+"""`pytest --native` substitutions for qrqdelta.arq frames, burst, link and
 session. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.arq frames, link and session. Station and Session are the C++
+    """qrqdelta.arq frames, link and session. Station and Session are the C++
     classes behind Python-compatible wrappers (native/bindings/bind_arq.cpp):
     the policy, the received burst and the session's random.Random stay the
     Python objects, called in the same order as the Python does."""
-    from data2g.arq import burst, frames, link, nod, session
+    from qrqdelta.arq import burst, frames, link, nod, session
 
     a = native.arq
     out = {(frames, f): getattr(a, f) for f in ("Core", "Control", "pack_bitmap", "unpack_bitmap", "pack_rv", "unpack_rv",

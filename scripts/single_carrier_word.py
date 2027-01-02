@@ -1,4 +1,4 @@
-"""The single-carrier modes' known word (data2g.singlecarrier.WORD_PHASES): NU constant-modulus symbols whose
+"""The single-carrier modes' known word (qrqdelta.singlecarrier.WORD_PHASES): NU constant-modulus symbols whose
 aperiodic autocorrelation sidelobes and envelope peak through the pulse are low together. Gradient descent from
 random starts; prints the best word's worst sidelobe (of NU), its peak and its phases in turns. Needs torch.
 
@@ -7,7 +7,7 @@ random starts; prints the best word's worst sidelobe (of NU), its peak and its p
 import numpy as np
 import torch
 
-from data2g import singlecarrier as sc
+from qrqdelta import singlecarrier as sc
 
 STARTS, STEPS, OS = 2000, 3000, 4
 PEAK_WEIGHT = 3.0

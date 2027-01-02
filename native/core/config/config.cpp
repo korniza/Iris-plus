@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace data2g::config {
+namespace qrqdelta::config {
 
 std::optional<std::array<double, 3>> ace_bb_gain(int m, double headroom) {
     const int h = static_cast<int>(std::llround(headroom));
@@ -58,4 +58,4 @@ int connect_hash(std::string_view call, int bits) {
     return static_cast<int>((h ^ (h >> 16)) & ((1u << bits) - 1u));
 }
 
-}  // namespace data2g::config
+}  // namespace qrqdelta::config

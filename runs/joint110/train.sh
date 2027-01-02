@@ -7,7 +7,7 @@ set -euo pipefail
 R=$1 GAP=${GAP:-5}
 A=/home/andrew/code/Data2G/runs; PY=/home/andrew/code/Data2G/.venv/bin/python; O=runs/joint110; S=$A/outcome-data
 FROM=${2:-$A/sc609/r4l} INIT=${3:-$A/sc609/r4s.npz}
-export DATA2G_SINGLE_CARRIER=1 PYTHONPATH=. OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export QRQDELTA_SINGLE_CARRIER=1 PYTHONPATH=. OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 below() { [ -s "$O/$3.csv" ] || awk -F, -v c="$2" "NR==1 || (\$1 < c ${4:-})" "$S/$1.csv" > "$O/$3.csv"; D=$D,$O/$3.csv; }
 D=$(ls $S/session_data_sc[1234]*.csv | paste -sd,)${4:+,$4}
 below session_data_ace565 27401000 ace565_train
@@ -31,6 +31,6 @@ member() {  # again after a failure: the GPU is shared, and another program can 
 for k in $(seq 12); do member $k & (( k % 3 == 0 )) && wait; done
 wait
 [ -s $O/${R}le12.npz ] || $PY -m scripts.train_outcome x --ensemble $(printf "$O/${R}l%d.npz," $(seq 11))$O/${R}l12.npz --out $O/${R}le12.npz
-[ -s $O/${R}s.npz ] || OMP_NUM_THREADS=12 DATA2G_OUTCOME_LCB=0.5 $PY -m scripts.cnp_outcome $D --teacher $O/${R}le12.npz --init $INIT \
+[ -s $O/${R}s.npz ] || OMP_NUM_THREADS=12 QRQDELTA_OUTCOME_LCB=0.5 $PY -m scripts.cnp_outcome $D --teacher $O/${R}le12.npz --init $INIT \
   --lr 2e-4 --epochs 20 --out $O/${R}s.npz > $O/${R}s.log 2>&1
 for f in $O/${R}l1.log $O/${R}l12.log $O/${R}s.log; do echo "== $f"; tail -n 8 $f; done

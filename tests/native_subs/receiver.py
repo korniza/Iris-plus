@@ -1,17 +1,17 @@
-"""`pytest --native` substitutions for data2g.receiver. See __init__.py."""
+"""`pytest --native` substitutions for qrqdelta.receiver. See __init__.py."""
 
 
 def substitutions(native):
-    """data2g.receiver: search_span, receive_any and the streaming Receiver.
+    """qrqdelta.receiver: search_span, receive_any and the streaming Receiver.
     Receiver is the C++ one behind receiver.Receiver's interface (engine
     from-imports it, so it is listed there too); it is the Python one when a
     test patches its search (_stats, _searched) or modem's compiled-in
     constants. Specs come back by name and are restored here."""
     import numpy as np
 
-    from data2g import config, cpm, front, handcall, modem, receiver, singlecarrier
-    from data2g.arq import engine
-    from data2g.waveform import sync
+    from qrqdelta import config, cpm, front, handcall, modem, receiver, singlecarrier
+    from qrqdelta.arq import engine
+    from qrqdelta.waveform import sync
 
     from .singlecarrier import Turbo
 
@@ -102,7 +102,7 @@ def substitutions(native):
 
         busy = property(lambda s: PyReceiver.busy.fget(s) if s._n is None else s._n.busy)
         channel_busy = property(lambda s: PyReceiver.channel_busy.fget(s) if s._n is None else s._n.channel_busy)
-        data2g_on_air = property(lambda s: PyReceiver.data2g_on_air.fget(s) if s._n is None else s._n.data2g_on_air)
+        qrqdelta_on_air = property(lambda s: PyReceiver.qrqdelta_on_air.fget(s) if s._n is None else s._n.qrqdelta_on_air)
         n_expected = property(lambda s: PyReceiver.n_expected.fget(s) if s._n is None else s._n.n_expected)
         on_air = property(lambda s: PyReceiver.on_air.fget(s) if s._n is None else s._n.on_air)
 

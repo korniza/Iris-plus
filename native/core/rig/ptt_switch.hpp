@@ -7,7 +7,7 @@
 // is how a PTT-only station used to be set up). So DTR/RTS on a port of its
 // own is a SerialLine, and a CM108 off Linux a Cm108Gpio (rig/cm108.hpp).
 //
-// keying() is the one place that decides. Part of data2g_core and needs no
+// keying() is the one place that decides. Part of qrqdelta_core and needs no
 // libhamlib; make_rig_backend() (rig/hamlib/hamlib.hpp) puts it together.
 #pragma once
 
@@ -17,7 +17,7 @@
 #include "rig/backend.hpp"
 #include "rig/config.hpp"
 
-namespace data2g::rig {
+namespace qrqdelta::rig {
 
 // None: nothing keys (VOX). Hamlib: rig_set_ptt. Own: make_ptt_switch().
 enum class Keying { None, Hamlib, Own };
@@ -54,4 +54,4 @@ std::unique_ptr<PttSwitch> make_ptt_switch(const HamlibConfig& c);
 // no dial: frequency_hz() throws.
 std::unique_ptr<RigBackend> make_ptt_only_backend(const HamlibConfig& c);
 
-}  // namespace data2g::rig
+}  // namespace qrqdelta::rig

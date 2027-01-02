@@ -8,7 +8,7 @@ adopted if that is at least MIN_GAIN. Prints the table and the config
 lines; --json adds the chosen settings' clip constants to
 codes_data/clip_constants.json (measured in the same study).
 
-    uv run --no-sync python scripts/pick_ace.py runs/ace_study.csv [--json data2g/codes_data/clip_constants.json]
+    uv run --no-sync python scripts/pick_ace.py runs/ace_study.csv [--json qrqdelta/codes_data/clip_constants.json]
 """
 
 import argparse
@@ -16,7 +16,7 @@ import csv
 import json
 from collections import defaultdict
 
-from data2g.config import SUBMODES, clip_key
+from qrqdelta.config import SUBMODES, clip_key
 
 MIN_GAIN = 0.2  # dB, mean over channels
 CLOSINGS = {"": (), "ace1": (1.0,), "ace1-1": (1.0, 1.0), "ace1-1.5-2": (1.0, 1.5, 2.0)}

@@ -15,7 +15,7 @@
 #include <sched.h>
 #endif
 
-using namespace data2g;
+using namespace qrqdelta;
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);  // QtDBus wants one

@@ -2,7 +2,7 @@
 \chapter{FEC, CRC Masking, Scrambling, Interleaving, and Spreading}
 \label{ch:fec}
 
-Every OFDM, single-carrier, and CPM burst transports an ordered list of $n_{\text{cw}}$ \textbf{codeword slots} ($i = 0, 1, \dots, n_{\text{cw}} - 1$). All three waveform families share a single unified codec pipeline above the symbol mapper (\code{data2g/codes.py}):
+Every OFDM, single-carrier, and CPM burst transports an ordered list of $n_{\text{cw}}$ \textbf{codeword slots} ($i = 0, 1, \dots, n_{\text{cw}} - 1$). All three waveform families share a single unified codec pipeline above the symbol mapper (\code{qrqdelta/codes.py}):
 \begin{enumerate}
   \item Append a $16$-, $24$-, or $32$-bit CRC over the payload bytes and XOR it with the slot's codeword-identity mask (\code{crc\_mask});
   \item Unpack to $k$ information bits (MSB first) and XOR with the slot-seeded PN9 scrambler;

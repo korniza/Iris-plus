@@ -1,7 +1,7 @@
 """FM plan M4/Q8: how short can the cyclic prefix be? FM audio has no
 multipath; the prefix covers the radios' filter group delay and the
 receiver's timing error. Today 32 samples at 16 kHz (2 ms), symbol 20 ms.
-Variants (DATA2G_NCP, samples; DATA2G_FCENTER 2000 but cp32): cp32 (today), cp32f (today at 2000 Hz), cp24 (1.5 ms, +2.3% rate),
+Variants (QRQDELTA_NCP, samples; QRQDELTA_FCENTER 2000 but cp32): cp32 (today), cp32f (today at 2000 Hz), cp24 (1.5 ms, +2.3% rate),
 cp16 (1 ms, +4.5%), cp8 (0.5 ms, +6.8%). w48 QPSK r1/2, 16-QAM r1/2,
 64-point r3/4; mic and flat radios, every condition, streamed receiver,
 FM profile defaults, 30 paired trials. Q19 found a 1 ms prefix failed
@@ -24,7 +24,7 @@ OUT = S.ROOT / "runs" / "fm_cp"
 _BASE = {"FM_RX_STREAM": "1"}
 # the mixer at 2000 Hz: whole cycles per symbol for every prefix here (config.FCENTER's
 # assertion; 1500 Hz fits only 32); cp32 at 1500 is today, cp32f the same at 2000
-VARIANTS = {"cp32": {**_BASE}, **{f"cp{n}" + ("f" if n == 32 else ""): {**_BASE, "DATA2G_NCP": str(n), "DATA2G_FCENTER": "2000"}
+VARIANTS = {"cp32": {**_BASE}, **{f"cp{n}" + ("f" if n == 32 else ""): {**_BASE, "QRQDELTA_NCP": str(n), "QRQDELTA_FCENTER": "2000"}
                                   for n in (32, 24, 16, 8)}}
 
 
@@ -42,7 +42,7 @@ def main():
     if a.what == "run":
         for v in VARIANTS:  # one process each: the harness reads its switches at import
             subprocess.run([sys.executable, __file__, "variant", "--variant", v, "--trials", str(a.trials),
-                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "DATA2G_PROFILE": "fm"},
+                            "--workers", str(a.workers)], env={**os.environ, **VARIANTS[v], "QRQDELTA_PROFILE": "fm"},
                            check=True)
     S.report_db(OUT, list(VARIANTS))
 

@@ -15,7 +15,7 @@
 #include "waveform/dsp.hpp"
 #include "waveform/ofdm.hpp"
 
-namespace data2g::arq::probe {
+namespace qrqdelta::arq::probe {
 
 namespace {
 
@@ -369,4 +369,4 @@ std::vector<std::string> verdict(const Report& m, std::string_view tx_path) {
     return out;
 }
 
-}  // namespace data2g::arq::probe
+}  // namespace qrqdelta::arq::probe

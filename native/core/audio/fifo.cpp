@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <thread>
 
-namespace data2g::audio {
+namespace qrqdelta::audio {
 
 namespace {
 
@@ -98,4 +98,4 @@ std::size_t PlaybackFifo::pull(std::span<float> out) {
     return n;
 }
 
-}  // namespace data2g::audio
+}  // namespace qrqdelta::audio

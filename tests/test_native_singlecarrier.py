@@ -1,4 +1,4 @@
-"""native/core/singlecarrier against data2g/singlecarrier.py: known symbols, the header's read, and the turbo decoder pass
+"""native/core/singlecarrier against qrqdelta/singlecarrier.py: known symbols, the header's read, and the turbo decoder pass
 by pass on the same audio and the same decoder's feedback; then receiver::Receiver and arq::ModemRx on such bursts. To
 tolerances: the port's samples are floats."""
 
@@ -7,10 +7,10 @@ import dataclasses
 import numpy as np
 import pytest
 
-from data2g import codes, constellation, front, hfchannel, modem, receiver
-from data2g import singlecarrier as sc
-from data2g.arq import phy, predictor
-from data2g.config import FS, PROFILE
+from qrqdelta import codes, constellation, front, hfchannel, modem, receiver
+from qrqdelta import singlecarrier as sc
+from qrqdelta.arq import phy, predictor
+from qrqdelta.config import FS, PROFILE
 
 pytestmark = pytest.mark.skipif(PROFILE != "hf", reason="HF only: FM has no universal front")
 AT = FS // 2 + front.ofdm_samples()  # where _heard's bursts' first pulse starts
