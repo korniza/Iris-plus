@@ -5,8 +5,10 @@ import QtQuick.Controls.Material
 import QtQuick.Layouts
 import Data2G
 
-// Two screens behind a bottom tab bar: the modem (waterfall, level, start and
-// stop, activity log) and its settings (callsign, audio, rig).
+// Two screens behind a bottom tab bar: the files (FM: FilesPage.qml), or with
+// those turned off the modem (waterfall, level, start and stop, activity log);
+// and the settings (callsign, audio, rig), from which the modem's screen is
+// reached where the files have its tab. The setup wizard covers them.
 ApplicationWindow {
     id: window
     visible: true
@@ -27,6 +29,7 @@ ApplicationWindow {
     readonly property int basePixels: 14  // the Material style's body text
     font.pixelSize: Math.round(basePixels * fontScale)
     readonly property int smallPixels: Math.round(font.pixelSize * 0.86)
+    readonly property int simplePixels: Math.round(font.pixelSize * 1.25)  // the files' and the wizard's, for eyes of any age
     Connections {
         target: Qt.application
         function onStateChanged() { if (Qt.application.state === Qt.ApplicationActive) window.fontScale = tnc.fontScale() }
@@ -40,6 +43,23 @@ ApplicationWindow {
         }
     }
     RigSettings { id: rigSettings }
+    PhoneFiles {
+        id: phoneFiles
+        onError: function(message) {
+            errorText.text = message
+            errorDialog.open()
+        }
+        onOnChanged: window.page = on ? "files" : "modem"
+    }
+    PhoneSetup { id: phoneSetup }
+
+    property string page: phoneFiles.on ? "files" : "modem"  // files, modem, settings
+    readonly property var tabPages: phoneFiles.on ? ["files", "settings"] : ["modem", "settings"]
+    // Another station waits for an answer: in front of whatever shows.
+    Connections {
+        target: filesPage
+        function onAskingChanged() { if (filesPage.asking && wizard.step === 0) window.page = "files" }
+    }
 
     // ---- screen reader announcements (docs/ui-guidelines.md section 3), as
     // the GUI's and the web UI's: "session" (the default) tells changes of the
@@ -77,7 +97,11 @@ ApplicationWindow {
         said = now
     }
     Connections { target: tnc; function onChanged() { window.tell() } }
-    Component.onCompleted: tell()
+    Component.onCompleted: {
+        tell()
+        if (phoneSetup.first) wizard.open(1)
+        else if (phoneSetup.startsModem && !tnc.running) tnc.start()  // for files it has to be there, not remembered
+    }
 
     component Lamp: Label {
         property bool lit
@@ -124,11 +148,16 @@ ApplicationWindow {
         color: Colors.dim
     }
 
-    // Back while the modem runs sends the app to the background: ending the
+    // Back goes back where there is somewhere to. Else, while the modem runs, it sends the app to the background: ending the
     // activity would end the process, and the modem with it. Stopped, Back
     // leaves as Android users expect.
     onClosing: function(close) {
-        if (tnc.running) {
+        if (wizard.back() || (window.page === "files" && filesPage.back())) {
+            close.accepted = false
+        } else if (window.page === "modem" && phoneFiles.on) {
+            window.page = "settings"
+            close.accepted = false
+        } else if (tnc.running) {
             tnc.moveToBackground()
             close.accepted = false
         }
@@ -170,6 +199,7 @@ ApplicationWindow {
 
     footer: TabBar {
         id: tabs
+        visible: wizard.step === 0
         bottomPadding: SafeArea.margins.bottom
         background: Rectangle {
             color: Colors.panel
@@ -183,14 +213,38 @@ ApplicationWindow {
             font.pixelSize: window.smallPixels
             Material.foreground: Colors.dim  // unselected; the selected one is the accent
         }
-        Tab { text: qsTr("Modem"); icon.source: "qrc:/icons/modem.png" }
-        Tab { text: qsTr("Settings"); icon.source: "qrc:/icons/settings.png" }
+        Repeater {
+            model: window.tabPages
+            Tab {
+                required property string modelData
+                text: modelData === "files" ? qsTr("Files") : modelData === "modem" ? qsTr("Modem") : qsTr("Settings")
+                icon.source: "qrc:/icons/" + modelData + ".png"
+                onClicked: window.page = modelData
+            }
+        }
+        Binding {
+            target: tabs
+            property: "currentIndex"
+            value: Math.max(0, window.tabPages.indexOf(window.page === "modem" && phoneFiles.on ? "settings" : window.page))
+        }
     }
 
     StackLayout {
         id: pages
         anchors.fill: parent
-        currentIndex: tabs.currentIndex
+        currentIndex: ["files", "modem", "settings"].indexOf(window.page)
+        enabled: wizard.step === 0  // behind the wizard: not for the keyboard or a screen reader either
+        visible: wizard.step === 0
+
+        // ---- Files
+        FilesPage {
+            id: filesPage
+            files: phoneFiles
+            modemStopped: !tnc.running
+            onStartModem: tnc.start()
+            onTestRadio: wizard.open(4)
+            onAnnounce: function(text) { window.announce(text) }
+        }
 
         // ---- Modem
         ColumnLayout {
@@ -334,27 +388,67 @@ ApplicationWindow {
                         inputMethodHints: Qt.ImhUppercaseOnly | Qt.ImhNoPredictiveText
                         onTextEdited: tnc.callsign = text
                     }
+                    PlainButton {
+                        objectName: "set_up"
+                        Layout.fillWidth: true
+                        visible: phoneFiles.available
+                        text: qsTr("Set up the radio…")
+                        onClicked: wizard.open(3)
+                    }
+                    PlainButton {
+                        objectName: "modem_screen"
+                        Layout.fillWidth: true
+                        visible: phoneFiles.on
+                        text: qsTr("Modem screen")
+                        onClicked: window.page = "modem"
+                    }
+                    Switch {
+                        id: filesSwitch
+                        objectName: "files_on"
+                        visible: phoneFiles.available
+                        Layout.fillWidth: true
+                        text: qsTr("Send and receive files")
+                        contentItem: Label {
+                            text: filesSwitch.text
+                            wrapMode: Text.Wrap
+                            verticalAlignment: Text.AlignVCenter
+                            leftPadding: filesSwitch.indicator.width + filesSwitch.spacing
+                        }
+                        checked: phoneFiles.on
+                        onToggled: { const on = checked; phoneFiles.on = on; window.page = "settings" }
+                        Accessible.name: text
+                        Accessible.description: filesHint.text
+                    }
+                    Hint {
+                        id: filesHint
+                        visible: phoneFiles.available
+                        text: qsTr("The Files page. While no other program is connected, calls from stations that send a file are answered.")
+                    }
                 }
                 Title { text: qsTr("Audio") }
                 Panel {
                     Label { id: inputLabel; text: qsTr("Input (from the radio)"); color: Colors.dim }
                     ComboBox {
+                        id: inputBox
                         Accessible.name: inputLabel.text
                         Layout.fillWidth: true
                         model: tnc.inputDevices
                         function sync() { currentIndex = Math.max(0, model.indexOf(tnc.inputDevice)) }
                         Component.onCompleted: sync()
                         onModelChanged: sync()
+                        Connections { target: tnc; function onSettingsChanged() { inputBox.sync() } }  // the wizard's choice
                         onActivated: tnc.inputDevice = currentText
                     }
                     Label { id: outputLabel; text: qsTr("Output (to the radio)"); color: Colors.dim }
                     ComboBox {
+                        id: outputBox
                         Accessible.name: outputLabel.text
                         Layout.fillWidth: true
                         model: tnc.outputDevices
                         function sync() { currentIndex = Math.max(0, model.indexOf(tnc.outputDevice)) }
                         Component.onCompleted: sync()
                         onModelChanged: sync()
+                        Connections { target: tnc; function onSettingsChanged() { outputBox.sync() } }
                         onActivated: tnc.outputDevice = currentText
                     }
                     PlainButton { text: qsTr("Refresh devices"); onClicked: tnc.refreshDevices() }
@@ -384,7 +478,9 @@ ApplicationWindow {
                         textRole: "text"
                         valueRole: "value"
                         model: tnc.broadcastModes
-                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(tnc.broadcastMode))
+                        function sync() { currentIndex = Math.max(0, indexOfValue(tnc.broadcastMode)) }
+                        Component.onCompleted: sync()
+                        onModelChanged: Qt.callLater(sync)
                         onActivated: tnc.broadcastMode = currentValue
                     }
                     Hint {
@@ -438,8 +534,22 @@ ApplicationWindow {
                     }
                 }
                 // The GUI's Main window group, as a phone has it.
-                Title { text: qsTr("Modem screen") }
+                Title { text: qsTr("Screen") }
                 Panel {
+                    Label { id: languageLabel; text: qsTr("Language"); color: Colors.dim }
+                    ComboBox {
+                        id: languageBox
+                        objectName: "language"
+                        Layout.fillWidth: true
+                        Accessible.name: languageLabel.text
+                        textRole: "name"
+                        valueRole: "code"
+                        model: phoneSetup.languages
+                        function sync() { currentIndex = Math.max(0, indexOfValue(phoneSetup.language)) }
+                        Component.onCompleted: sync()
+                        onActivated: phoneSetup.language = currentValue
+                        Connections { target: phoneSetup; function onLanguageChanged() { Qt.callLater(languageBox.sync) } }
+                    }
                     Label { id: appearanceLabel; text: qsTr("Appearance"); color: Colors.dim }
                     ComboBox {
                         objectName: "appearance"
@@ -452,7 +562,9 @@ ApplicationWindow {
                             { text: qsTr("Light"), value: "light" },
                             { text: qsTr("Dark"), value: "dark" }
                         ]
-                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(screenPrefs.appearance))
+                        function sync() { currentIndex = Math.max(0, indexOfValue(screenPrefs.appearance)) }
+                        Component.onCompleted: sync()
+                        onModelChanged: Qt.callLater(sync)  // in another language
                         onActivated: screenPrefs.appearance = currentValue
                     }
                     Label { id: announceLabel; text: qsTr("Screen reader announcements"); color: Colors.dim }
@@ -467,7 +579,9 @@ ApplicationWindow {
                             { text: qsTr("Session and errors"), value: "session" },
                             { text: qsTr("Session, errors, BUSY and TX"), value: "all" }
                         ]
-                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(prefs.announce))
+                        function sync() { currentIndex = Math.max(0, indexOfValue(prefs.announce)) }
+                        Component.onCompleted: sync()
+                        onModelChanged: Qt.callLater(sync)
                         onActivated: prefs.announce = currentValue
                     }
                     Hint {
@@ -485,6 +599,22 @@ ApplicationWindow {
             }
         }
     }
+
+    SetupWizard {
+        id: wizard
+        anchors.fill: parent
+        setup: phoneSetup
+        rig: rigSettings
+        onStartModem: if (!tnc.running) tnc.start()
+        onFinished: {
+            tnc.refreshDevices()
+            tnc.settingsChanged()
+            rigSettings.changed()
+            window.page = phoneFiles.on ? "files" : "modem"
+        }
+    }
+    // What was said in C++, in the words of the language picked.
+    Connections { target: phoneSetup; function onLanguageChanged() { phoneFiles.refresh(); tnc.settingsChanged(); rigSettings.changed() } }
 
     Dialog {
         id: errorDialog

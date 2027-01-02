@@ -103,6 +103,19 @@ QHostAddress resolve(const std::string& name) {
 
 constexpr std::size_t MAX_BURSTS = 256;  // kept for a front end that polls slowly (or never: data2g-host)
 constexpr std::size_t TAP_SAMPLES = 4096;
+constexpr std::uint64_t OWN_CLIENT = ~std::uint64_t{0};  // flush()'s asker: the own client, never a Port's id
+
+std::string first_word(const std::string& line) {
+    std::string w;
+    for (char c : line) {
+        if (c == ' ') {
+            if (w.empty()) continue;
+            break;
+        }
+        w += static_cast<char>(c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c);
+    }
+    return w;
+}
 
 }  // namespace
 
@@ -188,6 +201,9 @@ struct Station::Outbox {
     std::vector<std::string> refs;  // REF lines for KISS REFS ON clients, ahead of kiss
     std::vector<kisslink::RxBurst> kiss;  // (port, frame, cmd)s heard, by burst with its mode
     std::vector<std::pair<int, std::int64_t>> acks;  // (port, ACKMODE id) gone out
+    std::vector<std::string> own;  // lines for the own client, and its data
+    arq::Bytes own_data;
+    std::optional<bool> own_has;   // the modem changed hands
     unsigned dial = 0;     // data goes to ACCEPT's connection of this dial generation (0: the data port)
     unsigned hang_up = 0;  // then that connection closes: its session is over
 };
@@ -211,12 +227,24 @@ Station::~Station() { stop(); }
 // except DISCONNECTED (ABORT's), which is news for every client. 0: everything is for all.
 void Station::flush(std::uint64_t asker) {
     Outbox o;
+    bool over = false;
     for (auto& line : host_->out_cmd) {
+        const auto word = own_ ? first_word(line) : std::string();
+        const bool session = word == "CONNECTED" || word == "DISCONNECTED" || word == "BUFFER" || word == "PENDING" || word == "CANCELPENDING";
+        if (own_ && (session || asker == OWN_CLIENT)) {
+            if (word == "CONNECTED") own_session_ = true;
+            if (word == "WRONG" && engine_->session().state != arq::SessionState::CONNECTED) own_session_ = false;
+            over = over || word == "DISCONNECTED";
+            o.own.push_back(std::move(line));
+            continue;
+        }
         const auto to = line.starts_with("DISCONNECTED") ? 0 : asker;
         o.cmd.emplace_back(std::move(line), to);
     }
     host_->out_cmd.clear();
-    o.data.swap(host_->out_data);
+    (own_ ? o.own_data : o.data).swap(host_->out_data);
+    if (over) own_over();
+    if (own_client_.has_modem && own_told_ != own_) own_told_ = o.own_has = own_;
     o.refs.swap(host_->out_kiss_refs);
     o.kiss = engine_->take_kiss_bursts();
     o.acks = link_->take_acks();
@@ -224,8 +252,55 @@ void Station::flush(std::uint64_t asker) {
     if (const auto st = engine_->session().state;
         dial_live_ && st != arq::SessionState::CONNECTED && st != arq::SessionState::DISCONNECTING)
         o.hang_up = std::exchange(dial_live_, 0u);
-    if (o.cmd.empty() && o.data.empty() && o.refs.empty() && o.kiss.empty() && o.acks.empty() && !o.hang_up) return;
+    if (o.cmd.empty() && o.data.empty() && o.refs.empty() && o.kiss.empty() && o.acks.empty() && o.own.empty() && o.own_data.empty() && !o.own_has && !o.hang_up) return;
     QMetaObject::invokeMethod(&ctx_, [this, o = std::move(o)] { deliver(o); }, Qt::QueuedConnection);
+}
+
+void Station::claim() {
+    if (!own_client_.line || outside_) return;
+    own_ = true;
+    if (own_session_) return;
+    auto& e = *engine_;
+    if (own_call_.empty() || own_call_ == "NOCALL") return e.listen(host_->listening = false);  // nothing to answer as
+    std::vector<std::string> kept;
+    kept.swap(host_->out_cmd);  // these answer nobody
+    try {
+        e.set_call(own_call_, {});
+    } catch (const std::invalid_argument&) {  // start() and update() say so
+    }
+    host_->command("BW2300", "");  // as wide as the audio path allows
+    host_->command("LISTEN ON", "");
+    host_->out_cmd.swap(kept);
+}
+
+void Station::own_over() {
+    own_session_ = false;
+    if (outside_) {
+        own_ = false;
+    } else if (left_) {
+        host_->client_gone();
+        claim();
+    }
+    left_ = false;
+}
+
+void Station::own_command(const std::string& line) {
+    if (!running_) return;
+    engine_->post([this, line] {
+        if (!own_) return;
+        flush();
+        if (first_word(line) == "CONNECT") own_session_ = true;  // WRONG undoes it
+        host_->command(line, "");
+        flush(OWN_CLIENT);
+    });
+}
+
+void Station::own_data(const QByteArray& d) {
+    if (!running_) return;
+    engine_->post([this, b = arq::Bytes(d.begin(), d.end())] {
+        if (own_ && own_session_) host_->data_in(b);
+        flush();
+    });
 }
 
 void Station::note_link() {
@@ -251,6 +326,17 @@ void Station::note_link() {
 }
 
 void Station::deliver(const Outbox& o) {
+    if (!running_) return;  // queued as it stopped
+    if (o.own_has && own_client_.has_modem) own_client_.has_modem(*o.own_has);
+    if (own_client_.line) {
+        // the data of a session before the line that ends it, and after the line that starts it
+        const auto ends = [](const std::string& l) { return l.starts_with("DISCONNECTED"); };
+        const auto end = std::find_if(o.own.begin(), o.own.end(), ends);
+        for (auto it = o.own.begin(); it != end; ++it) own_client_.line(*it);
+        if (!o.own_data.empty() && own_client_.data)
+            own_client_.data(QByteArray(reinterpret_cast<const char*>(o.own_data.data()), static_cast<qsizetype>(o.own_data.size())));
+        for (auto it = end; it != o.own.end(); ++it) own_client_.line(*it);
+    }
     if (cmd_)
         for (const auto& [line, to] : o.cmd) cmd_->send(QByteArray::fromStdString(line + "\r"), to);
     const QByteArray data(reinterpret_cast<const char*>(o.data.data()), static_cast<qsizetype>(o.data.size()));
@@ -442,6 +528,8 @@ bool Station::update(const Args& b) {
             } catch (const std::invalid_argument&) {
                 log_line(WARNING, "mycall " + b.mycall.value_or("") + ": not a callsign; kept " + e.call());
             }
+            own_call_ = b.mycall.value_or("");
+            if (own_) claim();
         }
         if (dir) {
             try {
@@ -484,6 +572,8 @@ void Station::log_burst(bool held) {
 }
 
 void Station::finish_burst(std::uint64_t id, const monitor::Dump& d) {
+    if (own_client_.heard && !d.from.empty())
+        QMetaObject::invokeMethod(&ctx_, [this, from = d.from] { own_client_.heard(from); }, Qt::QueuedConnection);
     std::lock_guard lock(status_mu_);
     for (auto& [b, held] : bursts_)
         if (held == id) b.another = d.another && !b.decoded, b.from = d.from, held = 0;
@@ -610,7 +700,9 @@ std::optional<double> Station::rig_frequency() const {
 
 bool Station::rig_open() const { return running_ && rig_ && rig_->is_open(); }
 
-std::future<void> Station::test_ptt() {
+std::future<void> Station::test_ptt() { return test_ptt(Transmitter::PTT_TEST_S); }
+
+std::future<void> Station::test_ptt(double seconds) {
     if (!rig_open()) throw rig::RigError("the modem has no rig open");
     {
         std::lock_guard lock(status_mu_);
@@ -619,7 +711,7 @@ std::future<void> Station::test_ptt() {
             throw rig::RigError("a session is under way");
         if (sounding_.sending) throw rig::RigError("a sounding is being sent");
     }
-    return tx_->test_ptt();
+    return tx_->test_ptt(seconds);
 }
 
 std::future<rig::RigReading> Station::read_rig() {
@@ -761,15 +853,41 @@ void Station::start() {
                     logf(INFO, "command: %s", text.c_str());
                     post([this, text, client, peer = cmd_->peer(client)] {
                         flush();  // what was already pending goes first, to everyone
-                        host_->command(text, peer);
+                        const auto word = own_ && own_session_ ? first_word(text) : std::string();
+                        if (word == "CONNECT" || word == "DISCONNECT" || word == "ABORT") host_->out_cmd.emplace_back("WRONG");  // not its session
+                        else host_->command(text, peer);
                         if (tx_) tx_->set_gain(std::pow(10.0, host_->output_volume / 20));  // TXPOWER
                         flush(client);  // the reply goes to the client that asked
                     });
                 },
-                [post, this] { post([this] { host_->client_gone(); }); }, true);
+                [post, this] {
+                    post([this] {
+                        outside_ = false;
+                        if (own_ && own_session_) {
+                            left_ = true;  // its settings undone after our session, not during it
+                            return;
+                        }
+                        host_->client_gone();
+                        claim();
+                    });
+                },
+                true,
+                [post, this] {
+                    post([this] {
+                        outside_ = true;
+                        left_ = false;
+                        if (!own_) return;
+                        host_->listening = false;  // that was ours: the program says for itself
+                        if (own_session_) return;
+                        own_ = false;
+                        engine_->listen(false);
+                    });
+                });
             data_ = std::make_unique<Port>(addr, a_.command_port + 1, false, [this, post](const QByteArray& d, std::uint64_t) {
                 arq::Bytes b(d.begin(), d.end());
-                post([this, b = std::move(b)] { host_->data_in(b); });
+                post([this, b = std::move(b)] {
+                    if (!own_) host_->data_in(b);
+                });
             });
         }
         kiss_ = std::make_unique<KissServer>(
@@ -887,6 +1005,10 @@ void Station::start() {
                                                 logf(DEBUG, "TX latency %.3f s (average %.3f)", s, avg);
                                                 engine_->set_tx_latency(avg);
                                             });
+        own_ = own_session_ = outside_ = left_ = false;
+        own_told_.reset();
+        own_call_ = a_.mycall.value_or("");
+        if (own_client_.line) post([this] { claim(); });
         engine_thread_ = std::thread(&Station::engine_loop, this);
     } catch (...) {
         running_ = true;  // so stop() undoes whatever got started
@@ -933,6 +1055,7 @@ void Station::stop() {
     play_.reset();
     cap_.reset();
     audio::set_thread_init({});
+    if (own_client_.has_modem) own_client_.has_modem(false);
     rt_warned_ = false;
     build_prio_said_ = build_prio_warned_ = false;
     rate_ = config::FS;

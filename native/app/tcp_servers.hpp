@@ -23,13 +23,13 @@ class QTcpSocket;
 namespace data2g::app {
 
 // One TCP listener (host.py's _Port). With `multi` any number of clients may be connected: output goes to all of
-// them and on_close fires when the last one leaves. Otherwise a new client replaces the old, whose close then
+// them, on_open fires when the first one comes and on_close when the last one leaves. Otherwise a new client replaces the old, whose close then
 // isn't a loss. `lines`: input is split into lines (CR or LF, blank ones dropped), else passed on as it comes.
 class Port : public QObject {
 public:
     // Throws std::runtime_error if it can't listen.
     Port(const QHostAddress& addr, quint16 port, bool lines, std::function<void(const QByteArray&, std::uint64_t)> on_input,
-         std::function<void()> on_close = {}, bool multi = false);
+         std::function<void()> on_close = {}, bool multi = false, std::function<void()> on_open = {});
     ~Port() override;
 
     // Client `id`'s address (127.0.0.1 if it has gone), IPv4 without its IPv6 mapping.
@@ -50,7 +50,7 @@ private:
     std::uint64_t last_id_ = 0;
     bool lines_, multi_;
     std::function<void(const QByteArray&, std::uint64_t)> on_input_;
-    std::function<void()> on_close_;
+    std::function<void()> on_close_, on_open_;
 };
 
 // tnc.py's KissServer: any number of clients; data and ACKMODE frames to

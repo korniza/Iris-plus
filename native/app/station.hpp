@@ -34,6 +34,7 @@
 #pragma once
 
 #include <QObject>
+#include <QByteArray>
 class QTcpSocket;
 
 #include <atomic>
@@ -149,6 +150,20 @@ public:
     using RigFactory = std::function<std::unique_ptr<rig::RigBackend>(const rig::HamlibConfig&)>;
     void set_rig_factory(RigFactory f) { rig_factory_ = std::move(f); }
 
+    // The program's own application (app/files.hpp): a client of the host port's commands and data without a
+    // socket. It has the modem while no program is connected to the command port, and then listens for calls;
+    // one that connects takes it over, after the session under way if that is ours. Until then the program's
+    // CONNECT, DISCONNECT and ABORT are WRONG. All called on the owner's thread.
+    struct OwnClient {
+        std::function<void(const std::string&)> line;      // replies to own_command(), and the session's lines
+        std::function<void(const QByteArray&)> data;       // received in our session
+        std::function<void(const std::string&)> heard;     // a burst named its sender
+        std::function<void(bool)> has_modem;               // it changed hands; false at stop() too
+    };
+    void set_own_client(OwnClient c) { own_client_ = std::move(c); }  // before start()
+    void own_command(const std::string& line);
+    void own_data(const QByteArray& d);
+
     // Listens, opens audio and the rig, starts the threads. Throws
     // UsageError, std::invalid_argument (no such audio device) or
     // std::runtime_error (a port taken, a device that won't open); what it
@@ -182,6 +197,7 @@ public:
     // way); neither waits: the futures do (Transmitter::test_ptt, rig::RigController::read).
     bool rig_open() const;
     std::future<void> test_ptt();
+    std::future<void> test_ptt(double seconds);  // longer, for an operator to look at the radio
     std::future<rig::RigReading> read_rig();
     // Monitoring: while on, every burst heard, and every one we send, is
     // also decoded as a packet dump (core/monitor), whoever it is for, on a
@@ -217,6 +233,8 @@ private:
     // session stage
     void flush(std::uint64_t asker = 0);
     void note_link();
+    void claim();          // the own client takes the modem, and listens
+    void own_over();       // its session ended: to a program waiting for the modem, or cleaned up after one that left
     void log_burst(bool held = false);  // reading_ into bursts_; status_mu_ held
     void finish_burst(std::uint64_t id, const monitor::Dump& d);  // a held one, with what the monitor made of it
     // owner's thread
@@ -231,6 +249,12 @@ private:
     void tap(std::span<const double> x, bool tx);
 
     Args a_;
+    OwnClient own_client_;
+    // session stage: the own client has the modem; its session (or call) is under way; a program is connected;
+    // one left during our session, and what it set is to be undone after it
+    bool own_ = false, own_session_ = false, outside_ = false, left_ = false;
+    std::string own_call_;            // what it answers to: the setting, whatever a program's MYCALL said
+    std::optional<bool> own_told_;    // has_modem's last
     RigFactory rig_factory_;
     QObject ctx_;  // queued calls from other threads land here, on the owner's thread
     std::unique_ptr<kisslink::KissLink> link_;

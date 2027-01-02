@@ -3,6 +3,8 @@
   <qresource prefix="/theme">
     <file>modem.png</file>
     <file>modem@2x.png</file>
+    <file>files.png</file>
+    <file>files@2x.png</file>
     <file>monitor.png</file>
     <file>monitor@2x.png</file>
     <file>settings.png</file>

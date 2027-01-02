@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QJniObject>
+#include <QJsonObject>
 #include <QSettings>
 #include <QtCore/qcoreapplication_platform.h>
 #include <QtGlobal>
@@ -14,8 +15,11 @@
 #include <future>
 #include <memory>
 
+#include "app/files_view.hpp"
+#include "app/language.hpp"
 #include "app/log.hpp"
 #include "app/mode_ladder.hpp"
+#include "app/radio_setup.hpp"
 #include "app/settings.hpp"
 #include "arq/modes.hpp"
 #include "arq/session.hpp"
@@ -53,12 +57,13 @@ std::string burst_text(const app::BurstLogEntry& b) {
 
 std::string link_text(const app::LinkStatus& l) {
     using arq::SessionState;
+    const QString peer = QString::fromStdString(l.peer);
     switch (l.state) {
-        case SessionState::LISTEN: return "Listening";
-        case SessionState::CONNECTING: return "Connecting to " + l.peer;
-        case SessionState::CONNECTED: return "Connected to " + l.peer;
-        case SessionState::DISCONNECTING: return "Disconnecting from " + l.peer;
-        default: return "Not listening";  // idle, closed
+        case SessionState::LISTEN: return app::text("Listening").toStdString();
+        case SessionState::CONNECTING: return app::text("Connecting to %1").arg(peer).toStdString();
+        case SessionState::CONNECTED: return app::text("Connected to %1").arg(peer).toStdString();
+        case SessionState::DISCONNECTING: return app::text("Disconnecting from %1").arg(peer).toStdString();
+        default: return app::text("Not listening").toStdString();  // idle, closed
     }
 }
 
@@ -113,13 +118,14 @@ Modem::Modem() {
     };
     app::log_line(app::INFO, "Android " + build("android/os/Build$VERSION", "RELEASE") + " on " + build("android/os/Build", "MANUFACTURER") + " " +
                                  build("android/os/Build", "MODEL"));
+    set_files(QSettings().value(QLatin1String(app::FILES_KEY), true).toBool());
     QObject::connect(&poll_, &QTimer::timeout, [this] { poll(); });
     poll_.start(500);
 }
 
 void Modem::post_start() {
     if (state_.exchange(State::Starting) == State::Running) state_ = State::Running;
-    set_status("Starting…");
+    set_status(app::text("Starting\xE2\x80\xA6").toStdString());
     QMetaObject::invokeMethod(QCoreApplication::instance(), [this] { start(); }, Qt::QueuedConnection);
 }
 
@@ -147,14 +153,14 @@ void Modem::start() {
         state_ = State::Running;
         return;
     }
-    station_.reset();
-    const auto fail = [this](const std::string& why) {
+    drop_station();
+    const auto fail = [this](const QString& why) {
         {
             std::lock_guard lock(mu_);
-            error_ = why;
+            error_ = why.toStdString();
         }
-        app::log_line(app::ERROR, "not started: " + why);
-        station_.reset();
+        app::log_line(app::ERROR, "not started: " + why.toStdString());
+        drop_station();
         state_ = State::Stopped;
         poll();
     };
@@ -163,13 +169,14 @@ void Modem::start() {
         error_.clear();
     }
     const app::Args a = load_args();
-    if (!a.mycall) return fail("set your callsign in Settings first");
+    if (!a.mycall) return fail(app::text("set your callsign in Settings first"));
     if (a.rig && a.ptt_method == "cat" && a.rig_model == rig::MODEL_NONE)  // before check(), whose words are the CLI's
-        return fail("CAT keying needs a radio: choose one in Settings");
+        return fail(app::text("CAT keying needs a radio: choose one in Settings"));
     if (a.rig && (a.ptt_method == "dtr" || a.ptt_method == "rts") && a.rig_device.empty())
-        return fail("line keying needs the USB serial device: choose one in Settings");
-    if (const auto bad = app::check(a)) return fail(*bad);
+        return fail(app::text("line keying needs the USB serial device: choose one in Settings"));
+    if (const auto bad = app::check(a)) return fail(QString::fromStdString(*bad));
     station_ = std::make_unique<app::Station>(a);
+    if (files_) files_->attach(*station_);
 #ifdef DATA2G_HAVE_RIG
     // USB and Bluetooth radios through the loopback bridge (rig/bridged.hpp);
     // a network one is Hamlib's own host:port. Throws from start() for a
@@ -183,7 +190,7 @@ void Modem::start() {
     try {
         station_->start();
     } catch (const std::exception& e) {
-        return fail(e.what());
+        return fail(QString::fromUtf8(e.what()));
     }
     state_ = State::Running;
     poll();
@@ -192,24 +199,50 @@ void Modem::start() {
 void Modem::stop() {
     if (station_) {
         station_->stop();  // PTT down, ports closed, audio released
-        station_.reset();
+        drop_station();
         app::log_line(app::INFO, "modem stopped");
     }
     state_ = State::Stopped;
     poll();
 }
 
+// The files outlive it, and must not be left with it.
+void Modem::drop_station() {
+    if (files_) files_->detach();
+    station_.reset();
+}
+
+void Modem::restart() {
+    if (state_ == State::Stopped) return;
+    state_ = State::Starting;  // never Stopped in between: the service, which looks at it from its own thread, would end
+    if (station_) station_->stop();
+    start();
+}
+
+void Modem::set_files(bool on) {
+    if (config::PROFILE != "fm" || on == (files_ != nullptr)) return;
+    if (!on) {
+        files_->detach();
+        files_.reset();
+        return;
+    }
+    QSettings s;
+    files_ = std::make_unique<app::Files>(app::default_files_dir(s), app::default_received_dir(s));
+    files_->my_name = [] { return QSettings().value(QLatin1String(app::NAME_KEY)).toString(); };
+    restart();  // the station takes the client only before its start()
+}
+
 void Modem::poll() {
     if (station_ && station_->running() && station_->failed()) {
         {
             std::lock_guard lock(mu_);
-            error_ = "the modem stopped on an error (see the log)";
+            error_ = app::text("the modem stopped on an error (see the log)").toStdString();
         }
         stop();
         return;
     }
     if (!station_ || !station_->running()) {
-        if (state_ != State::Starting) set_status(error().empty() ? "Stopped" : "Stopped: " + error());
+        if (state_ != State::Starting) set_status(error().empty() ? app::text("Stopped").toStdString() : app::text("Stopped: %1").arg(QString::fromStdString(error())).toStdString());
         return;
     }
     for (const auto& b : station_->take_bursts()) add_activity(b.when, burst_text(b));
@@ -223,7 +256,14 @@ void Modem::poll() {
     std::string s = link_text(l);  // the header's TX lamp says when it transmits
     if (l.state == arq::SessionState::CONNECTED) s += " · " + app::bw_text(l.cap);
     s += " · KISS " + std::to_string(a.kiss_port) + ", VARA " + std::to_string(a.command_port);
-    set_status(std::move(s));
+    std::string file;
+    if (files_ && files_->transfer().state() != app::FileTransfer::State::IDLE) {
+        const QJsonObject v = app::files_view(*files_);
+        const int percent = v[QStringLiteral("percent")].toInt(-1);
+        const QString title = v[QStringLiteral("title")].toString();
+        file = (percent < 0 ? title : QStringLiteral("%1: %2%").arg(title).arg(percent)).toStdString();
+    }
+    set_status(std::move(s), std::move(file));
 }
 
 std::string Modem::status_line() const {
@@ -231,13 +271,19 @@ std::string Modem::status_line() const {
     return status_;
 }
 
+std::string Modem::notification_line() const {
+    std::lock_guard lock(mu_);
+    return notification_;
+}
+
 std::string Modem::error() const {
     std::lock_guard lock(mu_);
     return error_;
 }
 
-void Modem::set_status(std::string s) {
+void Modem::set_status(std::string s, std::string file) {
     std::lock_guard lock(mu_);
+    notification_ = file.empty() ? s : std::move(file);
     status_ = std::move(s);
 }
 

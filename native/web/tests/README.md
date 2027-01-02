@@ -13,6 +13,11 @@ through [Playwright](https://playwright.dev). It holds the page to
 - the monitor's label and colour for data sent again, and its choice to follow other stations' sessions
 - the constellation plot's dimmed and amber dots
 
+`files.test.js` drives the FM build's first start (language, callsign, radio,
+test) and its Files tab (`docs/files.md`), in English and in Greek. It needs
+an FM build; `SHOTS=dir` saves a picture of each screen there. `web.test.js`
+is written for an HF build: on an FM one, six of its tests fail.
+
 Each run starts its own data2g-web, with a temporary config, free ports and
 audio from a named pipe. The tests write the audio at real time: silence, or
 full-scale noise when one needs CLIP. They need a POSIX system for `mkfifo`.

@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "app/files.hpp"
 #include "app/station.hpp"
 
 namespace data2g::androidapp {
@@ -53,12 +54,18 @@ public:
     void stop_now();
 
     State state() const { return state_.load(); }
-    // One line for the ongoing notification.
+    // The modem screen's line: the link's state and the ports.
     std::string status_line() const;
+    // The ongoing notification's: that, or what a file under way is doing.
+    std::string notification_line() const;
     // Why the last start failed or the engine stopped; empty when it didn't.
     std::string error() const;
 
     // Qt's thread only. Null when stopped.
+    void restart();  // one that runs, with the settings as saved now
+    // Sending and receiving files (app/files.hpp), whether the modem runs or not. Null: turned off, or an HF build.
+    app::Files* files() { return files_.get(); }
+    void set_files(bool on);
     app::Station* station() { return station_ && station_->running() ? station_.get() : nullptr; }
 
     // The activity log: the station's log lines and every burst, newest last. The
@@ -71,18 +78,20 @@ private:
     Modem();
     void start();
     void stop();
+    void drop_station();
     void poll();
     void add_log(std::string line);
     void add_activity(std::chrono::system_clock::time_point when, const std::string& text);  // to the files too
-    void set_status(std::string s);
+    void set_status(std::string s, std::string file = {});  // file: what the notification says instead
 
+    std::unique_ptr<app::Files> files_;  // before the station, which it is attached to
     std::unique_ptr<app::Station> station_;
     std::atomic<State> state_{State::Stopped};
     bool was_ptt_ = false;  // Qt's thread
     QTimer poll_;
 
     mutable std::mutex mu_;  // the rest
-    std::string status_, error_;
+    std::string status_, notification_, error_;
     std::deque<std::string> log_;
     std::uint64_t log_seq_ = 0;  // of log_.back()
 };
