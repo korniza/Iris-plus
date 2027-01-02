@@ -24,9 +24,9 @@ using Rgb = std::array<std::uint8_t, 3>;
 // Onto exactly `width` columns: interpolate when widening, peak-hold when
 // shrinking so a narrow carrier can't be sampled away.
 std::vector<double> reduce_to_width(const std::vector<double>& v, int width);
-// The newest NFFT samples of `block` as `width` pixels. RX: black, blue, green,
-// yellow, white over -95..-20 dB; `tx` (our own audio, full scale): black,
-// purple, magenta, pink, white over -80..-15 dB, apart from every RX hue.
+// The newest NFFT samples of `block` as `width` pixels. RX: night, indigo,
+// violet, lavender, cream over -95..-20 dB; `tx` (our own audio, full scale):
+// black, wine, red, orange, cream over -80..-15 dB, apart from every RX hue.
 std::vector<Rgb> rgb_row(const std::vector<double>& block, bool tx, int width);
 // The largest |sample| among the newest `n` of `block`.
 double peak(const std::vector<double>& block, std::size_t n);

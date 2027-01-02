@@ -36,17 +36,19 @@ std::array<Rgb, 256> ramp(const Ramp& stops) {
         return out;
 }
 
-// RX: black -> blue -> green -> yellow -> white.
+// Iris-plus's own colours (docs/ui-guidelines.md section 5), each rising in lightness throughout, so stronger reads as
+// stronger without the hue. The web page has the same stops (web/index.html RX_MAP, TX_MAP).
+// RX: night -> indigo -> violet -> lavender -> cream.
 const std::array<Rgb, 256>& colormap() {
     static const auto lut =
-        ramp({{{0.00, {0, 0, 0}}, {0.25, {0, 0, 140}}, {0.50, {0, 170, 90}}, {0.75, {245, 235, 40}}, {1.00, {255, 255, 255}}}});
+        ramp({{{0.00, {12, 9, 32}}, {0.25, {42, 28, 107}}, {0.50, {115, 80, 224}}, {0.75, {201, 184, 255}}, {1.00, {255, 243, 201}}}});
     return lut;
 }
 
-// TX: black -> purple -> magenta -> pink -> white, apart from every RX hue.
+// TX: near black -> wine -> red -> orange -> cream, apart from every RX hue.
 const std::array<Rgb, 256>& tx_colormap() {
     static const auto lut =
-        ramp({{{0.00, {0, 0, 0}}, {0.25, {70, 0, 90}}, {0.50, {200, 30, 140}}, {0.75, {255, 140, 200}}, {1.00, {255, 255, 255}}}});
+        ramp({{{0.00, {20, 8, 18}}, {0.25, {92, 16, 48}}, {0.50, {224, 68, 60}}, {0.75, {255, 176, 112}}, {1.00, {255, 240, 216}}}});
     return lut;
 }
 

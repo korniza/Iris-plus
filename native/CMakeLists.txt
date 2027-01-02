@@ -283,7 +283,7 @@ if(NOT DATA2G_BUILD_HOST STREQUAL "OFF" OR NOT DATA2G_BUILD_GUI STREQUAL "OFF")
   find_package(Qt6 6.4 COMPONENTS Core Network QUIET)
   if(Qt6Network_FOUND)
     add_library(data2g_station STATIC app/station.cpp app/transmitter.cpp app/options.cpp app/settings.cpp app/log_dir.cpp app/web_password.cpp app/tcp_servers.cpp app/rx_plot.cpp
-                                      app/realtime.cpp app/spectrum.cpp)
+                                      app/realtime.cpp app/spectrum.cpp app/mode_ladder.cpp)
     target_include_directories(data2g_station PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(data2g_station PUBLIC data2g_core data2g_applog Qt6::Core Qt6::Network)
     target_compile_definitions(data2g_station PUBLIC QT_NO_KEYWORDS)  # the core has members named slots
