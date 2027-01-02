@@ -176,8 +176,8 @@ def merge(rev: str) -> int:
     tree = done.stdout.split("\n", 1)[0]
     git("read-tree", "-m", "-u", "HEAD", tree)
     state = Path(git("rev-parse", "--absolute-git-dir"))  # a merge in progress, as `git merge` leaves it
-    (state / "MERGE_HEAD").write_text(f"{theirs}\n")  # newer gits refuse `update-ref MERGE_HEAD`
-    (state / "MERGE_MSG").write_text(f"Merge {rev} of the original project, under our names\n")
+    (state / "MERGE_HEAD").write_bytes(f"{theirs}\n".encode())  # bytes: git reads no CRLF; newer gits refuse `update-ref` here
+    (state / "MERGE_MSG").write_bytes(f"Merge {rev} of the original project, under our names\n".encode())
     if done.returncode:
         print(done.stdout.split("\n", 1)[1])
         print("Conflicts: fix the marked files, `git add` them and `git commit`.")
